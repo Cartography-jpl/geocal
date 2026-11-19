@@ -5,6 +5,7 @@
 #include "printable.h"
 #include <memory>
 #include <blitz/array.h>
+#include "blitz_shape_check.h"
 #include <vector>
 
 namespace GeoCal {
@@ -162,6 +163,7 @@ public:
                            blitz::Array<double, 1>& Pixel_x_coordinate,
                            blitz::Array<double, 1>& Pixel_y_coordinate) const
   {
+    same_shape_check(Pixel_x_index, Pixel_y_index);
     Pixel_x_coordinate.resize(Pixel_x_index.shape());
     Pixel_y_coordinate.resize(Pixel_x_index.shape());
     Pixel_x_coordinate = param(0) + (Pixel_x_index + 0.5) * param(1) +
@@ -174,6 +176,7 @@ public:
                            blitz::Array<double, 2>& Pixel_x_coordinate,
                            blitz::Array<double, 2>& Pixel_y_coordinate) const
   {
+    same_shape_check(Pixel_x_index, Pixel_y_index);
     Pixel_x_coordinate.resize(Pixel_x_index.shape());
     Pixel_y_coordinate.resize(Pixel_x_index.shape());
     Pixel_x_coordinate = param(0) + (Pixel_x_index + 0.5) * param(1) +
@@ -203,6 +206,7 @@ public:
                            blitz::Array<double, 1>& Pixel_x_index,
                            blitz::Array<double, 1>& Pixel_y_index) const
   {
+    same_shape_check(Pixel_x_coordinate, Pixel_y_coordinate);
     Pixel_x_index.resize(Pixel_x_coordinate.shape());
     Pixel_y_index.resize(Pixel_y_coordinate.shape());
     Pixel_x_index = (param(5) * (Pixel_x_coordinate - param(0)) -
@@ -219,6 +223,7 @@ public:
                            blitz::Array<double, 2>& Pixel_x_index,
                            blitz::Array<double, 2>& Pixel_y_index) const
   {
+    same_shape_check(Pixel_x_coordinate, Pixel_y_coordinate);
     Pixel_x_index.resize(Pixel_x_coordinate.shape());
     Pixel_y_index.resize(Pixel_y_coordinate.shape());
     Pixel_x_index = (param(5) * (Pixel_x_coordinate - param(0)) -

@@ -63,6 +63,10 @@ Rpc Rpc::generate_rpc(const ImageGroundConnection& Igc, double Min_height,
                       double Max_height, int Nln, int Nsmp, int Nheight,
                       bool Skip_masked_point, bool Ignore_error)
 {
+  // The spacing divides by these
+  range_min_check(Nln, 1);
+  range_min_check(Nsmp, 1);
+  range_min_check(Nheight, 1);
   Rpc rpc;
   rpc.error_bias = 0; // We don't calculate these right now
   rpc.error_random = 0;

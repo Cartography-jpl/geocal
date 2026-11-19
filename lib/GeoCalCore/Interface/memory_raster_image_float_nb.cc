@@ -29,12 +29,14 @@ void init_memory_raster_image_float(nb::module_& m)
             return std::make_shared<MemoryRasterImageFloat>(Mi);
           }),
           "Mi"_a);
+    // double first: when no overload matches exactly, the first that
+    // converts is used (the caster refuses float to int anyway)
     c.def("write",
-          nb::overload_cast<int, int, const blitz::Array<int, 2>&>(
+          nb::overload_cast<int, int, const blitz::Array<double, 2>&>(
               &MemoryRasterImageFloat::write),
           "Lstart"_a, "Sstart"_a, "A"_a, doc("write"));
     c.def("write",
-          nb::overload_cast<int, int, const blitz::Array<double, 2>&>(
+          nb::overload_cast<int, int, const blitz::Array<int, 2>&>(
               &MemoryRasterImageFloat::write),
           "Lstart"_a, "Sstart"_a, "A"_a, doc("write"));
     c.def_prop_ro(

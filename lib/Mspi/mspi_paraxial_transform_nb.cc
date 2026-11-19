@@ -12,7 +12,8 @@ void init_mspi_paraxial_transform(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::MspiParaxialTransform");
     nb::class_<MspiParaxialTransform> c(m, "MspiParaxialTransform", doc(),
-                                        nb::dynamic_attr());
+                                        nb::dynamic_attr(),
+                                        nb::is_weak_referenceable());
     c.def(nb::new_([](const std::string& Fname) {
             return std::make_shared<MspiParaxialTransform>(Fname);
           }),

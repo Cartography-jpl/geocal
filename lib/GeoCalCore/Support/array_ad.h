@@ -390,6 +390,9 @@ public:
   bool is_constant() const { return is_const; }
   void reference(const ArrayAd<T, D>& V)
   {
+    // blitz's reference of an array to itself frees its memory first
+    if(&V == this)
+      return;
     val.reference(V.val);
     jac.reference(V.jac);
     is_const = V.is_const;

@@ -13,7 +13,8 @@ void init_local_rectangular_coordinate(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::LocalRcParameter");
     nb::class_<LocalRcParameter> c(m, "LocalRcParameter", doc(),
-                                   nb::dynamic_attr());
+                                   nb::dynamic_attr(),
+                                   nb::is_weak_referenceable());
     nb::enum_<LocalRcParameter::CoordinateCreation>(c, "CoordinateCreation",
                                                     nb::is_arithmetic())
         .value("FOLLOW_SAMPLE_LOCAL", LocalRcParameter::FOLLOW_SAMPLE_LOCAL)

@@ -16,14 +16,16 @@ public:
 
   explicit MemoryRasterImageFloat(int Number_line = 0, int Number_sample = 0)
     : RasterImageVariable(Number_line, Number_sample),
-      data_(Number_line, Number_sample)
+      data_(std::max(Number_line, 0), std::max(Number_sample, 0))
   {
+    check_read_size(Number_line, Number_sample);
   }
 
   MemoryRasterImageFloat(int Number_line, int Number_sample, double Fill_value)
     : RasterImageVariable(Number_line, Number_sample),
-      data_(Number_line, Number_sample)
+      data_(std::max(Number_line, 0), std::max(Number_sample, 0))
   {
+    check_read_size(Number_line, Number_sample);
     data_ = Fill_value;
   }
 

@@ -15,7 +15,8 @@ void init_air_mspi_igc_collection(nb::module_& m)
     // Not nanobind bases (nanobind allows one, never a virtual one): IgcCollection; their methods are bound here.
     const auto doc = cxx_python_rules_nb::docs("GeoCal::AirMspiIgcCollection");
     nb::class_<AirMspiIgcCollection> c(m, "AirMspiIgcCollection", doc(),
-                                       nb::dynamic_attr());
+                                       nb::dynamic_attr(),
+                                       nb::is_weak_referenceable());
     c.def(nb::new_([](const std::string& Master_config_file,
                       const std::string& Orbit_file_name,
                       const std::string& L1b1_table,

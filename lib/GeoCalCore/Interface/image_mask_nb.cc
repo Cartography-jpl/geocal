@@ -11,7 +11,8 @@ void init_image_mask(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::ImageMask");
-    nb::class_<ImageMask> c(m, "ImageMask", doc(), nb::dynamic_attr());
+    nb::class_<ImageMask> c(m, "ImageMask", doc(), nb::dynamic_attr(),
+                            nb::is_weak_referenceable());
     c.def("mask", &ImageMask::mask, "Line"_a, "Sample"_a, doc("mask"));
     c.def("mask_ic", &ImageMask::mask_ic, "Ic"_a, doc("mask_ic"));
     c.def("area_any_masked", &ImageMask::area_any_masked, "Line"_a, "Sample"_a,
@@ -59,6 +60,8 @@ void init_image_mask(nb::module_& m)
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<CombinedImageMask>();
   }
-  nb::bind_vector<std::vector<std::shared_ptr<ImageMask>>>(m,
-                                                           "Vector_ImageMask");
+  cxx_python_rules_nb::unhashable(
+      nb::bind_vector<std::vector<std::shared_ptr<ImageMask>>>(
+          m, "Vector_ImageMask", nb::dynamic_attr(),
+          nb::is_weak_referenceable()));
 }

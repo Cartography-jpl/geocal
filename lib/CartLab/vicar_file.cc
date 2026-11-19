@@ -73,6 +73,11 @@ VicarOgr vogr;
 int VicarFile::file_name_to_unit(const std::string& Fname)
 {
 #ifdef HAVE_VICAR_RTL
+  // The VICAR library overflows a buffer (and aborts the process) for a
+  // name of 2048 characters or more
+  if(Fname.size() >= 2048)
+    throw Exception("VICAR file name too long (2048 characters or more): " +
+                    Fname.substr(0, 100) + "...");
   int res;
   int status = zvunit(&res, const_cast<char*>("NONEGEOCAL"), instance,
                       const_cast<char*>("U_NAME"), Fname.c_str(), NULL);

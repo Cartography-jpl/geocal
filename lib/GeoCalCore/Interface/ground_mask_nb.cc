@@ -13,7 +13,8 @@ void init_ground_mask(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::GroundMask");
-    nb::class_<GroundMask> c(m, "GroundMask", doc(), nb::dynamic_attr());
+    nb::class_<GroundMask> c(m, "GroundMask", doc(), nb::dynamic_attr(),
+                             nb::is_weak_referenceable());
     c.def("mask", &GroundMask::mask, "Gc"_a, doc("mask"));
     c.def("region_masked", &GroundMask::region_masked, "Ulc"_a, "Lrc"_a,
           doc("region_masked"));
@@ -37,6 +38,8 @@ void init_ground_mask(nb::module_& m)
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<CombinedGroundMask>();
   }
-  nb::bind_vector<std::vector<std::shared_ptr<GroundMask>>>(
-      m, "Vector_GroundMask");
+  cxx_python_rules_nb::unhashable(
+      nb::bind_vector<std::vector<std::shared_ptr<GroundMask>>>(
+          m, "Vector_GroundMask", nb::dynamic_attr(),
+          nb::is_weak_referenceable()));
 }

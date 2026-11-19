@@ -16,7 +16,8 @@ void init_rsm_adjustable_parameter_b(nb::module_& m)
     // Not nanobind bases (nanobind allows one, never a virtual one): WithParameter; their methods are bound here.
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RsmBParameterDesc");
     nb::class_<RsmBParameterDesc> c(m, "RsmBParameterDesc", doc(),
-                                    nb::dynamic_attr());
+                                    nb::dynamic_attr(),
+                                    nb::is_weak_referenceable());
     cxx_python_rules_nb::cxx_bases(c, {"WithParameter"});
     c.def(nb::new_([]() { return std::make_shared<RsmBParameterDesc>(); }));
     c.def(nb::new_([](const std::shared_ptr<ImageGroundConnection>& Igc,

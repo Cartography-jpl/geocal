@@ -128,7 +128,9 @@ void init_camera(nb::module_& m)
     // Not nanobind bases (nanobind allows one, never a virtual one): GenericObject; their methods are bound here.
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::Observable<GeoCal::Camera>");
-    nb::class_<Observable<Camera>> c(m, "ObservableCamera", doc());
+    nb::class_<Observable<Camera>> c(m, "ObservableCamera", doc(),
+                                     nb::dynamic_attr(),
+                                     nb::is_weak_referenceable());
     c.def("add_observer_and_keep_reference",
           &Observable<Camera>::add_observer_and_keep_reference, "Obs"_a,
           doc("add_observer_and_keep_reference"));
@@ -144,7 +146,9 @@ void init_camera(nb::module_& m)
     // Not nanobind bases (nanobind allows one, never a virtual one): GenericObject; their methods are bound here.
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::Observer<GeoCal::Camera>");
-    nb::class_<Observer<Camera>> c(m, "ObserverCamera", doc());
+    nb::class_<Observer<Camera>> c(m, "ObserverCamera", doc(),
+                                   nb::dynamic_attr(),
+                                   nb::is_weak_referenceable());
     c.def(nb::new_([]() { return std::make_shared<Observer<Camera>>(); }));
     c.def("notify_update", &Observer<Camera>::notify_update,
           "Observed_object"_a, doc("notify_update"));
@@ -161,7 +165,8 @@ void init_camera(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::Camera");
     // Not nanobind bases: Observable<Camera> (not at offset 0 in the C++ object, which
     // nanobind needs; their methods are bound here).
-    nb::class_<Camera, PyCamera> c(m, "Camera", doc(), nb::dynamic_attr());
+    nb::class_<Camera, PyCamera> c(m, "Camera", doc(), nb::dynamic_attr(),
+                                   nb::is_weak_referenceable());
     cxx_python_rules_nb::cxx_bases(c, {"ObservableCamera", "WithParameter"});
     c.def("add_observer_and_keep_reference",
           &Observable<Camera>::add_observer_and_keep_reference, "Obs"_a,
@@ -438,5 +443,7 @@ void init_camera(nb::module_& m)
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<SimpleCamera>();
   }
-  nb::bind_vector<std::vector<std::shared_ptr<Camera>>>(m, "Vector_Camera");
+  cxx_python_rules_nb::unhashable(
+      nb::bind_vector<std::vector<std::shared_ptr<Camera>>>(
+          m, "Vector_Camera", nb::dynamic_attr(), nb::is_weak_referenceable()));
 }

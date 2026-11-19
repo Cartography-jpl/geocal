@@ -58,15 +58,16 @@ void init_calc_raster_multi_band(nb::module_& m)
                PyCalcRasterMultiBand>
         c(m, "CalcRasterMultiBand", doc());
     // Abstract: only a python subclass can be constructed.
-    c.def(nb::init<const RasterImage&, int, int, int, int>(), "Img"_a,
-          "Nband"_a, "Number_tile_line"_a = -1, "Number_tile_sample"_a = -1,
-          "Number_tile"_a = 4);
-    c.def(nb::init<int, int, int, int, int, int>(), "Nline"_a, "Nsamp"_a,
-          "Nband"_a, "Number_tile_line"_a = -1, "Number_tile_sample"_a = -1,
-          "Number_tile"_a = 4);
-    c.def(nb::init<const MapInfo&, int, int, int, int>(), "Mi"_a, "Nband"_a,
-          "Number_tile_line"_a = -1, "Number_tile_sample"_a = -1,
-          "Number_tile"_a = 4);
+    cxx_python_rules_nb::abstract_init<>(c);
+    cxx_python_rules_nb::abstract_init<const RasterImage&, int, int, int, int>(
+        c, "Img"_a, "Nband"_a, "Number_tile_line"_a = -1,
+        "Number_tile_sample"_a = -1, "Number_tile"_a = 4);
+    cxx_python_rules_nb::abstract_init<int, int, int, int, int, int>(
+        c, "Nline"_a, "Nsamp"_a, "Nband"_a, "Number_tile_line"_a = -1,
+        "Number_tile_sample"_a = -1, "Number_tile"_a = 4);
+    cxx_python_rules_nb::abstract_init<const MapInfo&, int, int, int, int>(
+        c, "Mi"_a, "Nband"_a, "Number_tile_line"_a = -1,
+        "Number_tile_sample"_a = -1, "Number_tile"_a = 4);
     c.def(
         // RasterImageMultiBand's %rename (raster_image_ptr is raster_image).
         "raster_image",

@@ -729,7 +729,7 @@ protected:
     std::array<index, D> min_index{};
     std::array<index, D> max_index{};
     for(std::size_t i = 0; i < D; ++i) {
-      range_max_check(Index[i], TiledFileBase<D>::size_[i]);
+      range_check(Index[i], static_cast<index>(0), TiledFileBase<D>::size_[i]);
       min_index[i] = (Index[i] / TiledFileBase<D>::tile_size_[i]) *
                      TiledFileBase<D>::tile_size_[i];
       max_index[i] = min_index[i] + TiledFileBase<D>::tile_size_[i];

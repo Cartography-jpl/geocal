@@ -13,7 +13,8 @@ void init_tie_point(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::TiePoint");
-    nb::class_<TiePoint> c(m, "TiePoint", doc(), nb::dynamic_attr());
+    nb::class_<TiePoint> c(m, "TiePoint", doc(), nb::dynamic_attr(),
+                           nb::is_weak_referenceable());
     c.def(nb::new_([]() { return std::make_shared<TiePoint>(); }));
     c.def(nb::new_([](int Number_image) {
             return std::make_shared<TiePoint>(Number_image);
@@ -74,12 +75,16 @@ void init_tie_point(nb::module_& m)
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<TiePoint>();
   }
-  nb::bind_vector<std::vector<std::shared_ptr<TiePoint>>>(m, "TiePointVector");
+  cxx_python_rules_nb::unhashable(
+      nb::bind_vector<std::vector<std::shared_ptr<TiePoint>>>(
+          m, "TiePointVector", nb::dynamic_attr(),
+          nb::is_weak_referenceable()));
   {
     // Not nanobind bases (nanobind allows one, never a virtual one): std::vector<std::shared_ptr<TiePoint>>; their methods are bound here.
     const auto doc = cxx_python_rules_nb::docs("GeoCal::TiePointCollection");
     nb::class_<TiePointCollection> c(m, "TiePointCollection", doc(),
-                                     nb::dynamic_attr());
+                                     nb::dynamic_attr(),
+                                     nb::is_weak_referenceable());
     // TiePointVector (std::vector) is a second C++ base, bound by bind_vector
     cxx_python_rules_nb::cxx_bases(c, {"TiePointVector"});
     c.def(nb::new_([]() { return std::make_shared<TiePointCollection>(); }));

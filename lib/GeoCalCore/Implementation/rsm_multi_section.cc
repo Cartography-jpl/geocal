@@ -81,8 +81,10 @@ RsmMultiSection::RsmMultiSection(int Nline, int Nsamp, int Nrow_section,
                                  const std::string& Image_identifier,
                                  const std::string& Rsm_support_data_edition)
   : RsmBase(Image_identifier, Rsm_support_data_edition), border_(Border),
-    sec(Nrow_section, Ncol_section)
+    sec(std::max(Nrow_section, 0), std::max(Ncol_section, 0))
 {
+  range_min_check(Nrow_section, 1);
+  range_min_check(Ncol_section, 1);
   for(int i = 0; i < sec.rows(); ++i)
     for(int j = 0; j < sec.cols(); ++j) {
       sec(i, j) = Rsm_prototype.clone();
@@ -263,6 +265,7 @@ void RsmMultiSection::fit_start(const ImageGroundConnection& Igc,
 
 void RsmMultiSection::fit_start(const blitz::Array<double, 2>& Data)
 {
+  rsm_fit_data_check(Data);
   blitz::Range ra = blitz::Range::all();
   std::vector<double> ln, smp, x, y, z;
   for(int i = 0; i < Data.rows(); ++i) {

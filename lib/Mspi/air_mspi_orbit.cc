@@ -52,6 +52,12 @@ AirMspiOrbit::AirMspiOrbit()
 AirMspiNavData::AirMspiNavData(const blitz::Array<double, 1>& Raw_data,
                                const Datum& datum, bool Old_format)
 {
+  if(Raw_data.rows() < 14) {
+    Exception e;
+    e << "AirMspiNavData needs 14 raw data values, it was given "
+      << Raw_data.rows();
+    throw e;
+  }
   double u = datum.undulation(Geodetic(Constant::rad_to_deg * Raw_data(1),
                                        Constant::rad_to_deg * Raw_data(2)));
   position = Geodetic(Constant::rad_to_deg * Raw_data(1),

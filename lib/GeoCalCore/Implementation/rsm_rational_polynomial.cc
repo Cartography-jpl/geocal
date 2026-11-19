@@ -411,6 +411,7 @@ void RsmRationalPolynomial::fit_data(const blitz::Array<double, 2>& Data,
                                      int Min_line, int Max_line, int Min_sample,
                                      int Max_sample)
 {
+  rsm_fit_data_check(Data);
   std::vector<double> line, sample, x, y, z;
   for(int i = 0; i < Data.rows(); ++i) {
     double ln = Data(i, 0);

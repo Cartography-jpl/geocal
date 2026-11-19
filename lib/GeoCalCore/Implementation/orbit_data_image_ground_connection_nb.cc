@@ -15,7 +15,8 @@ void init_orbit_data_image_ground_connection(nb::module_& m)
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::OrbitDataImageGroundConnection");
     nb::class_<OrbitDataImageGroundConnection> c(
-        m, "OrbitDataImageGroundConnection", doc(), nb::dynamic_attr());
+        m, "OrbitDataImageGroundConnection", doc(), nb::dynamic_attr(),
+        nb::is_weak_referenceable());
     c.def(nb::new_([](const std::shared_ptr<OrbitData>& Od,
                       const std::shared_ptr<Camera>& Cam,
                       const std::shared_ptr<Dem>& D,

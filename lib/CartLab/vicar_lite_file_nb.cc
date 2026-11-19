@@ -13,7 +13,8 @@ void init_vicar_lite_file(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::VicarLiteFile");
-    nb::class_<VicarLiteFile> c(m, "VicarLiteFile", doc(), nb::dynamic_attr());
+    nb::class_<VicarLiteFile> c(m, "VicarLiteFile", doc(), nb::dynamic_attr(),
+                                nb::is_weak_referenceable());
     nb::enum_<VicarLiteFile::data_type>(c, "data_type", nb::is_arithmetic())
         .value("VICAR_BYTE", VicarLiteFile::VICAR_BYTE)
         .value("VICAR_HALF", VicarLiteFile::VICAR_HALF)

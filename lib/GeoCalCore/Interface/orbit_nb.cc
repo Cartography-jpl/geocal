@@ -149,7 +149,8 @@ void init_orbit(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::OrbitData");
-    nb::class_<OrbitData> c(m, "OrbitData", doc(), nb::dynamic_attr());
+    nb::class_<OrbitData> c(m, "OrbitData", doc(), nb::dynamic_attr(),
+                            nb::is_weak_referenceable());
     c.def("resolution_meter",
           nb::overload_cast<const Camera&, int>(&OrbitData::resolution_meter,
                                                 nb::const_),
@@ -411,7 +412,9 @@ void init_orbit(nb::module_& m)
     // Not nanobind bases (nanobind allows one, never a virtual one): GenericObject; their methods are bound here.
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::Observable<GeoCal::Orbit>");
-    nb::class_<Observable<Orbit>> c(m, "ObservableOrbit", doc());
+    nb::class_<Observable<Orbit>> c(m, "ObservableOrbit", doc(),
+                                    nb::dynamic_attr(),
+                                    nb::is_weak_referenceable());
     c.def("add_observer_and_keep_reference",
           &Observable<Orbit>::add_observer_and_keep_reference, "Obs"_a,
           doc("add_observer_and_keep_reference"));
@@ -426,7 +429,8 @@ void init_orbit(nb::module_& m)
     // Not nanobind bases (nanobind allows one, never a virtual one): GenericObject; their methods are bound here.
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::Observer<GeoCal::Orbit>");
-    nb::class_<Observer<Orbit>> c(m, "ObserverOrbit", doc());
+    nb::class_<Observer<Orbit>> c(m, "ObserverOrbit", doc(), nb::dynamic_attr(),
+                                  nb::is_weak_referenceable());
     c.def(nb::new_([]() { return std::make_shared<Observer<Orbit>>(); }));
     c.def("notify_update", &Observer<Orbit>::notify_update, "Observed_object"_a,
           doc("notify_update"));
@@ -442,7 +446,8 @@ void init_orbit(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::Orbit");
     // Not nanobind bases: Observable<Orbit> (not at offset 0 in the C++ object, which
     // nanobind needs; their methods are bound here).
-    nb::class_<Orbit, PyOrbit> c(m, "Orbit", doc(), nb::dynamic_attr());
+    nb::class_<Orbit, PyOrbit> c(m, "Orbit", doc(), nb::dynamic_attr(),
+                                 nb::is_weak_referenceable());
     cxx_python_rules_nb::cxx_bases(c, {"ObservableOrbit", "WithParameter"});
     c.def("add_observer_and_keep_reference",
           &Observable<Orbit>::add_observer_and_keep_reference, "Obs"_a,
@@ -818,6 +823,8 @@ void init_orbit(nb::module_& m)
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<KeplerOrbit>();
   }
-  nb::bind_vector<std::vector<std::shared_ptr<QuaternionOrbitData>>>(
-      m, "Vector_QuaternionOrbitData");
+  cxx_python_rules_nb::unhashable(
+      nb::bind_vector<std::vector<std::shared_ptr<QuaternionOrbitData>>>(
+          m, "Vector_QuaternionOrbitData", nb::dynamic_attr(),
+          nb::is_weak_referenceable()));
 }

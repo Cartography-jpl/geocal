@@ -15,7 +15,8 @@ void init_rpc_image_ground_connection(nb::module_& m)
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::RpcImageGroundConnection");
     nb::class_<RpcImageGroundConnection> c(m, "RpcImageGroundConnection", doc(),
-                                           nb::dynamic_attr());
+                                           nb::dynamic_attr(),
+                                           nb::is_weak_referenceable());
     // A python class derives from RpcImageGroundConnection with an __init__ of its own
     // (geocal's python): constructed in __init__, not nb::new_.
     c.def(

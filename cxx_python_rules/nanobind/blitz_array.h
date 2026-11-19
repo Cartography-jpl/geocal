@@ -13,8 +13,14 @@
 //  * anything else (a list, another dtype, negative strides) is converted
 //    with numpy.asarray (a copy), but only in nanobind's second
 //    (converting) pass of overload resolution. The conversion isn't
-//    checked (float to int truncates, strings become numbers), as with
-//    SWIG.
+//    otherwise checked (integer widths, integer to float, strings to
+//    numbers), as with SWIG, except that a floating point or complex
+//    array (or a list of floats) doesn't convert to an integer or bool
+//    array: it would be truncated silently. So for a function overloaded
+//    on Array<int, N> and Array<double, N>, a float32 array or a list of
+//    floats picks the double one whatever the order they were bound in,
+//    and a function that only takes an integer array raises TypeError.
+//    (Overload order still decides between overloads that both convert.)
 //  * the wrong rank, or something numpy can't convert, doesn't match
 //    (TypeError if no overload does).
 // A non-const reference parameter (blitz::Array<T, N>&), which C++ may
@@ -408,8 +414,16 @@ template<class T, int N> struct type_caster<blitz::Array<T, N>> {
         return true;
       if(!(flags & static_cast<uint32_t>(cast_flags::convert)))
         return false;
+      object s = borrow(src);
+      if constexpr(std::is_integral_v<T>) {
+        // No float or complex to integer (or bool): that truncates
+        s = b::numpy().attr("asarray")(src);
+        const str kind(s.attr("dtype").attr("kind"));
+        if(kind.equal(str("f")) || kind.equal(str("c")))
+          return false;
+      }
       object a = b::numpy().attr("array")(
-          src, arg("dtype") = b::numpy_dtype_name<T>(), arg("copy") = true);
+          s, arg("dtype") = b::numpy_dtype_name<T>(), arg("copy") = true);
       return b::view_of<T, N, false>(a, value);
     } catch(...) {
       PyErr_Clear();

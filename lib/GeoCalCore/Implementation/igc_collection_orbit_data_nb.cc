@@ -15,7 +15,8 @@ void init_igc_collection_orbit_data(nb::module_& m)
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::IgcCollectionOrbitData");
     nb::class_<IgcCollectionOrbitData> c(m, "IgcCollectionOrbitData", doc(),
-                                         nb::dynamic_attr());
+                                         nb::dynamic_attr(),
+                                         nb::is_weak_referenceable());
     c.def(nb::new_([](const std::vector<std::shared_ptr<RasterImage>>& Img_list,
                       const std::vector<Time>& Tm_list,
                       const std::vector<std::string>& Title_list,

@@ -13,7 +13,8 @@ void init_air_mspi_l1b1(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::AirMspiL1b1File");
     nb::class_<AirMspiL1b1File> c(m, "AirMspiL1b1File", doc(),
-                                  nb::dynamic_attr());
+                                  nb::dynamic_attr(),
+                                  nb::is_weak_referenceable());
     c.def(
         nb::new_([](const std::string& Fname, const std::string& Swath_to_use,
                     int Min_l1b1_line, int Max_l1b1_line, int Tile_number_line,

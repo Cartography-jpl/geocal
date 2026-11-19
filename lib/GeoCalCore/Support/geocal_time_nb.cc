@@ -16,7 +16,8 @@ void init_geocal_time(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::Time");
-    nb::class_<Time> c(m, "Time", doc(), nb::dynamic_attr());
+    nb::class_<Time> c(m, "Time", doc(), nb::dynamic_attr(),
+                       nb::is_weak_referenceable());
     // SWIG's implicit default constructor (the .i declares none).
     c.def(nb::new_([]() { return std::make_shared<Time>(); }));
     c.def_static("time_et", &Time::time_et, "et"_a, doc("time_et"));
@@ -85,7 +86,9 @@ void init_geocal_time(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::TimeWithDerivative");
     nb::class_<TimeWithDerivative> c(m, "TimeWithDerivative", doc(),
-                                     nb::dynamic_attr());
+                                     nb::dynamic_attr(),
+                                     nb::is_weak_referenceable());
+    cxx_python_rules_nb::unhashable(c);
     c.def(nb::new_([]() { return std::make_shared<TimeWithDerivative>(); }));
     c.def(nb::new_([](const Time& T) {
             return std::make_shared<TimeWithDerivative>(T);

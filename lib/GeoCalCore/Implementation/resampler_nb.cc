@@ -12,7 +12,8 @@ void init_resampler(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::Resampler");
-    nb::class_<Resampler> c(m, "Resampler", doc(), nb::dynamic_attr());
+    nb::class_<Resampler> c(m, "Resampler", doc(), nb::dynamic_attr(),
+                            nb::is_weak_referenceable());
     // The constructors and resample_field run on the ThreadPool and can
     // take a while, so they release the GIL. A RasterImage argument (which
     // may be a python CalcRaster) is read in this thread before the

@@ -1,9 +1,30 @@
 #pragma once
 #include "image_coordinate.h"
+#include "geocal_exception.h"
+#include <blitz/array.h>
+#include <source_location>
 #include <memory>
 #include <utility>
 
 namespace GeoCal {
+//-----------------------------------------------------------------------
+/// Throw an Exception unless Data is the fit data the RSM classes take,
+/// an array with a row per point and the five columns line, sample, x, y
+/// and z.
+//-----------------------------------------------------------------------
+
+inline void
+rsm_fit_data_check(const blitz::Array<double, 2>& Data,
+                   std::source_location Loc = std::source_location::current())
+{
+  if(Data.cols() == 5)
+    return;
+  Exception e("", Loc);
+  e << "Data needs to have 5 columns (line, sample, x, y, z) in "
+    << Loc.function_name() << ", it has " << Data.cols();
+  throw e;
+}
+
 class ImageGroundConnection;
 class CoordinateConverter;
 

@@ -12,7 +12,8 @@ void init_image_to_image_match(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::ImageToImageMatch");
     nb::class_<ImageToImageMatch> c(m, "ImageToImageMatch", doc(),
-                                    nb::dynamic_attr());
+                                    nb::dynamic_attr(),
+                                    nb::is_weak_referenceable());
     c.def(
         "match",
         [](const ImageToImageMatch& self, const ImageCoordinate& Ic1) {

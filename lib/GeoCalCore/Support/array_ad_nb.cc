@@ -2,6 +2,8 @@
 // cxx_python_rules/nanobind/i_to_nanobind.py).
 #include "geocal_nb_opaque.h"
 #include "array_ad.h"
+#include <array>
+#include <string>
 
 namespace nb = nanobind;
 using namespace nb::literals;
@@ -9,11 +11,30 @@ using namespace GeoCal;
 
 // array_ad.i's %pythoncode (np_to_array_ad, and __array__, __getitem__,
 // __setitem__, slice_data of each class): python/geocal/binding_extension.py.
+
+// read and write check the index, as a python sequence does (IndexError);
+// ArrayAd's operator() doesn't.
+template<int D>
+static void check_index(const ArrayAd<double, D>& A,
+                        const std::array<int, static_cast<std::size_t>(D)>& I)
+{
+  for(int k = 0; k < D; ++k)
+    if(I[static_cast<std::size_t>(k)] < 0 ||
+       I[static_cast<std::size_t>(k)] >= A.value().extent(k))
+      throw nb::index_error(
+          ("ArrayAd index " + std::to_string(I[static_cast<std::size_t>(k)]) +
+           " out of range for dimension " + std::to_string(k) + " of size " +
+           std::to_string(A.value().extent(k)))
+              .c_str());
+}
+
 void init_array_ad(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("ArrayAd<double, 1>");
-    nb::class_<ArrayAd<double, 1>> c(m, "ArrayAd_double_1", doc());
+    nb::class_<ArrayAd<double, 1>> c(m, "ArrayAd_double_1", doc(),
+                                     nb::dynamic_attr(),
+                                     nb::is_weak_referenceable());
     c.def(nb::new_([](const blitz::Array<AutoDerivative<double>, 1>& V) {
             return std::make_shared<ArrayAd<double, 1>>(V);
           }),
@@ -96,11 +117,16 @@ void init_array_ad(nb::module_& m)
     cxx_python_rules_nb::pickle_serialization(c);
     // The %extend of array_ad.i (rank 1).
     c.def(
-        "read", [](const ArrayAd<double, 1>& self, int i1) { return self(i1); },
+        "read",
+        [](const ArrayAd<double, 1>& self, int i1) {
+          check_index<1>(self, {i1});
+          return self(i1);
+        },
         "i1"_a);
     c.def(
         "write",
         [](ArrayAd<double, 1>& self, int i1, const AutoDerivative<double>& V) {
+          check_index<1>(self, {i1});
           self(i1) = V;
         },
         "i1"_a, "V"_a);
@@ -108,7 +134,9 @@ void init_array_ad(nb::module_& m)
   }
   {
     const auto doc = cxx_python_rules_nb::docs("ArrayAd<double, 2>");
-    nb::class_<ArrayAd<double, 2>> c(m, "ArrayAd_double_2", doc());
+    nb::class_<ArrayAd<double, 2>> c(m, "ArrayAd_double_2", doc(),
+                                     nb::dynamic_attr(),
+                                     nb::is_weak_referenceable());
     c.def(nb::new_([](const blitz::Array<AutoDerivative<double>, 2>& V) {
             return std::make_shared<ArrayAd<double, 2>>(V);
           }),
@@ -193,19 +221,25 @@ void init_array_ad(nb::module_& m)
     c.def(
         "read",
         [](const ArrayAd<double, 2>& self, int i1, int i2) {
+          check_index<2>(self, {i1, i2});
           return self(i1, i2);
         },
         "i1"_a, "i2"_a);
     c.def(
         "write",
         [](ArrayAd<double, 2>& self, int i1, int i2,
-           const AutoDerivative<double>& V) { self(i1, i2) = V; },
+           const AutoDerivative<double>& V) {
+          check_index<2>(self, {i1, i2});
+          self(i1, i2) = V;
+        },
         "i1"_a, "i2"_a, "V"_a);
     cxx_python_rules_nb::register_type<ArrayAd<double, 2>>();
   }
   {
     const auto doc = cxx_python_rules_nb::docs("ArrayAd<double, 3>");
-    nb::class_<ArrayAd<double, 3>> c(m, "ArrayAd_double_3", doc());
+    nb::class_<ArrayAd<double, 3>> c(m, "ArrayAd_double_3", doc(),
+                                     nb::dynamic_attr(),
+                                     nb::is_weak_referenceable());
     c.def(nb::new_([](const blitz::Array<AutoDerivative<double>, 3>& V) {
             return std::make_shared<ArrayAd<double, 3>>(V);
           }),
@@ -290,19 +324,25 @@ void init_array_ad(nb::module_& m)
     c.def(
         "read",
         [](const ArrayAd<double, 3>& self, int i1, int i2, int i3) {
+          check_index<3>(self, {i1, i2, i3});
           return self(i1, i2, i3);
         },
         "i1"_a, "i2"_a, "i3"_a);
     c.def(
         "write",
         [](ArrayAd<double, 3>& self, int i1, int i2, int i3,
-           const AutoDerivative<double>& V) { self(i1, i2, i3) = V; },
+           const AutoDerivative<double>& V) {
+          check_index<3>(self, {i1, i2, i3});
+          self(i1, i2, i3) = V;
+        },
         "i1"_a, "i2"_a, "i3"_a, "V"_a);
     cxx_python_rules_nb::register_type<ArrayAd<double, 3>>();
   }
   {
     const auto doc = cxx_python_rules_nb::docs("ArrayAd<double, 4>");
-    nb::class_<ArrayAd<double, 4>> c(m, "ArrayAd_double_4", doc());
+    nb::class_<ArrayAd<double, 4>> c(m, "ArrayAd_double_4", doc(),
+                                     nb::dynamic_attr(),
+                                     nb::is_weak_referenceable());
     c.def(nb::new_([](const blitz::Array<AutoDerivative<double>, 4>& V) {
             return std::make_shared<ArrayAd<double, 4>>(V);
           }),
@@ -387,13 +427,17 @@ void init_array_ad(nb::module_& m)
     c.def(
         "read",
         [](const ArrayAd<double, 4>& self, int i1, int i2, int i3, int i4) {
+          check_index<4>(self, {i1, i2, i3, i4});
           return self(i1, i2, i3, i4);
         },
         "i1"_a, "i2"_a, "i3"_a, "i4"_a);
     c.def(
         "write",
         [](ArrayAd<double, 4>& self, int i1, int i2, int i3, int i4,
-           const AutoDerivative<double>& V) { self(i1, i2, i3, i4) = V; },
+           const AutoDerivative<double>& V) {
+          check_index<4>(self, {i1, i2, i3, i4});
+          self(i1, i2, i3, i4) = V;
+        },
         "i1"_a, "i2"_a, "i3"_a, "i4"_a, "V"_a);
     cxx_python_rules_nb::register_type<ArrayAd<double, 4>>();
   }

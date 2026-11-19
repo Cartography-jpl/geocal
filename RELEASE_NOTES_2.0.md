@@ -492,8 +492,62 @@ AirMSPI tests in the MSPI-Shared build.
 - `OrbitQuaternionList` raises for a null `QuaternionOrbitData` (it crashed),
   and the `naif_code` setter of a default RSM adjustable parameter or
   covariance raises.
-- `from geocal import *` no longer gives the standard library modules `os`,
-  `re`, `math`, `glob`, `subprocess`, `tempfile` and `typing`: import them.
+- `from geocal import *` no longer gives standard library modules (1.x gave
+  `os`, `re`, `math`, `glob`, `subprocess`, `tempfile`, `typing` and
+  `weakref`), names from them (`Any`, `Path`) or `jsonpickle`: import them.
+  It still gives `np`, `scipy` and `matplotlib`, as 1.x did.
+- A float array (or a list of floats) given for an integer or `bool` array
+  argument raises `TypeError`; 1.x truncated it silently (0.5 became 0).
+  Integer arrays of another width, integer to float, and lists of integers
+  still convert. Use `.astype(int)` (after rounding, if that is meant) where
+  truncation is wanted.
+- `RasterImage.write`, `MemoryRasterImageFloat.write` and
+  `RasterImageMultiBand.write` write a float array as it is. A `float32`
+  array, a list of floats, or any float array that wasn't exactly `float64`
+  was truncated to integers (since the nanobind change, and always for
+  `RasterImageMultiBand.write`, whose `double` form wasn't in python).
+- A python subclass of `IgcCollection`, `OrbitCorrection` or
+  `CalcRasterMultiBand` can be constructed (`super().__init__()` with no
+  arguments; 1.x allowed it); the three raise `TypeError` when constructed
+  directly, as the other abstract classes do.
+- Every bound object can be weakly referenced and takes new attributes, as
+  in 1.x (`AutoDerivativeDouble`, the look vector, observer and `ArrayAd`
+  classes and the `Vector_*` classes didn't).
+- `AutoDerivativeDouble`, `Quaternion_double`, `TimeWithDerivative` and the
+  `Vector_*` classes are unhashable: their `==` compares values and they
+  can change, so they can't be dictionary keys or set members (two equal
+  objects were two keys). `Time` stays hashable.
+- An array property backed by a fixed size C++ array (`position` of the
+  coordinate classes, `look_vector` of the look vectors) is read only:
+  `ecr.position[0] = 5` raises `ValueError`, as in 1.x (it changed a copy
+  and did nothing). Set the whole property instead.
+- A python override that returns the wrong type raises a `TypeError` that
+  names the override and what it returned (it was `TypeError:
+  std::bad_cast`).
+- Calls that read outside an array or crashed now raise `RuntimeError`
+  (`IndexError` for `ArrayAd.read`/`write`), all the same in 1.x:
+  `Rpc.image_coordinate` and `MapInfo.index_to_coordinate`/
+  `coordinate_to_index` with arrays of different shapes (they returned
+  numbers); `RsmRationalPolynomial.fit_data`, `Rsm.fit_data`,
+  `Rsm.compare_data`, `Rsm.compare_data_dist` and `RsmMultiSection.fit_start`
+  with an array without 5 columns; the `CameraRadialDistortionAndTransform`
+  matrix and offset setters and the `Fftw2dForward`/`Fftw2dBackward`
+  `data_in`/`data_out` setters with an array of another shape; `AirMspiNavData`
+  with fewer than 14 values; a negative `MemoryRasterImageFloat` size, or a
+  `write` start near the largest `int`; `MeasuredTimeTable.time_list(-1)`;
+  `MemoryDem.elevation` and a tiled DEM's (`GdalDem`, `VicarDem`) with a
+  negative or too large index; `cf_look_vector_arr` of an
+  `IpiImageGroundConnection` (and `GroundMspiIgc`) outside the camera's
+  samples; `Rsm.mapping_matrix` with fewer than 2 points in a direction, or
+  when no point could be used (with `Ignore_igc_error_in_fit=True` it now
+  also reports a missing adjustable parameter, which it ignored before
+  crashing); `Rpc.generate_rpc` with `Nln`, `Nsmp` or `Nheight` 0;
+  `IgcRayCaster` with `Number_line_framelet` 0 or a resolution of 0;
+  `RsmMultiSection` with fewer than one section; a
+  `ConstantSpacingFrameletTimeTable` time space of 0;
+  `LocalRectangularCoordinate` with a default `LocalRcParameter`;
+  `ArrayAd.reference` of itself (a no-op now); and a VICAR file name of 2048
+  characters or more (the VICAR library aborted the process).
 - The `AutoDerivative` forms of `convert_position_and_velocity` return
   their outputs, `(Ci, Ci_with_der, Vel_ci)` or `(Cf, Cf_with_der,
   Vel_cf)`, as the `double` forms return `(Ci, Vel_ci)`; before they took

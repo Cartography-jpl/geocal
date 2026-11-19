@@ -13,7 +13,8 @@ void init_ray_caster(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RayCaster");
-    nb::class_<RayCaster> c(m, "RayCaster", doc(), nb::dynamic_attr());
+    nb::class_<RayCaster> c(m, "RayCaster", doc(), nb::dynamic_attr(),
+                            nb::is_weak_referenceable());
     c.def("next_position", &RayCaster::next_position, doc("next_position"));
     c.def("shape", &RayCaster::shape, "I"_a, doc("shape"));
     c.def("next_radiance", &RayCaster::next_radiance, "Surface_rad"_a,

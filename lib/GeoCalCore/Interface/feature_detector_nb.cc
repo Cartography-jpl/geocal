@@ -12,7 +12,8 @@ void init_feature_detector(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::InterestPoint");
-    nb::class_<InterestPoint> c(m, "InterestPoint", doc(), nb::dynamic_attr());
+    nb::class_<InterestPoint> c(m, "InterestPoint", doc(), nb::dynamic_attr(),
+                                nb::is_weak_referenceable());
     c.def(nb::new_([]() { return std::make_shared<InterestPoint>(); }));
     c.def(nb::new_([](const ImageCoordinate& Ic, double Weight) {
             return std::make_shared<InterestPoint>(Ic, Weight);
@@ -43,7 +44,8 @@ void init_feature_detector(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::FeatureDetector");
     nb::class_<FeatureDetector> c(m, "FeatureDetector", doc(),
-                                  nb::dynamic_attr());
+                                  nb::dynamic_attr(),
+                                  nb::is_weak_referenceable());
     c.def("interest_point_detect", &FeatureDetector::interest_point_detect,
           "Img"_a, doc("interest_point_detect"));
     c.def("_interest_point_grid_raw",
@@ -61,5 +63,7 @@ void init_feature_detector(nb::module_& m)
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::register_type<FeatureDetector>();
   }
-  nb::bind_vector<std::vector<InterestPoint>>(m, "Vector_InterestPoint");
+  cxx_python_rules_nb::unhashable(nb::bind_vector<std::vector<InterestPoint>>(
+      m, "Vector_InterestPoint", nb::dynamic_attr(),
+      nb::is_weak_referenceable()));
 }

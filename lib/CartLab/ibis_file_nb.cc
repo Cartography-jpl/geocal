@@ -12,7 +12,9 @@ void init_ibis_file(nb::module_& m)
   {
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::IbisColumn<unsigned char>");
-    nb::class_<IbisColumn<unsigned char>> c(m, "IbisColumn_byte", doc());
+    nb::class_<IbisColumn<unsigned char>> c(m, "IbisColumn_byte", doc(),
+                                            nb::dynamic_attr(),
+                                            nb::is_weak_referenceable());
     c.def("ibis_file", &IbisColumn<unsigned char>::ibis_file, doc("ibis_file"));
     c.def("data_get", &IbisColumn<unsigned char>::data_get, "i"_a,
           doc("data_get"));
@@ -37,7 +39,9 @@ void init_ibis_file(nb::module_& m)
   }
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::IbisColumn<short int>");
-    nb::class_<IbisColumn<short int>> c(m, "IbisColumn_half", doc());
+    nb::class_<IbisColumn<short int>> c(m, "IbisColumn_half", doc(),
+                                        nb::dynamic_attr(),
+                                        nb::is_weak_referenceable());
     c.def("ibis_file", &IbisColumn<short int>::ibis_file, doc("ibis_file"));
     c.def("data_get", &IbisColumn<short int>::data_get, "i"_a, doc("data_get"));
     c.def("data_set", &IbisColumn<short int>::data_set, "i"_a, "V"_a,
@@ -61,7 +65,9 @@ void init_ibis_file(nb::module_& m)
   }
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::IbisColumn<int>");
-    nb::class_<IbisColumn<int>> c(m, "IbisColumn_full", doc());
+    nb::class_<IbisColumn<int>> c(m, "IbisColumn_full", doc(),
+                                  nb::dynamic_attr(),
+                                  nb::is_weak_referenceable());
     c.def("ibis_file", &IbisColumn<int>::ibis_file, doc("ibis_file"));
     c.def("data_get", &IbisColumn<int>::data_get, "i"_a, doc("data_get"));
     c.def("data_set", &IbisColumn<int>::data_set, "i"_a, "V"_a,
@@ -83,7 +89,9 @@ void init_ibis_file(nb::module_& m)
   }
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::IbisColumn<float>");
-    nb::class_<IbisColumn<float>> c(m, "IbisColumn_float", doc());
+    nb::class_<IbisColumn<float>> c(m, "IbisColumn_float", doc(),
+                                    nb::dynamic_attr(),
+                                    nb::is_weak_referenceable());
     c.def("ibis_file", &IbisColumn<float>::ibis_file, doc("ibis_file"));
     c.def("data_get", &IbisColumn<float>::data_get, "i"_a, doc("data_get"));
     c.def("data_set", &IbisColumn<float>::data_set, "i"_a, "V"_a,
@@ -107,7 +115,9 @@ void init_ibis_file(nb::module_& m)
   }
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::IbisColumn<double>");
-    nb::class_<IbisColumn<double>> c(m, "IbisColumn_double", doc());
+    nb::class_<IbisColumn<double>> c(m, "IbisColumn_double", doc(),
+                                     nb::dynamic_attr(),
+                                     nb::is_weak_referenceable());
     c.def("ibis_file", &IbisColumn<double>::ibis_file, doc("ibis_file"));
     c.def("data_get", &IbisColumn<double>::data_get, "i"_a, doc("data_get"));
     c.def("data_set", &IbisColumn<double>::data_set, "i"_a, "V"_a,
@@ -132,7 +142,9 @@ void init_ibis_file(nb::module_& m)
   {
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::IbisColumn<std::string>");
-    nb::class_<IbisColumn<std::string>> c(m, "IbisColumn_string", doc());
+    nb::class_<IbisColumn<std::string>> c(m, "IbisColumn_string", doc(),
+                                          nb::dynamic_attr(),
+                                          nb::is_weak_referenceable());
     c.def("ibis_file", &IbisColumn<std::string>::ibis_file, doc("ibis_file"));
     c.def("data_get", &IbisColumn<std::string>::data_get, "i"_a,
           doc("data_get"));
@@ -157,7 +169,8 @@ void init_ibis_file(nb::module_& m)
   }
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::IbisFile");
-    nb::class_<IbisFile> c(m, "IbisFile", doc(), nb::dynamic_attr());
+    nb::class_<IbisFile> c(m, "IbisFile", doc(), nb::dynamic_attr(),
+                           nb::is_weak_referenceable());
     nb::enum_<IbisFile::access_type>(c, "access_type", nb::is_arithmetic())
         .value("READ", IbisFile::READ)
         .value("WRITE", IbisFile::WRITE)

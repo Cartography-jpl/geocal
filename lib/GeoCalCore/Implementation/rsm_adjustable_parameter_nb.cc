@@ -16,7 +16,8 @@ void init_rsm_adjustable_parameter(nb::module_& m)
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::RsmAdjustableParameter");
     nb::class_<RsmAdjustableParameter> c(m, "RsmAdjustableParameter", doc(),
-                                         nb::dynamic_attr());
+                                         nb::dynamic_attr(),
+                                         nb::is_weak_referenceable());
     cxx_python_rules_nb::cxx_bases(c, {"WithParameter"});
     c.def("adjustment", &RsmAdjustableParameter::adjustment, "Gc"_a,
           "Gc_adjusted"_a, "Lndelta"_a, "Smpdelta"_a, doc("adjustment"));

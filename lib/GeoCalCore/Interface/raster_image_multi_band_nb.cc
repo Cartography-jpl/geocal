@@ -14,13 +14,20 @@ void init_raster_image_multi_band(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RasterImageMultiBand");
     nb::class_<RasterImageMultiBand> c(m, "RasterImageMultiBand", doc(),
-                                       nb::dynamic_attr());
+                                       nb::dynamic_attr(),
+                                       nb::is_weak_referenceable());
     c.def("raster_image", &RasterImageMultiBand::raster_image_ptr, "band"_a,
           doc("raster_image_ptr"));
     c.def("read", &RasterImageMultiBand::read, "Lstart"_a, "Sstart"_a,
           "Nline"_a, "Nsamp"_a, doc("read"));
     c.def("read_double", &RasterImageMultiBand::read_double, "Lstart"_a,
           "Sstart"_a, "Nline"_a, "Nsamp"_a, doc("read_double"));
+    // double first, as RasterImage.write (before 2.0 only the int one was
+    // bound, so float data was truncated)
+    c.def("write",
+          nb::overload_cast<int, int, const blitz::Array<double, 3>&>(
+              &RasterImageMultiBand::write),
+          "Lstart"_a, "Sstart"_a, "Data"_a, doc("write"));
     c.def("write",
           nb::overload_cast<int, int, const blitz::Array<int, 3>&>(
               &RasterImageMultiBand::write),

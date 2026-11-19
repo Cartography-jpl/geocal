@@ -14,7 +14,8 @@ void init_geometric_model(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs(
         "GeoCal::Observable<GeoCal::GeometricTiePoints>");
     nb::class_<Observable<GeometricTiePoints>> c(
-        m, "ObservableGeometricTiePoints", doc());
+        m, "ObservableGeometricTiePoints", doc(), nb::dynamic_attr(),
+        nb::is_weak_referenceable());
     c.def("add_observer_and_keep_reference",
           &Observable<GeometricTiePoints>::add_observer_and_keep_reference,
           "Obs"_a, doc("add_observer_and_keep_reference"));
@@ -31,7 +32,8 @@ void init_geometric_model(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs(
         "GeoCal::Observer<GeoCal::GeometricTiePoints>");
     nb::class_<Observer<GeometricTiePoints>> c(m, "ObserverGeometricTiePoints",
-                                               doc());
+                                               doc(), nb::dynamic_attr(),
+                                               nb::is_weak_referenceable());
     c.def(nb::new_(
         []() { return std::make_shared<Observer<GeometricTiePoints>>(); }));
     c.def("notify_update", &Observer<GeometricTiePoints>::notify_update,
@@ -50,8 +52,8 @@ void init_geometric_model(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::GeometricModel");
     // Not nanobind bases: Observer<GeometricTiePoints> (not at offset 0 in the C++ object, which
     // nanobind needs; their methods are bound here).
-    nb::class_<GeometricModel> c(m, "GeometricModel", doc(),
-                                 nb::dynamic_attr());
+    nb::class_<GeometricModel> c(m, "GeometricModel", doc(), nb::dynamic_attr(),
+                                 nb::is_weak_referenceable());
     c.def("notify_update", &Observer<GeometricTiePoints>::notify_update,
           "Observed_object"_a, doc("notify_update"));
     c.def("notify_add",
@@ -77,7 +79,8 @@ void init_geometric_model(nb::module_& m)
     // Not nanobind bases: Observable<GeometricTiePoints> (not at offset 0 in the C++ object, which
     // nanobind needs; their methods are bound here).
     nb::class_<GeometricTiePoints> c(m, "GeometricTiePoints", doc(),
-                                     nb::dynamic_attr());
+                                     nb::dynamic_attr(),
+                                     nb::is_weak_referenceable());
     // Observable<GeometricTiePoints> isn't at offset 0 (Printable is first),
     // which a nanobind base needs.
     cxx_python_rules_nb::cxx_bases(c, {"ObservableGeometricTiePoints"});

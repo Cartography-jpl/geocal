@@ -14,7 +14,8 @@ void init_generic_object(nb::module_& m)
         cxx_python_rules_nb::doc("GeoCal::geocal_version"));
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::GenericObject");
-    nb::class_<GenericObject> c(m, "GenericObject", doc(), nb::dynamic_attr());
+    nb::class_<GenericObject> c(m, "GenericObject", doc(), nb::dynamic_attr(),
+                                nb::is_weak_referenceable());
     // SWIG's implicit default constructor (the .i declares none).
     c.def(nb::new_([]() { return std::make_shared<GenericObject>(); }));
     cxx_python_rules_nb::register_type<GenericObject>();

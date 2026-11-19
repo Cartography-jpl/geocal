@@ -13,7 +13,8 @@ void init_air_mspi_igc(nb::module_& m)
   {
     // Not nanobind bases (nanobind allows one, never a virtual one): IpiImageGroundConnection; their methods are bound here.
     const auto doc = cxx_python_rules_nb::docs("GeoCal::AirMspiIgc");
-    nb::class_<AirMspiIgc> c(m, "AirMspiIgc", doc(), nb::dynamic_attr());
+    nb::class_<AirMspiIgc> c(m, "AirMspiIgc", doc(), nb::dynamic_attr(),
+                             nb::is_weak_referenceable());
     c.def(nb::new_([](const std::string& Master_config_file,
                       const std::string& Orbit_file_name,
                       const std::string& L1b1_file_name,

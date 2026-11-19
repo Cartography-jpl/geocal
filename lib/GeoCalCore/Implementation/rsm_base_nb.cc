@@ -13,7 +13,8 @@ void init_rsm_base(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RsmBase");
-    nb::class_<RsmBase> c(m, "RsmBase", doc(), nb::dynamic_attr());
+    nb::class_<RsmBase> c(m, "RsmBase", doc(), nb::dynamic_attr(),
+                          nb::is_weak_referenceable());
     c.def("clone", &RsmBase::clone, doc("clone"));
     c.def("image_coordinate",
           nb::overload_cast<double, double, double>(&RsmBase::image_coordinate,

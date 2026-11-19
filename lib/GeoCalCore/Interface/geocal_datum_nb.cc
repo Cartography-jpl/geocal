@@ -11,7 +11,8 @@ void init_geocal_datum(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::Datum");
-    nb::class_<Datum> c(m, "Datum", doc(), nb::dynamic_attr());
+    nb::class_<Datum> c(m, "Datum", doc(), nb::dynamic_attr(),
+                        nb::is_weak_referenceable());
     c.def("undulation",
           nb::overload_cast<const GroundCoordinate&>(&Datum::undulation,
                                                      nb::const_),

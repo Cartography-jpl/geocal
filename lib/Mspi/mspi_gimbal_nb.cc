@@ -13,7 +13,9 @@ void init_mspi_gimbal(nb::module_& m)
     // Not nanobind bases (nanobind allows one, never a virtual one): GenericObject; their methods are bound here.
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::Observable<GeoCal::MspiGimbal>");
-    nb::class_<Observable<MspiGimbal>> c(m, "ObservableMspiGimbal", doc());
+    nb::class_<Observable<MspiGimbal>> c(m, "ObservableMspiGimbal", doc(),
+                                         nb::dynamic_attr(),
+                                         nb::is_weak_referenceable());
     c.def("add_observer_and_keep_reference",
           &Observable<MspiGimbal>::add_observer_and_keep_reference, "Obs"_a,
           doc("add_observer_and_keep_reference"));
@@ -29,7 +31,9 @@ void init_mspi_gimbal(nb::module_& m)
     // Not nanobind bases (nanobind allows one, never a virtual one): GenericObject; their methods are bound here.
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::Observer<GeoCal::MspiGimbal>");
-    nb::class_<Observer<MspiGimbal>> c(m, "ObserverMspiGimbal", doc());
+    nb::class_<Observer<MspiGimbal>> c(m, "ObserverMspiGimbal", doc(),
+                                       nb::dynamic_attr(),
+                                       nb::is_weak_referenceable());
     c.def(nb::new_([]() { return std::make_shared<Observer<MspiGimbal>>(); }));
     c.def("notify_update", &Observer<MspiGimbal>::notify_update,
           "Observed_object"_a, doc("notify_update"));
@@ -46,7 +50,8 @@ void init_mspi_gimbal(nb::module_& m)
     // offset 0 in the C++ object, which nanobind needs); their methods are
     // bound here.
     const auto doc = cxx_python_rules_nb::docs("GeoCal::MspiGimbal");
-    nb::class_<MspiGimbal> c(m, "MspiGimbal", doc(), nb::dynamic_attr());
+    nb::class_<MspiGimbal> c(m, "MspiGimbal", doc(), nb::dynamic_attr(),
+                             nb::is_weak_referenceable());
     cxx_python_rules_nb::cxx_bases(c,
                                    {"WithParameter", "ObservableMspiGimbal"});
     c.def("add_identity_gradient", &MspiGimbal::add_identity_gradient,

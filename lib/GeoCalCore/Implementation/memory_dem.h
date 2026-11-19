@@ -31,6 +31,8 @@ public:
 
   double elevation(int Y_index, int X_index) const override
   {
+    range_check(Y_index, 0, elevation_data.rows());
+    range_check(X_index, 0, elevation_data.cols());
     return elevation_data(Y_index, X_index);
   }
 

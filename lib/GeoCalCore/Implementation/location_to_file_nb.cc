@@ -11,8 +11,8 @@ void init_location_to_file(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::LocationToFile");
-    nb::class_<LocationToFile> c(m, "LocationToFile", doc(),
-                                 nb::dynamic_attr());
+    nb::class_<LocationToFile> c(m, "LocationToFile", doc(), nb::dynamic_attr(),
+                                 nb::is_weak_referenceable());
     c.def(nb::new_([]() { return std::make_shared<LocationToFile>(); }));
     c.def("add", &LocationToFile::add, "x1"_a, "y1"_a, "x2"_a, "y2"_a,
           "fname"_a, doc("add"));

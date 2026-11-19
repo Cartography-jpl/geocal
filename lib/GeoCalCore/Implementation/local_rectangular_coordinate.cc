@@ -206,6 +206,9 @@ const LocalRcParameter& LocalRectangularCoordinate::param() const
   if(!parameter)
     throw Exception("LocalRectangularCoordinate has no LocalRcParameter (it "
                     "was default constructed)");
+  if(!parameter->cf_prototype)
+    throw Exception("The LocalRcParameter of a LocalRectangularCoordinate "
+                    "has no cf_prototype (it was default constructed)");
   return *parameter;
 }
 

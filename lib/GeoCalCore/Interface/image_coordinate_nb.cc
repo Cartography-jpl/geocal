@@ -13,7 +13,8 @@ void init_image_coordinate(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::ImageCoordinate");
     nb::class_<ImageCoordinate> c(m, "ImageCoordinate", doc(),
-                                  nb::dynamic_attr());
+                                  nb::dynamic_attr(),
+                                  nb::is_weak_referenceable());
     c.def(nb::new_([]() { return std::make_shared<ImageCoordinate>(); }));
     c.def(nb::new_([](double Line, double Sample) {
             return std::make_shared<ImageCoordinate>(Line, Sample);
@@ -32,7 +33,8 @@ void init_image_coordinate(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::VicarImageCoordinate");
     nb::class_<VicarImageCoordinate> c(m, "VicarImageCoordinate", doc(),
-                                       nb::dynamic_attr());
+                                       nb::dynamic_attr(),
+                                       nb::is_weak_referenceable());
     c.def(nb::new_([]() { return std::make_shared<VicarImageCoordinate>(); }));
     c.def(nb::new_([](double Line, double Sample) {
             return std::make_shared<VicarImageCoordinate>(Line, Sample);
@@ -52,7 +54,8 @@ void init_image_coordinate(nb::module_& m)
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::ImageCoordinateWithDerivative");
     nb::class_<ImageCoordinateWithDerivative> c(
-        m, "ImageCoordinateWithDerivative", doc(), nb::dynamic_attr());
+        m, "ImageCoordinateWithDerivative", doc(), nb::dynamic_attr(),
+        nb::is_weak_referenceable());
     c.def(nb::new_(
         []() { return std::make_shared<ImageCoordinateWithDerivative>(); }));
     c.def(nb::new_([](const AutoDerivative<double>& Line,
@@ -68,7 +71,11 @@ void init_image_coordinate(nb::module_& m)
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<ImageCoordinateWithDerivative>();
   }
-  nb::bind_vector<std::vector<ImageCoordinate>>(m, "Vector_ImageCoordinate");
-  nb::bind_vector<std::vector<std::shared_ptr<ImageCoordinate>>>(
-      m, "Vector_ImageCoordinatePtr");
+  cxx_python_rules_nb::unhashable(nb::bind_vector<std::vector<ImageCoordinate>>(
+      m, "Vector_ImageCoordinate", nb::dynamic_attr(),
+      nb::is_weak_referenceable()));
+  cxx_python_rules_nb::unhashable(
+      nb::bind_vector<std::vector<std::shared_ptr<ImageCoordinate>>>(
+          m, "Vector_ImageCoordinatePtr", nb::dynamic_attr(),
+          nb::is_weak_referenceable()));
 }

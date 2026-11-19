@@ -11,8 +11,8 @@ void init_mspi_config_file(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::MspiConfigFile");
-    nb::class_<MspiConfigFile> c(m, "MspiConfigFile", doc(),
-                                 nb::dynamic_attr());
+    nb::class_<MspiConfigFile> c(m, "MspiConfigFile", doc(), nb::dynamic_attr(),
+                                 nb::is_weak_referenceable());
     c.def(nb::new_([](const std::string& Fname) {
             return std::make_shared<MspiConfigFile>(Fname);
           }),
@@ -77,7 +77,8 @@ void init_mspi_config_file(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::MspiConfigTable");
     nb::class_<MspiConfigTable> c(m, "MspiConfigTable", doc(),
-                                  nb::dynamic_attr());
+                                  nb::dynamic_attr(),
+                                  nb::is_weak_referenceable());
     c.def(nb::new_(
               [](const MspiConfigFile& Config, const std::string& Table_name) {
                 return std::make_shared<MspiConfigTable>(Config, Table_name);

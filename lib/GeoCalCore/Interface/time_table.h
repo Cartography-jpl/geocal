@@ -307,7 +307,7 @@ public:
   int size_time_list() const { return static_cast<int>(tlist.size()); }
   Time time_list(int i) const
   {
-    range_check(i, i, size_time_list());
+    range_check(i, 0, size_time_list());
     return tlist[static_cast<std::size_t>(i)];
   }
 protected:

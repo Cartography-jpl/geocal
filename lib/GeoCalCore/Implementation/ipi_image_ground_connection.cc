@@ -51,6 +51,12 @@ blitz::Array<double, 7> IpiImageGroundConnection::cf_look_vector_arr(
 {
   CartesianFixedLookVector lv;
   int nline_framelet = ipi_->camera()->number_line(ipi_->band());
+  int nsamp_camera = ipi_->camera()->number_sample(ipi_->band());
+  range_check(smp_start, 0, nsamp_camera);
+  range_check_inclusive(nsamp, 0, nsamp_camera - smp_start);
+  range_min_check(nsubpixel_line, 1);
+  range_min_check(nsubpixel_sample, 1);
+  range_min_check(nintegration_step, 1);
   blitz::Array<double, 7> result(nline, nsamp, nsubpixel_line, nsubpixel_sample,
                                  nintegration_step, 2, 3);
   // Much of the time, cf_look_vector_arr is called repeatedly with

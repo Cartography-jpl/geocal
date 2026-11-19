@@ -13,7 +13,8 @@ void init_frame_coordinate(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::FrameCoordinate");
     nb::class_<FrameCoordinate> c(m, "FrameCoordinate", doc(),
-                                  nb::dynamic_attr());
+                                  nb::dynamic_attr(),
+                                  nb::is_weak_referenceable());
     c.def(nb::new_([]() { return std::make_shared<FrameCoordinate>(); }));
     c.def(nb::new_([](double L, double S) {
             return std::make_shared<FrameCoordinate>(L, S);
@@ -29,7 +30,8 @@ void init_frame_coordinate(nb::module_& m)
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::FrameCoordinateWithDerivative");
     nb::class_<FrameCoordinateWithDerivative> c(
-        m, "FrameCoordinateWithDerivative", doc(), nb::dynamic_attr());
+        m, "FrameCoordinateWithDerivative", doc(), nb::dynamic_attr(),
+        nb::is_weak_referenceable());
     c.def(nb::new_(
         []() { return std::make_shared<FrameCoordinateWithDerivative>(); }));
     c.def(nb::new_([](const AutoDerivative<double>& L,

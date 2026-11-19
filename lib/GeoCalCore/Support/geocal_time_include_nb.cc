@@ -12,8 +12,11 @@ using namespace GeoCal;
 void init_geocal_time_include(nb::module_& m)
 {
   {
-    auto c = nb::bind_vector<std::vector<Time>>(m, "Vector_Time");
+    auto c = cxx_python_rules_nb::unhashable(nb::bind_vector<std::vector<Time>>(
+        m, "Vector_Time", nb::dynamic_attr(), nb::is_weak_referenceable()));
     cxx_python_rules_nb::pickle_vector(c);
   }
-  nb::bind_vector<std::vector<std::shared_ptr<Time>>>(m, "Vector_Time2");
+  cxx_python_rules_nb::unhashable(
+      nb::bind_vector<std::vector<std::shared_ptr<Time>>>(
+          m, "Vector_Time2", nb::dynamic_attr(), nb::is_weak_referenceable()));
 }

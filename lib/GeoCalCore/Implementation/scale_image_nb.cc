@@ -55,7 +55,8 @@ void init_scale_image(nb::module_& m)
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::ScaleImageGroundConnection");
     nb::class_<ScaleImageGroundConnection> c(m, "ScaleImageGroundConnection",
-                                             doc(), nb::dynamic_attr());
+                                             doc(), nb::dynamic_attr(),
+                                             nb::is_weak_referenceable());
     c.def(nb::new_([](const std::shared_ptr<ImageGroundConnection>& Igc,
                       double Scale_factor) {
             return std::make_shared<ScaleImageGroundConnection>(Igc,

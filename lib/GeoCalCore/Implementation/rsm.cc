@@ -813,6 +813,7 @@ void Rsm::print(std::ostream& Os) const
 blitz::Array<double, 2>
 Rsm::compare_data(const blitz::Array<double, 2>& Data) const
 {
+  rsm_fit_data_check(Data);
   blitz::Array<double, 2> res(Data.rows(), 2);
   for(int i = 0; i < res.rows(); ++i) {
     ImageCoordinate ic;
@@ -836,6 +837,7 @@ Rsm::compare_data(const blitz::Array<double, 2>& Data) const
 blitz::Array<double, 1>
 Rsm::compare_data_dist(const blitz::Array<double, 2>& Data) const
 {
+  rsm_fit_data_check(Data);
   blitz::Array<double, 1> res(Data.rows());
   std::shared_ptr<CoordinateConverter> cconv = coordinate_converter();
 
@@ -946,6 +948,11 @@ blitz::Array<double, 2> Rsm::mapping_matrix(const ImageGroundConnection& Igc,
   blitz::secondIndex i2;
   blitz::thirdIndex i3;
   blitz::fourthIndex i4;
+  // The spacing below divides by Nline_fit - 1 (and the same for sample
+  // and height)
+  range_min_check(Nline_fit, 2);
+  range_min_check(Nsample_fit, 2);
+  range_min_check(Nheight_fit, 2);
   std::vector<blitz::Array<double, 2>> igc_jacv;
   std::vector<blitz::Array<double, 2>> rsm_jacv;
   for(int i = 0; i < Nline_fit; ++i)
@@ -967,12 +974,6 @@ blitz::Array<double, 2> Rsm::mapping_matrix(const ImageGroundConnection& Igc,
               Igc.ground_coordinate_approx_height(ImageCoordinate(ln, smp), h);
           Array<double, 2> a1(Igc.image_coordinate_jac_parm(*gc));
           Array<double, 2> a2(image_coordinate_jac_parm(*gc));
-          if(a1.cols() == 0)
-            throw Exception("Need to have a nonempty jacobian for Igc");
-          if(a2.cols() == 0)
-            throw Exception(
-                "Need to have a nonempty jacobian image_coordinate_jac_parm. "
-                "Did you forget and rsm_adjustable_parameter?");
           igc_jacv.push_back(a1.copy());
           rsm_jacv.push_back(a2.copy());
         } catch(const ImageGroundConnectionFailed&) {
@@ -981,7 +982,17 @@ blitz::Array<double, 2> Rsm::mapping_matrix(const ImageGroundConnection& Igc,
           if(!Ignore_igc_error_in_fit)
             throw;
         }
+        // Outside the try: Ignore_igc_error_in_fit is for points the Igc
+        // fails on, not for these
+        if(!igc_jacv.empty() && igc_jacv.back().cols() == 0)
+          throw Exception("Need to have a nonempty jacobian for Igc");
+        if(!rsm_jacv.empty() && rsm_jacv.back().cols() == 0)
+          throw Exception(
+              "Need to have a nonempty jacobian image_coordinate_jac_parm. "
+              "Did you forget and rsm_adjustable_parameter?");
       }
+  if(igc_jacv.empty())
+    throw Exception("Rsm::mapping_matrix: the Igc failed at every point");
   blitz::Array<double, 2> igc_jac(2 * static_cast<int>(igc_jacv.size()),
                                   igc_jacv[0].cols());
   blitz::Array<double, 2> rsm_jac(2 * static_cast<int>(rsm_jacv.size()),

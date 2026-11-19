@@ -2558,6 +2558,7 @@ am__geocalinc_HEADERS_DIST =  \
 	@srcsupport@/generic_object.h \
 	@srcsupport@/generic_object_map.h \
 	@srcsupport@/geocal_temp_file.h @srcsupport@/blitz_c_order.h \
+	@srcsupport@/blitz_shape_check.h \
 	@srcsupport@/auto_derivative_before_blitz.h \
 	@srcsupport@/auto_derivative.h \
 	@srcsupport@/auto_derivative_quaternion.h \
@@ -4005,6 +4006,7 @@ geocalinc_HEADERS = @cxxpythonrules@/lib/serialize_function.h \
 	@srcsupport@/generic_object.h \
 	@srcsupport@/generic_object_map.h \
 	@srcsupport@/geocal_temp_file.h @srcsupport@/blitz_c_order.h \
+	@srcsupport@/blitz_shape_check.h \
 	@srcsupport@/auto_derivative_before_blitz.h \
 	@srcsupport@/auto_derivative.h \
 	@srcsupport@/auto_derivative_quaternion.h \

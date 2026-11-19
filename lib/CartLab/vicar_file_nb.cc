@@ -13,7 +13,8 @@ void init_vicar_file(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::VicarFile");
-    nb::class_<VicarFile> c(m, "VicarFile", doc(), nb::dynamic_attr());
+    nb::class_<VicarFile> c(m, "VicarFile", doc(), nb::dynamic_attr(),
+                            nb::is_weak_referenceable());
     // "enum": VicarFile also has a method label_type().
     nb::enum_<enum VicarFile::label_type>(c, "label_type", nb::is_arithmetic())
         .value("VICAR_INT", VicarFile::VICAR_INT)

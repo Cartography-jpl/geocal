@@ -144,7 +144,11 @@ def ray_caster_project(
                 rcast.number_sub_sample,
             )
             pool.map(f, range(0, igc.number_line, nline_process))
-        scratch_count = np.zeros((map_info.number_y_pixel, map_info.number_x_pixel))
+        # The C++ count is int (a float64 array was converted, a copy, until
+        # 2.0 refused float to int array conversion)
+        scratch_count = np.zeros(
+            (map_info.number_y_pixel, map_info.number_x_pixel), dtype=np.int32
+        )
         log.info("Starting final rad step")
         if dtype == np.float32 or dtype == np.float64:
             res = np.zeros(

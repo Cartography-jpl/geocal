@@ -13,7 +13,8 @@ void init_rsm_id(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RsmIdTiming");
-    nb::class_<RsmIdTiming> c(m, "RsmIdTiming", doc(), nb::dynamic_attr());
+    nb::class_<RsmIdTiming> c(m, "RsmIdTiming", doc(), nb::dynamic_attr(),
+                              nb::is_weak_referenceable());
     c.def(nb::new_([](int Number_row_acquired_simulatenously,
                       int Number_col_acquired_simulatenously,
                       double Time_betweeen_adjacent_row_group,
@@ -66,7 +67,8 @@ void init_rsm_id(nb::module_& m)
   }
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RsmId");
-    nb::class_<RsmId> c(m, "RsmId", doc(), nb::dynamic_attr());
+    nb::class_<RsmId> c(m, "RsmId", doc(), nb::dynamic_attr(),
+                        nb::is_weak_referenceable());
     c.def(nb::new_([](const std::shared_ptr<RsmBase>& Base,
                       const std::shared_ptr<CoordinateConverter>& Cconv) {
             return std::make_shared<RsmId>(Base, Cconv);

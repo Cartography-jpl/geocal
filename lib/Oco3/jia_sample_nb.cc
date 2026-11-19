@@ -11,7 +11,8 @@ void init_jia_sample(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::JiaSample");
-    nb::class_<JiaSample> c(m, "JiaSample", doc(), nb::dynamic_attr());
+    nb::class_<JiaSample> c(m, "JiaSample", doc(), nb::dynamic_attr(),
+                            nb::is_weak_referenceable());
     c.def(nb::new_([](int Blah) { return std::make_shared<JiaSample>(Blah); }),
           "Blah"_a);
     c.def("jia_func", &JiaSample::jia_func, doc("jia_func"));

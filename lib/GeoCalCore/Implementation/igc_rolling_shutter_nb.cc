@@ -14,7 +14,8 @@ void init_igc_rolling_shutter(nb::module_& m)
     // Not nanobind bases (nanobind allows one, never a virtual one): ImageGroundConnection; their methods are bound here.
     const auto doc = cxx_python_rules_nb::docs("GeoCal::IgcRollingShutter");
     nb::class_<IgcRollingShutter> c(m, "IgcRollingShutter", doc(),
-                                    nb::dynamic_attr());
+                                    nb::dynamic_attr(),
+                                    nb::is_weak_referenceable());
     nb::enum_<IgcRollingShutter::RollDirection>(c, "RollDirection",
                                                 nb::is_arithmetic())
         .value("ROLL_LINE_DIRECTION", IgcRollingShutter::ROLL_LINE_DIRECTION)

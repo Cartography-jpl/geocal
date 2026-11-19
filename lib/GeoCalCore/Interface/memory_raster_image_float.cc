@@ -25,8 +25,8 @@ blitz::Array<double, 2> MemoryRasterImageFloat::read_double(int Lstart,
                                                             int Nsamp) const
 {
   RasterImage::check_read_size(Nline, Nsamp);
-  if(Lstart < 0 || Lstart + Nline > number_line() || Sstart < 0 ||
-     Sstart + Nsamp > number_sample()) {
+  if(Lstart < 0 || Nline > number_line() - Lstart || Sstart < 0 ||
+     Nsamp > number_sample() - Sstart) {
     Exception e;
     e << "Data out of range in MemoryRasterImageFloat::read_double\n"
       << "  Lstart: " << Lstart << "\n"
@@ -49,8 +49,8 @@ blitz::Array<double, 2> MemoryRasterImageFloat::read_double(int Lstart,
 void MemoryRasterImageFloat::write(int Lstart, int Sstart,
                                    const blitz::Array<int, 2>& A)
 {
-  if(Lstart < 0 || Lstart + A.rows() > number_line() || Sstart < 0 ||
-     Sstart + A.cols() > number_sample()) {
+  if(Lstart < 0 || A.rows() > number_line() - Lstart || Sstart < 0 ||
+     A.cols() > number_sample() - Sstart) {
     Exception e;
     e << "Data out of range in MemoryRasterImageFloat::read_double\n"
       << "  Lstart: " << Lstart << "\n"
@@ -71,8 +71,8 @@ void MemoryRasterImageFloat::write(int Lstart, int Sstart,
 void MemoryRasterImageFloat::write(int Lstart, int Sstart,
                                    const blitz::Array<double, 2>& A)
 {
-  if(Lstart < 0 || Lstart + A.rows() > number_line() || Sstart < 0 ||
-     Sstart + A.cols() > number_sample()) {
+  if(Lstart < 0 || A.rows() > number_line() - Lstart || Sstart < 0 ||
+     A.cols() > number_sample() - Sstart) {
     Exception e;
     e << "Data out of range in MemoryRasterImageFloat::read_double\n"
       << "  Lstart: " << Lstart << "\n"

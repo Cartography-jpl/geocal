@@ -13,7 +13,8 @@ void init_ground_mspi_igc(nb::module_& m)
   {
     // Not nanobind bases (nanobind allows one, never a virtual one): IpiImageGroundConnection; their methods are bound here.
     const auto doc = cxx_python_rules_nb::docs("GeoCal::GroundMspiIgc");
-    nb::class_<GroundMspiIgc> c(m, "GroundMspiIgc", doc(), nb::dynamic_attr());
+    nb::class_<GroundMspiIgc> c(m, "GroundMspiIgc", doc(), nb::dynamic_attr(),
+                                nb::is_weak_referenceable());
     c.def(nb::new_([](const Time& Start_time,
                       std::shared_ptr<GroundCoordinate>& Pos, double Azimuth,
                       double Start_elevation_angle, double Rotation_rate,

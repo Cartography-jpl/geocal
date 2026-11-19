@@ -418,9 +418,10 @@ void director_load(const std::string& Python_object, Tramp* D,
   constexpr uint64_t nb_hash = nanobind::detail::str_hash(name);               \
   nanobind::detail::ticket nb_ticket(nb_trampoline, name, nb_hash, false);     \
   if(nb_ticket.key.is_valid()) {                                               \
-    return nanobind::cast<nb_ret_type>(                                        \
+    return cxx_python_rules_nb::override_result<nb_ret_type>(                  \
         nb_trampoline.base().attr(nb_ticket.key)(                              \
-            nanobind::cast(&(arg), nanobind::rv_policy::reference)));          \
+            nanobind::cast(&(arg), nanobind::rv_policy::reference)),           \
+        name);                                                                 \
   } else                                                                       \
     return NBBase::func(arg)
 
@@ -446,6 +447,42 @@ nanobind::object call_override(nanobind::handle F, const A&... Args)
 {
   return F(override_arg(Args)...);
 }
+
+//-----------------------------------------------------------------------
+/// Make a bound class unhashable (__hash__ = None), for a class whose ==
+/// compares values and whose objects can change: python's rule for such a
+/// class, which nanobind doesn't apply (it keeps the identity hash, so
+/// two equal objects would be two dictionary keys). Returns cls.
+//-----------------------------------------------------------------------
+
+template<class C> C unhashable(C cls)
+{
+  cls.attr("__hash__") = nanobind::none();
+  return cls;
+}
+
+//-----------------------------------------------------------------------
+/// The result of a python override as the C++ return type T. If it
+/// isn't one, a TypeError that names the override and what it returned
+/// (nanobind's cast gives only "std::bad_cast").
+//-----------------------------------------------------------------------
+
+template<class T> T override_result(nanobind::handle R, const char* Name)
+{
+  try {
+    return nanobind::cast<T>(R);
+  } catch(const nanobind::cast_error&) {
+    throw nanobind::type_error(
+        (std::string("python override of ") + Name + " returned " +
+         nanobind::type_name(R.type()).c_str() +
+         ", which doesn't convert to the C++ return type")
+            .c_str());
+  }
+}
+
+template<> inline void override_result<void>(nanobind::handle, const char*)
+{
+}
 }
 
 //-----------------------------------------------------------------------
@@ -461,8 +498,10 @@ nanobind::object call_override(nanobind::handle F, const A&... Args)
   constexpr uint64_t nb_hash = nanobind::detail::str_hash(name);               \
   nanobind::detail::ticket nb_ticket(nb_trampoline, name, nb_hash, false);     \
   if(nb_ticket.key.is_valid()) {                                               \
-    return nanobind::cast<nb_ret_type>(cxx_python_rules_nb::call_override(     \
-        nb_trampoline.base().attr(nb_ticket.key), __VA_ARGS__));               \
+    return cxx_python_rules_nb::override_result<nb_ret_type>(                  \
+        cxx_python_rules_nb::call_override(                                    \
+            nb_trampoline.base().attr(nb_ticket.key), __VA_ARGS__),            \
+        name);                                                                 \
   } else                                                                       \
     return NBBase::func(__VA_ARGS__)
 
@@ -470,8 +509,35 @@ nanobind::object call_override(nanobind::handle F, const A&... Args)
   using nb_ret_type = decltype(NBBase::func(__VA_ARGS__));                     \
   constexpr uint64_t nb_hash = nanobind::detail::str_hash(name);               \
   nanobind::detail::ticket nb_ticket(nb_trampoline, name, nb_hash, true);      \
-  return nanobind::cast<nb_ret_type>(cxx_python_rules_nb::call_override(       \
-      nb_trampoline.base().attr(nb_ticket.key), __VA_ARGS__))
+  return cxx_python_rules_nb::override_result<nb_ret_type>(                    \
+      cxx_python_rules_nb::call_override(                                      \
+          nb_trampoline.base().attr(nb_ticket.key), __VA_ARGS__),              \
+      name)
+
+//-----------------------------------------------------------------------
+/// nanobind's NB_OVERRIDE_NAME and NB_OVERRIDE_PURE_NAME (trampoline.h),
+/// the same except that a result of the wrong type is a TypeError naming
+/// the override (override_result).
+//-----------------------------------------------------------------------
+
+#undef NB_OVERRIDE_NAME
+#define NB_OVERRIDE_NAME(name, func, ...)                                      \
+  using nb_ret_type = decltype(NBBase::func(__VA_ARGS__));                     \
+  constexpr uint64_t nb_hash = nanobind::detail::str_hash(name);               \
+  nanobind::detail::ticket nb_ticket(nb_trampoline, name, nb_hash, false);     \
+  if(nb_ticket.key.is_valid()) {                                               \
+    return cxx_python_rules_nb::override_result<nb_ret_type>(                  \
+        nb_trampoline.base().attr(nb_ticket.key)(__VA_ARGS__), name);          \
+  } else                                                                       \
+    return NBBase::func(__VA_ARGS__)
+
+#undef NB_OVERRIDE_PURE_NAME
+#define NB_OVERRIDE_PURE_NAME(name, func, ...)                                 \
+  using nb_ret_type = decltype(NBBase::func(__VA_ARGS__));                     \
+  constexpr uint64_t nb_hash = nanobind::detail::str_hash(name);               \
+  nanobind::detail::ticket nb_ticket(nb_trampoline, name, nb_hash, true);      \
+  return cxx_python_rules_nb::override_result<nb_ret_type>(                    \
+      nb_trampoline.base().attr(nb_ticket.key)(__VA_ARGS__), name)
 
 //-----------------------------------------------------------------------
 /// Boost serialization of the trampoline TRAMP for BASE (NAME is BASE

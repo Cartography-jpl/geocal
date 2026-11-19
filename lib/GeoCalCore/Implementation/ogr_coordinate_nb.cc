@@ -12,7 +12,8 @@ void init_ogr_coordinate(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::OgrWrapper");
-    nb::class_<OgrWrapper> c(m, "OgrWrapper", doc(), nb::dynamic_attr());
+    nb::class_<OgrWrapper> c(m, "OgrWrapper", doc(), nb::dynamic_attr(),
+                             nb::is_weak_referenceable());
     c.def(nb::new_([](const std::string& Wkt, bool Use_traditional_gis_order) {
             return std::make_shared<OgrWrapper>(Wkt, Use_traditional_gis_order);
           }),

@@ -94,9 +94,11 @@ public:
     nanobind::detail::ticket nb_ticket(
         nb_trampoline, "image_coordinate_with_status", nb_hash, false);
     if(nb_ticket.key.is_valid()) {
-      auto r = nanobind::cast<std::pair<ImageCoordinate, bool>>(
+      auto r = cxx_python_rules_nb::override_result<
+          std::pair<ImageCoordinate, bool>>(
           cxx_python_rules_nb::call_override(
-              nb_trampoline.base().attr(nb_ticket.key), Gc));
+              nb_trampoline.base().attr(nb_ticket.key), Gc),
+          "image_coordinate_with_status");
       OUTPUT2 = r.first;
       OUTPUT = r.second;
     } else
@@ -113,9 +115,11 @@ public:
     nanobind::detail::ticket nb_ticket(
         nb_trampoline, "image_coordinate_extended", nb_hash, false);
     if(nb_ticket.key.is_valid()) {
-      auto r = nanobind::cast<std::pair<ImageCoordinate, bool>>(
+      auto r = cxx_python_rules_nb::override_result<
+          std::pair<ImageCoordinate, bool>>(
           cxx_python_rules_nb::call_override(
-              nb_trampoline.base().attr(nb_ticket.key), Gc));
+              nb_trampoline.base().attr(nb_ticket.key), Gc),
+          "image_coordinate_extended");
       OUTPUT2 = r.first;
       OUTPUT = r.second;
     } else
@@ -264,7 +268,8 @@ void init_image_ground_connection(nb::module_& m)
     // Not nanobind bases (nanobind allows one, never a virtual one): WithParameter; their methods are bound here.
     const auto doc = cxx_python_rules_nb::docs("GeoCal::ImageGroundConnection");
     nb::class_<ImageGroundConnection, PyImageGroundConnection> c(
-        m, "ImageGroundConnection", doc(), nb::dynamic_attr());
+        m, "ImageGroundConnection", doc(), nb::dynamic_attr(),
+        nb::is_weak_referenceable());
     cxx_python_rules_nb::cxx_bases(c, {"WithParameter"});
     // The names the trampoline overrides (a python subclass may define
     // them); without a binding nanobind's lookup fails.
@@ -706,7 +711,8 @@ void init_image_ground_connection(nb::module_& m)
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::OffsetImageGroundConnection");
     nb::class_<OffsetImageGroundConnection> c(m, "OffsetImageGroundConnection",
-                                              doc(), nb::dynamic_attr());
+                                              doc(), nb::dynamic_attr(),
+                                              nb::is_weak_referenceable());
     c.def(nb::new_([](const std::shared_ptr<ImageGroundConnection>& Ig_original,
                       double Line_offset, double Sample_offset) {
             return std::make_shared<OffsetImageGroundConnection>(
@@ -998,7 +1004,8 @@ void init_image_ground_connection(nb::module_& m)
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::ImageGroundConnectionCopy");
     nb::class_<ImageGroundConnectionCopy> c(m, "ImageGroundConnectionCopy",
-                                            doc(), nb::dynamic_attr());
+                                            doc(), nb::dynamic_attr(),
+                                            nb::is_weak_referenceable());
     c.def(nb::new_([](const std::shared_ptr<ImageGroundConnection>& Igc) {
             return std::make_shared<ImageGroundConnectionCopy>(Igc);
           }),
@@ -1270,6 +1277,8 @@ void init_image_ground_connection(nb::module_& m)
     geocal_nb::igc_extras(c);
     cxx_python_rules_nb::register_type<ImageGroundConnectionCopy>();
   }
-  nb::bind_vector<std::vector<std::shared_ptr<ImageGroundConnection>>>(
-      m, "Vector_ImageGroundConnection");
+  cxx_python_rules_nb::unhashable(
+      nb::bind_vector<std::vector<std::shared_ptr<ImageGroundConnection>>>(
+          m, "Vector_ImageGroundConnection", nb::dynamic_attr(),
+          nb::is_weak_referenceable()));
 }

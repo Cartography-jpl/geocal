@@ -17,7 +17,9 @@ void init_swig_quaternion(nb::module_& m)
 {
   using Q = boost::math::quaternion<double>;
   const auto doc = cxx_python_rules_nb::docs("boost::math::quaternion<double>");
-  nb::class_<Q> c(m, "Quaternion_double", doc(), nb::dynamic_attr());
+  nb::class_<Q> c(m, "Quaternion_double", doc(), nb::dynamic_attr(),
+                  nb::is_weak_referenceable());
+  cxx_python_rules_nb::unhashable(c);
   c.def(nb::init<double, double, double, double>(), "a"_a, "b"_a, "c"_a, "d"_a);
   c.def_prop_ro("R_component_1", &Q::R_component_1);
   c.def_prop_ro("R_component_2", &Q::R_component_2);

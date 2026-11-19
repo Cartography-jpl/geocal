@@ -22,7 +22,7 @@ void init_geocal_quaternion(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs(
         "boost::math::quaternion<GeoCal::AutoDerivative<double>>");
     nb::class_<Q> c(m, "Quaternion_AutoDerivative_double", doc(),
-                    nb::dynamic_attr());
+                    nb::dynamic_attr(), nb::is_weak_referenceable());
     c.def(nb::init<const AD&, const AD&, const AD&, const AD&>(), "a"_a, "b"_a,
           "c"_a, "d"_a);
     c.def_prop_ro("R_component_1", &Q::R_component_1);

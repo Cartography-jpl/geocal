@@ -26,7 +26,8 @@ void init_ground_coordinate(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::GroundCoordinate");
     nb::class_<GroundCoordinate> c(m, "GroundCoordinate", doc(),
-                                   nb::dynamic_attr());
+                                   nb::dynamic_attr(),
+                                   nb::is_weak_referenceable());
     c.def("convert_to_cf", &GroundCoordinate::convert_to_cf,
           doc("convert_to_cf"));
     c.def("naif_code", &GroundCoordinate::naif_code, doc("naif_code"));
@@ -46,7 +47,8 @@ void init_ground_coordinate(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::CartesianInertial");
     nb::class_<CartesianInertial> c(m, "CartesianInertial", doc(),
-                                    nb::dynamic_attr());
+                                    nb::dynamic_attr(),
+                                    nb::is_weak_referenceable());
     c.def("convert_to_cf", &CartesianInertial::convert_to_cf, "T"_a,
           doc("convert_to_cf"));
     // python gets the matrix back as a 3x3 array
@@ -286,6 +288,8 @@ void init_ground_coordinate(nb::module_& m)
       },
       "T"_a, "Ci"_a, "Ci_with_der"_a, "Vel_ci"_a,
       cxx_python_rules_nb::doc("GeoCal::convert_position_and_velocity"));
-  nb::bind_vector<std::vector<std::shared_ptr<GroundCoordinate>>>(
-      m, "Vector_GroundCoordinate");
+  cxx_python_rules_nb::unhashable(
+      nb::bind_vector<std::vector<std::shared_ptr<GroundCoordinate>>>(
+          m, "Vector_GroundCoordinate", nb::dynamic_attr(),
+          nb::is_weak_referenceable()));
 }

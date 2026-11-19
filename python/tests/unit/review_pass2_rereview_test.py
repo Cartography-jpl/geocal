@@ -1,9 +1,9 @@
 # The findings of the re-review of review pass 2
 # (claude_notes/code_review_pass2_rereview_2026-11-18.md, sections 4 and 5),
 # as tests written before the fixes (step B0 of its fix plan). Each was a
-# strict xfail until its fix removed the mark. Calls that crash the process,
-# or read outside an array, run in a subprocess, so a crash is an ordinary
-# test failure. The sanitizer build's installcheck is what shows a read
+# strict xfail until its fix removed the mark (all are fixed now). Calls
+# that crash the process, or read outside an array, run in a subprocess, so
+# a crash is an ordinary test failure. The sanitizer build's installcheck is what shows a read
 # outside an array is gone; here each test asserts the exception.
 import subprocess
 import sys
@@ -47,14 +47,6 @@ def each_raises(exc: str, *calls: str) -> str:
     return "".join(lines)
 
 
-def xf(reason: str):
-    return pytest.mark.xfail(strict=True, reason=f"re-review {reason}")
-
-
-def xp(value, reason: str):
-    return pytest.param(value, marks=xf(reason))
-
-
 def golden(unit_test_data, name: str) -> str:
     return str(unit_test_data / "golden" / "cxx" / f"{name}.xml")
 
@@ -72,16 +64,13 @@ FLOAT_ARRAYS = {
 }
 
 
-@pytest.mark.parametrize(
-    "arr", [a if a == "float64" else xp(a, "4.1") for a in FLOAT_ARRAYS]
-)
+@pytest.mark.parametrize("arr", FLOAT_ARRAYS.keys())
 def test_float_image_write(arr):
     m = geocal.MemoryRasterImageFloat(1, 2)
     m.write(0, 0, FLOAT_ARRAYS[arr]())
     assert m.read_double(0, 0, 1, 2) == pytest.approx(np.array([[1.5, 2.5]]))
 
 
-@xf("4.1")
 def test_gdal_float32_write(isolated_dir):
     f = geocal.GdalRasterImage(
         "f.tif", "GTiff", 1, 2, 1, geocal.GdalRasterImage.Float32
@@ -90,7 +79,6 @@ def test_gdal_float32_write(isolated_dir):
     assert f.read_double(0, 0, 1, 2) == pytest.approx(np.array([[1.5, 2.5]]))
 
 
-@xf("4.1")
 @pytest.mark.parametrize("dtype", [np.float64, np.float32])
 def test_multiband_float_write(dtype):
     mb = geocal.RasterImageMultiBandVariable()
@@ -109,7 +97,6 @@ def test_int_image_write_int_types(dtype):
     assert (m.read(0, 0, 1, 2) == 1).all()
 
 
-@xf("4.1")
 def test_float_array_for_integer_parameter():
     # A float array for a parameter that only takes integers is a TypeError,
     # not a silent truncation
@@ -124,7 +111,6 @@ def test_float_array_for_integer_parameter():
 # --- 4.2: python subclasses of the director classes, and abstract bases ---
 
 
-@xf("4.2")
 @pytest.mark.parametrize(
     "cls", ["IgcCollection", "OrbitCorrection", "CalcRasterMultiBand"]
 )
@@ -146,7 +132,6 @@ def test_director_base_not_constructible(cls):
         getattr(geocal, cls)()
 
 
-@xf("4.2")
 def test_calc_raster_multi_band_with_args_not_constructible():
     with pytest.raises(TypeError):
         geocal.CalcRasterMultiBand(geocal.MemoryRasterImage(3, 3), 2, 4, 4, 4)
@@ -168,7 +153,6 @@ def objects():
     }
 
 
-@xf("4.3")
 @pytest.mark.parametrize("name", objects().keys())
 def test_weak_reference(name):
     o = objects()[name]
@@ -176,21 +160,7 @@ def test_weak_reference(name):
     assert r() is o
 
 
-@pytest.mark.parametrize(
-    "name",
-    [
-        xp(n, "4.4")
-        if n
-        in (
-            "AutoDerivativeDouble",
-            "ScLookVector",
-            "CartesianFixedLookVector",
-            "Vector_Time",
-        )
-        else n
-        for n in objects()
-    ],
-)
+@pytest.mark.parametrize("name", objects().keys())
 def test_new_attribute(name):
     o = objects()[name]
     o.review_note = 1
@@ -200,7 +170,6 @@ def test_new_attribute(name):
 # --- 4.5: the star import doesn't export modules ---
 
 
-@xf("4.5")
 def test_star_import_no_modules():
     names = getattr(
         geocal, "__all__", [n for n in dir(geocal) if not n.startswith("_")]
@@ -236,7 +205,6 @@ def test_default_rsm_naif_code_setter(cls):
 # --- 4.7: hash, read only std::array, override returning the wrong type ---
 
 
-@xf("4.7")
 @pytest.mark.parametrize(
     "make",
     [
@@ -259,7 +227,6 @@ def test_value_equal_classes_unhashable(make):
         hash(make())
 
 
-@xf("4.7")
 def test_std_array_property_read_only():
     e = geocal.Ecr(1, 2, 3)
     with pytest.raises(ValueError):
@@ -268,7 +235,6 @@ def test_std_array_property_read_only():
         geocal.ScLookVector(1, 0, 0).look_vector[0] = 5
 
 
-@xf("4.7")
 def test_override_wrong_type_names_it():
     class MyIgc(geocal.ImageGroundConnection):
         def __init__(self):
@@ -293,73 +259,40 @@ def test_override_wrong_type_names_it():
 # --- 5: sizes, indexes and counts that weren't checked ---
 
 SIZE_CALLS = [
-    xp(
-        "read_shelve(G['Rpc']).image_coordinate(np.ones(3), np.ones(2000), np.ones(3))",
-        "5",
-    ),
-    xp(
-        "read_shelve(G['Rpc']).image_coordinate(np.ones((2, 3)), np.ones((2, 3)), np.ones((3, 3)))",
-        "5",
-    ),
-    xp("read_shelve(G['MapInfo']).index_to_coordinate(np.ones(3), np.ones(3000))", "5"),
-    xp(
-        "read_shelve(G['MapInfo']).coordinate_to_index(np.ones(3), np.ones(3), np.ones(30), np.ones(3))",
-        "5",
-    ),
+    "read_shelve(G['Rpc']).image_coordinate(np.ones(3), np.ones(2000), np.ones(3))",
+    "read_shelve(G['Rpc']).image_coordinate(np.ones((2, 3)), np.ones((2, 3)), np.ones((3, 3)))",
+    "read_shelve(G['MapInfo']).index_to_coordinate(np.ones(3), np.ones(3000))",
+    "read_shelve(G['MapInfo']).coordinate_to_index(np.ones(3), np.ones(30), np.ones(3), np.ones(3))",
     "read_shelve(G['RsmRationalPolynomial']).fit_data(np.ones((3, 3)), 1, 1, 1, 1)",
-    xp("read_shelve(G['Rsm']).compare_data(np.ones((3, 3)))", "5"),
-    xp("read_shelve(G['Rsm']).compare_data_dist(np.ones((3, 3)))", "5"),
-    xp(
-        "setattr(read_shelve(G['CameraRadialDistortionAndTransform']), 'ccd_cen', np.ones(3000))",
-        "5",
-    ),
-    xp(
-        "setattr(read_shelve(G['CameraRadialDistortionAndTransform']), 't_m', np.ones((30, 30)))",
-        "5",
-    ),
-    xp("setattr(Fftw2dForward(4, 4), 'data_in', np.ones((300, 300)))", "5"),
-    xp(
-        "setattr(Fftw2dBackward(4, 4), 'data_in', np.ones((300, 300), dtype=complex))",
-        "5",
-    ),
-    xp("MemoryRasterImageFloat(-1, 1, 1.0)", "5"),
-    xp("AirMspiNavData(np.ones(3), SimpleDatum(), True)", "5"),
+    "read_shelve(G['Rsm']).compare_data(np.ones((3, 3)))",
+    "read_shelve(G['Rsm']).compare_data_dist(np.ones((3, 3)))",
+    "setattr(read_shelve(G['CameraRadialDistortionAndTransform']), 'ccd_cen', np.ones(3000))",
+    "setattr(read_shelve(G['CameraRadialDistortionAndTransform']), 't_m', np.ones((30, 30)))",
+    "setattr(Fftw2dForward(4, 4), 'data_in', np.ones((300, 300)))",
+    "setattr(Fftw2dBackward(4, 4), 'data_in', np.ones((300, 300), dtype=complex))",
+    "MemoryRasterImageFloat(-1, 1, 1.0)",
+    "AirMspiNavData(np.ones(3), SimpleDatum(), True)",
 ]
 
 INDEX_CALLS = [
-    xp("MeasuredTimeTable([Time.time_j2000(i) for i in range(3)]).time_list(-1)", "5"),
-    xp("read_shelve(G['MemoryDem']).elevation(-1, 0)", "5"),
-    xp("read_shelve(G['MemoryDem']).elevation(1000000, 1)", "5"),
-    xp("GdalDem(DEM).elevation(-1, 1)", "5"),
-    xp(
-        "read_shelve(G['IpiImageGroundConnection']).cf_look_vector_arr(1, 1000000, 1, 1, 1, 1, 1)",
-        "5",
-    ),
-    xp(
-        "read_shelve(G['IpiImageGroundConnection']).cf_look_vector_arr(1, -1, 1, 1, 1, 1, 1)",
-        "5",
-    ),
-    xp("MemoryRasterImageFloat(4, 4).write(2147483647, 1, np.ones((3, 3)))", "5"),
+    "MeasuredTimeTable([Time.time_j2000(i) for i in range(3)]).time_list(-1)",
+    "read_shelve(G['MemoryDem']).elevation(-1, 0)",
+    "read_shelve(G['MemoryDem']).elevation(1000000, 1)",
+    "GdalDem(DEM).elevation(-1, 1)",
+    "read_shelve(G['IpiImageGroundConnection']).cf_look_vector_arr(1, 1000000, 1, 1, 1, 1, 1)",
+    "read_shelve(G['IpiImageGroundConnection']).cf_look_vector_arr(1, -1, 1, 1, 1, 1, 1)",
+    "MemoryRasterImageFloat(4, 4).write(2147483647, 1, np.ones((3, 3)))",
 ]
 
 COUNT_CALLS = [
-    xp(
-        "read_shelve(G['Rsm']).mapping_matrix(read_shelve(G['RsmImageGroundConnection']), 0.0, 100.0, 3, 3, 3, True)",
-        "5",
-    ),
-    xp(
-        "read_shelve(G['Rsm']).mapping_matrix(read_shelve(G['AveragedImageGroundConnection']), 1.0, 100.0, 2, 2, -5)",
-        "5",
-    ),
-    xp(
-        "Rpc.generate_rpc(read_shelve(G['AveragedImageGroundConnection']), 1.0, 100.0, 0, 20, 20)",
-        "5",
-    ),
-    xp("IgcRayCaster(read_shelve(G['AveragedImageGroundConnection']), 0)", "5"),
+    "read_shelve(G['Rsm']).mapping_matrix(read_shelve(G['RsmImageGroundConnection']), 0.0, 100.0, 3, 3, 3, True)",
+    "read_shelve(G['Rsm']).mapping_matrix(read_shelve(G['AveragedImageGroundConnection']), 1.0, 100.0, 2, 2, -5)",
+    "Rpc.generate_rpc(read_shelve(G['AveragedImageGroundConnection']), 1.0, 100.0, 0, 20, 20)",
+    "IgcRayCaster(read_shelve(G['AveragedImageGroundConnection']), 0)",
     "IgcRayCaster(read_shelve(G['AveragedImageGroundConnection']), 1, 0, -1, 2, 0.0)",
-    xp("RsmMultiSection(1, 1, 1, -1, read_shelve(G['RsmGrid']))", "5"),
+    "RsmMultiSection(1, 1, 1, -1, read_shelve(G['RsmGrid']))",
     "ConstantSpacingFrameletTimeTable(Time.time_j2000(0), Time.time_j2000(10), 1, 0.0)",
-    xp("LocalRectangularCoordinate(LocalRcParameter(), Ecr(1, 2, 3))", "5"),
+    "LocalRectangularCoordinate(LocalRcParameter(), Ecr(1, 2, 3))",
 ]
 
 
@@ -377,22 +310,21 @@ def test_unchecked_call_raises(unit_test_data, call):
     check_no_crash(golden_dict(unit_test_data) + each_raises("RuntimeError", call))
 
 
-@xf("5")
 def test_mapping_matrix_says_why(unit_test_data):
-    # The diagnostic used to be swallowed by the catch(...) of
-    # Ignore_igc_error_in_fit, then the empty jacobian was read
+    # The diagnostic (here the Igc has no parameters) used to be swallowed
+    # by the catch(...) of Ignore_igc_error_in_fit, then the empty jacobian
+    # was read
     check_no_crash(
         golden_dict(unit_test_data) + "try:\n"
         "    read_shelve(G['Rsm']).mapping_matrix(read_shelve(G['RsmImageGroundConnection']),"
         " 0.0, 100.0, 3, 3, 3, True)\n"
         "except RuntimeError as e:\n"
-        "    assert 'rsm_adjustable_parameter' in str(e), str(e)\n"
+        "    assert 'nonempty jacobian' in str(e), str(e)\n"
         "else:\n"
         "    raise SystemExit('did not raise')\n"
     )
 
 
-@xf("5")
 @pytest.mark.parametrize("rank", [1, 2, 3, 4])
 def test_array_ad_index(rank):
     shape = ", ".join(["3"] * rank)
@@ -409,10 +341,33 @@ def test_array_ad_index(rank):
     )
 
 
-@xf("5")
 def test_array_ad_reference_itself():
     check_no_crash(
         "a = ArrayAd_double_1(np.ones(3))\n"
         "a.reference(a)\n"
         "assert (a.value == 1).all()\n"
+    )
+
+
+# Decision 4: the VICAR library aborts the process for a file name of 2048
+# characters or more; geocal checks it first. (A VicarArgument VICAR
+# itself rejects still exits the process: left, as decided.)
+VICAR_LONG_NAME = [
+    "VicarFile(LONG)",
+    "VicarRasterImage(LONG)",
+    "VicarDem(LONG)",
+    "IbisFile(LONG)",
+    "DatumGeoid96(LONG)",
+    (
+        "MaterialDetect(m, m, RasterImageMultiBandVariable([m, m]), np.ones(3),"
+        " np.ones(3), np.ones(3, dtype=np.int32), LONG, 1.0)"
+    ),
+]
+
+
+@pytest.mark.parametrize("call", VICAR_LONG_NAME)
+def test_vicar_long_file_name(call):
+    check_no_crash(
+        "LONG = 'y' * 3000\nm = MemoryRasterImage(4, 4)\n"
+        + each_raises("RuntimeError", call)
     )

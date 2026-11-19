@@ -11,7 +11,8 @@ void init_statistic(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::Statistic");
-    nb::class_<Statistic> c(m, "Statistic", doc(), nb::dynamic_attr());
+    nb::class_<Statistic> c(m, "Statistic", doc(), nb::dynamic_attr(),
+                            nb::is_weak_referenceable());
     c.def(nb::new_([]() { return std::make_shared<Statistic>(); }));
     c.def("add", nb::overload_cast<double>(&Statistic::add), "x"_a, doc("add"));
     c.def("__iadd__", &Statistic::operator+=, "x"_a, nb::is_operator(),

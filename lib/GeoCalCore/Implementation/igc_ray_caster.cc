@@ -95,6 +95,9 @@ IgcRayCaster::IgcRayCaster(const std::shared_ptr<ImageGroundConnection>& Igc,
                                            : Resolution),
     max_height(Max_height)
 {
+  range_min_check(number_line_framelet_, 1);
+  if(!(resolution > 0))
+    throw Exception("IgcRayCaster: the resolution needs to be > 0");
   // We only work with integral numbers of framelets. Can perhaps
   // relax this at some point, but for now use this as a constraint
   if(start_position_ % number_line_framelet_ != 0)

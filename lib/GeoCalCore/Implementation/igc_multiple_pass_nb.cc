@@ -14,7 +14,8 @@ void init_igc_multiple_pass(nb::module_& m)
     // Not nanobind bases (nanobind allows one, never a virtual one): IgcCollection, WithParameterNested; their methods are bound here.
     const auto doc = cxx_python_rules_nb::docs("GeoCal::IgcMultiplePass");
     nb::class_<IgcMultiplePass> c(m, "IgcMultiplePass", doc(),
-                                  nb::dynamic_attr());
+                                  nb::dynamic_attr(),
+                                  nb::is_weak_referenceable());
     c.def(nb::new_([]() { return std::make_shared<IgcMultiplePass>(); }));
     c.def(nb::new_(
               [](const std::vector<std::shared_ptr<IgcCollection>>& Igc_list) {

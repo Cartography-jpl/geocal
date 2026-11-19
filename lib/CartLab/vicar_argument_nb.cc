@@ -11,7 +11,8 @@ void init_vicar_argument(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::VicarArgument");
-    nb::class_<VicarArgument> c(m, "VicarArgument", doc(), nb::dynamic_attr());
+    nb::class_<VicarArgument> c(m, "VicarArgument", doc(), nb::dynamic_attr(),
+                                nb::is_weak_referenceable());
     // SWIG's argcargv.i: one python list of strings for argc and argv.
     c.def(nb::new_([](const std::vector<std::string>& Argv,
                       bool copy_primary_input_label) {

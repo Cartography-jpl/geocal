@@ -15,7 +15,8 @@ void init_ipi_image_ground_connection(nb::module_& m)
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::IpiImageGroundConnection");
     nb::class_<IpiImageGroundConnection> c(m, "IpiImageGroundConnection", doc(),
-                                           nb::dynamic_attr());
+                                           nb::dynamic_attr(),
+                                           nb::is_weak_referenceable());
     c.def(nb::new_([](const std::shared_ptr<Ipi>& I,
                       const std::shared_ptr<Dem>& D,
                       const std::shared_ptr<RasterImage>& Img,

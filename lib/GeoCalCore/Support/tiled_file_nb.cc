@@ -13,7 +13,9 @@ void init_tiled_file(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::TiledFileBase<2>");
-    nb::class_<TiledFileBase<2>> c(m, "TiledFileBase_2", doc());
+    nb::class_<TiledFileBase<2>> c(m, "TiledFileBase_2", doc(),
+                                   nb::dynamic_attr(),
+                                   nb::is_weak_referenceable());
     c.def("reset_number_swap", &TiledFileBase<2>::reset_number_swap,
           doc("reset_number_swap"));
     c.def("get_int", &TiledFileBase<2>::get_int, "Index"_a, doc("get_int"));

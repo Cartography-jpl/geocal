@@ -32,6 +32,12 @@ The first run didn't do this. In `to_numpy`:
 * A rank above 2 silently takes the rank 2 branch: add `static_assert(N <= 2)`.
 * The `(int)v.shape(0)` C casts become `static_cast`.
 
+Also, from the re-review of pass 2 (`code_review_pass2_rereview_2026-11-18.md` §4.3, §4.4): the `Msp` class
+(`nb::class_<Msp> c(m, "Msp", doc())`) is the one bound class without `nb::dynamic_attr()` and
+`nb::is_weak_referenceable()`; add both, as every other class without a nanobind base now has. And the re-review's
+fixes changed the rules library (`cxx_python_rules/nanobind/`: float arrays don't convert to integer ones, the
+override macros, read only `std::array` returns), so check that `msp_nb.cc` still compiles and its tests pass.
+
 Then run `make format` on the file. Commit it on rifle.
 
 ## 3. build-pixi (MSP, ISIS, JPL data)

@@ -12,7 +12,9 @@ void init_look_vector(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::LookVector<double>");
-    nb::class_<LookVector<double>> c(m, "LookVectorDouble", doc());
+    nb::class_<LookVector<double>> c(m, "LookVectorDouble", doc(),
+                                     nb::dynamic_attr(),
+                                     nb::is_weak_referenceable());
     c.def_prop_rw(
         "look_vector",
         [](const LookVector<double>& self) { return self.look_vector; },
@@ -41,7 +43,8 @@ void init_look_vector(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs(
         "GeoCal::LookVector<GeoCal::AutoDerivative<double>>");
     nb::class_<LookVector<AutoDerivative<double>>> c(
-        m, "LookVectorAutoDerivativeDouble", doc());
+        m, "LookVectorAutoDerivativeDouble", doc(), nb::dynamic_attr(),
+        nb::is_weak_referenceable());
     c.def_prop_rw(
         "look_vector",
         [](const LookVector<AutoDerivative<double>>& self) {

@@ -5,6 +5,7 @@
 #include "coordinate_converter.h"
 #include "geocal_exception.h"
 #include "dem.h"
+#include "blitz_shape_check.h"
 #include <array>
 #include <memory>
 #include <blitz/array.h>
@@ -351,6 +352,7 @@ public:
                    const blitz::Array<double, N>& Height_ellipsoid) const
   {
     check_valid();
+    same_shape_check(Latitude, Longitude, Height_ellipsoid);
     using T = blitz::Array<double, N>;
     T x((Latitude - latitude_offset) / latitude_scale);
     T y((Longitude - longitude_offset) / longitude_scale);

@@ -74,6 +74,8 @@ void init_argus_orbit(nb::module_& m)
           "T"_a, doc("orbit_data"));
     cxx_python_rules_nb::register_type<ArgusOrbit>();
   }
-  nb::bind_vector<std::vector<std::shared_ptr<ArgusOrbitData>>>(
-      m, "Vector_ArgusOrbitData");
+  cxx_python_rules_nb::unhashable(
+      nb::bind_vector<std::vector<std::shared_ptr<ArgusOrbitData>>>(
+          m, "Vector_ArgusOrbitData", nb::dynamic_attr(),
+          nb::is_weak_referenceable()));
 }

@@ -18,7 +18,10 @@ void init_auto_derivative(nb::module_& m)
   {
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::AutoDerivative<double>");
-    nb::class_<AutoDerivative<double>> c(m, "AutoDerivativeDouble", doc());
+    nb::class_<AutoDerivative<double>> c(m, "AutoDerivativeDouble", doc(),
+                                         nb::dynamic_attr(),
+                                         nb::is_weak_referenceable());
+    cxx_python_rules_nb::unhashable(c);
     c.def(
         nb::new_([]() { return std::make_shared<AutoDerivative<double>>(); }));
     c.def(nb::new_([](const double& Val, const blitz::Array<double, 1>& arg1) {
@@ -140,8 +143,9 @@ void init_auto_derivative(nb::module_& m)
   {
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::AutoDerivativeRef<double>");
-    nb::class_<AutoDerivativeRef<double>> c(m, "AutoDerivativeRefDouble",
-                                            doc());
+    nb::class_<AutoDerivativeRef<double>> c(m, "AutoDerivativeRefDouble", doc(),
+                                            nb::dynamic_attr(),
+                                            nb::is_weak_referenceable());
     c.def(nb::new_([](double& V, blitz::Array<double, 1>& arg1) {
             return std::make_shared<AutoDerivativeRef<double>>(V, arg1);
           }),
@@ -197,6 +201,8 @@ void init_auto_derivative(nb::module_& m)
         static_cast<AutoDerivative<double> (*)(const AutoDerivative<double>&)>(
             &std::atan),
         "x"_a, cxx_python_rules_nb::doc("GeoCal::atan"));
-  nb::bind_vector<std::vector<AutoDerivative<double>>>(
-      m, "vector_auto_derivative");
+  cxx_python_rules_nb::unhashable(
+      nb::bind_vector<std::vector<AutoDerivative<double>>>(
+          m, "vector_auto_derivative", nb::dynamic_attr(),
+          nb::is_weak_referenceable()));
 }

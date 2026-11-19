@@ -15,7 +15,8 @@ void init_rsm_image_ground_connection(nb::module_& m)
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::RsmImageGroundConnection");
     nb::class_<RsmImageGroundConnection> c(m, "RsmImageGroundConnection", doc(),
-                                           nb::dynamic_attr());
+                                           nb::dynamic_attr(),
+                                           nb::is_weak_referenceable());
     c.def(nb::new_([](const std::shared_ptr<Rsm>& R,
                       const std::shared_ptr<Dem>& D,
                       const std::shared_ptr<RasterImage>& Img,

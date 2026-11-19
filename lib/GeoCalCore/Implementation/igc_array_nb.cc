@@ -13,7 +13,8 @@ void init_igc_array(nb::module_& m)
   {
     // Not nanobind bases (nanobind allows one, never a virtual one): IgcCollection, WithParameterNested; their methods are bound here.
     const auto doc = cxx_python_rules_nb::docs("GeoCal::IgcArray");
-    nb::class_<IgcArray> c(m, "IgcArray", doc(), nb::dynamic_attr());
+    nb::class_<IgcArray> c(m, "IgcArray", doc(), nb::dynamic_attr(),
+                           nb::is_weak_referenceable());
     c.def(nb::new_([](const std::vector<std::shared_ptr<ImageGroundConnection>>&
                           Igc_list,
                       bool Assume_igc_independent) {

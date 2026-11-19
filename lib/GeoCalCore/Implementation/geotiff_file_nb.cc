@@ -11,7 +11,8 @@ void init_geotiff_file(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::GeotiffFile");
-    nb::class_<GeotiffFile> c(m, "GeotiffFile", doc(), nb::dynamic_attr());
+    nb::class_<GeotiffFile> c(m, "GeotiffFile", doc(), nb::dynamic_attr(),
+                              nb::is_weak_referenceable());
     c.attr("GTModelTypeGeoKey") =
         static_cast<int>(GeotiffFile::GTModelTypeGeoKey);
     c.attr("GTRasterTypeGeoKey") =

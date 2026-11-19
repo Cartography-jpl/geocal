@@ -11,7 +11,8 @@ void init_rsm_polynomial(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RsmPolynomial");
-    nb::class_<RsmPolynomial> c(m, "RsmPolynomial", doc(), nb::dynamic_attr());
+    nb::class_<RsmPolynomial> c(m, "RsmPolynomial", doc(), nb::dynamic_attr(),
+                                nb::is_weak_referenceable());
     c.def(nb::new_([](int Np_x, int Np_y, int Np_z, bool Is_denominator,
                       int Max_order) {
             return std::make_shared<RsmPolynomial>(Np_x, Np_y, Np_z,

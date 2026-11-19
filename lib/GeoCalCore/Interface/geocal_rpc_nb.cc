@@ -12,7 +12,8 @@ void init_geocal_rpc(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::Rpc");
-    nb::class_<Rpc> c(m, "Rpc", doc(), nb::dynamic_attr());
+    nb::class_<Rpc> c(m, "Rpc", doc(), nb::dynamic_attr(),
+                      nb::is_weak_referenceable());
     // SWIG's implicit default constructor (the .i declares none).
     c.def(nb::new_([]() { return std::make_shared<Rpc>(); }));
     nb::enum_<Rpc::RpcType>(c, "RpcType", nb::is_arithmetic())

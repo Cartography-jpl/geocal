@@ -14,7 +14,8 @@ void init_raster_image(nb::module_& m)
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::RasterImageTileIterator");
     nb::class_<RasterImageTileIterator> c(m, "RasterImageTileIterator", doc(),
-                                          nb::dynamic_attr());
+                                          nb::dynamic_attr(),
+                                          nb::is_weak_referenceable());
     c.def(nb::new_([](const RasterImage& Ri) {
             return std::make_shared<RasterImageTileIterator>(Ri);
           }),
@@ -50,7 +51,8 @@ void init_raster_image(nb::module_& m)
   }
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RasterImage");
-    nb::class_<RasterImage> c(m, "RasterImage", doc(), nb::dynamic_attr());
+    nb::class_<RasterImage> c(m, "RasterImage", doc(), nb::dynamic_attr(),
+                              nb::is_weak_referenceable());
     c.def("interpolate",
           nb::overload_cast<double, double>(&RasterImage::interpolate,
                                             nb::const_),
@@ -85,12 +87,14 @@ void init_raster_image(nb::module_& m)
           "Ti"_a, doc("read"));
     c.def("write", nb::overload_cast<int, int, int>(&RasterImage::write),
           "Line"_a, "Sample"_a, "Val"_a, doc("write"));
+    // double first: when no overload matches exactly, the first that
+    // converts is used (the caster refuses float to int anyway)
     c.def("write",
-          nb::overload_cast<int, int, const blitz::Array<int, 2>&>(
+          nb::overload_cast<int, int, const blitz::Array<double, 2>&>(
               &RasterImage::write),
           "Lstart"_a, "Sstart"_a, "A"_a, doc("write"));
     c.def("write",
-          nb::overload_cast<int, int, const blitz::Array<double, 2>&>(
+          nb::overload_cast<int, int, const blitz::Array<int, 2>&>(
               &RasterImage::write),
           "Lstart"_a, "Sstart"_a, "A"_a, doc("write"));
     c.def("ground_coordinate",
@@ -166,7 +170,8 @@ void init_raster_image(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::ArrayRasterImage");
     nb::class_<ArrayRasterImage> c(m, "ArrayRasterImage", doc(),
-                                   nb::dynamic_attr());
+                                   nb::dynamic_attr(),
+                                   nb::is_weak_referenceable());
     c.def(nb::new_([]() { return std::make_shared<ArrayRasterImage>(); }));
     c.def("append", &ArrayRasterImage::push_back, "Img"_a, doc("push_back"));
     c.def("size", nb::overload_cast<>(&ArrayRasterImage::size, nb::const_),
@@ -211,6 +216,8 @@ void init_raster_image(nb::module_& m)
   m.def("fill_image", &fill_image, "Img"_a, "Fill_value"_a = 0,
         "diagnostic"_a = false, "Tile_nline"_a = -1, "Tile_nsamp"_a = -1,
         cxx_python_rules_nb::doc("GeoCal::fill_image"));
-  nb::bind_vector<std::vector<std::shared_ptr<RasterImage>>>(
-      m, "Vector_RasterImage");
+  cxx_python_rules_nb::unhashable(
+      nb::bind_vector<std::vector<std::shared_ptr<RasterImage>>>(
+          m, "Vector_RasterImage", nb::dynamic_attr(),
+          nb::is_weak_referenceable()));
 }

@@ -14,7 +14,8 @@ void init_rsm_indirect_covariance_b(nb::module_& m)
 {
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RsmBSubgroup");
-    nb::class_<RsmBSubgroup> c(m, "RsmBSubgroup", doc(), nb::dynamic_attr());
+    nb::class_<RsmBSubgroup> c(m, "RsmBSubgroup", doc(), nb::dynamic_attr(),
+                               nb::is_weak_referenceable());
     c.def(nb::new_([]() { return std::make_shared<RsmBSubgroup>(); }));
     c.def(nb::new_([](const blitz::Array<double, 2>& Cov,
                       int Time_correlation_domain_flag,
@@ -58,7 +59,8 @@ void init_rsm_indirect_covariance_b(nb::module_& m)
     const auto doc =
         cxx_python_rules_nb::docs("GeoCal::RsmBUnmodeledCovariance");
     nb::class_<RsmBUnmodeledCovariance> c(m, "RsmBUnmodeledCovariance", doc(),
-                                          nb::dynamic_attr());
+                                          nb::dynamic_attr(),
+                                          nb::is_weak_referenceable());
     c.def(
         nb::new_([]() { return std::make_shared<RsmBUnmodeledCovariance>(); }));
     c.def(nb::new_([](const blitz::Array<double, 2>& Cov,
@@ -306,6 +308,8 @@ void init_rsm_indirect_covariance_b(nb::module_& m)
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<RsmIndirectCovarianceB>();
   }
-  nb::bind_vector<std::vector<std::shared_ptr<RsmBSubgroup>>>(
-      m, "Vector_RsmBSubgroup");
+  cxx_python_rules_nb::unhashable(
+      nb::bind_vector<std::vector<std::shared_ptr<RsmBSubgroup>>>(
+          m, "Vector_RsmBSubgroup", nb::dynamic_attr(),
+          nb::is_weak_referenceable()));
 }

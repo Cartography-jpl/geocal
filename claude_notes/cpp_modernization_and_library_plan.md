@@ -9,9 +9,9 @@ about 40 library bugs fixed). Phase 0, Phase 1 and the "Before Phase 2" step are
 (2026-11-14), review pass 1 and Phase 3 (2026-11-15), Phase 4 with its rifle run and the plan review
 after it (2026-11-15), and Phase 5 with its rifle run and the plan review after it (2026-11-16). Phase 6
 (nanobind) is in progress: steps 1 to 10 done (2026-11-17; steps 4's and 5's MSP, ISIS and AirMSPI parts on rifle),
-the end of phase checks on frenchpeas and rifle done, review pass 2 written and its fixes R0–R8 done (2026-11-18), its re-review (Fable) written and fixed, B0–B6 (2026-11-19); next the second rifle run (`phase6_rifle_handoff2.md`), then the `nanobind-1` tag and the plan review (§0.12). Phases 7–10 have not started (Phase 7 reshaped into 7a, scheduled, and 7b, gated, and Phase 9,
+the end of phase checks on frenchpeas and rifle done, review pass 2 written and its fixes R0–R8 done (2026-11-18), its re-review (Fable) written and fixed, B0–B6 (2026-11-19); next the second rifle run (`phase6_rifle_handoff2.md`), then the `nanobind-1` tag and the plan review (§0.12), then Phase 10's cheap steps (F0, F1, F2, F6, F10.1; maintainer, 2026-11-19), then Phase 7a. Phases 7–10 have not started (Phase 7 reshaped into 7a, scheduled, and 7b, gated, and Phase 9,
 a wheel beside the conda package, added, both 2026-11-17; Phase 10, finding the remaining bugs, added
-2026-11-19, `bug_finding_plan.md`, its decisions open). What is still open from the finished phases, and who owns it, is in
+2026-11-19, `bug_finding_plan.md`, its six decisions accepted the same day). What is still open from the finished phases, and who owns it, is in
 "Current state and open items" below. The plan was reviewed against the tree on 2026-11-13 (§0.7), after
 Phase 2 on 2026-11-14 (§0.8), after Phase 3 on 2026-11-15 (§0.9), after Phase 4 on 2026-11-15 (§0.10) and
 after Phase 5 on 2026-11-16 (§0.11).

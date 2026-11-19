@@ -465,7 +465,8 @@ B6, the end checks, is in the log. Logs and probe output: `geocal-build/rereview
     from the sanitizer run.
   * The constructors now check the sizes and `fftw_malloc`'s result. A huge size that the system does allocate
     (overcommit) still runs FFTW's planning over the whole buffer: a resource limit, left.
-* **Whether to keep the probe in `script/`:** not done; this is the maintainer's choice (§7.3 B5). It is in
+* **Whether to keep the probe in `script/`:** decided 2026-11-19 with Phase 10 (`bug_finding_plan.md` §7,
+  decision 3): it moves to `script/bug_hunt/` as part of that phase. Until then it is in
   `geocal-build/rereview_fix/probes/`.
 
 **Backport batch 5** (decision 5; `maintain_1.28` `4a3ba257`, not pushed):

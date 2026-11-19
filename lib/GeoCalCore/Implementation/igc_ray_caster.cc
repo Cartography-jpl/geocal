@@ -137,9 +137,9 @@ IgcRayCaster::IgcRayCaster(const std::shared_ptr<ImageGroundConnection>& Igc,
   // Also refuses a Resolution <= 0 or NaN (nsl, nss then aren't in range)
   if(!(nsl >= 1 && nsl <= 100000 && nss >= 1 && nss <= 100000)) {
     Exception e;
-    e << "IgcRayCaster: Resolution " << Resolution << " gives " << nsl
-      << " x " << nss << " subpixels (the footprint is " << line_res << " x "
-      << samp_res << " m)";
+    e << "IgcRayCaster: Resolution " << Resolution << " gives " << nsl << " x "
+      << nss << " subpixels (the footprint is " << line_res << " x " << samp_res
+      << " m)";
     throw e;
   }
   nsub_line = static_cast<int>(nsl);

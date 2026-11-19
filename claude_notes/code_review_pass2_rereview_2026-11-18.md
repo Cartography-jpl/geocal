@@ -7,7 +7,7 @@ and the sanitizer build `build-asan`. Written by the session that wrote pass 2, 
 the fixes.
 
 **Status: review and fix plan only.** Nothing in `lib/`, `python/` or `cxx_python_rules/` was changed. The
-decisions of §7.1 are open. The fixes (§7.3) are for the session that owns the plan.
+decisions of §7.1 were accepted on 2026-11-19. The fixes (§7.3) are for the session that owns the plan.
 
 ## 1. Summary
 
@@ -344,6 +344,9 @@ the allocation, an ordinary build raises.
 ## 7. Fix plan (proposed)
 
 ### 7.1 Decisions for the maintainer
+
+**Decided 2026-11-19: the maintainer accepted the recommendation in every row**, and asked for the fix plan
+(§7.3) to go ahead (the Opus session).
 
 | # | Decision | Recommendation |
 |---|---|---|

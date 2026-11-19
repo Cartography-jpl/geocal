@@ -3254,3 +3254,20 @@ the maintainer's call).
   steps, before 7a. §11.1 has a row on the bindings phase, §12 three reminders. `CLAUDE.md` notes
   `pytest-randomly`.
 * The maintainer accepted the defaults of decisions A and B and that the Fable session runs F1 (2026-11-19).
+
+### 2026-11-19: Phase 10 F1 (the Fable session, `7aa7f01f`, `6a04ee0d`)
+
+* The existing tests under harder conditions. Ten findings (7 to 16, `bug_hunt_findings.md` §2, a program each
+  in `script/bug_hunt/findings/`), none fixed. All are old (1.28 too) except 12, a regression in the rules
+  library: a library error can't be pickled (`cpp_exception` on the `RuntimeError`), so a pool loses it.
+  * Wrong results on valid input: `PosExportOrbit` (7), `CcorrMatcher`/`CcorrLsmMatcher` int overflow (8), the
+    surface intersection of a miss (9), `MapInfo()` uninitialized (13), a VICAR label under a decimal comma
+    locale (11).
+  * Finding 11's other half is in the VICAR GDAL plugin, another repository (§12).
+* For the fix plan: 13 tests assert English system error text and fail under a German locale; `undefined_names_test.py`
+  fails from a read-only directory (ruff's cache).
+* Not done: clang's implicit conversion sanitizer and a pattern-filled stack (new builds; proposed for F2), and the
+  comparison across builds (moved to F5). valgrind's leak check over the C++ suites is still running against
+  build-pixi: don't rebuild build-pixi until it ends.
+* §11.2 has a row for finding 12, §12 one for the plugin.
+

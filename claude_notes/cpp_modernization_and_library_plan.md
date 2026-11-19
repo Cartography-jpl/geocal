@@ -116,7 +116,7 @@ AirMSPI, `airmspi_dem --run-long`), tag `nanobind-1` (`f5aa9bdf`), and the plan 
 | The regenerated `bindings/python/msp_swig/msp_wrap.*` differ from the committed ones (rifle, 2026-11-13; only rifle can regenerate them) | ~~Left until Phase 6~~ Gone with SWIG: MSP is the nanobind module `msp_cxx` (Phase 6 step 5) |
 | `SQLiteShelf`, `shelve_dir` and the last `.db` uses (Phase 0 step 10) | Phase 6, with the rename to `cxx_shelve` (maintainer, 2026-11-13). *Done 2026-11-17* (step 6); rifle converts `sba_test.py`'s `tp_data.db` |
 | Later backport batches to `maintain_1.28` (rifle pulled the branch through batch 2 on 2026-11-15; batches 3, 4 (2026-11-18, review pass 2) and 5 (2026-11-19, its re-review) are on frenchpeas only) | After each review pass (§5 "Review passes"), and after the fix batch of Phase 10's cheap steps (§0.12 decision B); pending list in the log |
-| Phase 10 F0's six findings (`bug_hunt_findings.md`), two of them crashes on valid python, also in 1.28: `MaterialDetect`'s raster images and `RasterImageTileIterator` hold a C++ reference to an object nothing keeps alive | A fix batch after the cheap steps (§0.12 decision B; default) |
+| Phase 10's findings so far (`bug_hunt_findings.md`; F0: 1–6, F1: 7–16). Wrong results on valid input: the first `PosExportOrbit` point's velocity is NaN, `CcorrMatcher` sums overflow `int` for 16 bit images, the ground intersection of a look that misses differs by frame, `MapInfo()` and `RsmGrid` leave values uninitialized, a decimal comma locale writes `DBL=1,5.0` VICAR labels. Crashes on valid python: `MaterialDetect`'s raster images and `RasterImageTileIterator`. One regression: a library error can't be pickled (finding 12, the rules library), so a pool loses the message. All the others are in 1.28 too | The fix batch after the cheap steps (§0.12 decision B), with backport batch 6 |
 | Review pass 2 §3.13: `director_load` not exception safe | The skeleton first, then copied back (§11.2) |
 | ECOSTRESS's own `L1bGeoQaFile.tpcol()` fails on collection 3 files (their tie point datasets are empty); found 2026-11-14, a bug in ECOSTRESS, not geocal | Downstream (§5 "After this plan") |
 | ECOSTRESS's python (`python/ecostress/misc.py`, branch `geocal_2.0`, 4 places) still calls `Vector_Time.push_back`, which 2.0 removed (intended, in the release notes; use `append`); found by the re-review of review pass 2, 2026-11-19 | Downstream (§5 "After this plan") |
@@ -2834,7 +2834,8 @@ other terms in GDAL's chain); macOS; PyPI; the C++ side for downstream projects.
 Asked for by the maintainer on 2026-11-19, after three reviews in a row each found bugs the one before had
 missed. Written by the Fable session (geocal-repo-a6). **The detail is in `bug_finding_plan.md`**; this is the
 summary. **F0 done 2026-11-19** (`9ced4103`: `script/bug_hunt/`, the factory, `known_bugs.tsv` with 79 fixed
-bugs, the risk map; six findings, `bug_hunt_findings.md`). Next F1, run by the Fable session (maintainer, 2026-11-19).
+bugs, the risk map; six findings, `bug_hunt_findings.md`). F1 done 2026-11-19 (`7aa7f01f`; findings 7 to 16; valgrind's leak check still running). Next F2, F6,
+F10.1, by the Fable session.
 
 **The aim is to find bugs, not to fix them.** The phase changes no library code. It ends with a list of
 confirmed findings (`bug_hunt_findings.md`) and a proposed fix plan; the fixes and the backport batch are
@@ -3786,6 +3787,7 @@ yet there:
 | **The same review:** is the skeleton's nanobind code tested on python 3.14 with gcc 16 and Boost 1.92 (geocal's default env)? Its locks are python 3.13; the canary's record names only the C++ tests | — | ~~Build and run its python tests in geocal's `build-pixi` env; record it~~ Done 2026-11-16 (log): passes in a copy of geocal's env plus nanobind 3.1 |
 | **Review pass 2 (2026-11-18):** `to_numpy` keeps `self` alive only for a view of memory blitz doesn't own (a copy doesn't keep a file open); `abstract_init` for abstract classes with a trampoline; §3.13: `director_load` hands python an unconstructed object and leaves a `pending_director` entry if construction or the `__dict__` update throws (not changed in geocal) | The skeleton has step 7's keep-everything form, no `abstract_init`, the same `director_load` | Take geocal's `blitz_array.h` and `cxx_python_rules_nb.h` changes with tests; fix §3.13 there (with a test whose `__dict__` can't be restored), then geocal copies it back |
 | **The re-review of pass 2 (2026-11-19):** `blitz_array.h` refuses float or complex to integer/`bool` array conversion (a float array picked a bound `int` overload and was truncated); `std_array.h` returns read only arrays; `unhashable`; `override_result` and nanobind's `NB_OVERRIDE_NAME`/`NB_OVERRIDE_PURE_NAME` redefined so a wrong override result names the override; `dynamic_attr` with `is_weak_referenceable` on every class without a nanobind base (also `bind_vector`) | The skeleton converts float to int, returns writable `std::array` copies, gives `std::bad_cast`, and its converter (`i_to_nanobind.py`) writes `dynamic_attr()` alone | Take the four header changes and their tests; `i_to_nanobind.py` to write `nb::is_weak_referenceable()` with `nb::dynamic_attr()` |
+| **Phase 10 F1 (2026-11-19), finding 12:** `register_exceptions` gives the python `RuntimeError` an attribute `cpp_exception` holding the C++ exception object, which can't be pickled. A library error raised in a `multiprocessing` pool reaches the parent as `MaybeEncodingError`, with the real message lost (SWIG delivered the `RuntimeError`) | The skeleton's `cxx_python_rules_nb.h` has the same `register_exceptions` | Fixed in geocal with the cheap steps' fix batch (§0.12 decision B), with a pickling test; then copy it to the skeleton |
 
 Still true and not new: until geocal's Phase 6, geocal copies only from the
 skeleton's last SWIG commit `277b657` (Phase 0 step 4a), so none of the
@@ -3952,6 +3954,10 @@ other repositories.
   skeleton with their tests (§11.2 row), then cxx-python-rules.
 * **The env has `hypothesis` and `pytest-randomly`** (2026-11-19, `5654708e`; rifle updated it in its third
   run). Other machines need `make -C env update-env` and `make install`.
+* **The VICAR GDAL plugin reads numbers with `atof`** (Phase 10 F1 finding 11, 2026-11-19): its
+  `vicar-gdalplugin/src/vicar_file.cc` is an old copy of geocal's `vicar_file.cc`, from before geocal's locale
+  fix, so under a decimal comma locale every VICAR file read through GDAL gets a truncated map corner. Another
+  repository: fix it there (geocal's `string_to<T>` or `std::from_chars`), then rebuild the afids package.
 * **Phase 9's wheel outside JPL** (maintainer, 2026-11-17: later): the wheel
   carries FFTW (GPL v2 or later) and GDAL's chain (LGPL and other terms).
   Decide what giving it outside JPL needs before it leaves JPL.

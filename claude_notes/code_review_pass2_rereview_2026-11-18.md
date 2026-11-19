@@ -447,6 +447,10 @@ B6, the end checks, is in the log. Logs and probe output: `geocal-build/rereview
   `vicar_name_check` refuses 2048 and more.
 
 **B5, the typed probe after the fixes:**
+* **Correction (Phase 10 F0, 2026-11-19):** the probe's factory had a real object for only 174 classes (12 wrong
+  constructor calls, and golden archives unread because of the `@GEOCAL_TEST_DATA@` token, both silent). So the
+  runs below covered the methods of about half the classes. `script/bug_hunt/`'s factory replaces it; see
+  `bug_hunt_findings.md`.
 * **Sanitizer build, all 357 classes** (`typed_asan_all.txt`). First rerun over the 31 classes that failed, which
   found four more, now fixed:
   * `ConstantSpacingFrameletTimeTable` with a NaN time space;

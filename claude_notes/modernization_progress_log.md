@@ -3215,3 +3215,21 @@ found, and backport batch 5 is under "Backports to `maintain_1.28`".
 * **Next:**
   1. The third rifle run (`phase6_rifle_handoff3.md`).
   2. After rifle's results, the `nanobind-1` tag and §0.12. Meanwhile, session geocal-repo-a6 runs Phase 10's F0.
+
+### 2026-11-19: Phase 10 F0 (the Fable session, `9ced4103`)
+
+* `script/bug_hunt/`:
+  * run scripts for 2.0, 1.28 and the sanitizer build;
+  * the review probes, moved in from `geocal-build/rereview_fix/probes` (decision 3);
+  * an instance factory giving the same objects under 2.0 and 1.28 (288 of 356 classes in 2.0, 281 in both);
+  * `known_bugs.tsv`, 79 fixed bugs with their fix commits, for testing new methods;
+  * `risk_map.py`.
+* Six findings, none fixed (`bug_hunt_findings.md`). Two are crashes on valid python, both in 1.28 too:
+  * `MaterialDetect`'s raster image methods return a `CalcRaster` that holds a C++ reference to the
+    `MaterialDetect`, with nothing keeping it alive;
+  * `RasterImageTileIterator` holds a reference to its image (heap use after free under the sanitizers).
+* The re-review's probe had a real object for only 174 classes: 12 wrong constructor calls in the old factory, and
+  30 golden archives unread because of the `@GEOCAL_TEST_DATA@` token, both silent. So the re-review §8's "clean"
+  probe runs covered the methods of about half the classes. The sanitizer run with the new factory is F1's first
+  item.
+* `python/tests/swig_smoke_table.py` is now an input of `script/bug_hunt/factory.py`: change them together.

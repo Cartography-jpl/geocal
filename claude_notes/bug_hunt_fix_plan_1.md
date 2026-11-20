@@ -20,6 +20,9 @@ The finder (geocal-repo-a6) confirms each fix by rerunning its program in `scrip
 
 ## 2. Decisions for the maintainer
 
+**Decided 2026-11-19: the maintainer accepted all eight recommendations (D1 as revised after review R1; D4 with
+the `.` rule).**
+
 | # | Decision | Recommendation |
 |---|---|---|
 | D1 | Finding 9: what `reference_surface_intersect_approximate` does when the look vector misses the surface, or points away from it | **Raise, in every coordinate class, as `Ecr` already does, for a miss; and for the root behind the observer only when the observer is outside the surface.** (Changed after review R1: `Dem::intersect` calls it with `Max_height`, so an observer below 9000 m is inside that surface and the root behind it is used for its distance; that is right and stays.) The callers already work with `Ecr`'s error; `Ipi`'s `false_root` has no `try`, so for `PlanetFixed` a NaN it used to take becomes an error (a C0 test there) |

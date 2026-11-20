@@ -191,9 +191,9 @@ def create_image_data(index):
 
 def create_image_data_all():
     """This generates all the image data needed by create_igc_collection_rolling_shutter"""
-    pool = Pool(20)
     v = [i for i in range(20)]
-    _ = pool.map(create_image_data, v)
+    with Pool(20) as pool:
+        _ = pool.map(create_image_data, v)
 
 
 def create_igc_collection_rolling_shutter():

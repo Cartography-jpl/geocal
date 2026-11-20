@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include <memory>
 #include "raster_image.h"
 #include "raster_image_variable.h"
 #include "memory_raster_image.h"
@@ -423,6 +424,31 @@ BOOST_AUTO_TEST_CASE(array_raster_image)
   std::ostringstream os;
   os << a;
   BOOST_CHECK_EQUAL(os.str(), "ArrayRasterImage of 2 images");
+}
+
+BOOST_AUTO_TEST_CASE(tile_iterator_keeps_image)
+{
+  // Phase 10 finding 2: the iterator held only a reference, so it read a
+  // freed image once the last shared_ptr to it was gone.
+  std::weak_ptr<MemoryRasterImage> w;
+  std::unique_ptr<RasterImageTileIterator> it;
+  {
+    auto img = std::make_shared<MemoryRasterImage>(20, 30);
+    w = img;
+    it = std::make_unique<RasterImageTileIterator>(*img);
+  }
+  BOOST_CHECK(!w.expired());
+  BOOST_CHECK(!it->end());
+  BOOST_CHECK_EQUAL(it->number_line(), 20);
+  BOOST_CHECK_EQUAL(it->number_sample(), 30);
+  ++*it;
+  BOOST_CHECK(it->end());
+  it.reset();
+  BOOST_CHECK(w.expired());
+  // An image not owned by a shared_ptr still works
+  MemoryRasterImage m(20, 30);
+  RasterImageTileIterator it2(m);
+  BOOST_CHECK(!it2.end());
 }
 
 BOOST_AUTO_TEST_SUITE_END()

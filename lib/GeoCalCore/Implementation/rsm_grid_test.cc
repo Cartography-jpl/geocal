@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include <cmath>
 #include "rsm_grid.h"
 #include "rsm_fixture.h"
 #include "local_rectangular_coordinate.h"
@@ -441,6 +442,19 @@ BOOST_AUTO_TEST_CASE(problem_case)
   std::cerr << "gc: " << *gc << "\n";
   local_rsm->image_coordinate(*gc, ic, in_valid_range);
   std::cerr << "ic: " << ic << "\n";
+}
+
+BOOST_AUTO_TEST_CASE(initial_grid_nan)
+{
+  // Phase 10 finding 14: the grid was uninitialized memory before a fit.
+  RsmGrid g(3, 4, 2);
+  bool all_nan = true;
+  for(int i = 0; i < 3; ++i)
+    for(int j = 0; j < 4; ++j)
+      for(int k = 0; k < 2; ++k)
+        all_nan = all_nan && std::isnan(g.line_grid()(i, j, k)) &&
+                  std::isnan(g.sample_grid()(i, j, k));
+  BOOST_CHECK(all_nan);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

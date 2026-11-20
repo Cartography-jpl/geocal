@@ -399,4 +399,12 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK_CLOSE(mir->resolution_meter(), 55302.0924, 1e-4);
 }
 
+BOOST_AUTO_TEST_CASE(default_transform)
+{
+  // Phase 10 finding 13: the default MapInfo's transform was
+  // uninitialized memory.
+  MapInfo m;
+  BOOST_CHECK(blitz::all(m.transform() == 0.0));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

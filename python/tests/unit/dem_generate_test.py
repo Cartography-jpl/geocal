@@ -59,9 +59,8 @@ def test_range_img1(dem_generate):
 @require_serialize
 def test_height_grid(dem_generate):
     dgen, _ = dem_generate
-    pool = Pool()
-    #    pool = None
-    print(dgen.height_grid(pool=pool))
+    with Pool() as pool:
+        print(dgen.height_grid(pool=pool))
 
 
 #    dgen.plot_res()
@@ -70,9 +69,8 @@ def test_height_grid(dem_generate):
 @require_serialize
 def test_height_grid_surf(dem_generate):
     _, dgen_surf = dem_generate
-    pool = Pool()
-    #    pool = None
-    print(dgen_surf.height_grid(pool=pool))
+    with Pool() as pool:
+        print(dgen_surf.height_grid(pool=pool))
 
 
 #    dgen.plot_res()
@@ -93,8 +91,8 @@ def test_pickle(dem_generate):
 @manual
 def test_plot(dem_generate):
     dgen, _ = dem_generate
-    pool = Pool()
-    dgen.height_grid(pool=pool)
+    with Pool() as pool:
+        dgen.height_grid(pool=pool)
     # dgen.plot_res(gaoi)
 
 

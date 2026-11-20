@@ -177,4 +177,62 @@ BOOST_AUTO_TEST_CASE(synthetic)
                     Exception);
 }
 
+BOOST_AUTO_TEST_CASE(distance_image_keeps_owner)
+{
+  // Phase 10 finding 1: the distance images held a reference to the
+  // MaterialDetect, so they read a freed object once it was gone (the
+  // sanitizer build reports a use after free if this comes back).
+  if(!VicarFile::vicar_available())
+    return;
+  write_material_file("test_out/material_detect.ibis", {1, 2, 3},
+                      {150.0, 50.0, 50.0}, {10.0, 10.0, 10.0});
+  auto mk = [](const std::array<int, 5>& V) {
+    auto r = std::make_shared<MemoryRasterImage>(1, 5);
+    for(int j = 0; j < 5; ++j)
+      r->write(0, j, V[static_cast<std::size_t>(j)]);
+    return r;
+  };
+  auto mul = std::make_shared<RasterImageMultiBandVariable>();
+  mul->add_raster_image(mk({3, 1, 1, 3, 3}));
+  mul->add_raster_image(mk({1, 3, 1, 1, 1}));
+  auto pan = mk({100, 100, 100, 100, 100});
+  auto pdif = mk({2000, 2000, 2000, 2000, 2000});
+  blitz::Array<double, 1> pthresh(3), sthresh(3);
+  blitz::Array<int, 1> prio(3);
+  pthresh = 1000, 1000, 1000;
+  sthresh = 100, 100, 100;
+  prio = 2, 1, 0;
+  std::weak_ptr<MaterialDetect> w;
+  std::shared_ptr<RasterImage> closest, one;
+  {
+    auto md =
+        std::make_shared<MaterialDetect>(pan, pdif, mul, pthresh, sthresh, prio,
+                                         "test_out/material_detect.ibis", 50.0);
+    w = md;
+    closest = md->closest_material_raster_image();
+    one = md->material_raster_image(1);
+  }
+  BOOST_CHECK(!w.expired());
+  // Pixel 2 is half way between the two groups (see the synthetic test)
+  BOOST_CHECK_SMALL(closest->read_double(0, 0, 1, 5)(0, 2) - 500.0, 1e-6);
+  BOOST_CHECK_SMALL(one->read_double(0, 0, 1, 5)(0, 1) - 999.9995375, 1e-4);
+  closest.reset();
+  one.reset();
+  BOOST_CHECK(w.expired());
+  // Band numbers in the IBIS file are checked against the multispectral
+  // image (bands 1 and 2 here)
+  {
+    IbisFile f("test_out/material_detect_bad.ibis", 1,
+               {"FULL", "FULL", "DOUB", "DOUB", "DOUB"});
+    f.data<VicarFull>(0, 0) = 1;
+    f.data<VicarFull>(0, 1) = 5;
+    f.data<VicarDouble>(0, 2) = 1;
+    f.data<VicarDouble>(0, 3) = 150;
+    f.data<VicarDouble>(0, 4) = 10;
+  }
+  BOOST_CHECK_THROW(MaterialDetect(pan, pdif, mul, pthresh, sthresh, prio,
+                                   "test_out/material_detect_bad.ibis", 50.0),
+                    Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

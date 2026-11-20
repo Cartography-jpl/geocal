@@ -36,5 +36,5 @@ def test_ray_caster_resampler(isolated_dir):
     mp = IgcMapProjected(miscale, igc, 1, -1, False)
     mi = mp.map_info
     mp = None
-    pool = Pool(10)
-    ray_caster_project("resample.img", igc, mi, pool=pool)
+    with Pool(10) as pool:
+        ray_caster_project("resample.img", igc, mi, pool=pool)

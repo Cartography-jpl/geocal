@@ -1496,8 +1496,8 @@ def test_bowtie_grid(isolated_dir, igc_staring2):
     )
     # ccov = LocalRcConverter(LocalRcParameter(igc))
     r = setup_grid(igc, ccov, 200, 1000, 4, 4)
-    pool = Pool(10)
-    rsm_parallel_fit(r, igc, -100, 100, pool=pool)
+    with Pool(10) as pool:
+        rsm_parallel_fit(r, igc, -100, 100, pool=pool)
     f = pynitf.NitfFile()
     create_image_seg(f)
     f.image_segment[0].rsm = r

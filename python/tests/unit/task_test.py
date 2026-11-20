@@ -165,8 +165,8 @@ def test_pool(isolated_dir):
     """Test a more complicated task with a longer dependency chain, including
     duplicate tasks, using a pool to do the processing."""
     task = TaskC()
-    pool = Pool(2)
-    task.run_pipeline(pool=pool, skip_cleanup_on_error=True)
+    with Pool(2) as pool:
+        task.run_pipeline(pool=pool, skip_cleanup_on_error=True)
     assert task.output_exists()
     assert not os.path.exists("./local_dir")
 
@@ -176,8 +176,7 @@ def test_pool_failed(isolated_dir):
     """Test where we have lots of tasks, one of which fails. Make sure
     we catch that failure."""
     task = TaskDFailed()
-    pool = Pool(3)
-    with pytest.raises(RuntimeError):
+    with Pool(3) as pool, pytest.raises(RuntimeError):
         task.run_pipeline(pool=pool)
     assert not os.path.exists("./local_dir")
     assert os.path.exists("./output/a_failed.out.error")
@@ -189,9 +188,7 @@ def test_pool_failed2(isolated_dir):
     we catch that failure. This variation uses skip_cleanup_on_error to
     *not* cleanup the test data"""
     task = TaskDFailed()
-    pool = Pool(3)
-    pool = None
     with pytest.raises(RuntimeError):
-        task.run_pipeline(pool=pool, skip_cleanup_on_error=True)
+        task.run_pipeline(pool=None, skip_cleanup_on_error=True)
     assert os.path.exists("./local_dir")
     assert os.path.exists("./output/a_failed.out.error")

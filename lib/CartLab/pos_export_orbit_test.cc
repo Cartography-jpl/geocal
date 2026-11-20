@@ -107,7 +107,7 @@ BOOST_AUTO_TEST_CASE(first_point_velocity)
       orb.aircraft_orbit_data(orb.min_time()).velocity_cf();
   std::array<double, 3> v1 =
       orb.aircraft_orbit_data(orb.min_time() + 0.005).velocity_cf();
-  for(int i = 0; i < 3; ++i) {
+  for(size_t i = 0; i < 3; ++i) {
     BOOST_CHECK(std::isfinite(v0[i]));
     BOOST_CHECK_SMALL(v0[i] - v1[i], 1e-3);
   }
@@ -127,7 +127,7 @@ BOOST_AUTO_TEST_CASE(synthetic_file)
   std::array<double, 3> v1 =
       orb.aircraft_orbit_data(orb.min_time() + 1.0).velocity_cf();
   double speed = 0;
-  for(int i = 0; i < 3; ++i) {
+  for(size_t i = 0; i < 3; ++i) {
     BOOST_CHECK_SMALL(v0[i] - v1[i], 1e-6);
     speed += v0[i] * v0[i];
   }

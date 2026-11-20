@@ -250,19 +250,16 @@ public:
     check_update();
     RasterImageTiledFile::unchecked_write(Line, Sample, Val);
   }
-  void write_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
-                 const int* V) override
+  void write_from(int Lstart, int Sstart, const ConstRasterView& V) override
   {
     check_update();
-    RasterImageTiledFile::write_ptr(Lstart, Sstart, Number_line, Number_sample,
-                                    V);
+    RasterImageTiledFile::write_from(Lstart, Sstart, V);
   }
-  void write_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
-                 const double* V) override
+  void write_from(int Lstart, int Sstart,
+                  const ConstRasterViewDouble& V) override
   {
     check_update();
-    RasterImageTiledFile::write_ptr(Lstart, Sstart, Number_line, Number_sample,
-                                    V);
+    RasterImageTiledFile::write_from(Lstart, Sstart, V);
   }
 
   //-----------------------------------------------------------------------

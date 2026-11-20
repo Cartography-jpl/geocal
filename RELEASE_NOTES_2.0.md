@@ -182,6 +182,40 @@ longer looks for FFTW (no `--with-fftw`, no "Have FFTW" line), and
   still unnormalized. `run_fft` no longer changes `data_in` (FFTW's could
   destroy it).
 
+### `RasterImage`: the virtual is `read_into` (an `mdspan`), not `read_ptr`
+
+For C++ classes derived from `RasterImage` (python code is unaffected).
+The pure virtual
+
+    void read_ptr(int Lstart, int Sstart, int Number_line,
+                  int Number_sample, int* Res) const
+
+is replaced by
+
+    void read_into(int Lstart, int Sstart, const RasterView& Res) const
+
+where `RasterView` (`raster_image.h`) is a 2D `mdspan` of `int` with any
+(non-negative) strides; the size of the region is its extents
+(`Res.extent(0)` lines, `Res.extent(1)` samples), set `Res[i, j]`.
+Likewise the virtual `write_ptr` (int and double) is replaced by
+`write_from(int Lstart, int Sstart, const ConstRasterView& V)` and
+`write_from(..., const ConstRasterViewDouble& V)`. A class that overrides
+one `write_from` should add `using RasterImage::write_from;`.
+
+`read_ptr` and `write_ptr` stay, as non-virtual wrappers, so code that
+calls them doesn't change; only overrides have to (geocal's 13 and
+ECOSTRESS's one are converted). Helpers for implementations, in
+`raster_image.h`: `raster_view_blitz(V)` (a blitz array on V's memory, to
+assign to or from), and `read_contiguous`/`write_contiguous` for a library
+that needs a contiguous row-major buffer (a temporary only when the view
+isn't one).
+
+What callers gain: `read_with_pad` reads straight into the middle of its
+result, `write` of a strided blitz array (a slice, a transpose) no longer
+copies it first, and code can read into part of a bigger buffer. A
+`GdalRasterImage` (and any `RasterImageTiledFile`) region of 0 lines or
+samples now reads as empty, as for the other images; it threw before.
+
 ### `std::optional` and `std::array` instead of the Boost types
 
 C++: `boost::optional` is now `std::optional` (`RsmId::full_number_line`

@@ -77,8 +77,7 @@ public:
 
   double value(int Line, int Sample) const;
   double value(int Line, int Sample, double Height) const;
-  void read_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
-                int* Res) const override;
+  void read_into(int Lstart, int Sstart, const RasterView& Res) const override;
   void unchecked_write(int Line, int Sample, int Val) override;
   void unchecked_write(int Line, int Sample, double Val) override;
   void fit(const RasterImage& Ref_img, double Max_diff = 1000,

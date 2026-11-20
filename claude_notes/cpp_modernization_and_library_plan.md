@@ -2664,6 +2664,9 @@ prerequisite list and Phase 9's FFTW lines updated; rifle run. About 2 days.
 
 #### 7a.3 `RasterImage::read_ptr` → an `mdspan` virtual (`read_into`)
 
+***Done 2026-11-20*** (log, "Phase 7a.3"; ECOSTRESS `722edbd`, row E6). Left: the rifle run (AirMSPI has no
+`read_ptr` override; `lib/Mspi` was searched).
+
 Its stated prerequisite is met: `mdspan` is in the tree since Phase 6 step 1 (`cxx_python_rules/lib/blitz_mdspan.h`,
 `cxx_python_rules_mdspan.h`). The worked pattern is the skeleton's `lib/raster_sample.{h,cc}` (S7.2): the
 `layout_stride` virtual, `read_ptr`/`write_ptr` kept as non-virtual wrappers so callers move over gradually, the
@@ -2932,6 +2935,7 @@ Steps:
 | E3 | Phase 4 | ***Done 2026-11-15*** (`1f54a6c`). The 2 `boost::array` uses: `pos_off` in `ecostress_orbit.cc` (line 113) and `ecostress_orbit_l0_fix.cc` (line 176) |
 | E4 | Phase 5 | `boost_to_std_ptr.py` over `lib/` (dry run 2026-11-15: 370 changes in 43 files, nothing reported; 244 `shared_ptr`, 67 `make_shared`, 44 `dynamic_pointer_cast`). Phase 5 step 5 |
 | E5 | Phase 6 | Small (corrected 2026-11-16; it said nothing was expected): `lib/ecostress_serialize_support.h` and `lib/unit_test_support.h` define `SWIG_MAPPER_NAMESPACE`, which Phase 6 renames, and whatever else the compile reports at step 1. The `.i` files are the ECOSTRESS plan's |
+| E6 | Phase 7a.3 | ***Done 2026-11-20*** (`722edbd`). `EcostressMemoryRasterImageFloat::read_ptr` → `read_into(Lstart, Sstart, const GeoCal::RasterView&)`; `ecostress_archive_check` compiles it |
 
 ### After this plan: the downstream repositories and the release (out of scope)
 **Out of scope (maintainer, 2026-11-13).** Moving the downstream

@@ -36,14 +36,15 @@ public:
   {
     return static_cast<double>(data_);
   }
-  void read_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
-                int* Res) const override
+  void read_into(int Lstart, int Sstart, const RasterView& Res) const override
   {
+    auto Number_line = static_cast<int>(Res.extent(0));
+    auto Number_sample = static_cast<int>(Res.extent(1));
     range_check(Lstart, 0, number_line() - (Number_line - 1));
     range_check(Sstart, 0, number_sample() - (Number_sample - 1));
-    for(int i = Lstart; i < Lstart + Number_line; ++i)
-      for(int j = Sstart; j < Sstart + Number_sample; ++j, ++Res)
-        *Res = data_;
+    if(Number_line == 0 || Number_sample == 0)
+      return;
+    raster_view_blitz(Res) = data_;
   }
   void unchecked_write(int UNUSED(Line), int UNUSED(Sample),
                        int UNUSED(Val)) override

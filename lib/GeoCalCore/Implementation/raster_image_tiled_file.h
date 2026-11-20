@@ -78,13 +78,20 @@ public:
   /// Return a subset of the image.
   //-----------------------------------------------------------------------
 
-  void read_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
-                int* Res) const override
+  void read_into(int Lstart, int Sstart, const RasterView& Res) const override
   {
+    // TiledFile needs at least one line and sample; an empty region
+    // reads nothing (it threw before GeoCal 2.0).
+    if(Res.extent(0) == 0 || Res.extent(1) == 0)
+      return;
     std::array<index, 2> min_index = {{Lstart, Sstart}};
     std::array<index, 2> max_index = {
-        {Lstart + Number_line, Sstart + Number_sample}};
-    data_->read_int(min_index, max_index, Res);
+        {Lstart + static_cast<index>(Res.extent(0)),
+         Sstart + static_cast<index>(Res.extent(1))}};
+    // TiledFile reads into a contiguous buffer (the file libraries
+    // underneath do), so a strided Res goes through a temporary.
+    read_contiguous(
+        Res, [&](int* Buf) { data_->read_int(min_index, max_index, Buf); });
   }
 
   blitz::Array<double, 2> read_double(int Lstart, int Sstart, int Number_line,
@@ -95,7 +102,8 @@ public:
     std::array<index, 2> max_index = {
         {Lstart + Number_line, Sstart + Number_sample}};
     blitz::Array<double, 2> res(Number_line, Number_sample);
-    data_->read_double(min_index, max_index, res.data());
+    if(Number_line > 0 && Number_sample > 0)
+      data_->read_double(min_index, max_index, res.data());
     return res;
   }
 
@@ -119,22 +127,31 @@ public:
   /// Write a subset of the image.
   //-----------------------------------------------------------------------
 
-  void write_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
-                 const int* V) override
+  void write_from(int Lstart, int Sstart, const ConstRasterView& V) override
   {
+    if(V.extent(0) == 0 || V.extent(1) == 0)
+      return;
     std::array<index, 2> min_index = {{Lstart, Sstart}};
     std::array<index, 2> max_index = {
-        {Lstart + Number_line, Sstart + Number_sample}};
-    data_->write_int_arr(min_index, max_index, V);
+        {Lstart + static_cast<index>(V.extent(0)),
+         Sstart + static_cast<index>(V.extent(1))}};
+    write_contiguous(V, [&](const int* Buf) {
+      data_->write_int_arr(min_index, max_index, Buf);
+    });
   }
 
-  void write_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
-                 const double* V) override
+  void write_from(int Lstart, int Sstart,
+                  const ConstRasterViewDouble& V) override
   {
+    if(V.extent(0) == 0 || V.extent(1) == 0)
+      return;
     std::array<index, 2> min_index = {{Lstart, Sstart}};
     std::array<index, 2> max_index = {
-        {Lstart + Number_line, Sstart + Number_sample}};
-    data_->write_double_arr(min_index, max_index, V);
+        {Lstart + static_cast<index>(V.extent(0)),
+         Sstart + static_cast<index>(V.extent(1))}};
+    write_contiguous(V, [&](const double* Buf) {
+      data_->write_double_arr(min_index, max_index, Buf);
+    });
   }
 
   //-----------------------------------------------------------------------

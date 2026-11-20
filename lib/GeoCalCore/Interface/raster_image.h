@@ -5,13 +5,102 @@
 #include "map_info.h"
 #include "geocal_rpc.h"
 #include "rsm.h"
+#include "blitz_mdspan.h"
 #include <memory>
 #include <blitz/array.h>
 #include <vector>
 #include <cmath>
+#include <type_traits>
 
 namespace GeoCal {
 class RasterImageTileIterator;
+
+//-----------------------------------------------------------------------
+/// A region of an image to read into (RasterImage::read_into): Number
+/// line x Number sample ints, any (non-negative) strides, so it can be
+/// part of a bigger buffer (a tile of a blitz array, a numpy slice, the
+/// inside of read_with_pad). A plain row-major mdspan converts to it.
+//-----------------------------------------------------------------------
+
+using RasterView = strided_mdspan<int, 2>;
+
+//-----------------------------------------------------------------------
+/// Data to write to an image (RasterImage::write_from), ints or doubles.
+//-----------------------------------------------------------------------
+
+using ConstRasterView = strided_mdspan<const int, 2>;
+using ConstRasterViewDouble = strided_mdspan<const double, 2>;
+
+//-----------------------------------------------------------------------
+/// For implementations of read_into and write_from: a blitz array using
+/// the memory of V (no copy, any strides), to assign to or from. It
+/// doesn't own the memory: use it only during the call. A view of
+/// const data is only for reading, although blitz has no const element
+/// type.
+//-----------------------------------------------------------------------
+
+template<class T>
+blitz::Array<std::remove_const_t<T>, 2>
+raster_view_blitz(const strided_mdspan<T, 2>& V)
+{
+  using U = std::remove_const_t<T>;
+  return to_blitz(
+      strided_mdspan<U, 2>(const_cast<U*>(V.data_handle()), V.mapping()));
+}
+
+//-----------------------------------------------------------------------
+/// True if V is row major and contiguous, so its pointer can go to a C
+/// library that wants extent(0) * extent(1) values, one row after
+/// another.
+//-----------------------------------------------------------------------
+
+template<class M> bool is_row_major_contiguous(const M& V)
+{
+  if(V.extent(0) == 0 || V.extent(1) == 0)
+    return true;
+  return (V.extent(1) == 1 || V.stride(1) == 1) &&
+         (V.extent(0) == 1 || V.stride(0) == V.extent(1));
+}
+
+//-----------------------------------------------------------------------
+/// For an implementation of read_into on top of a library that reads
+/// into a contiguous row-major buffer (VICAR, GDAL, HDF): call
+/// F(int* Buf) to fill Res's extent(0) * extent(1) values. Buf is Res's
+/// memory if Res is contiguous and row major, otherwise a temporary
+/// copied into Res afterwards.
+//-----------------------------------------------------------------------
+
+template<class F> void read_contiguous(const RasterView& Res, F&& f)
+{
+  if(is_row_major_contiguous(Res)) {
+    f(Res.data_handle());
+    return;
+  }
+  blitz::Array<int, 2> tmp(static_cast<int>(Res.extent(0)),
+                           static_cast<int>(Res.extent(1)));
+  f(tmp.data());
+  raster_view_blitz(Res) = tmp;
+}
+
+//-----------------------------------------------------------------------
+/// The write side of read_contiguous: call F(const T* Buf) with V's
+/// values, one row after another (V's memory if it is contiguous and
+/// row major, otherwise a copy).
+//-----------------------------------------------------------------------
+
+template<class T, class F>
+void write_contiguous(const strided_mdspan<const T, 2>& V, F&& f)
+{
+  if(is_row_major_contiguous(V)) {
+    f(V.data_handle());
+    return;
+  }
+  // A new blitz array is row major and contiguous.
+  blitz::Array<T, 2> tmp(static_cast<int>(V.extent(0)),
+                         static_cast<int>(V.extent(1)));
+  tmp = raster_view_blitz(V);
+  f(static_cast<const T*>(tmp.data()));
+}
 
 /****************************************************************/ /**
   This is a general image class. Conceptually, an image is just a two
@@ -205,11 +294,32 @@ public:
   int read(int Line, int Sample) const { return (*this)(Line, Sample); }
 
   //-----------------------------------------------------------------------
-  /// Return a subset of the image.
+  /// Fill Res with the image starting at Lstart, Sstart; the size read
+  /// is the extents of Res. Res can have any (non-negative) strides.
+  ///
+  /// This is what derived classes implement (it replaced the virtual
+  /// read_ptr in GeoCal 2.0). They range check the region; the
+  /// callers (read_ptr, read) also check the size first.
   //-----------------------------------------------------------------------
 
-  virtual void read_ptr(int Lstart, int Sstart, int Number_line,
-                        int Number_sample, int* Res) const = 0;
+  virtual void read_into(int Lstart, int Sstart,
+                         const RasterView& Res) const = 0;
+
+  //-----------------------------------------------------------------------
+  /// Return a subset of the image, into Res, which has room for
+  /// Number_line * Number_sample values, one row after another.
+  //-----------------------------------------------------------------------
+
+  void read_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
+                int* Res) const
+  {
+    // Check before making the mdspan: a negative extent violates its
+    // constructor's precondition.
+    check_read_size(Number_line, Number_sample);
+    read_into(Lstart, Sstart,
+              md::mdspan<int, md::dextents<std::ptrdiff_t, 2>>(Res, Number_line,
+                                                               Number_sample));
+  }
   //-----------------------------------------------------------------------
   /// Check the size passed to a read. A size of 0 is fine (the result
   /// is empty), a negative size is an error. Every read that makes an
@@ -264,24 +374,38 @@ public:
   virtual void unchecked_write(int Line, int Sample, double Val) = 0;
 
   //-----------------------------------------------------------------------
-  /// Write a subset of the data. The default is just to call write for
-  /// each pixel, but derived classes can implement more efficient
-  /// versions of this.
+  /// Write V at Lstart, Sstart. V can have any (non-negative) strides.
+  /// The default calls write for each pixel; derived classes can
+  /// implement more efficient versions (they replaced the virtual
+  /// write_ptr in GeoCal 2.0). A derived class that overrides one of
+  /// the two should bring the other in with "using
+  /// RasterImage::write_from;", or the override hides it.
   //-----------------------------------------------------------------------
 
-  virtual void write_ptr(int Lstart, int Sstart, int Number_line,
-                         int Number_sample, const int* V)
+  virtual void write_from(int Lstart, int Sstart, const ConstRasterView& V);
+  virtual void write_from(int Lstart, int Sstart,
+                          const ConstRasterViewDouble& V);
+
+  //-----------------------------------------------------------------------
+  /// Write a subset of the data, from V, which has Number_line *
+  /// Number_sample values, one row after another.
+  //-----------------------------------------------------------------------
+
+  void write_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
+                 const int* V)
   {
-    for(int i = Lstart; i < Lstart + Number_line; ++i)
-      for(int j = Sstart; j < Sstart + Number_sample; ++j, ++V)
-        write(i, j, *V);
+    check_read_size(Number_line, Number_sample);
+    write_from(Lstart, Sstart,
+               md::mdspan<const int, md::dextents<std::ptrdiff_t, 2>>(
+                   V, Number_line, Number_sample));
   }
-  virtual void write_ptr(int Lstart, int Sstart, int Number_line,
-                         int Number_sample, const double* V)
+  void write_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
+                 const double* V)
   {
-    for(int i = Lstart; i < Lstart + Number_line; ++i)
-      for(int j = Sstart; j < Sstart + Number_sample; ++j, ++V)
-        write(i, j, *V);
+    check_read_size(Number_line, Number_sample);
+    write_from(Lstart, Sstart,
+               md::mdspan<const double, md::dextents<std::ptrdiff_t, 2>>(
+                   V, Number_line, Number_sample));
   }
 
   virtual void write(int Lstart, int Sstart, const blitz::Array<int, 2>& A);

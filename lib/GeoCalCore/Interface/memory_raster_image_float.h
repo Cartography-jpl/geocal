@@ -54,14 +54,15 @@ public:
   {
     return data_(Line, Sample);
   }
-  void read_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
-                int* Res) const override
+  void read_into(int Lstart, int Sstart, const RasterView& Res) const override
   {
+    auto Number_line = static_cast<int>(Res.extent(0));
+    auto Number_sample = static_cast<int>(Res.extent(1));
     range_check(Lstart, 0, number_line() - (Number_line - 1));
     range_check(Sstart, 0, number_sample() - (Number_sample - 1));
-    for(int i = Lstart; i < Lstart + Number_line; ++i)
-      for(int j = Sstart; j < Sstart + Number_sample; ++j, ++Res)
-        *Res = static_cast<int>(data_(i, j));
+    for(int i = 0; i < Number_line; ++i)
+      for(int j = 0; j < Number_sample; ++j)
+        Res[i, j] = static_cast<int>(data_(Lstart + i, Sstart + j));
   }
   void unchecked_write(int Line, int Sample, int Val) override
   {

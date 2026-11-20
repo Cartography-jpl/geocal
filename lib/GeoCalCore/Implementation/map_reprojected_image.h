@@ -41,8 +41,7 @@ public:
     return static_cast<int>(unchecked_read_double(Line, Sample));
   }
   double unchecked_read_double(int Line, int Sample) const override;
-  void read_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
-                int* Res) const override;
+  void read_into(int Lstart, int Sstart, const RasterView& Res) const override;
   void unchecked_write(int Line, int Sample, int Val) override;
   void unchecked_write(int Line, int Sample, double Val) override;
 

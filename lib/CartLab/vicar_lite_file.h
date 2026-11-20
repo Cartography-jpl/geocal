@@ -975,10 +975,14 @@ public:
   /// Return a subset of the image.
   //-----------------------------------------------------------------------
 
-  void read_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
-                int* Res) const override
+  void read_into(int Lstart, int Sstart, const RasterView& Res) const override
   {
-    f_->read_int(band_, Lstart, Sstart, 1, Number_line, Number_sample, Res);
+    // VicarLiteFile reads into a contiguous buffer, so a strided Res
+    // goes through a temporary.
+    read_contiguous(Res, [&](int* Buf) {
+      f_->read_int(band_, Lstart, Sstart, 1, static_cast<int>(Res.extent(0)),
+                   static_cast<int>(Res.extent(1)), Buf);
+    });
   }
 
   blitz::Array<double, 2> read_double(int Lstart, int Sstart, int Number_line,

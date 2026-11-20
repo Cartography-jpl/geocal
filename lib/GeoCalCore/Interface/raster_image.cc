@@ -109,7 +109,7 @@ blitz::Array<int, 2> RasterImage::read(int Lstart, int Sstart, int Number_line,
 {
   check_read_size(Number_line, Number_sample);
   blitz::Array<int, 2> res(Number_line, Number_sample);
-  read_ptr(Lstart, Sstart, Number_line, Number_sample, res.data());
+  read_into(Lstart, Sstart, to_mdspan(res));
   return res;
 }
 
@@ -152,8 +152,10 @@ blitz::Array<int, 2> RasterImage::read_with_pad(int Lstart, int Sstart,
     nlind = number_line() - rline;
   if(nsind > number_sample() - rsamp)
     nsind = number_sample() - rsamp;
-  res(blitz::Range(lind, lind + nlind - 1),
-      blitz::Range(sind, sind + nsind - 1)) = read(rline, rsamp, nlind, nsind);
+  // Read straight into the inside part of res (a strided view).
+  blitz::Array<int, 2> inside = res(blitz::Range(lind, lind + nlind - 1),
+                                    blitz::Range(sind, sind + nsind - 1));
+  read_into(rline, rsamp, to_mdspan(inside));
   return res;
 }
 
@@ -170,31 +172,59 @@ blitz::Array<int, 2> RasterImage::read(const RasterImageTileIterator& Ti) const
 // Write a subset of data, coming from a blitz::Array.
 //-----------------------------------------------------------------------
 
+namespace {
+//-----------------------------------------------------------------------
+/// A const mdspan of A for write_from. mdspan has no negative strides
+/// (a blitz array with a reversed dimension), so copy those.
+//-----------------------------------------------------------------------
+
+template<class T>
+strided_mdspan<const T, 2> write_view(const blitz::Array<T, 2>& A,
+                                      blitz::Array<T, 2>& Copy)
+{
+  if(A.stride(0) < 0 || A.stride(1) < 0) {
+    Copy.resize(A.shape());
+    Copy = A;
+    return to_mdspan(Copy);
+  }
+  return to_mdspan(A);
+}
+} // namespace
+
 void RasterImage::write(int Lstart, int Sstart, const blitz::Array<int, 2>& A)
 {
-  Array<int, 2> data;
-  if(A.isStorageContiguous() && A.ordering(0) == 1 && A.ordering(1) == 2 &&
-     A.isRankStoredAscending(0) && A.isRankStoredAscending(1))
-    data.reference(A);
-  else {
-    data.reference(Array<int, 2>(A.shape()));
-    data = A;
-  }
-  write_ptr(Lstart, Sstart, A.rows(), A.cols(), data.dataFirst());
+  blitz::Array<int, 2> cp;
+  write_from(Lstart, Sstart, write_view(A, cp));
 }
 
 void RasterImage::write(int Lstart, int Sstart,
                         const blitz::Array<double, 2>& A)
 {
-  Array<double, 2> data;
-  if(A.isStorageContiguous() && A.ordering(0) == 1 && A.ordering(1) == 2 &&
-     A.isRankStoredAscending(0) && A.isRankStoredAscending(1))
-    data.reference(A);
-  else {
-    data.reference(Array<double, 2>(A.shape()));
-    data = A;
-  }
-  write_ptr(Lstart, Sstart, A.rows(), A.cols(), data.dataFirst());
+  blitz::Array<double, 2> cp;
+  write_from(Lstart, Sstart, write_view(A, cp));
+}
+
+//-----------------------------------------------------------------------
+/// Write V at Lstart, Sstart, one pixel at a time.
+//-----------------------------------------------------------------------
+
+void RasterImage::write_from(int Lstart, int Sstart, const ConstRasterView& V)
+{
+  auto nl = static_cast<int>(V.extent(0));
+  auto ns = static_cast<int>(V.extent(1));
+  for(int i = 0; i < nl; ++i)
+    for(int j = 0; j < ns; ++j)
+      write(Lstart + i, Sstart + j, V[i, j]);
+}
+
+void RasterImage::write_from(int Lstart, int Sstart,
+                             const ConstRasterViewDouble& V)
+{
+  auto nl = static_cast<int>(V.extent(0));
+  auto ns = static_cast<int>(V.extent(1));
+  for(int i = 0; i < nl; ++i)
+    for(int j = 0; j < ns; ++j)
+      write(Lstart + i, Sstart + j, V[i, j]);
 }
 
 //-----------------------------------------------------------------------

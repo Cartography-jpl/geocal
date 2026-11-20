@@ -61,8 +61,7 @@ public:
     return data_->unchecked_read_double(Line * number_line_per_pixel(),
                                         Sample * number_sample_per_pixel());
   }
-  void read_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
-                int* Res) const override;
+  void read_into(int Lstart, int Sstart, const RasterView& Res) const override;
   void unchecked_write(int Line, int Sample, int Val) override;
   void unchecked_write(int Line, int Sample, double Val) override;
   bool copy_needs_double() const override { return data_->copy_needs_double(); }

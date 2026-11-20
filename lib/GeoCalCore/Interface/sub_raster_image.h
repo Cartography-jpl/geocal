@@ -61,8 +61,7 @@ public:
     return data_->unchecked_read_double(Line + start_line_,
                                         Sample + start_sample_);
   }
-  void read_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
-                int* Res) const override;
+  void read_into(int Lstart, int Sstart, const RasterView& Res) const override;
   blitz::Array<double, 2> read_double(int Lstart, int Sstart, int Number_line,
                                       int Number_sample) const override
   {

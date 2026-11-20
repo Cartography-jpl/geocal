@@ -22,8 +22,7 @@ public:
   {
     return swap(Line, Sample)(Line, Sample);
   }
-  void read_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
-                int* Res) const override;
+  void read_into(int Lstart, int Sstart, const RasterView& Res) const override;
 
   //-----------------------------------------------------------------------
   /// We generally need doubles for copying CalcRaster. Specific classes

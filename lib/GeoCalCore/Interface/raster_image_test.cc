@@ -3,6 +3,11 @@
 #include "raster_image.h"
 #include "raster_image_variable.h"
 #include "memory_raster_image.h"
+#include "memory_raster_image_float.h"
+#include "constant_raster_image.h"
+#include "sub_raster_image.h"
+#include "gdal_raster_image.h"
+#include "vicar_lite_file.h"
 #include "geodetic.h"
 #include "simple_dem.h"
 #include "ecr.h"
@@ -28,11 +33,11 @@ public:
   {
     return 10 * L + S + offset;
   }
-  void read_ptr(int Ls, int Ss, int Nl, int Ns, int* Res) const override
+  void read_into(int Ls, int Ss, const RasterView& Res) const override
   {
-    for(int i = Ls; i < Ls + Nl; ++i)
-      for(int j = Ss; j < Ss + Ns; ++j, ++Res)
-        *Res = unchecked_read(i, j);
+    for(int i = 0; i < static_cast<int>(Res.extent(0)); ++i)
+      for(int j = 0; j < static_cast<int>(Res.extent(1)); ++j)
+        Res[i, j] = unchecked_read(Ls + i, Ss + j);
   }
   void unchecked_write(int, int, int) override { ++nwrite; }
   void unchecked_write(int, int, double) override { ++nwrite; }
@@ -449,6 +454,97 @@ BOOST_AUTO_TEST_CASE(tile_iterator_keeps_image)
   MemoryRasterImage m(20, 30);
   RasterImageTileIterator it2(m);
   BOOST_CHECK(!it2.end());
+}
+
+// read_into a strided view (every other column of a bigger buffer, a few
+// rows down) gives what read gives, for the different kinds of
+// implementation: blitz assignment (memory, constant), element loops
+// (float, the test TiledImage), forwarding (SubRasterImage), and a C
+// library through a temporary (VICAR, GDAL). Phase 7a.3.
+BOOST_AUTO_TEST_CASE(read_into_strided)
+{
+  auto mem = std::make_shared<MemoryRasterImage>(12, 15);
+  for(int i = 0; i < 12; ++i)
+    for(int j = 0; j < 15; ++j)
+      mem->write(i, j, 13 * i + j);
+  MemoryRasterImageFloat flt(12, 15);
+  for(int i = 0; i < 12; ++i)
+    for(int j = 0; j < 15; ++j)
+      flt.data()(i, j) = 13.0 * i + j + 0.25;
+  GdalRasterImage::save("test_out/read_into.tif", "GTiff", *mem, GDT_Int16);
+  GdalRasterImage gd("test_out/read_into.tif");
+  VicarLiteRasterImage vl(test_data_dir() + "vicar.img");
+  std::vector<std::pair<std::string, const RasterImage*>> imgs;
+  ConstantRasterImage cst(12, 15, 7);
+  SubRasterImage sub(mem, 2, 3, 9, 10);
+  TiledImage tiled(12, 15, 4, 5);
+  imgs.emplace_back("memory", mem.get());
+  imgs.emplace_back("float", &flt);
+  imgs.emplace_back("constant", &cst);
+  imgs.emplace_back("sub", &sub);
+  imgs.emplace_back("tiled", &tiled);
+  imgs.emplace_back("gdal", &gd);
+  imgs.emplace_back("vicar_lite", &vl);
+  for(auto& [name, img] : imgs) {
+    BOOST_TEST_CONTEXT(name)
+    {
+      const int nl = 4, ns = 5, l0 = 1, s0 = 2;
+      Array<int, 2> expect = img->read(l0, s0, nl, ns);
+      Array<int, 2> big(nl + 3, 2 * ns);
+      big = -1;
+      Array<int, 2> view = big(Range(2, nl + 1), Range(0, 2 * ns - 1, 2));
+      img->read_into(l0, s0, to_mdspan(view));
+      BOOST_CHECK(all(view == expect));
+      // The other columns and rows are untouched.
+      BOOST_CHECK(all(big(Range(2, nl + 1), Range(1, 2 * ns - 1, 2)) == -1));
+      BOOST_CHECK(all(big(Range(0, 1), Range::all()) == -1));
+      // A transposed view (column major) as well.
+      Array<int, 2> tbuf(ns, nl);
+      Array<int, 2> tview = tbuf.transpose(secondDim, firstDim);
+      img->read_into(l0, s0, to_mdspan(tview));
+      BOOST_CHECK(all(tview == expect));
+      // An empty region reads nothing.
+      Array<int, 2> empty(0, 3);
+      img->read_into(l0, s0, to_mdspan(empty));
+      // read_with_pad reads straight into the middle of its result.
+      Array<int, 2> pad = img->read_with_pad(-2, -1, nl + 2, ns + 1, -5);
+      BOOST_CHECK(
+          all(pad(Range(2, nl + 1), Range(1, ns)) == img->read(0, 0, nl, ns)));
+      BOOST_CHECK(all(pad(Range(0, 1), Range::all()) == -5));
+    }
+  }
+  // A negative size is an error, before any mdspan is made.
+  std::vector<int> buf(10);
+  BOOST_CHECK_THROW(mem->read_ptr(0, 0, -1, 2, buf.data()), Exception);
+  BOOST_CHECK_THROW(mem->write_ptr(0, 0, 2, -3, buf.data()), Exception);
+  // Outside the image is an error.
+  Array<int, 2> r(3, 3);
+  BOOST_CHECK_THROW(mem->read_into(10, 0, to_mdspan(r)), Exception);
+}
+
+// write_from with strided data and reversed blitz arrays (negative
+// strides, which mdspan can't view: write copies them), for the default
+// (pixel by pixel) and a GDAL file (through a temporary).
+BOOST_AUTO_TEST_CASE(write_from_strided)
+{
+  Array<int, 2> src(6, 8);
+  for(int i = 0; i < 6; ++i)
+    for(int j = 0; j < 8; ++j)
+      src(i, j) = 10 * i + j;
+  Array<int, 2> every_other = src(Range(0, 5, 2), Range(1, 7, 2)); // 3 x 4
+  Array<int, 2> reversed = src(Range(5, 0, -1), Range::all());
+  Array<double, 2> srcd(cast<double>(every_other));
+  MemoryRasterImage mem(10, 10);
+  GdalRasterImage::save("test_out/write_from.tif", "GTiff", mem, GDT_Int16);
+  GdalRasterImage gd("test_out/write_from.tif", 1, 4, true);
+  for(RasterImage* img : std::vector<RasterImage*>{&mem, &gd}) {
+    img->write(1, 2, every_other);
+    BOOST_CHECK(all(img->read(1, 2, 3, 4) == every_other));
+    img->write(2, 1, reversed);
+    BOOST_CHECK(all(img->read(2, 1, 6, 8) == reversed));
+    img->write(0, 0, srcd);
+    BOOST_CHECK(all(img->read(0, 0, 3, 4) == every_other));
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

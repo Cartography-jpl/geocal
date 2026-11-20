@@ -57,16 +57,18 @@ double MapReprojectedImage::unchecked_read_double(int Line, int Sample) const
 /// Return a subset of the image.
 //-----------------------------------------------------------------------
 
-void MapReprojectedImage::read_ptr(int Lstart, int Sstart, int Number_line,
-                                   int Number_sample, int* Res) const
+void MapReprojectedImage::read_into(int Lstart, int Sstart,
+                                    const RasterView& Res) const
 {
+  auto Number_line = static_cast<int>(Res.extent(0));
+  auto Number_sample = static_cast<int>(Res.extent(1));
   range_min_check(Lstart, 0);
   range_min_check(Sstart, 0);
   range_max_check(Lstart + Number_line - 1, number_line());
   range_max_check(Sstart + Number_sample - 1, number_sample());
-  for(int i = Lstart; i < Lstart + Number_line; ++i)
-    for(int j = Sstart; j < Sstart + Number_sample; ++j, ++Res)
-      *Res = (*this)(i, j);
+  for(int i = 0; i < Number_line; ++i)
+    for(int j = 0; j < Number_sample; ++j)
+      Res[i, j] = (*this)(Lstart + i, Sstart + j);
 }
 
 //-----------------------------------------------------------------------

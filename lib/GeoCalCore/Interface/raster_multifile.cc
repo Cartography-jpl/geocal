@@ -32,22 +32,23 @@ GEOCAL_SPLIT_IMPLEMENT(RasterMultifile);
 /// Read a subset of the data.
 //-----------------------------------------------------------------------
 
-void RasterMultifile::read_ptr(int Lstart, int Sstart, int Number_line,
-                               int Number_sample, int* Res) const
+void RasterMultifile::read_into(int Lstart, int Sstart,
+                                const RasterView& Res) const
 {
+  auto Number_line = static_cast<int>(Res.extent(0));
+  auto Number_sample = static_cast<int>(Res.extent(1));
   // See if data is all in one file. If it is, then get the data from
   // that file.
   const RasterMultifileTile& mt = swap(Lstart, Sstart);
   if(mt.data.get() &&
      mt.in_tile(Lstart + Number_line - 1, Sstart + Number_sample - 1)) {
-    mt.data->read_ptr(Lstart - mt.line_offset, Sstart - mt.sample_offset,
-                      Number_line, Number_sample, Res);
+    mt.data->read_into(Lstart - mt.line_offset, Sstart - mt.sample_offset, Res);
     return;
   }
   // Otherwise just read each line and sample
-  for(int i = Lstart; i < Lstart + Number_line; ++i)
-    for(int j = Sstart; j < Sstart + Number_sample; ++j, ++Res)
-      *Res = (*this)(i, j);
+  for(int i = 0; i < Number_line; ++i)
+    for(int j = 0; j < Number_sample; ++j)
+      Res[i, j] = (*this)(Lstart + i, Sstart + j);
 }
 
 //-----------------------------------------------------------------------

@@ -3427,3 +3427,31 @@ the maintainer's call).
   keep-the-object case.
 * Lesson: `make -j all geocal_test_all` in one command links `libgeocal.la` twice at once (a truncated
   `libgeocal.a` member); run them as two commands.
+
+### 2026-11-20: Phase 7a.3, `RasterImage::read_ptr` → `read_into`
+
+* **Interface** (`raster_image.h`), the skeleton's `raster_sample` pattern: `RasterView` =
+  `strided_mdspan<int, 2>`, `ConstRasterView`, `ConstRasterViewDouble`; pure virtual `read_into(Lstart, Sstart,
+  const RasterView&)`; virtual `write_from` for int and double (default: pixel by pixel); `read_ptr` and
+  both `write_ptr`s non-virtual wrappers that check the size before making the mdspan. Helpers:
+  `raster_view_blitz` (blitz array on a view's memory, via `to_blitz` with no owner), `is_row_major_contiguous`,
+  `read_contiguous`/`write_contiguous` (a temporary only for a non-contiguous view, for the C library
+  backends).
+* **Converted:** the 13 read overrides (MemoryRasterImage, MemoryRasterImageRef<T>, MemoryRasterImageFloat,
+  ConstantRasterImage, RasterMultifile, RpcImage, SubRasterImage, CalcRaster, MapReprojectedImage,
+  RasterSubSample, RasterImageTiledFile, VicarLiteRasterImage, and the test's TiledImage) and the 4 write
+  overrides (RasterImageTiledFile, GdalRasterImage); the range checks are kept in each. ECOSTRESS `722edbd`
+  (E6). `TiledFile` itself not changed (decided 2026-11-17). Callers of `read_ptr`/`write_ptr` (ccorr_matcher,
+  memory_multi_band, raster_image_multi_band, copy) unchanged.
+* **Callers gained:** `read` reads into `to_mdspan(res)`; `read_with_pad` straight into the inside part of its
+  result; `write(blitz)` passes a strided view (only a negative stride, which mdspan can't have, is copied).
+* **Old bug found:** a `RasterImageTiledFile` (so `GdalRasterImage`) region of 0 lines or samples threw
+  ("Min_index or Max_index is out of range") although `check_read_size` documents 0 as an empty result;
+  `read_into`, `read_double` and `write_from` now return early. Release note.
+* **Tests:** `raster_image/read_into_strided` (7 kinds of image, every other column of a bigger buffer and a
+  transposed view against `read`, untouched cells, empty region, `read_with_pad`, negative sizes, outside the
+  image) and `write_from_strided` (memory and GDAL, every other element, reversed rows, doubles).
+* **Timing** (scratch `readbench.cc`, a 2048 x 2048 image read in tiles, ms per pass, before → after):
+  memory 2.1–3.3 → 1.1–2.0, constant 1.2–1.6 → 0.3–0.7, sub 1.4–2.2 → 0.7–2.0 (blitz block assignment instead of
+  a loop per pixel); VICAR 2.8 → 2.5–2.8, GDAL 5.4–62 the same.
+* `make check` 215/215, ECOSTRESS 9 ok, python 2058 passed, `make mypy` clean.

@@ -25,12 +25,14 @@ GEOCAL_SPLIT_IMPLEMENT(CalcRaster);
 #endif
 
 // See base class for description of this.
-void CalcRaster::read_ptr(int Lstart, int Sstart, int Number_line,
-                          int Number_sample, int* Res) const
+void CalcRaster::read_into(int Lstart, int Sstart, const RasterView& Res) const
 {
+  auto Number_line = static_cast<int>(Res.extent(0));
+  auto Number_sample = static_cast<int>(Res.extent(1));
   Array<double, 2> d = read_double(Lstart, Sstart, Number_line, Number_sample);
-  for(Array<double, 2>::const_iterator i = d.begin(); i != d.end(); ++i, ++Res)
-    *Res = static_cast<int>(*i);
+  for(int i = 0; i < Number_line; ++i)
+    for(int j = 0; j < Number_sample; ++j)
+      Res[i, j] = static_cast<int>(d(i, j));
 }
 
 // See base class for description of this.

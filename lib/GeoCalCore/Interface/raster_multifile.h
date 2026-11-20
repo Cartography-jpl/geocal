@@ -157,8 +157,7 @@ public:
   /// Return a subset of the image.
   //-----------------------------------------------------------------------
 
-  void read_ptr(int Lstart, int Sstart, int Number_line, int Number_sample,
-                int* Res) const override;
+  void read_into(int Lstart, int Sstart, const RasterView& Res) const override;
 
   //-----------------------------------------------------------------------
   /// Write the pixel value to the given location.

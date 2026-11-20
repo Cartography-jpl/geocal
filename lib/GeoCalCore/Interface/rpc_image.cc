@@ -97,9 +97,10 @@ double RpcImage::value(int Line, int Sample, double Height) const
 /// Return a subset of the image.
 //-----------------------------------------------------------------------
 
-void RpcImage::read_ptr(int Lstart, int Sstart, int Number_line,
-                        int Number_sample, int* Res) const
+void RpcImage::read_into(int Lstart, int Sstart, const RasterView& Res) const
 {
+  auto Number_line = static_cast<int>(Res.extent(0));
+  auto Number_sample = static_cast<int>(Res.extent(1));
   range_check(Lstart, 0, number_line() - Number_line + 1);
   range_check(Sstart, 0, number_sample() - Number_sample + 1);
   blitz::Array<double, 2> lat(Number_line, Number_sample);
@@ -115,14 +116,14 @@ void RpcImage::read_ptr(int Lstart, int Sstart, int Number_line,
     }
   blitz::Array<double, 3> ic_img = rpc_->image_coordinate(lat, lon, height);
   for(int i = 0; i < Number_line; ++i)
-    for(int j = 0; j < Number_sample; ++j, ++Res) {
+    for(int j = 0; j < Number_sample; ++j) {
       double l = ic_img(0, i, j) / line_avg_fact_;
       double s = ic_img(1, i, j) / sample_avg_fact_;
       if(l > 0 && l < img_avg_->number_line() - 1 && s > 0 &&
          s < img_avg_->number_sample() - 1)
-        *Res = static_cast<int>(img_avg_->interpolate(l, s));
+        Res[i, j] = static_cast<int>(img_avg_->interpolate(l, s));
       else
-        *Res = 0;
+        Res[i, j] = 0;
     }
 }
 

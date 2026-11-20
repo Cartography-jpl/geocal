@@ -138,13 +138,14 @@ SubRasterImage::SubRasterImage(const std::shared_ptr<RasterImage>& Raster_image,
 /// Return a subset of the image.
 //-----------------------------------------------------------------------
 
-void SubRasterImage::read_ptr(int Lstart, int Sstart, int Number_line,
-                              int Number_sample, int* Res) const
+void SubRasterImage::read_into(int Lstart, int Sstart,
+                               const RasterView& Res) const
 {
+  auto Number_line = static_cast<int>(Res.extent(0));
+  auto Number_sample = static_cast<int>(Res.extent(1));
   range_check(Lstart, 0, number_line() - Number_line + 1);
   range_check(Sstart, 0, number_sample() - Number_sample + 1);
-  return data_->read_ptr(Lstart + start_line_, Sstart + start_sample_,
-                         Number_line, Number_sample, Res);
+  data_->read_into(Lstart + start_line_, Sstart + start_sample_, Res);
 }
 
 //-----------------------------------------------------------------------

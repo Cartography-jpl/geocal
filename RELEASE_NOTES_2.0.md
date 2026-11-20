@@ -1411,7 +1411,10 @@ AirMSPI tests in the MSPI-Shared build.
     pickled; the copy has no stack trace). New in 2.0, fixed.
   - `QuickBirdTimeTable.time(ic)` returns `(Time, FrameCoordinate)` like
     every other time table. New in 2.0, fixed.
-  - `RasterImage.write(line, sample, value)` takes a float value.
+  - `RasterImage.write(line, sample, value)` takes a float value. An
+    integer image stores it truncated toward zero, as the C++ `write`
+    always has (`write(1, 1, 1.7)` stores 1): round first if you want the
+    nearest value.
   - The first point of a `PosExportOrbit` has the velocity of the first
     interval (it was NaN). Two points at the same time raise, and a last
     line without a newline is read.
@@ -1420,7 +1423,7 @@ AirMSPI tests in the MSPI-Shared build.
     the match failed.
   - `MapInfo()` has a transform of zeros, and an `RsmGrid` that isn't
     fitted yet has NaN values (both were uninitialized memory, which also
-    went into archives).
+    went into archives). An `RsmGrid` with a negative size raises.
   - VICAR labels and parameters are written and read with `.` as the
     decimal point whatever the process's locale. Under a decimal comma
     locale `label_set(name, 1.5)` wrote `DBL=1,5.0`.

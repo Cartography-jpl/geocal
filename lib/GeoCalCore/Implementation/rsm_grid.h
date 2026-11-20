@@ -37,7 +37,7 @@ public:
           int Col_section_number = 1, const std::string& Image_identifier = "",
           const std::string& Rsm_support_data_edition = "fake-1")
     : RsmBase(Image_identifier, Rsm_support_data_edition), have_z_range_(false),
-      line_(N_x, N_y, N_z), sample_(N_x, N_y, N_z),
+      line_(grid_extent(N_x, N_y, N_z)), sample_(line_.shape()),
       ignore_igc_error_in_fit_(Ignore_igc_error_in_fit),
       total_number_row_digit_(Total_number_row_digit),
       total_number_col_digit_(Total_number_col_digit),
@@ -328,6 +328,15 @@ public:
 protected:
   RsmGrid() : have_z_range_(false) {}
 private:
+  // The grid size, checked before the arrays are made: a negative extent
+  // made an array that the NaN fill below wrote outside of.
+  static blitz::TinyVector<int, 3> grid_extent(int N_x, int N_y, int N_z)
+  {
+    range_min_check(N_x, 0);
+    range_min_check(N_y, 0);
+    range_min_check(N_z, 0);
+    return {N_x, N_y, N_z};
+  }
   bool have_z_range_;
   // Note, by convention we *don't* include the x_offset, y_offset in
   // line_ and sample_. So we always have things relative to the

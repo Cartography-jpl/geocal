@@ -455,6 +455,10 @@ BOOST_AUTO_TEST_CASE(initial_grid_nan)
         all_nan = all_nan && std::isnan(g.line_grid()(i, j, k)) &&
                   std::isnan(g.sample_grid()(i, j, k));
   BOOST_CHECK(all_nan);
+  // A negative size raises (the fill wrote outside the array)
+  BOOST_CHECK_THROW(RsmGrid(-1, 1, 1), Exception);
+  BOOST_CHECK_THROW(RsmGrid(1, -1, 1), Exception);
+  BOOST_CHECK_THROW(RsmGrid(1, 1, -1), Exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

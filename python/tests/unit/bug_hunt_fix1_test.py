@@ -288,12 +288,15 @@ def comma_locale_dir(tmp: Path) -> Path | None:
         return None
     d = tmp / "locale"
     d.mkdir()
-    subprocess.run(
+    # localedef returns 1 for warnings, with the locale written. It fails
+    # (but leaves the directory) if the charmaps aren't installed, so test
+    # that the locale really loads.
+    r = subprocess.run(
         ["localedef", "-i", "de_DE", "-f", "UTF-8", str(d / "de_DE.UTF-8")],
         check=False,
         capture_output=True,
     )
-    if not (d / "de_DE.UTF-8").exists():
+    if r.returncode > 1 or not (d / "de_DE.UTF-8").exists():
         return None
     return d
 

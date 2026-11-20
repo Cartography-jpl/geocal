@@ -249,4 +249,5 @@ maintainer decides it as revised. Finding 14 is invalid input, as §6 says.
 
   `write(line, sample, float)` on an integer image truncates, like the C++ `write`; that is documented, not
   changed. New findings 21 to 23, all old, are for the next batch.
-* Next: the rifle run (`phase6_rifle_handoff4.md`), C8 (backport) and C9.
+* C8: backport batch 6, `maintain_1.28` `b3e5c188` (log, "Backports"). C9: `3a705ec3`.
+* Left: the rifle run (`phase6_rifle_handoff4.md`). Then the plan is done.

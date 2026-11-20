@@ -85,3 +85,6 @@ bintest.write_image_test::test_write_image_log_verbose | passed | new in review 
 
 # The re-review of review pass 2's fixes (claude_notes/code_review_pass2_rereview_2026-11-18.md §8, 2026-11-19)
 unit.review_pass2_rereview_test::* | passed | new: the re-review's findings, as tests
+
+# Phase 10 fix plan 1 (claude_notes/bug_hunt_fix_plan_1.md, 2026-11-19)
+unit.bug_hunt_fix1_test::* | passed | new: the findings of Phase 10's cheap steps, as tests

@@ -41,6 +41,7 @@ its full path: the current directory is the scratch directory.
 | `pytests.sh NAME` | The python tests as `make installcheck` runs them, in a changed environment (`BH_LOCALE`, `BH_ENV`, `BH_UNSET`, `BH_TMP`, `BH_RUNDIR`), with its own temporary directory |
 | `api_dump.py`, `api_compare.py` | What the bindings expose in each version (names, argument names, defaults), compared with each other and with the headers through doxygen's XML: unbound overloads, changed defaults and signatures |
 | `expected_changes.py [BASE]` | The test hunks since a commit where an expected number, a check or an xfail changed, for reading |
+| `extra_warnings.py [FLAG ...]` | Compiles every library file again with warning flags the build doesn't use (or `-fanalyzer`), object to `/dev/null`, and lists the distinct warnings. `BH_ONLY` (a regular expression) picks files, `BH_RAW` (a directory) keeps each file's whole output; pass both inside the clean environment: `py.sh env BH_ONLY=... python extra_warnings.py` |
 | `known_bugs.tsv` | The bugs already found and fixed, each with its fix commit and the steps that ought to find it: for testing a new method before trusting it (plan §3 rule 5) |
 | `risk_map.py` | Ranks the source files by uncovered lines, change since `swig-final` and earlier findings |
 | `findings/` | One small program per finding, named by the finding's number |

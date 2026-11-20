@@ -12,6 +12,7 @@ Prints per program: title | 2.0: result | 1.28: result, where the result is
 
 import os
 import pathlib
+import signal
 import subprocess
 import sys
 
@@ -27,26 +28,32 @@ snips = pathlib.Path(sys.argv[1]).read_text().split("\n#--\n")
 
 
 def end(cmd, env=None):
-    try:
-        p = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            timeout=300,
-            cwd=W,
-            env=env,
-            check=False,
-        )
-    except subprocess.TimeoutExpired:
-        return "TIMEOUT"
+    # The command is a wrapper script (pixi run, bash) around python. Killing
+    # only the wrapper on a timeout leaves the python running, so each command
+    # gets its own process group and the whole group is killed.
+    with subprocess.Popen(
+        cmd,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        cwd=W,
+        env=env,
+        start_new_session=True,
+    ) as p:
+        try:
+            sout, serr = p.communicate(timeout=int(os.environ.get("BH_TIMEOUT", "300")))
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL)
+            p.communicate()
+            return "TIMEOUT"
     if p.returncode == 0:
-        out = [l for l in p.stdout.splitlines() if l.startswith("OUT")]
+        out = [l for l in sout.splitlines() if l.startswith("OUT")]
         return "ok " + " ".join(o[4:] for o in out)[:110]
     if p.returncode < 0 or p.returncode > 128:
         return f"CRASH ({p.returncode})"
     err = [
         l
-        for l in p.stderr.splitlines()
+        for l in serr.splitlines()
         if l
         and not l.startswith((" ", "Traceback", "WARN", "nanobind", "See http"))
         and "RDRND" not in l

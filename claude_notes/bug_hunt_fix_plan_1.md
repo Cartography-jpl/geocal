@@ -22,14 +22,14 @@ The finder (geocal-repo-a6) confirms each fix by rerunning its program in `scrip
 
 | # | Decision | Recommendation |
 |---|---|---|
-| D1 | Finding 9: what `reference_surface_intersect_approximate` does when the look vector misses the surface, or points away from it | **Raise, in every coordinate class, as `Ecr` already does**, and reject the root behind the observer. The callers (`Ipi`, `Orbit`, `Dem`, `IpiImageGroundConnection`) already work with `Ecr`'s error. A NaN position or the far side of the planet is never a right answer |
-| D2 | Finding 10: is `DoughnutAverage.cvdnorm`'s band 0 based or 1 based | **1 based, as the code reads it** (`band - 1`, `band == 1`): the check becomes bands 1 to `number_band()`, so 0 raises and 2 becomes allowed. Every user passes 1 |
+| D1 | Finding 9: what `reference_surface_intersect_approximate` does when the look vector misses the surface, or points away from it | **Raise, in every coordinate class, as `Ecr` already does, for a miss; and for the root behind the observer only when the observer is outside the surface.** (Changed after review R1: `Dem::intersect` calls it with `Max_height`, so an observer below 9000 m is inside that surface and the root behind it is used for its distance; that is right and stays.) The callers already work with `Ecr`'s error; `Ipi`'s `false_root` has no `try`, so for `PlanetFixed` a NaN it used to take becomes an error (a C0 test there) |
+| D2 | Finding 10: is `DoughnutAverage.cvdnorm`'s band 0 based or 1 based | **1 based, as the code reads it** (`band - 1`, `band == 1`): the check becomes bands 1 to `number_band()`, so 0 raises and 2 becomes allowed. Every user passes 1. Band 2 has no caller or test: C0 adds one that pins what it returns (input band 1, no doughnut difference), read against the code's comment |
 | D3 | Finding 12: how a library error becomes picklable | **Make the `GeoCalException` object picklable** (rebuilt from its message and stack trace text), so `cpp_exception` stays and `multiprocessing` delivers the `RuntimeError` with its text. The other way, dropping `cpp_exception`, changes the API that `exception_stacktrace_test.py` uses. In the rules library, so it goes to the skeleton too (§11.2 row exists) |
-| D4 | Finding 11(a): the VICAR library formats `label_set`'s double under the process locale | **Switch the thread to the C locale (`uselocale`) around the VICAR library's label calls** in `vicar_file.cc`, and remove the two `BOOST_LEXICAL_CAST_ASSUME_C_LOCALE` defines that do nothing. `uselocale` is per thread, so it is safe for Phase 8. Finding 11(b) is the GDAL plugin's, another repository (§12) |
+| D4 | Finding 11(a): the VICAR library formats `label_set`'s double under the process locale | **Switch the thread to the C locale (`uselocale`) around the VICAR library's label calls** in `vicar_file.cc`, reading as well as writing, and around `zvp` and IBIS text conversion if they go through the locale; remove the two `BOOST_LEXICAL_CAST_ASSUME_C_LOCALE` defines that do nothing. `uselocale` is per thread, so it is safe for Phase 8. Finding 11(b) is the GDAL plugin's, another repository (§12); 11's third part (`test_synthetic_hdf4` 7.7 lines off under the locale) is located in C4 or carried as open |
 | D5 | Finding 20: arguments accepted and ignored | **Use the argument where the intent is clear, otherwise raise when a caller passes a value other than the default**, case by case: `IgcMsp.ground_coordinate` uses its DEM; `_create_image_chip` passes `error_threshold` on; `TiePointCollect`'s `use_intersection` and the ISIS `min_height`/`max_height` are read against the 1.28 history to see what they were meant to do. The `ic1 = None` slip and `tre_struct.py`'s `__get__` are fixed |
 | D6 | The invalid-input findings 3, 4, 5, 6, 15 | **Fix them**: each is a single check (key number, label name length, pixel range, tiles of at least 1 line, IBIS band numbers, string key type, subset indexes), and they are already found. Decision 5 was about not searching for more of this kind |
 | D7 | Finding 19, the leak when an archive's object fails to load | **Leave it**, recorded: it is inside Boost.Serialization's pointer loading, it is small and on an error path, and pass 2 §3.13 (`director_load`) is the same question; take both together in the skeleton |
-| D8 | Backport batch 6 to `maintain_1.28` | **Every fix of an old finding except 18** (a new binding) **and D1's change from NaN to an error** (in 1.28 only the root behind the observer is rejected). 12 and 17 are 2.0 only |
+| D8 | Backport batch 6 to `maintain_1.28` | **Every fix of an old finding except 18** (a new binding), **1** (its C++ fix needs `weak_from_this`, which 1.28's `GenericObject` lacks; recorded for 1.28) **and D1's change from NaN to an error** (in 1.28 only the root behind an observer outside the surface is rejected). 12 and 17 are 2.0 only |
 
 ## 3. Intended behavior changes (for `RELEASE_NOTES_2.0.md`)
 
@@ -47,22 +47,27 @@ The finder (geocal-repo-a6) confirms each fix by rerunning its program in `scrip
 
 ## 4. Steps
 
-**C0. Baseline.** A test per finding, from its program, as a strict `xfail` (python,
+**C0. Baseline.** With the additions of §6 "C0 and C7". A test per finding, from its program, as a strict `xfail` (python,
 `python/tests/unit/bug_hunt_fix1_test.py`) or a failing C++ test case next to the class's tests; each checked to
 fail for its own reason. For 12, a `multiprocessing` pool test. For 11, a test that runs in a child process with a
 German locale built with `localedef` (review pass 1's method), skipped if `localedef` is missing. For 1 and 2, the
 tests drop the parent and collect garbage; they are also run in the sanitizer build in C7.
 
-**C1. Lifetimes (1, 2).** Bindings only: `nb::keep_alive<0, 1>()` on `MaterialDetect`'s three raster image
-methods and `nb::keep_alive<1, 2>()` on `RasterImageTileIterator`'s constructor. C++ callers own their objects as
-before. Then the sweep of `bug_hunt_findings.md` §4: the 25 reference members in `lib/` (`IbisColumn`'s `IbisFile`,
+**C1. Lifetimes (1, 2).** 1 in C++ (review R4: `keep_alive` on the methods doesn't cover a band taken from the
+multi band image): `RasterImageWrapClosest` and `RasterImageWrapMaterial` hold a `shared_ptr<const
+MaterialDetect>` from `weak_from_this()`, which covers every path. 2: `nb::keep_alive<1, 2>()` on
+`RasterImageTileIterator`'s constructor (C++ callers own their objects as before). Then the sweep of `bug_hunt_findings.md` §4: the 25 reference members in `lib/` (`IbisColumn`'s `IbisFile`,
 `AutoDerivativeRef`, `ThreadPool`'s helper first), each checked for a binding that hands python an object holding
 one; fix what it finds the same way.
 
 **C2. Wrong results (7, 8, 9, 10, 13, 14).**
-* 7: `PosExportOrbit::init` processes the first line once.
-* 8: the sums in `CcorrMatcher::correlate` in `double` (`sum(cast<double>(...))`); check `CcorrLsmMatcher` and
-  the other matchers for the same `int` sums.
+* 7: `PosExportOrbit::init` processes the first line once, and the first point gets the first interval's
+  velocity (review R3: once alone leaves it zero). Also: two lines with the same time raise instead of giving NaN,
+  and the last line of a file without a final newline is read (a test for each).
+* 8: the casts on the operands, before any product (review R2: `sqr` and `tsub * templ` overflow per element
+  above 46340): `sum(sqr(cast<double>(templ)))`, `sum(cast<double>(tsub) * cast<double>(templ))`, and `mean`
+  over `double` too. Check `CcorrLsmMatcher` and the other matchers for the same `int` arithmetic. Test with
+  values of 60000.
 * 9: D1, in `eci.cc`, `eci_tod.cc`, `eci_tod_burl.cc`, `planet_coordinate.cc` (two) and `ecr.cc` (the root behind
   the observer).
 * 10: D2.
@@ -78,12 +83,18 @@ instead; `undefined_names_test.py` runs ruff with `--no-cache`.
 **C5. API (18, 20).** 18: bind `write(int, int, double)` before the `int` form (the re-review's rule: the `double`
 overload first, so a float isn't refused). 20: D5.
 
-**C6. Invalid input (3, 4, 5, 6, 15).** D6: the checks, each with its test.
+**C6. Invalid input (3, 4, 5, 6, 15).** D6: the checks, each with its test. Finding 5's `read_int`/`read_double`
+are inline per pixel under every height lookup: check in `VicarLiteDem::elevation` (where python enters), or
+measure a DEM heavy test before and after a check in the reader.
 
 **C7. End checks.** `check_all.sh --clean` over the six builds; `make installcheck` in build-pixi, build-asan and
 build-clang; `compare_pytest.py` against B6's results; `make mypy`. The finder reruns every finding program (each
 gives the right answer or the error under 2.0), the typed probe in the sanitizer build, and the python tests under
-the German locale and from a read-only directory (F1 rows 7). A rifle run (a fourth Phase 6 style run, short).
+the German locale (the tests that still fail because of the GDAL plugin, 11b, named in advance) and from a
+read-only directory (F1 rows 7), and the further reruns of §6 "C0 and C7" (traps, the whole valgrind and leak
+runs, `api_compare`, the `drop_root` probe over every class reached through another, `MALLOC_PERTURB_`,
+`expected_changes` over the batch). A rifle run (a fourth Phase 6 style run, short), which also tests D5's
+`IgcMsp` and ISIS parts.
 
 **C8. Backport batch 6** (D8), with the tests, built with gcc 15.2 and gcc 11.2 as before.
 
@@ -95,9 +106,9 @@ log; the plan's status.
 | Finding | Check after the fix |
 |---|---|
 | 1, 2 | Their tests pass in build-pixi and in the sanitizer build; the finder's programs and the probe show no use after free |
-| 7 | The first point's velocity is finite and matches the second point's within the file's sampling |
-| 8 | The pair matches at the same place with the values times 30 (and times 1000) |
-| 9 | Every coordinate class raises for a miss and for a look pointing away |
+| 7 | The first point's velocity is finite and equals the first interval's |
+| 8 | The pair matches at the same place with the values times 30 and with values up to 60000 |
+| 9 | Every coordinate class raises for a miss, and for a look pointing away from outside the surface; `Dem.intersect` from below `Max_height` unchanged |
 | 10 | Band 0 raises; band 1 unchanged |
 | 11 | The label reads back as 1.5 under the German locale |
 | 12 | A failing worker's `RuntimeError` reaches the parent with its message |
@@ -106,7 +117,7 @@ log; the plan's status.
 | 17, 18 | `QuickBirdTimeTable.time(ic)` returns the pair; `write(1, 1, 1.5)` works |
 | 20 | Each argument changes the result, or raises |
 | 3, 4, 5, 6, 15 | Each raises a python exception, in the sanitizer build too |
-| Tests | The python tests pass under the German locale and from a read-only directory |
+| Tests | The python tests pass under the German locale, except the named plugin ones, and from a read-only directory |
 | All | `check_all.sh` over the six builds; installcheck 3 builds; nothing unexpected in `compare_pytest`; mypy clean; rifle |
 
 ## 6. The finder's review (geocal-repo-a6, 2026-11-19, of the plan at `af68d6d9`)
@@ -204,3 +215,8 @@ C7, to rerun beyond what is listed (all are scripts in `script/bug_hunt/`, I run
   another (105 today): this is C1's sweep done by machine, and it is the check that would have found 1 and 2.
 * The python tests with `MALLOC_PERTURB_=165` (for 13, 14) and in random order with two seeds.
 * `expected_changes.py` over the batch's commits: every changed expectation should be one this plan names.
+
+## 7. The review taken in (2026-11-19, the plan's session)
+
+R1 to R4 and the smaller points of §6 are in §2 (D1, D2, D4, D8) and §4 (C0, C1, C2, C6, C7). D1 changed, so the
+maintainer decides it as revised. Finding 14 is invalid input, as §6 says.

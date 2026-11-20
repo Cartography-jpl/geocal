@@ -120,7 +120,8 @@ class IgcMsp(ImageGroundConnection):
     def ground_coordinate(
         self, ic: ImageCoordinate, dem: Dem | None = None
     ) -> GroundCoordinate:
-        return self.ground_coordinate_dem(ic, self.dem)
+        # The DEM given, if any (Phase 10 finding 20: it was ignored).
+        return self.ground_coordinate_dem(ic, dem if dem is not None else self.dem)
 
     def ground_coordinate_dem(self, ic: ImageCoordinate, dem: Dem) -> GroundCoordinate:
         if not isinstance(dem, SimpleDem):

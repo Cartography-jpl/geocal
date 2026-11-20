@@ -85,6 +85,11 @@ void init_raster_image(nb::module_& m)
           nb::overload_cast<const RasterImageTileIterator&>(&RasterImage::read,
                                                             nb::const_),
           "Ti"_a, doc("read"));
+    // One pixel: double first (finding 18: only the int form was bound,
+    // so a float value raised TypeError). A python int matches the int
+    // form exactly; a float or numpy float scalar takes the double one.
+    c.def("write", nb::overload_cast<int, int, double>(&RasterImage::write),
+          "Line"_a, "Sample"_a, "Val"_a, doc("write"));
     c.def("write", nb::overload_cast<int, int, int>(&RasterImage::write),
           "Line"_a, "Sample"_a, "Val"_a, doc("write"));
     // double first: when no overload matches exactly, the first that

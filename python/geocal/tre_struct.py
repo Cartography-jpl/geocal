@@ -28,7 +28,7 @@ class _GdalRasterImageHelper:
         self.tre_class = tre_class
         self.nitf_literal = nitf_literal
 
-    def __get__(self, d: GdalRasterImage) -> Any:
+    def __get__(self, d: GdalRasterImage, objtype: type | None = None) -> Any:
         t = self.tre_class()
         t.read_from_tre_bytes(
             d["TRE", self.tre_name].encode("utf-8"), self.nitf_literal

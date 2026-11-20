@@ -528,6 +528,10 @@ public:
        << iend() << ", " << jend() << ")";
   }
 private:
+  // The shared_ptr that owns ri, if one does: the iterator keeps its
+  // image alive (Phase 10 finding 2: from python the image could be a
+  // temporary).
+  std::shared_ptr<const GenericObject> owner;
   const RasterImage& ri;
   int istart_, jstart_, iend_, jend_, ntl, nts;
 };

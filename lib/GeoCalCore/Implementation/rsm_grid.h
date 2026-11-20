@@ -46,6 +46,10 @@ public:
       row_section_number_(Row_section_number),
       col_section_number_(Col_section_number)
   {
+    // NaN is the grid's "no value": a grid that isn't fitted yet has
+    // none (Phase 10 finding 14: it was uninitialized memory).
+    line_ = std::numeric_limits<double>::quiet_NaN();
+    sample_ = std::numeric_limits<double>::quiet_NaN();
   }
   void print(std::ostream& Os) const override;
   std::shared_ptr<RsmBase> clone() const override

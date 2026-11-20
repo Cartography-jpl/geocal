@@ -324,6 +324,8 @@ AirMspiIgcCollection::AirMspiIgcCollection(const AirMspiIgcCollection& Original,
       Exception e;
       e << "Value " << i << " is outside of allowed index range of 0 to "
         << Original.number_image() - 1;
+      // It was built and never thrown (Phase 10 finding 15).
+      throw e;
     }
 
   dem = Original.dem;

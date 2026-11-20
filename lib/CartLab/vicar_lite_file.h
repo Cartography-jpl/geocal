@@ -1126,6 +1126,10 @@ public:
 
   double elevation(int Y_index, int X_index) const override
   {
+    // read_double doesn't check (it is per pixel, inline), so an index
+    // outside the file read other memory (Phase 10 finding 5).
+    range_check(Y_index, 0, f_->number_line());
+    range_check(X_index, 0, f_->number_sample());
     return f_->read_double(band_, Y_index, X_index);
   }
 

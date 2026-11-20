@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include "ecr.h"
 #include "quaternion_camera.h"
 #include "ipi.h"
 #include "eci.h"
@@ -372,10 +373,15 @@ BOOST_AUTO_TEST_CASE(extended_outside_time_table)
   ipi.image_coordinate_extended(*pt, ic2, success);
   BOOST_CHECK(success);
   BOOST_CHECK(ic == ic2);
-  // A point way off the side of the camera is not found, so failure
-  fc.sample = 5000;
-  pt = ground_point(tin, fc);
-  ipi.image_coordinate_extended(*pt, ic, success);
+  // A point way off the side of the camera is not found, so failure.
+  // (This was the ground point of sample 5000, whose look vector misses
+  // the Earth: a point of NaN, which Ipi doesn't find either. Phase 10
+  // finding 9 made that an exception, so use a real point 20 degrees to
+  // the side.)
+  Geodetic g(*ground_point(tin, fc));
+  double lon = g.longitude() > 0 ? g.longitude() - 20 : g.longitude() + 20;
+  Ecr far_point(Geodetic(g.latitude(), lon, 0));
+  ipi.image_coordinate_extended(far_point, ic, success);
   BOOST_CHECK(!success);
 }
 

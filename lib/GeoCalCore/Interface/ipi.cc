@@ -296,9 +296,17 @@ void Ipi::time(const GroundCoordinate& Gp, Time& Tres, FrameCoordinate& Fres,
       // How far off we can be from actual position
       // of point and still call it a true
       // solution.
-      return (
-          distance(*(p2->reference_surface_intersect_approximate(lv, height)),
-                   *p) > allowed_intersection_error);
+      // A look vector that misses the surface (or points away from it)
+      // can't be the true solution. Some coordinate classes used to
+      // return NaN for it, which compared as a true root (Phase 10
+      // finding 9).
+      try {
+        return (
+            distance(*(p2->reference_surface_intersect_approximate(lv, height)),
+                     *p) > allowed_intersection_error);
+      } catch(const ConvergenceFailure&) {
+        return true;
+      }
     }
   private:
     std::shared_ptr<Camera> cam;
@@ -495,10 +503,16 @@ void Ipi::time_with_derivative(
       // How far off we can be from actual position
       // of point and still call it a true
       // solution.
-      return (
-          distance(*(od->position_cf()->reference_surface_intersect_approximate(
-                       lv, height)),
-                   *p) > allowed_intersection_error);
+      // See the other false_root above (Phase 10 finding 9).
+      try {
+        return (
+            distance(
+                *(od->position_cf()->reference_surface_intersect_approximate(
+                    lv, height)),
+                *p) > allowed_intersection_error);
+      } catch(const ConvergenceFailure&) {
+        return true;
+      }
     }
   private:
     std::shared_ptr<Camera> cam;

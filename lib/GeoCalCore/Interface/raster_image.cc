@@ -31,7 +31,7 @@ GEOCAL_IMPLEMENT(ArrayRasterImage);
 //-----------------------------------------------------------------------
 
 RasterImageTileIterator::RasterImageTileIterator(const RasterImage& Ri)
-  : ri(Ri), istart_(0), jstart_(0),
+  : owner(Ri.weak_from_this().lock()), ri(Ri), istart_(0), jstart_(0),
     iend_(std::min(Ri.number_tile_line(), Ri.number_line())),
     jend_(std::min(Ri.number_tile_sample(), Ri.number_sample())),
     ntl(Ri.number_tile_line()), nts(Ri.number_tile_sample())
@@ -46,7 +46,7 @@ RasterImageTileIterator::RasterImageTileIterator(const RasterImage& Ri)
 RasterImageTileIterator::RasterImageTileIterator(const RasterImage& Ri,
                                                  int Number_tile_line,
                                                  int Number_tile_sample)
-  : ri(Ri), istart_(0), jstart_(0),
+  : owner(Ri.weak_from_this().lock()), ri(Ri), istart_(0), jstart_(0),
     iend_(std::min(Number_tile_line, Ri.number_line())),
     jend_(std::min(Number_tile_sample, Ri.number_sample())),
     ntl(Number_tile_line), nts(Number_tile_sample)

@@ -148,23 +148,24 @@ def run_tee(
     is always returned. In addition, the output is written to the given
     out_fh is supplied, and to stdout if "quiet" is not True.
     """
-    process = subprocess.Popen(
+    # "with" closes the pipe (it was left open, a ResourceWarning).
+    with subprocess.Popen(
         exec_cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT
-    )
-    stdout = b""
-    assert process.stdout is not None
-    while True:
-        output = process.stdout.readline()
-        if output == b"" and process.poll() is not None:
-            break
-        if output:
-            stdout = stdout + output
-            if not quiet:
-                print(output.strip().decode("utf-8"))
-                sys.stdout.flush()
-            if out_fh:
-                print(output.strip().decode("utf-8"), file=out_fh)
-                out_fh.flush()
+    ) as process:
+        stdout = b""
+        assert process.stdout is not None
+        while True:
+            output = process.stdout.readline()
+            if output == b"" and process.poll() is not None:
+                break
+            if output:
+                stdout = stdout + output
+                if not quiet:
+                    print(output.strip().decode("utf-8"))
+                    sys.stdout.flush()
+                if out_fh:
+                    print(output.strip().decode("utf-8"), file=out_fh)
+                    out_fh.flush()
     t = process.poll()
     if t is not None and t != 0:
         raise subprocess.CalledProcessError(t, exec_cmd, output=stdout)

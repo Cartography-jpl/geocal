@@ -39,6 +39,8 @@ def test_no_undefined_names(prog):
             "ruff",
             "check",
             "--isolated",
+            # No cache in the current directory, which may not be writable.
+            "--no-cache",
             "--select",
             "F821,F823",
             "--output-format",

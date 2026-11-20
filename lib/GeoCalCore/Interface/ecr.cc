@@ -1,4 +1,5 @@
 #include "ecr.h"
+#include "ellipsoid_intersect.h"
 #include "eci.h"
 #include "constant.h"
 #include "wgs84_constant.h"
@@ -206,31 +207,7 @@ std::shared_ptr<CartesianFixed> Ecr::reference_surface_intersect_approximate(
 {
   double aph = Constant::wgs84_a + Height_reference_surface;
   double bph = Constant::wgs84_b + Height_reference_surface;
-  std::array<double, 3> dirci{};
-  dirci[0] = Cl.look_vector[0] / aph;
-  dirci[1] = Cl.look_vector[1] / aph;
-  dirci[2] = Cl.look_vector[2] / bph;
-  double t = norm(dirci);
-  dirci[0] /= t;
-  dirci[1] /= t;
-  dirci[2] /= t;
-  std::array<double, 3> pci{};
-  pci[0] = position[0] / aph;
-  pci[1] = position[1] / aph;
-  pci[2] = position[2] / bph;
-  double ddotp = dot(dirci, pci);
-  t = ddotp * ddotp + (1 - dot(pci, pci));
-  if(t < 0)
-    throw ConvergenceFailure(
-        "Ecr::reference_surface_intersect_approximate failed to find a "
-        "solution, often this is cause from a look vector that doesn't "
-        "intersect the surface");
-  double dl = -ddotp - sqrt(t);
-  std::array<double, 3> res{};
-  res[0] = (pci[0] + dirci[0] * dl) * aph;
-  res[1] = (pci[1] + dirci[1] * dl) * aph;
-  res[2] = (pci[2] + dirci[2] * dl) * bph;
-  return create(res);
+  return create(ellipsoid_intersect(position, Cl.look_vector, aph, bph, "Ecr"));
 }
 
 //-----------------------------------------------------------------------

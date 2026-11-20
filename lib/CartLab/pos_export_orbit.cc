@@ -5,7 +5,9 @@
 #include <fstream>
 #include <sstream>
 #include <cstdlib>
+#include <memory>
 #include <regex>
+#include <vector>
 #include <boost/exception/diagnostic_information.hpp>
 using namespace GeoCal;
 
@@ -63,51 +65,62 @@ void PosExportOrbit::init(const std::string& Fname, const Time& Epoch)
       first_line = std::regex_search(ln, std::regex("\\d")) &&
                    !(std::regex_search(ln, std::regex("[[:alpha:]]")));
   }
-  Geodetic last_point;
-  Time last_tm;
-  process_line(Epoch, ln, last_point, last_tm);
-  while(!in.eof()) {
-    process_line(Epoch, ln, last_point, last_tm);
-    getline(in, ln);
+  // Read every data line once (Phase 10 finding 7: the first line was
+  // processed twice, giving the first point a velocity of 0/0). The loop
+  // also reads a last line that has no newline after it.
+  std::vector<Point> pt;
+  if(first_line)
+    pt.push_back(parse_line(Epoch, ln));
+  while(getline(in, ln))
+    if(std::regex_search(ln, std::regex("\\d")))
+      pt.push_back(parse_line(Epoch, ln));
+  // The velocity of each point is from the interval before it, and the
+  // first point's from the interval after it. A file with one point
+  // has no velocity, so it is zero.
+  for(std::size_t i = 0; i < pt.size(); ++i) {
+    if(pt.size() == 1) {
+      std::array<double, 3> vel = {{0.0, 0.0, 0.0}};
+      orbit_data_map[pt[i].t] = std::make_shared<AircraftOrbitData>(
+          pt[i].t, pt[i].pos, vel, pt[i].roll, pt[i].pitch, pt[i].heading);
+      continue;
+    }
+    const Point& other = (i == 0 ? pt[1] : pt[i - 1]);
+    if(other.t - pt[i].t == 0.0) {
+      Exception e;
+      e << "Two points at the same time " << pt[i].t << " in " << Fname;
+      throw e;
+    }
+    orbit_data_map[pt[i].t] = std::make_shared<AircraftOrbitData>(
+        pt[i].t, pt[i].pos, other.t, other.pos, pt[i].roll, pt[i].pitch,
+        pt[i].heading);
   }
   initialize();
 }
 
 //-----------------------------------------------------------------------
-/// Process a single line of data to create a AircraftOrbitData and
-/// put it into orbit_data_map. We approximate the velocity by looking
-/// at the last point put in the orbit_data_map.
+/// Read one line of data: the time, position and attitude of a point.
 //-----------------------------------------------------------------------
 
-void PosExportOrbit::process_line(const Time& Epoch, const std::string& ln,
-                                  Geodetic& Last_point, Time& Last_tm)
+PosExportOrbit::Point PosExportOrbit::parse_line(const Time& Epoch,
+                                                 const std::string& ln)
 {
-  double tm, lat, lon, h, roll, pitch, heading;
   // A line that is too short or isn't numbers throws (strtod read
   // those as 0).
   // parse_double rather than strtod, which follows the process's locale.
   const char* sptr = ln.c_str();
-  tm = parse_double(sptr, &sptr);
+  double tm = parse_double(sptr, &sptr);
   for(int i = 0; i < 4; ++i)
     parse_double(sptr, &sptr);
-  lat = parse_double(sptr, &sptr);
-  lon = parse_double(sptr, &sptr);
-  h = parse_double(sptr, &sptr);
-  roll = parse_double(sptr, &sptr);
-  pitch = parse_double(sptr, &sptr);
-  heading = parse_double(sptr, &sptr);
-  Time t = Epoch + tm;
-  if(orbit_data_map.empty()) {
-    std::array<double, 3> vel = {{0.0, 0.0, 0.0}};
-    orbit_data_map[t] =
-        std::shared_ptr<QuaternionOrbitData>(new AircraftOrbitData(
-            t, Geodetic(lat, lon, h), vel, roll, pitch, heading));
-  } else
-    orbit_data_map[t] = std::shared_ptr<QuaternionOrbitData>(
-        new AircraftOrbitData(t, Geodetic(lat, lon, h), Last_tm, Last_point,
-                              roll, pitch, heading));
-  Last_tm = t;
-  Last_point = Geodetic(lat, lon, h);
+  double lat = parse_double(sptr, &sptr);
+  double lon = parse_double(sptr, &sptr);
+  double h = parse_double(sptr, &sptr);
+  Point res;
+  res.roll = parse_double(sptr, &sptr);
+  res.pitch = parse_double(sptr, &sptr);
+  res.heading = parse_double(sptr, &sptr);
+  res.t = Epoch + tm;
+  res.pos = Geodetic(lat, lon, h);
+  return res;
 }
 
 //-----------------------------------------------------------------------

@@ -127,9 +127,13 @@ void CcorrMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
   // Get mean and variance, and check threshold.
   //-----------------------------------------------------------------------
 
-  double template_mean = mean(templ);
+  // In double before any arithmetic: the squares and products of
+  // 16 bit pixel values overflow int (Phase 10 finding 8).
+  Array<double, 2> templ_d(cast<double>(templ));
+  Array<double, 2> target_d(cast<double>(target));
+  double template_mean = mean(templ_d);
   double template_var =
-      (static_cast<double>(sum(sqr(templ))) -
+      (sum(sqr(templ_d)) -
        static_cast<double>(templ.size()) * template_mean * template_mean) /
       static_cast<double>(templ.size() - 1);
   if(template_var < min_variance_) {
@@ -143,15 +147,15 @@ void CcorrMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
     for(int j = 0; j < target.extent(1) - templ.extent(1); ++j) {
       Range r1(i, i + templ.extent(0) - 1);
       Range r2(j, j + templ.extent(1) - 1);
-      Array<int, 2> tsub(target(r1, r2));
+      Array<double, 2> tsub(target_d(r1, r2));
       double tmean = mean(tsub);
-      double tvar = (static_cast<double>(sum(sqr(tsub))) -
-                     static_cast<double>(tsub.size()) * tmean * tmean) /
-                    static_cast<double>(tsub.size() - 1);
+      double tvar =
+          (sum(sqr(tsub)) - static_cast<double>(tsub.size()) * tmean * tmean) /
+          static_cast<double>(tsub.size() - 1);
       if(tvar < min_variance_)
         continue;
       double ccorr_covariance =
-          (static_cast<double>(sum(tsub * templ)) -
+          (sum(tsub * templ_d) -
            static_cast<double>(tsub.size()) * tmean * template_mean) /
           static_cast<double>(tsub.size() - 1);
       double correlation =

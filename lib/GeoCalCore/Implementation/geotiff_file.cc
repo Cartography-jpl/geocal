@@ -1,4 +1,5 @@
 #include "geotiff_file.h"
+#include <algorithm>
 #include "geocal_serialize_support.h"
 #include "geocal_exception.h"
 #include <boost/algorithm/string.hpp>
@@ -260,6 +261,26 @@ const std::vector<GeotiffFile::geokey_t>& GeotiffFile::geotiff_tag_short()
   return data;
 }
 
+namespace {
+//-----------------------------------------------------------------------
+/// Throw unless K is one of Allowed. libgeotiff doesn't check: a key
+/// number it doesn't know crashed in GTIFKeyInfo, and a string set on
+/// a key of another type freed memory it didn't own (Phase 10 findings
+/// 3 and 15).
+//-----------------------------------------------------------------------
+
+void key_check(GeotiffFile::geokey_t K,
+               const std::vector<GeotiffFile::geokey_t>& Allowed,
+               const char* Type)
+{
+  if(std::find(Allowed.begin(), Allowed.end(), K) == Allowed.end()) {
+    Exception e;
+    e << "GeoTIFF key " << static_cast<int>(K) << " is not " << Type;
+    throw e;
+  }
+}
+} // namespace
+
 //-----------------------------------------------------------------------
 /// Set the value of the given key. Not actually written to the file
 /// until write_key is called.
@@ -267,6 +288,7 @@ const std::vector<GeotiffFile::geokey_t>& GeotiffFile::geotiff_tag_short()
 
 void GeotiffFile::set_key(geokey_t K, GeotiffFile::geocode_t V)
 {
+  key_check(K, geotiff_tag_short(), "a short GeoTIFF key");
   int status = GTIFKeySet(gtif, K, GeotiffFile::TYPE_SHORT, 1, V);
   if(status != 1)
     throw Exception("Call to GTIFKeySet failed");
@@ -279,6 +301,7 @@ void GeotiffFile::set_key(geokey_t K, GeotiffFile::geocode_t V)
 
 void GeotiffFile::set_key(geokey_t K, double V)
 {
+  key_check(K, geotiff_tag_double(), "a double GeoTIFF key");
   int status = GTIFKeySet(gtif, K, GeotiffFile::TYPE_DOUBLE, 1, V);
   if(status != 1)
     throw Exception("Call to GTIFKeySet failed");
@@ -291,6 +314,7 @@ void GeotiffFile::set_key(geokey_t K, double V)
 
 void GeotiffFile::set_key(geokey_t K, const std::string& V)
 {
+  key_check(K, geotiff_tag_ascii(), "a string GeoTIFF key");
   int status = GTIFKeySet(gtif, K, GeotiffFile::TYPE_ASCII, 0, V.c_str());
   if(status != 1)
     throw Exception("Call to GTIFKeySet failed");
@@ -313,6 +337,11 @@ void GeotiffFile::write_key()
 
 bool GeotiffFile::has_key(geokey_t K) const
 {
+  const auto& a = geotiff_tag_ascii();
+  const auto& d = geotiff_tag_double();
+  if(std::find(a.begin(), a.end(), K) == a.end() &&
+     std::find(d.begin(), d.end(), K) == d.end())
+    key_check(K, geotiff_tag_short(), "a GeoTIFF key");
   int size = GTIFKeyInfo(gtif, K, nullptr, nullptr);
   return size > 0;
 }
@@ -323,6 +352,7 @@ bool GeotiffFile::has_key(geokey_t K) const
 
 template<> GeotiffFile::geocode_t GeotiffFile::get_key(geokey_t K) const
 {
+  key_check(K, geotiff_tag_short(), "a short GeoTIFF key");
   geocode_t v;
   int status = GTIFKeyGet(gtif, K, &v, 0, 1);
   if(status != 1)
@@ -336,6 +366,7 @@ template<> GeotiffFile::geocode_t GeotiffFile::get_key(geokey_t K) const
 
 template<> double GeotiffFile::get_key(geokey_t K) const
 {
+  key_check(K, geotiff_tag_double(), "a double GeoTIFF key");
   double v;
   int status = GTIFKeyGet(gtif, K, &v, 0, 1);
   if(status != 1)
@@ -349,6 +380,7 @@ template<> double GeotiffFile::get_key(geokey_t K) const
 
 template<> std::string GeotiffFile::get_key(geokey_t K) const
 {
+  key_check(K, geotiff_tag_ascii(), "a string GeoTIFF key");
   int size = GTIFKeyInfo(gtif, K, nullptr, nullptr);
   if(size == 0)
     throw Exception("Error getting geotiff key");

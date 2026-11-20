@@ -1,4 +1,5 @@
 #include "eci_tod_burl.h"
+#include "ellipsoid_intersect.h"
 #include "ecr.h"
 #include "wgs84_constant.h"
 #include "geocal_matrix.h"
@@ -108,23 +109,6 @@ EciTodBurl::reference_surface_intersect_approximate(
 {
   double aph = Constant::wgs84_a + Height_reference_surface;
   double bph = Constant::wgs84_b + Height_reference_surface;
-  std::array<double, 3> dirci{};
-  dirci[0] = Cl.look_vector[0] / aph;
-  dirci[1] = Cl.look_vector[1] / aph;
-  dirci[2] = Cl.look_vector[2] / bph;
-  double t = norm(dirci);
-  dirci[0] /= t;
-  dirci[1] /= t;
-  dirci[2] /= t;
-  std::array<double, 3> pci{};
-  pci[0] = position[0] / aph;
-  pci[1] = position[1] / aph;
-  pci[2] = position[2] / bph;
-  double ddotp = dot(dirci, pci);
-  double dl = -ddotp - sqrt(ddotp * ddotp + (1 - dot(pci, pci)));
-  std::array<double, 3> res{};
-  res[0] = (pci[0] + dirci[0] * dl) * aph;
-  res[1] = (pci[1] + dirci[1] * dl) * aph;
-  res[2] = (pci[2] + dirci[2] * dl) * bph;
-  return create(res);
+  return create(
+      ellipsoid_intersect(position, Cl.look_vector, aph, bph, "EciTodBurl"));
 }

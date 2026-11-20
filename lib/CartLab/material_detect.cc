@@ -6,6 +6,21 @@
 using namespace GeoCal;
 using namespace blitz;
 
+namespace {
+//-----------------------------------------------------------------------
+/// The shared_ptr that owns M, if one does (empty for an object on the
+/// stack). The images below hold it, so an image keeps its
+/// MaterialDetect alive (Phase 10 finding 1: python could drop the
+/// MaterialDetect and keep the image, which then read freed memory).
+//-----------------------------------------------------------------------
+
+std::shared_ptr<const MaterialDetect> owner_of(const MaterialDetect& M)
+{
+  return std::dynamic_pointer_cast<const MaterialDetect>(
+      M.weak_from_this().lock());
+}
+} // namespace
+
 class RasterImageWrapClosest : public CalcRaster {
 public:
   // Note we need to cast M to RasterImage so we get the CalcRaster
@@ -14,7 +29,7 @@ public:
   // of M and so can return the material class data rather than the
   // distances.
   explicit RasterImageWrapClosest(const MaterialDetect& M)
-    : CalcRaster(static_cast<const RasterImage&>(M)), m(M)
+    : CalcRaster(static_cast<const RasterImage&>(M)), owner(owner_of(M)), m(M)
   {
   }
 protected:
@@ -23,13 +38,15 @@ protected:
     data = m.closest_material_dif(Lstart, Sstart, data.rows(), data.cols());
   }
 private:
+  std::shared_ptr<const MaterialDetect> owner;
   const MaterialDetect& m;
 };
 
 class RasterImageWrapMaterial : public CalcRaster {
 public:
   RasterImageWrapMaterial(const MaterialDetect& M, int Class_id)
-    : CalcRaster(static_cast<const RasterImage&>(M)), m(M), class_id(Class_id)
+    : CalcRaster(static_cast<const RasterImage&>(M)), owner(owner_of(M)), m(M),
+      class_id(Class_id)
   {
   }
 protected:
@@ -38,6 +55,7 @@ protected:
     data = m.material_dif(Lstart, Sstart, data.rows(), data.cols(), class_id);
   }
 private:
+  std::shared_ptr<const MaterialDetect> owner;
   const MaterialDetect& m;
   int class_id;
 };
@@ -107,6 +125,10 @@ MaterialDetect::MaterialDetect(
     int bind2 = mfile.data<int>(i, band_index2_col);
     if(bind1 > bind2)
       std::swap(bind1, bind2);
+    // Bands are 1 based in the file; an index past the multispectral
+    // image read outside it (Phase 10 finding 15).
+    range_check(bind1, 1, mulspect->number_band() + 1);
+    range_check(bind2, 1, mulspect->number_band() + 1);
     int class_id = static_cast<int>(mfile.data<double>(i, class_id_col));
     double mean = mfile.data<double>(i, mean_col);
     double sigma = mfile.data<double>(i, sigma_col);

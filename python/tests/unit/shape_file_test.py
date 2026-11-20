@@ -5,6 +5,9 @@ try:
 except ImportError:
     # Let this fail, it just means we can't run the unit test
     pass
+import errno
+import os
+import re
 import shutil
 
 import pytest
@@ -222,7 +225,9 @@ def test_polygon_with_hole():
 def test_modes_and_errors(isolated_dir):
     with pytest.raises(RuntimeError, match="Invalid mode"):
         ShapeFile("test_dir", "x")
-    with pytest.raises(RuntimeError, match="No such file|Error opening"):
+    with pytest.raises(
+        RuntimeError, match=f"{re.escape(os.strerror(errno.ENOENT))}|Error opening"
+    ):
         ShapeFile("does_not_exist.shp")
 
 

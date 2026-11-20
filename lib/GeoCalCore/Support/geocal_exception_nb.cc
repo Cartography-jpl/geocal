@@ -41,6 +41,9 @@ void init_geocal_exception(nb::module_& m)
       return std::string(self.source_location().function_name());
     });
     cxx_python_rules_nb::printable(c);
+    // Picklable, so a library error can come back from a multiprocessing
+    // worker (Phase 10 finding 12).
+    cxx_python_rules_nb::exception_pickle(c);
     cxx_python_rules_nb::register_type<Exception>();
   }
   {

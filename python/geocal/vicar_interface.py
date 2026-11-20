@@ -157,7 +157,14 @@ class VicarInterface:
                 d = self.run_dir_name
                 makedirs_p(d)
             else:
-                d = Path(tempfile.mkdtemp(dir="./"))
+                # In the current directory, where a run directory kept for
+                # debugging is easy to find; the system's temporary
+                # directory if this one can't be written (Phase 10 finding
+                # 16: every VICAR call failed from a read-only directory).
+                try:
+                    d = Path(tempfile.mkdtemp(dir="./"))
+                except OSError:
+                    d = Path(tempfile.mkdtemp())
             for i in self.input:
                 try:
                     os.symlink(i.absolute(), d / i.name)

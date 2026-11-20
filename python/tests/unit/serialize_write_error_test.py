@@ -5,6 +5,8 @@ the name can end in ".gz". Each case runs in its own process with a timeout:
 a gzip write error used to hang at 100% CPU, and a small archive (written only
 when the file is closed) used to "succeed"."""
 
+import errno
+import os
 import subprocess
 import sys
 import textwrap
@@ -65,7 +67,8 @@ def test_serialize_write_full_disk(tmp_path, size, fmt, ext):
     assert r.returncode == 3, r.stdout + r.stderr
     assert "Trouble writing file" in r.stdout
     assert str(fname) in r.stdout
-    assert "No space left on device" in r.stdout
+    # The system's text, in the locale's language (not always English).
+    assert os.strerror(errno.ENOSPC) in r.stdout
 
 
 @pytest.mark.parametrize("fmt", ["xml", "bin"])
@@ -75,5 +78,5 @@ def test_serialize_write_unopenable_file(tmp_path, fmt):
     assert r.returncode == 3, r.stdout + r.stderr
     assert "Trouble opening file" in r.stdout
     assert str(fname) in r.stdout
-    assert "No such file or directory" in r.stdout
+    assert os.strerror(errno.ENOENT) in r.stdout
     assert not fname.parent.exists()

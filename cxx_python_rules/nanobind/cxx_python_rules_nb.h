@@ -178,6 +178,25 @@ inline void set_error(PyObject* Type, const char* Msg)
   PyErr_SetString(Type, Msg);
 }
 
+//-----------------------------------------------------------------------
+/// Make the bound library exception class C (the ExceptionT of
+/// register_exceptions) picklable, so the python exception that carries
+/// it as cpp_exception can be pickled too. multiprocessing pickles an
+/// exception to send it from a worker to the parent; without this the
+/// parent got MaybeEncodingError in place of the error (geocal Phase 10
+/// finding 12). The copy is rebuilt from what() alone, as an object of
+/// C (a derived class's own constructor arguments aren't known here),
+/// and has no stack trace: the trace is addresses in another process.
+//-----------------------------------------------------------------------
+
+template<class C> void exception_pickle(C& c)
+{
+  using T = typename C::Type;
+  c.def("__reduce__", [](const T& self) {
+    return nb::make_tuple(nb::type<T>(), nb::make_tuple(std::string(self.what())));
+  });
+}
+
 template<class ExceptionT, class TypeErrorT> void register_exceptions()
 {
   // Translators are tried newest first, so register the catch all first.

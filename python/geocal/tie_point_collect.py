@@ -223,12 +223,19 @@ class TiePointCollect:
         strongest points (by looking at places seen by all the
         cameras. You may want to do both - so generate a set of GCPs
         using the largest coverage first and then the intersection
-        second.  which one is used is controlled by the option
-        "use_intersection"
+        second. Which one is used is set by the map_info passed in
+        (the old option "use_intersection" is no longer supported).
 
         Can supply a reference image. If present, we use this as ground
         truth and generate GCPs if we can.
         """
+        # use_intersection is no longer read: the area is the map_info
+        # passed in (Phase 10 finding 20: it was accepted and ignored).
+        if use_intersection:
+            raise ValueError(
+                "use_intersection is no longer supported: pass the map_info "
+                "of the intersection instead"
+            )
         self.image_matcher: ImageMatcher
         if image_matcher is None:
             self.image_matcher = CcorrLsmMatcher()
@@ -755,7 +762,7 @@ def _point_list_surface_proj(
                     igc2.ground_coordinate(tp.image_coordinate(ind2_or_ref_image))
                 )
             else:
-                ic1 = None
+                ic2 = None
         if ic1 is not None and ic2 is not None:
             pt1.append([ic1.line, ic1.sample])
             pt2.append([ic2.line, ic2.sample])

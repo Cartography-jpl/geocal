@@ -1394,3 +1394,51 @@ AirMSPI tests in the MSPI-Shared build.
 - `OgrWrapper` no longer deletes its coordinate transformations twice
   when one of them can't be created while an object is loaded from an
   archive.
+- Phase 10's first fix batch (`claude_notes/bug_hunt_fix_plan_1.md`; all
+  but two also in 1.28):
+  - `reference_surface_intersect_approximate` raises `RuntimeError`
+    (`ConvergenceFailure`) for a look vector that misses the reference
+    surface, in every coordinate class. Only `Ecr` did; `Eci`, `EciTod`,
+    `EciTodBurl`, `PlanetFixed` and `PlanetInertial` returned a position of
+    NaN. It also raises for an observer outside the surface whose look
+    vector points away from it: every class returned the point on the far
+    side of the planet. (An observer inside the surface still gets the
+    intersection behind it, which `Dem.intersect` uses.)
+  - `DoughnutAverage.cvdnorm` takes bands 1 to `number_band()`. Band 0
+    read outside the data, and band 2 was refused.
+  - A library error raised in a `multiprocessing` worker reaches the parent
+    as its `RuntimeError` with the message (its `cpp_exception` can be
+    pickled; the copy has no stack trace). New in 2.0, fixed.
+  - `QuickBirdTimeTable.time(ic)` returns `(Time, FrameCoordinate)` like
+    every other time table. New in 2.0, fixed.
+  - `RasterImage.write(line, sample, value)` takes a float value.
+  - The first point of a `PosExportOrbit` has the velocity of the first
+    interval (it was NaN). Two points at the same time raise, and a last
+    line without a newline is read.
+  - `CcorrMatcher` and `CcorrLsmMatcher` compute in double: with pixel
+    values above about 5000 (16 bit data) the integer sums overflowed and
+    the match failed.
+  - `MapInfo()` has a transform of zeros, and an `RsmGrid` that isn't
+    fitted yet has NaN values (both were uninitialized memory, which also
+    went into archives).
+  - VICAR labels and parameters are written and read with `.` as the
+    decimal point whatever the process's locale. Under a decimal comma
+    locale `label_set(name, 1.5)` wrote `DBL=1,5.0`.
+  - An image from `MaterialDetect` keeps its `MaterialDetect` alive, and a
+    `RasterImageTileIterator` its image; using either after the other was
+    dropped read freed memory.
+  - These raise an exception instead of crashing or reading outside the
+    data: `GeotiffFile.has_key`, `get_key` and `set_key` with a key that
+    isn't a GeoTIFF key or has another type; `VicarFile` label calls with a
+    key or property of 2048 characters or more; `VicarLiteDem.elevation`
+    outside the file; `MemoryRasterImage(image, 0, n)`; band numbers in a
+    `MaterialDetect` IBIS file outside the image;
+    `AirMspiIgcCollection.subset` with an index out of range (the check
+    was there but never threw).
+  - `IgcMsp.ground_coordinate(ic, dem)` uses the DEM it is given.
+    `CartLabMultifile.create_image_chip` passes `error_threshold` to
+    `gdalwarp`. `TiePointCollect(use_intersection=True)` raises
+    `ValueError`: the option has been ignored for a long time; pass the
+    `map_info` of the intersection.
+  - `VicarInterface` runs in a temporary directory in the system's
+    temporary directory when the current one can't be written.

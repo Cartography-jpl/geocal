@@ -124,8 +124,8 @@ def parallel_process_image(
             # fork, not python 3.14's default forkserver: the jobs write to
             # out, a memory mapped file, which only fork shares with the
             # workers (pickling a np.memmap copies it).
-            pool = get_context("fork").Pool(number_process)
-            _ = pool.map(do_parallel_process, process_list)
+            with get_context("fork").Pool(number_process) as pool:
+                _ = pool.map(do_parallel_process, process_list)
     return job_index
 
 

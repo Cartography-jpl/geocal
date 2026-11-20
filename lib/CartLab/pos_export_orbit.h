@@ -23,8 +23,12 @@ protected:
   PosExportOrbit() = default;
 private:
   void init(const std::string& Fname, const Time& Epoch);
-  void process_line(const Time& Epoch, const std::string& ln,
-                    Geodetic& Last_point, Time& Last_tm);
+  struct Point {
+    Time t;
+    Geodetic pos;
+    double roll = 0, pitch = 0, heading = 0;
+  };
+  static Point parse_line(const Time& Epoch, const std::string& ln);
   std::string fname;
   Time file_epoch_;
   GEOCAL_SERIALIZABLE_SPLIT();

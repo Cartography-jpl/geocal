@@ -7,7 +7,6 @@
 #include "rsm_nitf.h"
 #include <filesystem>
 #include <memory>
-#define BOOST_LEXICAL_CAST_ASSUME_C_LOCALE
 #ifdef HAVE_VICAR_RTL
 #ifdef HAVE_GDAL
 #define USE_VICAR_OGR /**/

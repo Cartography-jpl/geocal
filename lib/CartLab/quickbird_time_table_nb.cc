@@ -22,7 +22,10 @@ void init_quickbird_time_table(nb::module_& m)
     c.def("file_name", &QuickBirdTimeTable::file_name, doc("file_name"));
     c.def("image_coordinate", &QuickBirdTimeTable::image_coordinate, "T"_a,
           "F"_a, doc("image_coordinate"));
-    c.def("time", &QuickBirdTimeTable::time, "Ic"_a, "T"_a, "F"_a, doc("time"));
+    // time(Ic) is TimeTable's binding, which returns (Time,
+    // FrameCoordinate) and calls this class's override. Binding the C++
+    // function here, with its results as arguments, hid it (Phase 10
+    // finding 17).
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::register_type<QuickBirdTimeTable>();
   }

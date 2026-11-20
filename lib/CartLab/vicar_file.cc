@@ -5,6 +5,7 @@
 #include <charconv>
 #include "string_to_number.h"
 #include "vicar_file.h"
+#include "c_locale_guard.h"
 #ifdef HAVE_GDAL
 #include "vicar_ogr.h"
 #endif
@@ -16,7 +17,6 @@
 #include <memory>
 #include <string>
 #include <filesystem>
-#define BOOST_LEXICAL_CAST_ASSUME_C_LOCALE
 #undef EQUAL
 #ifdef HAVE_VICAR_RTL
 #include <zvproto.h>
@@ -559,6 +559,10 @@ void VicarFile::map_info(const MapInfo& M)
 void VicarFile::label_delete(const std::string& F, const std::string& Property)
 {
 #ifdef HAVE_VICAR_RTL
+  // VICAR labels and parameters always use "." (Phase 10 finding 11).
+  CLocaleGuard c_locale;
+  vicar_name_check(F);
+  vicar_name_check(Property);
   int status;
   if(Property.empty()) {
     status = zldel(unit(), const_cast<char*>("SYSTEM"),
@@ -588,6 +592,10 @@ void VicarFile::label_set(const std::string& F, int Val,
                           const std::string& Property)
 {
 #ifdef HAVE_VICAR_RTL
+  // VICAR labels and parameters always use "." (Phase 10 finding 11).
+  CLocaleGuard c_locale;
+  vicar_name_check(F);
+  vicar_name_check(Property);
   int status;
   if(Property.empty()) {
     status = zldel(unit(), const_cast<char*>("SYSTEM"),
@@ -628,6 +636,10 @@ void VicarFile::label_set(const std::string& F, float Val,
                           const std::string& Property)
 {
 #ifdef HAVE_VICAR_RTL
+  // VICAR labels and parameters always use "." (Phase 10 finding 11).
+  CLocaleGuard c_locale;
+  vicar_name_check(F);
+  vicar_name_check(Property);
   int status;
   if(Property.empty()) {
     status = zldel(unit(), const_cast<char*>("SYSTEM"),
@@ -668,6 +680,10 @@ void VicarFile::label_set(const std::string& F, double Val,
                           const std::string& Property)
 {
 #ifdef HAVE_VICAR_RTL
+  // VICAR labels and parameters always use "." (Phase 10 finding 11).
+  CLocaleGuard c_locale;
+  vicar_name_check(F);
+  vicar_name_check(Property);
   int status;
   if(Property.empty()) {
     status = zldel(unit(), const_cast<char*>("SYSTEM"),
@@ -708,6 +724,10 @@ void VicarFile::label_set(const std::string& F, const std::string& Val,
                           const std::string& Property)
 {
 #ifdef HAVE_VICAR_RTL
+  // VICAR labels and parameters always use "." (Phase 10 finding 11).
+  CLocaleGuard c_locale;
+  vicar_name_check(F);
+  vicar_name_check(Property);
   int status;
   if(Property.empty()) {
     status = zldel(unit(), const_cast<char*>("SYSTEM"),
@@ -1148,6 +1168,9 @@ int VicarFile::zvwritw(void* buffer, int Line, int Band)
 int VicarFile::zlgetw(int unit, const char* type, const char* key, char* value)
 {
 #ifdef HAVE_VICAR_RTL
+  // VICAR labels and parameters always use "." (Phase 10 finding 11).
+  CLocaleGuard c_locale;
+  vicar_name_check(key);
   return zlget(unit, const_cast<char*>(type), const_cast<char*>(key), value,
                NULL);
 #else
@@ -1203,6 +1226,11 @@ int VicarFile::zlgetw(int unit, const char* type, const char* key, char* value,
                       const char* prop)
 {
 #ifdef HAVE_VICAR_RTL
+  // VICAR labels and parameters always use "." (Phase 10 finding 11).
+  CLocaleGuard c_locale;
+  vicar_name_check(key);
+  if(prop)
+    vicar_name_check(prop);
   return zlget(unit, const_cast<char*>(type), const_cast<char*>(key), value,
                "PROPERTY", prop, NULL);
 #else
@@ -1220,6 +1248,9 @@ int VicarFile::zlgetw(int unit, const char* type, const char* key, char* value,
                       int ulen)
 {
 #ifdef HAVE_VICAR_RTL
+  // VICAR labels and parameters always use "." (Phase 10 finding 11).
+  CLocaleGuard c_locale;
+  vicar_name_check(key);
   return zlget(unit, const_cast<char*>(type), const_cast<char*>(key), value,
                "ULEN", ulen, NULL);
 #else
@@ -1243,6 +1274,11 @@ int VicarFile::zlget_double(int unit, const char* key, double* value,
                             const char* prop)
 {
 #ifdef HAVE_VICAR_RTL
+  // VICAR labels and parameters always use "." (Phase 10 finding 11).
+  CLocaleGuard c_locale;
+  vicar_name_check(key);
+  if(prop)
+    vicar_name_check(prop);
   if(prop)
     return zlget(unit, const_cast<char*>("PROPERTY"), const_cast<char*>(key),
                  reinterpret_cast<char*>(value), "FORMAT", "DOUB", "PROPERTY",
@@ -1291,6 +1327,11 @@ int VicarFile::zlgetw(int unit, const char* type, const char* key, char* value,
                       int ulen, const char* prop)
 {
 #ifdef HAVE_VICAR_RTL
+  // VICAR labels and parameters always use "." (Phase 10 finding 11).
+  CLocaleGuard c_locale;
+  vicar_name_check(key);
+  if(prop)
+    vicar_name_check(prop);
   return zlget(unit, const_cast<char*>(type), const_cast<char*>(key), value,
                "ULEN", ulen, "PROPERTY", prop, NULL);
 #else

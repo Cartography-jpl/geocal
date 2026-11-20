@@ -1206,7 +1206,12 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
 
 **Pending** (batch 5 below took the re-review's, per its decision 5). Later batches follow each
 review pass (plan §5); a bug fixed on `develop_2_0` gets a line here in the same commit.
-* Nothing yet. Not ported, by decision 7 of review pass 2: its §3.7–3.9 null and empty checks other than
+* **Batch 6, Phase 10 fix plan 1** (`bug_hunt_fix_plan_1.md` decision D8; the fixes on `develop_2_0` in the commit
+  that adds this list): findings 3, 4, 5, 6, 7, 8, 9 (only the root behind an observer outside the surface; the
+  NaN stays NaN in 1.28), 10, 11a (the C locale around the VICAR label calls), 13, 14, 15 (MaterialDetect bands,
+  GeoTIFF key types, the AirMSPI subset `throw`), 16, 20. Not 1 and 2 (their fixes need `weak_from_this`), 17 and 12 (2.0 only),
+  18 (a new binding), 19 (left, D7).
+* Not ported, by decision 7 of review pass 2: its §3.7–3.9 null and empty checks other than
   `change_to_geodetic` (port them only if asked). By decision 5 of the re-review: its §5 rows other than the three
   in batch 5 (the same).
 

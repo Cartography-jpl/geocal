@@ -46,6 +46,11 @@ void init_memory_raster_image_float(nb::module_& m)
     cxx_python_rules_nb::pickle_serialization(c);
     // Overloads of a base class that the class's own declaration hides
     // (SWIG's python kept them).
+    // One pixel: double first (finding 18: only the int form was bound,
+    // so a float value raised TypeError). A python int matches the int
+    // form exactly; a float or numpy float scalar takes the double one.
+    c.def("write", nb::overload_cast<int, int, double>(&RasterImage::write),
+          "Line"_a, "Sample"_a, "Val"_a, doc("write"));
     c.def("write", nb::overload_cast<int, int, int>(&RasterImage::write),
           "Line"_a, "Sample"_a, "Val"_a, doc("write"));
     cxx_python_rules_nb::register_type<MemoryRasterImageFloat>();

@@ -3336,3 +3336,20 @@ the maintainer's call).
   * `make all` doesn't rebuild `geocal_test_all`: run `make geocal_test_all` or `make check`.
   * A Boost.Test suite can't have the name of a function the test file uses (the suite is a namespace).
   * In 1.28, `make check` tests the installed library: install first.
+
+### 2026-11-20: the fourth rifle run merged
+
+`phase6_rifle_results4.md` (rifle `f5b77f40`, at `c3f24d86`, `-p no:randomly`), merged into `develop_2_0`:
+* build-pixi: `check_all.sh --clean` all ok except 7 new `-Wsign-conversion` warnings in
+  `pos_export_orbit_test.cc` (`int` index into a `std::array`), fixed on rifle (`size_t`); ECOSTRESS 9 ok;
+  pytest 2141 passed, 200 skipped, 3 xfailed, and 1 failed, the locale test (below); `make mypy` clean.
+  `test_igc_msp_ground_coordinate_dem` ran and passed.
+* build-mspi-shared: all ok (warnings 0 new); the AirMSPI `subset` case ran and passed; pytest 2153 passed with
+  only the 3 known preload failures.
+* `test_vicar_label_decimal_comma_locale` failed on rifle: glibc 2.28's `localedef` can't find the UTF-8
+  charmap, exits 4 and leaves an unusable directory. The test now skips when `localedef` exits above 1. It runs
+  (and passes) on frenchpeas, so the locale behaviour is tested there only; the C++ `locale_number_test` already
+  tolerated this.
+* Lesson: **frenchpeas's gcc gives the same 7 warnings**; the fix batch's checks looked at `make`'s exit status
+  only, and `check_all.sh` (which counts warnings) wasn't run before the handoff. Run `check_all.sh --clean`
+  before a rifle handoff.

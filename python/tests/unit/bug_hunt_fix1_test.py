@@ -289,8 +289,8 @@ def comma_locale_dir(tmp: Path) -> Path | None:
     d = tmp / "locale"
     d.mkdir()
     # localedef returns 1 for warnings, with the locale written. It fails
-    # (but leaves the directory) if the charmaps aren't installed, so test
-    # that the locale really loads.
+    # with a status above 1, but still leaves the directory, if the charmaps
+    # aren't installed (rifle's glibc 2.28), so check the status too.
     r = subprocess.run(
         ["localedef", "-i", "de_DE", "-f", "UTF-8", str(d / "de_DE.UTF-8")],
         check=False,

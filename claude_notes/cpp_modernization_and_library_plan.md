@@ -10,7 +10,7 @@ about 40 library bugs fixed). Phase 0, Phase 1 and the "Before Phase 2" step are
 after it (2026-11-15), and Phase 5 with its rifle run and the plan review after it (2026-11-16). **Phase 6
 (nanobind) is done** (2026-11-19, tag `nanobind-1`, local): steps 1 to 10, the end of phase checks, review pass 2
 and its fixes R0–R8, its re-review and fixes B0–B6, three rifle runs, and the plan review after it (§0.12). Next:
-Phase 10's cheap steps (F0 done 2026-11-19; F1, F2, F6, F10.1), then Phase 7a. Phases 7–9 have not started
+Phase 10's cheap steps and their fix batch are done (2026-11-20, with the fourth rifle run); Phase 7a is in progress. Phases 7–9 have not started
 (Phase 7 reshaped into 7a, scheduled, and 7b, gated, and Phase 9,
 a wheel beside the conda package, added, both 2026-11-17; Phase 10, finding the remaining bugs, added
 2026-11-19, `bug_finding_plan.md`, its six decisions accepted the same day). What is still open from the finished phases, and who owns it, is in
@@ -31,8 +31,7 @@ all done (the third, T0–T9, on 2026-11-07). On 2026-11-09 a fourth, fresh revi
 Boost.Serialization and Blitz, put a macro layer between class code and Boost, switched the stack trace to
 `std::stacktrace`, removed the last SWIG names and deprecated the sqlite shelve (§0.6). §0 says what that found and
 what it changes here; §0.4 and §0.6 map every item of the skeleton's notes for geocal to a step of this plan.
-**Next:** the fix batch for Phase 10's cheap steps (`bug_hunt_fix_plan_1.md`; the cheap steps are done), then
-Phase 7a. Decided 2026-11-19 (§0.12): the cheap steps' findings are fixed
+**Next:** Phase 7a (started 2026-11-20 with 7a.1). Decided 2026-11-19 (§0.12): the cheap steps' findings are fixed
 before Phase 7a, and Phase 10's later steps come after Phase 9.
 **Phase T, test expansion, comes first (added 2026-11-08 at the maintainer's request):** before anything else in
 §5, raise geocal's test coverage so the later phases have a safety net. Measured on 2026-11-08: the C++ tests run 57%
@@ -82,9 +81,10 @@ AirMSPI, `airmspi_dem --run-long`), tag `nanobind-1` (`f5aa9bdf`), and the plan 
 **Phase 10's cheap steps** (F0, F1, F2, F6, F10.1; 2026-11-19, by geocal-repo-a6): findings 1 to 20, and **their fix
 batch** (`bug_hunt_fix_plan_1.md`, 2026-11-19/20): all but 19 fixed (left, D7), with python and C++ tests; the
 finder's reruns confirmed them and found one regression, fixed (`80768ea5`); backport batch 6 (`maintain_1.28`
-`b3e5c188`). New findings 21 to 23 (old code) wait for the next fix batch.
+`b3e5c188`). New findings 21 to 23 (old code) wait for the next fix batch. **The fourth rifle run**
+(2026-11-20, `phase6_rifle_results4.md`): MSP, AirMSPI and the JPL data pass; two test fixes made there.
 
-**Next:** the fourth rifle run (`phase6_rifle_handoff4.md`, for the fix batch), then Phase 7a (§0.12).
+**Next:** Phase 7a (§0.12), 7a.1 first.
 
 **Reminders for the maintainer** (pushes, the shared m4 upstream, package builds): §12, at each phase end.
 

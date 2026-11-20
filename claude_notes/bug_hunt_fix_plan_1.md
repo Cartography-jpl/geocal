@@ -108,3 +108,99 @@ log; the plan's status.
 | 3, 4, 5, 6, 15 | Each raises a python exception, in the sanitizer build too |
 | Tests | The python tests pass under the German locale and from a read-only directory |
 | All | `check_all.sh` over the six builds; installcheck 3 builds; nothing unexpected in `compare_pytest`; mypy clean; rifle |
+
+## 6. The finder's review (geocal-repo-a6, 2026-11-19, of the plan at `af68d6d9`)
+
+Read against the code and the finding programs. Four points change what a step does (R1 to R4); the rest are
+additions. Nothing here is decided: R1 changes D1's recommendation, so it is the maintainer's.
+
+### Points that change a step
+
+**R1. D1, "reject the root behind the observer", breaks `Dem.intersect` for an observer below `Max_height`.**
+`Dem::intersect` (`dem.cc:36`) calls `Cf.reference_surface_intersect_approximate(Lv, Max_height)` with
+`Max_height` 9000 m by default. For an observer below that height (a low aircraft, a camera on the ground) the
+observer is *inside* the surface, the root the code takes is behind the observer, and `intersect` uses only its
+distance as a starting length and then marches in either direction. That works today. Tried on the present tree:
+an observer at 5000 m and at 100 m looking down, `SimpleDem` at 0, 2000 and 4000 m: `intersect` returns the right
+height each time, and the function itself returns the point at 9000 m above the observer. With every negative
+distance rejected, all of these raise.
+The two cases are different and can be told apart: with the observer **outside** the surface (`dot(pci, pci) > 1`)
+and both roots negative, the look points away and raising is right; with the observer **inside**, one root is
+behind and one ahead, and the present answer must stay (or `Dem::intersect` must stop calling the function in that
+case and start at length 0). Proposed: raise only for outside and behind; C0 gets a test of `Dem.intersect` from
+below `Max_height` that passes before and after. The same goes for the 1.28 backport in D8, where this half is the
+only part taken.
+The miss half of D1 (raise instead of NaN in the five other classes) I see no reason against. One thing to know:
+`Ipi`'s `false_root` (`ipi.cc:300`, `:499`) has no `try`; with NaN the comparison was false and the root was
+accepted, now the error leaves `Ipi`. For `Ecr` that is already so. A C0 test with a `PlanetFixed` orbit and a
+point near the limb would show whether a Mars `Ipi` call changes from a (wrong) answer to an error, which belongs
+in the release notes if it does.
+
+**R2. Finding 8: the cast has to be on the operands, not on the result.** `templ` and `tsub` are `Array<int, 2>`.
+`sqr(templ)` overflows per element above 46340 (so for unsigned 16-bit data) and `tsub * templ` likewise, before
+any sum. `sum(cast<double>(sqr(templ)))` would still be wrong; it must be `sum(sqr(cast<double>(templ)))` and
+`sum(cast<double>(tsub) * cast<double>(templ))`, or the two windows converted to `double` arrays once. `mean()` of
+an `int` array also sums in `int` (Blitz's sum type): it overflows for 16-bit data once a window has more than
+32768 pixels, so cast there too. The check in §5 ("values times 30 and times 1000") is good; add one image with
+values of 60000.
+
+**R3. Finding 7: "process the first line once" gives the first point a velocity of zero, not a right one.**
+`process_line` gives the first point `vel = {0, 0, 0}` on purpose (the map is empty) and the second pass over the
+same line then overwrote it with 0/0. Processing it once leaves zero, which is finite and wrong, and does not meet
+§5's own check ("matches the second point's"). The first point needs the velocity of the first interval (the
+difference to the second point). Two more of the same kind in that function, for C2 to look at: two lines with the
+same time give NaN again, and the loop tests `eof` before using the line, so a file without a final newline may
+lose its last point (not tried).
+
+**R4. Finding 1: `keep_alive` on the three methods does not cover the multi band form.**
+`material_raster_image()` returns a `RasterImageMultiBandVariable` whose bands are the `CalcRaster` objects.
+`img = md.material_raster_image.raster_image(0)`, then dropping `md` and the multi band object, leaves `img`
+with the dangling reference: the band's python object has no tie to `md`. A fix in C++ covers every path: the two
+wrapper classes hold a `std::shared_ptr<const MaterialDetect>` (from `weak_from_this().lock()`, with the plain
+reference kept for an object nobody owns). `MaterialDetect` doesn't store the images, so no cycle. It also fixes
+C++ callers. `GenericObject` only has `enable_shared_from_this` since Phase 6, so 1.28 needs its own answer, or 1
+is left out of batch 6. C0's test for 1 should include the band taken from the multi band image, and the image
+handed to a C++ holder with every python name dropped.
+For 2, `keep_alive<1, 2>` on the constructor is enough: nothing else hands out the iterator.
+
+### Smaller points
+
+* **D2:** agreed that 1 based is what the code does. What `cvdnorm(2, ...)` should return is not established by
+  any test or caller (it returns band 2 unchanged). Either write its test from the AFIDS definition or keep 2
+  refused until someone needs it.
+* **D3:** no reason against. Facts that help: python pickles an exception as its class, `args` and `__dict__`, so
+  `cpp_exception` and `cpp_source` both travel; the translator stores `ExceptionT(e)`, the base class, so only
+  `GeoCalException` itself needs pickling, not the subclasses. Test with `pickle` directly, `copy.copy`,
+  `multiprocessing.Pool` and `concurrent.futures.ProcessPoolExecutor`, and for a subclass (`ConvergenceFailure`,
+  `VicarException`).
+* **D4:** no reason against `uselocale`. Scope: the finding shows the write (`zladd`); whether the VICAR library
+  also *reads* a real label, a real parameter (`zvp`, for `VicarArgument`) or an ASCII IBIS column through the
+  locale was not tried. C0 should have both directions (a file written under the C locale and read under the
+  German one), and the guard should go around every VICAR library call that turns text into a number or back,
+  not only the label writes.
+* **Finding 11 has a third part the plan does not mention:** `air_mspi_igc_test.py::test_synthetic_hdf4` is 7.7
+  lines off under the locale and was not located. Either locate it in C4 or carry it as open. And §5's "the python
+  tests pass under the German locale" can't be met while the GDAL plugin (11b) is another repository's: the check
+  should name the tests that are expected to still fail (the VICAR-through-GDAL ones, and the HDF4 one if left).
+* **D5:** `IgcMsp` and the ISIS function can't be run on frenchpeas; their tests are for the rifle run.
+* **D6, finding 5:** `read_int` and `read_double` are inline, per pixel, under every `VicarLiteDem` height lookup.
+  Put the check where python enters (`VicarLiteDem::elevation`), or measure a DEM heavy test before and after.
+* **§1:** finding 14 is invalid input by my table (a grid used before it is fitted), not valid; no effect on the
+  steps.
+
+### C0 and C7
+
+C0, to add: `Dem.intersect` below `Max_height` (R1); values of 60000 for 8 (R2); the first two points' velocities
+for 7 (R3); the band from the multi band image for 1 (R4); both directions for 11; pickling as above for 12.
+
+C7, to rerun beyond what is listed (all are scripts in `script/bug_hunt/`, I run them):
+* `cxx_suites.sh fptrap`: the `pos_export_orbit`, matcher and coordinate suites should stop trapping; the list
+  of suites that trap must otherwise be the same 16 less those.
+* `cxx_suites.sh valgrind` and `vgleak`, all suites, not only `map_info` and `rsm_grid`: the 13 with reports
+  should become 11, and nothing new.
+* `api_dump.py` and `api_compare.py`: findings 17 and 18 gone from sections C and F, and no new line anywhere
+  (C1, C3 and C5 all touch bindings).
+* The probe with `drop_root=True` in the sanitizer build over every class that has an object reached through
+  another (105 today): this is C1's sweep done by machine, and it is the check that would have found 1 and 2.
+* The python tests with `MALLOC_PERTURB_=165` (for 13, 14) and in random order with two seeds.
+* `expected_changes.py` over the batch's commits: every changed expectation should be one this plan names.

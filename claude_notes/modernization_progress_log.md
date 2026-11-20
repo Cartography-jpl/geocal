@@ -3271,3 +3271,22 @@ the maintainer's call).
   build-pixi: don't rebuild build-pixi until it ends.
 * §11.2 has a row for finding 12, §12 one for the plugin.
 
+### 2026-11-19: Phase 10 F2, F6, F10.1 (the Fable session, `6cf37cb8`, `7f181638`, `efa3f467`); the cheap steps done
+
+* **F6:** `api_dump.py`/`api_compare.py`, 2.0 (356 classes, 7,790 members) against 1.28 and against the headers
+  (doxygen XML); 711 candidate lines in 8 sections, all read. Findings 17 (a regression: `QuickBirdTimeTable.time(ic)`
+  can't be called) and 18 (`write(line, sample, float)` not bound, old).
+* **F10.1:** `expected_changes.py`; the 32 hunks since `swig-final` and the 82 number-changing hunks since
+  `phaseT-tests` read: no expected value changed without a recorded reason. Every entry of
+  `phase6_pytest_expected.txt` has one. Finding 19 (a leak when an archive's object fails to load) from the leak
+  check.
+* **F2:** 21 extra gcc flags over 458 files (style only, and deliberate float comparisons); `-fanalyzer` over 457,
+  9 reports read, none real; clang-tidy over the 126 files changed since the review passes, nothing new; cppcheck of
+  no use; pyright, vulture and ruff with all rules gave finding 20 (python arguments accepted and ignored). CodeQL
+  not run (maintainer). The conversion sanitizer dropped: the library is clean with `-Wconversion` since Phase 1.
+* **F1 completed:** memcheck 197 of 212 suites clean; the leak check 206 of 212.
+* The cheap steps found 20 findings: 2 regressions (12, 17), the rest old. The static tools found nothing in C++;
+  what they leave is for the steps that know the right answer (F4, F5).
+* **The fix plan** (§0.12 decision B): `bug_hunt_fix_plan_1.md`, with 8 decisions for the maintainer, steps C0 to
+  C9 and backport batch 6.
+

@@ -31,8 +31,8 @@ all done (the third, T0–T9, on 2026-11-07). On 2026-11-09 a fourth, fresh revi
 Boost.Serialization and Blitz, put a macro layer between class code and Boost, switched the stack trace to
 `std::stacktrace`, removed the last SWIG names and deprecated the sqlite shelve (§0.6). §0 says what that found and
 what it changes here; §0.4 and §0.6 map every item of the skeleton's notes for geocal to a step of this plan.
-**Next:** Phase 10's cheap steps (F1, F2, F6 and F10.1; F0 is done), by a session that didn't write the code,
-then Phase 7a. Decided 2026-11-19 (§0.12): the cheap steps' findings are fixed
+**Next:** the fix batch for Phase 10's cheap steps (`bug_hunt_fix_plan_1.md`; the cheap steps are done), then
+Phase 7a. Decided 2026-11-19 (§0.12): the cheap steps' findings are fixed
 before Phase 7a, and Phase 10's later steps come after Phase 9.
 **Phase T, test expansion, comes first (added 2026-11-08 at the maintainer's request):** before anything else in
 §5, raise geocal's test coverage so the later phases have a safety net. Measured on 2026-11-08: the C++ tests run 57%
@@ -2834,8 +2834,8 @@ other terms in GDAL's chain); macOS; PyPI; the C++ side for downstream projects.
 Asked for by the maintainer on 2026-11-19, after three reviews in a row each found bugs the one before had
 missed. Written by the Fable session (geocal-repo-a6). **The detail is in `bug_finding_plan.md`**; this is the
 summary. **F0 done 2026-11-19** (`9ced4103`: `script/bug_hunt/`, the factory, `known_bugs.tsv` with 79 fixed
-bugs, the risk map; six findings, `bug_hunt_findings.md`). F1 done 2026-11-19 (`7aa7f01f`; findings 7 to 16; valgrind's leak check still running). Next F2, F6,
-F10.1, by the Fable session.
+bugs, the risk map; six findings, `bug_hunt_findings.md`). **The cheap steps (F0, F1, F2, F6, F10.1) done 2026-11-19**: 20 findings, 2 of them regressions.
+Their fix plan is `bug_hunt_fix_plan_1.md` (§0.12 decision B); then Phase 7a.
 
 **The aim is to find bugs, not to fix them.** The phase changes no library code. It ends with a list of
 confirmed findings (`bug_hunt_findings.md`) and a proposed fix plan; the fixes and the backport batch are

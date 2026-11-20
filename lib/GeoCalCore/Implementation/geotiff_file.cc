@@ -273,7 +273,7 @@ void key_check(GeotiffFile::geokey_t K,
                const std::vector<GeotiffFile::geokey_t>& Allowed,
                const char* Type)
 {
-  if(std::find(Allowed.begin(), Allowed.end(), K) == Allowed.end()) {
+  if(std::ranges::find(Allowed, K) == Allowed.end()) {
     Exception e;
     e << "GeoTIFF key " << static_cast<int>(K) << " is not " << Type;
     throw e;
@@ -339,8 +339,7 @@ bool GeotiffFile::has_key(geokey_t K) const
 {
   const auto& a = geotiff_tag_ascii();
   const auto& d = geotiff_tag_double();
-  if(std::find(a.begin(), a.end(), K) == a.end() &&
-     std::find(d.begin(), d.end(), K) == d.end())
+  if(std::ranges::find(a, K) == a.end() && std::ranges::find(d, K) == d.end())
     key_check(K, geotiff_tag_short(), "a GeoTIFF key");
   int size = GTIFKeyInfo(gtif, K, nullptr, nullptr);
   return size > 0;

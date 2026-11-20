@@ -561,7 +561,13 @@ reg("WorldView2CloudMask", pickle=False, bad_props=_NO_DATA)(
 
 def _make_ibis(c):
     fname = str(c.tmp_path / "md.ibis")
-    geocal.IbisFile(fname, 10, ["FULL", "FULL"] + ["DOUB"] * 8)
+    # The first two columns are band numbers (1 based), checked against
+    # the multiband image (Phase 10 finding 1).
+    ib = geocal.IbisFile(fname, 10, ["FULL", "FULL"] + ["DOUB"] * 8)
+    for i in range(10):
+        ib[i, 0] = 1
+        ib[i, 1] = 2
+    ib.close()
     return fname
 
 

@@ -191,9 +191,10 @@ inline void set_error(PyObject* Type, const char* Msg)
 
 template<class C> void exception_pickle(C& c)
 {
-  using T = typename C::Type;
+  using T = C::Type;
   c.def("__reduce__", [](const T& self) {
-    return nb::make_tuple(nb::type<T>(), nb::make_tuple(std::string(self.what())));
+    return nb::make_tuple(nb::type<T>(),
+                          nb::make_tuple(std::string(self.what())));
   });
 }
 

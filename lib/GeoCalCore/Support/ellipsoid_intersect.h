@@ -27,8 +27,8 @@ namespace GeoCal {
 
 inline std::array<double, 3>
 ellipsoid_intersect(const std::array<double, 3>& Position,
-                    const std::array<double, 3>& Look, double Aph,
-                    double Bph, const std::string& Name)
+                    const std::array<double, 3>& Look, double Aph, double Bph,
+                    const std::string& Name)
 {
   std::array<double, 3> dirci{Look[0] / Aph, Look[1] / Aph, Look[2] / Bph};
   double t = std::sqrt(dirci[0] * dirci[0] + dirci[1] * dirci[1] +
@@ -43,16 +43,14 @@ ellipsoid_intersect(const std::array<double, 3>& Position,
   // !(disc >= 0) is also true for NaN.
   if(!(disc >= 0))
     throw ConvergenceFailure(
-        Name +
-        "::reference_surface_intersect_approximate failed to find a "
-        "solution, often this is cause from a look vector that doesn't "
-        "intersect the surface");
+        Name + "::reference_surface_intersect_approximate failed to find a "
+               "solution, often this is cause from a look vector that doesn't "
+               "intersect the surface");
   double dl = -ddotp - std::sqrt(disc);
   if(pp > 1 && dl < 0)
     throw ConvergenceFailure(
-        Name +
-        "::reference_surface_intersect_approximate: the look vector "
-        "points away from the surface, so it doesn't intersect it");
+        Name + "::reference_surface_intersect_approximate: the look vector "
+               "points away from the surface, so it doesn't intersect it");
   return {(pci[0] + dirci[0] * dl) * Aph, (pci[1] + dirci[1] * dl) * Aph,
           (pci[2] + dirci[2] * dl) * Bph};
 }

@@ -402,8 +402,14 @@ def test_vicar_label_long_property(isolated_dir, unit_test_data):
     check_ok(
         'f = VicarFile("v.img", VicarFile.UPDATE)\n'
         + each_raises(
-            'f.label_set("x", 1, "y" * 3000)', 'f.label_delete("x", "y" * 3000)'
-        ),
+            'f.label_set("x", 1, "y" * 3000)',
+            'f.label_delete("x", "y" * 3000)',
+            'f.label_set("x", 1, "y" * 133)',
+            'f.label_delete("x", "y" * 133)',
+            'f.label_int("x", "y" * 133)',
+        )
+        + 'f.label_set("x", 1, "y" * 132)\n'
+        + 'assert list(f.label_int("x", "y" * 132)) == [1]\n',
         cwd=os.getcwd(),
     )
 

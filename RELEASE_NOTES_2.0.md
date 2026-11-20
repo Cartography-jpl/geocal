@@ -1430,7 +1430,8 @@ AirMSPI tests in the MSPI-Shared build.
   - These raise an exception instead of crashing or reading outside the
     data: `GeotiffFile.has_key`, `get_key` and `set_key` with a key that
     isn't a GeoTIFF key or has another type; `VicarFile` label calls with a
-    key or property of 2048 characters or more; `VicarLiteDem.elevation`
+    key of 2048 characters or more, or a property name longer than 132
+    (the VICAR library's `MAX_STRING_SIZE`; 137 aborted the process); `VicarLiteDem.elevation`
     outside the file; `MemoryRasterImage(image, 0, n)`; band numbers in a
     `MaterialDetect` IBIS file outside the image;
     `AirMspiIgcCollection.subset` with an index out of range (the check

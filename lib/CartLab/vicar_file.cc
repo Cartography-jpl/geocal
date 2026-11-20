@@ -80,6 +80,20 @@ void vicar_name_check(const std::string& Name)
     throw Exception("VICAR name too long (2048 characters or more): " +
                     Name.substr(0, 100) + "...");
 }
+
+//-----------------------------------------------------------------------
+/// A label property name is copied into a buffer of MAX_STRING_SIZE
+/// (132) characters: a longer one overflowed it and aborted the process
+/// (Phase 10 finding 4; 137 aborts here).
+//-----------------------------------------------------------------------
+
+void vicar_property_check(const std::string& Property)
+{
+  if(Property.size() > MAX_STRING_SIZE)
+    throw Exception("VICAR label property name longer than " +
+                    std::to_string(MAX_STRING_SIZE) +
+                    " characters: " + Property.substr(0, 100) + "...");
+}
 } // namespace
 #endif
 
@@ -562,7 +576,7 @@ void VicarFile::label_delete(const std::string& F, const std::string& Property)
   // VICAR labels and parameters always use "." (Phase 10 finding 11).
   CLocaleGuard c_locale;
   vicar_name_check(F);
-  vicar_name_check(Property);
+  vicar_property_check(Property);
   int status;
   if(Property.empty()) {
     status = zldel(unit(), const_cast<char*>("SYSTEM"),
@@ -595,7 +609,7 @@ void VicarFile::label_set(const std::string& F, int Val,
   // VICAR labels and parameters always use "." (Phase 10 finding 11).
   CLocaleGuard c_locale;
   vicar_name_check(F);
-  vicar_name_check(Property);
+  vicar_property_check(Property);
   int status;
   if(Property.empty()) {
     status = zldel(unit(), const_cast<char*>("SYSTEM"),
@@ -639,7 +653,7 @@ void VicarFile::label_set(const std::string& F, float Val,
   // VICAR labels and parameters always use "." (Phase 10 finding 11).
   CLocaleGuard c_locale;
   vicar_name_check(F);
-  vicar_name_check(Property);
+  vicar_property_check(Property);
   int status;
   if(Property.empty()) {
     status = zldel(unit(), const_cast<char*>("SYSTEM"),
@@ -683,7 +697,7 @@ void VicarFile::label_set(const std::string& F, double Val,
   // VICAR labels and parameters always use "." (Phase 10 finding 11).
   CLocaleGuard c_locale;
   vicar_name_check(F);
-  vicar_name_check(Property);
+  vicar_property_check(Property);
   int status;
   if(Property.empty()) {
     status = zldel(unit(), const_cast<char*>("SYSTEM"),
@@ -727,7 +741,7 @@ void VicarFile::label_set(const std::string& F, const std::string& Val,
   // VICAR labels and parameters always use "." (Phase 10 finding 11).
   CLocaleGuard c_locale;
   vicar_name_check(F);
-  vicar_name_check(Property);
+  vicar_property_check(Property);
   int status;
   if(Property.empty()) {
     status = zldel(unit(), const_cast<char*>("SYSTEM"),
@@ -1230,7 +1244,7 @@ int VicarFile::zlgetw(int unit, const char* type, const char* key, char* value,
   CLocaleGuard c_locale;
   vicar_name_check(key);
   if(prop)
-    vicar_name_check(prop);
+    vicar_property_check(prop);
   return zlget(unit, const_cast<char*>(type), const_cast<char*>(key), value,
                "PROPERTY", prop, NULL);
 #else
@@ -1278,7 +1292,7 @@ int VicarFile::zlget_double(int unit, const char* key, double* value,
   CLocaleGuard c_locale;
   vicar_name_check(key);
   if(prop)
-    vicar_name_check(prop);
+    vicar_property_check(prop);
   if(prop)
     return zlget(unit, const_cast<char*>("PROPERTY"), const_cast<char*>(key),
                  reinterpret_cast<char*>(value), "FORMAT", "DOUB", "PROPERTY",
@@ -1331,7 +1345,7 @@ int VicarFile::zlgetw(int unit, const char* type, const char* key, char* value,
   CLocaleGuard c_locale;
   vicar_name_check(key);
   if(prop)
-    vicar_name_check(prop);
+    vicar_property_check(prop);
   return zlget(unit, const_cast<char*>(type), const_cast<char*>(key), value,
                "ULEN", ulen, "PROPERTY", prop, NULL);
 #else

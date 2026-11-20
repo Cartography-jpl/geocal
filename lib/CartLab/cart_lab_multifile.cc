@@ -36,22 +36,18 @@ void gdal_build_vrt(const std::string& Dest,
     arg.AddString(a.c_str());
   for(const std::string& f : Src)
     src.AddString(f.c_str());
-  GDALBuildVRTOptions* opt = GDALBuildVRTOptionsNew(arg.List(), nullptr);
+  std::unique_ptr<GDALBuildVRTOptions, decltype(&GDALBuildVRTOptionsFree)> opt(
+      GDALBuildVRTOptionsNew(arg.List(), nullptr), &GDALBuildVRTOptionsFree);
   if(!opt)
     throw Exception("Bad arguments to gdalbuildvrt: " +
                     std::string(CPLGetLastErrorMsg()));
   int err = 0;
-  GDALDatasetH d =
-      GDALBuildVRT(Dest.c_str(), src.Count(), nullptr, src.List(), opt, &err);
-  GDALBuildVRTOptionsFree(opt);
-  if(!d || err) {
-    if(d)
-      GDALClose(d);
+  GDALDatasetUniquePtr d(GDALDataset::FromHandle(GDALBuildVRT(
+      Dest.c_str(), src.Count(), nullptr, src.List(), opt.get(), &err)));
+  if(!d || err)
     throw Exception("CartLabMultifile::create_subset_file: building the VRT "
                     "file " +
                     Dest + " failed: " + std::string(CPLGetLastErrorMsg()));
-  }
-  GDALClose(d);
 }
 
 //-----------------------------------------------------------------------
@@ -64,23 +60,22 @@ void gdal_translate(const std::string& Dest, const std::string& Src,
 {
   GdalRegister::gdal_register();
   CPLStringList arg(CSLTokenizeString(Arg.c_str()));
-  GDALTranslateOptions* opt = GDALTranslateOptionsNew(arg.List(), nullptr);
+  std::unique_ptr<GDALTranslateOptions, decltype(&GDALTranslateOptionsFree)>
+      opt(GDALTranslateOptionsNew(arg.List(), nullptr),
+          &GDALTranslateOptionsFree);
   if(!opt)
     throw Exception("Bad arguments to gdal_translate (\"" + Arg +
                     "\"): " + std::string(CPLGetLastErrorMsg()));
-  GDALDatasetH in = GDALOpen(Src.c_str(), GA_ReadOnly);
+  GDALDatasetUniquePtr in(
+      GDALDataset::FromHandle(GDALOpen(Src.c_str(), GA_ReadOnly)));
   int err = 0;
-  GDALDatasetH d = (in ? GDALTranslate(Dest.c_str(), in, opt, &err) : nullptr);
-  GDALTranslateOptionsFree(opt);
+  GDALDatasetUniquePtr d;
   if(in)
-    GDALClose(in);
-  if(!d || err) {
-    if(d)
-      GDALClose(d);
+    d.reset(GDALDataset::FromHandle(GDALTranslate(
+        Dest.c_str(), GDALDataset::ToHandle(in.get()), opt.get(), &err)));
+  if(!d || err)
     throw Exception("CartLabMultifile::create_subset_file: gdal_translate " +
                     Arg + " failed: " + std::string(CPLGetLastErrorMsg()));
-  }
-  GDALClose(d);
 }
 } // namespace
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION

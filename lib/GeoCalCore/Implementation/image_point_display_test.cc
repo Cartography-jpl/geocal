@@ -21,7 +21,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
   GDALDriver* driver = static_cast<GDALDriver*>(GDALGetDriverByName("hfa"));
   if(driver) { // Skip test if we are on a system
     // with ERDAS support in GDAL
-    std::shared_ptr<GDALDataset> gd(
+    std::shared_ptr<GDALDataset> gd = gdal_dataset_ptr(
         driver->Create(fname.c_str(), mi.number_x_pixel(), mi.number_y_pixel(),
                        1, GDT_Byte, nullptr));
     ImagePointDisplay id(gd);

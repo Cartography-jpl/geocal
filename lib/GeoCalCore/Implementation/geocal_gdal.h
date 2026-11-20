@@ -84,6 +84,17 @@ template<class T, std::size_t D> struct Conv<std::array<T, D>> {
 };
 }
 
+//-----------------------------------------------------------------------
+/// Take ownership of a dataset GDAL returned (GDALOpen, Create,
+/// CreateCopy, ...), closing it with GDALClose rather than delete.
+/// Null gives an empty pointer.
+//-----------------------------------------------------------------------
+
+inline std::shared_ptr<GDALDataset> gdal_dataset_ptr(GDALDataset* D)
+{
+  return GDALDatasetUniquePtr(D);
+}
+
 std::shared_ptr<GDALDataset>
 gdal_openex(const std::string& Fname, bool Update = false,
             const std::string& Allowed_drivers = "",
@@ -385,7 +396,7 @@ public:
   {
     fnames_.push_back(Fname);
     GdalRegister::gdal_register();
-    data_set_.reset(static_cast<GDALDataset*>(
+    data_set_ = gdal_dataset_ptr(GDALDataset::FromHandle(
         GDALOpen(Fname.c_str(), (Update ? GA_Update : GA_ReadOnly))));
     if(!data_set_.get())
       throw Exception("Trouble opening file " + Fname);

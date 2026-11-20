@@ -1446,3 +1446,12 @@ AirMSPI tests in the MSPI-Shared build.
     `map_info` of the intersection.
   - `VicarInterface` runs in a temporary directory in the system's
     temporary directory when the current one can't be written.
+- GDAL objects are released by their owners (Phase 7a.1): datasets are
+  closed with `GDALClose` (they were deleted with `delete`), and an error
+  part way through `CartLabMultifile.create_subset_file` no longer leaks the
+  open datasets. `OgrCoordinate.to_proj4` and `OgrWrapper.wkt` and
+  `pretty_wkt` raise an exception when GDAL can't export the coordinate
+  system; before, they returned an empty string or read a null pointer.
+  For C++ code: `gdal_dataset_ptr` (`geocal_gdal.h`) wraps a dataset GDAL
+  returns in a `shared_ptr` that closes it with `GDALClose`; use it for a
+  dataset passed to `GdalRasterImage` or `Gdal<T>`.

@@ -80,7 +80,7 @@ public:
 
   const OGRCoordinateTransformation* transform() const
   {
-    return ogr_transform_;
+    return ogr_transform_.get();
   }
 
   //-----------------------------------------------------------------------
@@ -90,7 +90,7 @@ public:
 
   const OGRCoordinateTransformation* inverse_transform() const
   {
-    return ogr_inverse_transform_;
+    return ogr_inverse_transform_.get();
   }
 
   //-----------------------------------------------------------------------
@@ -100,7 +100,7 @@ public:
 
   const OGRCoordinateTransformation* cf_transform() const
   {
-    return ogr_cf_transform_;
+    return ogr_cf_transform_.get();
   }
 
   //-----------------------------------------------------------------------
@@ -110,7 +110,7 @@ public:
 
   const OGRCoordinateTransformation* cf_inverse_transform() const
   {
-    return ogr_cf_inverse_transform_;
+    return ogr_cf_inverse_transform_.get();
   }
 
   std::string pretty_wkt() const;
@@ -140,10 +140,18 @@ private:
   static void handle_gis_order(OGRSpatialReference& Ogr,
                                bool Use_traditional_gis_order);
   std::shared_ptr<OGRSpatialReference> ogr_;
-  OGRCoordinateTransformation* ogr_transform_{};
-  OGRCoordinateTransformation* ogr_inverse_transform_{};
-  OGRCoordinateTransformation* ogr_cf_transform_{};
-  OGRCoordinateTransformation* ogr_cf_inverse_transform_{};
+  // GDAL frees these with DestroyCT.
+  struct DestroyCt {
+    void operator()(OGRCoordinateTransformation* T) const
+    {
+      OGRCoordinateTransformation::DestroyCT(T);
+    }
+  };
+  using CtPtr = std::unique_ptr<OGRCoordinateTransformation, DestroyCt>;
+  CtPtr ogr_transform_;
+  CtPtr ogr_inverse_transform_;
+  CtPtr ogr_cf_transform_;
+  CtPtr ogr_cf_inverse_transform_;
   int naif_code_{};
   static void init_naif();
   static bool init_naif_done;

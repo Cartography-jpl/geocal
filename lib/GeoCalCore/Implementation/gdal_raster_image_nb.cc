@@ -235,7 +235,7 @@ void init_gdal_raster_image(nb::module_& m)
               GetGDALDriverManager()->GetDriverByName(Type.c_str());
           if(!driver)
             throw Exception("Unrecognized type " + Type);
-          std::shared_ptr<GDALDataset> gd(driver->Create(
+          std::shared_ptr<GDALDataset> gd = gdal_dataset_ptr(driver->Create(
               Oname.c_str(), Ri.number_sample(), Ri.number_line(), 1,
               static_cast<GDALDataType>(Out_type), nullptr));
           if(!gd)

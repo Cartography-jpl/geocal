@@ -272,13 +272,14 @@ void OgrWrapper::init(const std::shared_ptr<OGRSpatialReference>& Ogr)
   clear_transform();
 
   if(og) {
-    ogr_transform_ = OGRCreateCoordinateTransformation(ogr_.get(), og);
+    ogr_transform_.reset(OGRCreateCoordinateTransformation(ogr_.get(), og));
     if(!ogr_transform_) {
       clear_transform();
       throw Exception(
           "Couldn't create transformation to geodetic coordinate system");
     }
-    ogr_inverse_transform_ = OGRCreateCoordinateTransformation(og, ogr_.get());
+    ogr_inverse_transform_.reset(
+        OGRCreateCoordinateTransformation(og, ogr_.get()));
     if(!ogr_inverse_transform_) {
       clear_transform();
       throw Exception(
@@ -286,14 +287,15 @@ void OgrWrapper::init(const std::shared_ptr<OGRSpatialReference>& Ogr)
     }
   }
   if(og_cf) {
-    ogr_cf_transform_ = OGRCreateCoordinateTransformation(ogr_.get(), og_cf);
+    ogr_cf_transform_.reset(
+        OGRCreateCoordinateTransformation(ogr_.get(), og_cf));
     if(!ogr_cf_transform_) {
       clear_transform();
       throw Exception("Couldn't create transformation to cartesian fixed "
                       "coordinate system");
     }
-    ogr_cf_inverse_transform_ =
-        OGRCreateCoordinateTransformation(og_cf, ogr_.get());
+    ogr_cf_inverse_transform_.reset(
+        OGRCreateCoordinateTransformation(og_cf, ogr_.get()));
     if(!ogr_cf_inverse_transform_) {
       clear_transform();
       throw Exception("Couldn't create transformation to cartesian fixed "
@@ -431,11 +433,12 @@ OgrWrapper::from_proj4(const std::string& Proj4_string,
 
 std::string OgrCoordinate::to_proj4() const
 {
-  char* res;
-  ogr().ogr().exportToProj4(&res);
-  std::string ress(res);
-  CPLFree(res);
-  return ress;
+  char* res = nullptr;
+  OGRErr status = ogr().ogr().exportToProj4(&res);
+  std::unique_ptr<char, decltype(&VSIFree)> owner(res, &VSIFree);
+  if(status != OGRERR_NONE || !res)
+    throw Exception("Can't export the coordinate system to proj4");
+  return res;
 }
 
 //-----------------------------------------------------------------------
@@ -479,11 +482,10 @@ OgrWrapper::~OgrWrapper()
 
 void OgrWrapper::clear_transform()
 {
-  // Deleting a null pointer is fine.
-  delete std::exchange(ogr_transform_, nullptr);
-  delete std::exchange(ogr_inverse_transform_, nullptr);
-  delete std::exchange(ogr_cf_transform_, nullptr);
-  delete std::exchange(ogr_cf_inverse_transform_, nullptr);
+  ogr_transform_.reset();
+  ogr_inverse_transform_.reset();
+  ogr_cf_transform_.reset();
+  ogr_cf_inverse_transform_.reset();
 }
 
 //-----------------------------------------------------------------------
@@ -492,11 +494,12 @@ void OgrWrapper::clear_transform()
 
 std::string OgrWrapper::pretty_wkt() const
 {
-  char* res;
-  ogr_->exportToPrettyWkt(&res);
-  std::string ress(res);
-  CPLFree(res);
-  return ress;
+  char* res = nullptr;
+  OGRErr status = ogr_->exportToPrettyWkt(&res);
+  std::unique_ptr<char, decltype(&VSIFree)> owner(res, &VSIFree);
+  if(status != OGRERR_NONE || !res)
+    throw Exception("Can't export the coordinate system to WKT");
+  return res;
 }
 
 //-----------------------------------------------------------------------
@@ -505,11 +508,12 @@ std::string OgrWrapper::pretty_wkt() const
 
 std::string OgrWrapper::wkt() const
 {
-  char* res;
-  ogr_->exportToWkt(&res);
-  std::string ress(res);
-  CPLFree(res);
-  return ress;
+  char* res = nullptr;
+  OGRErr status = ogr_->exportToWkt(&res);
+  std::unique_ptr<char, decltype(&VSIFree)> owner(res, &VSIFree);
+  if(status != OGRERR_NONE || !res)
+    throw Exception("Can't export the coordinate system to WKT");
+  return res;
 }
 
 //-----------------------------------------------------------------------

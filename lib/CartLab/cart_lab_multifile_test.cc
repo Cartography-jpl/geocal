@@ -277,6 +277,13 @@ BOOST_AUTO_TEST_CASE(create_subset)
                             std::vector<std::shared_ptr<GroundCoordinate>>(),
                             std::make_shared<MapInfo>(msub), "-not_an_option"),
       Exception);
+  // So is an output gdal_translate can't write (the source is open when
+  // it fails, and has to be closed; the sanitizer build checks for leaks).
+  BOOST_CHECK_THROW(
+      mf.create_subset_file("test_out/no_such_dir/clm_bad.tif", "GTiff",
+                            std::vector<std::shared_ptr<GroundCoordinate>>(),
+                            std::make_shared<MapInfo>(msub)),
+      Exception);
   // Map info in a different coordinate system is an error
   MapInfo m360 = mf.map_info();
   m360.change_to_geodetic360();

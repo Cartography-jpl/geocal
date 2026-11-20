@@ -675,10 +675,7 @@ BOOST_AUTO_TEST_CASE(gcps_test)
   g[1].dfGCPZ = 200;
   OGRSpatialReference ogr;
   ogr.SetWellKnownGeogCS("WGS84");
-  char* wkt;
-  ogr.exportToWkt(&wkt);
-  img.data_set()->SetGCPs(2, g.data(), wkt);
-  CPLFree(wkt);
+  img.data_set()->SetGCPs(2, g.data(), ogr.exportToWkt().c_str());
   GDALDeinitGCPs(2, g.data());
   BOOST_CHECK(img.has_gcps());
   blitz::Array<double, 2> gc = img.gcps();

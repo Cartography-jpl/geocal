@@ -31,7 +31,7 @@ all done (the third, T0–T9, on 2026-11-07). On 2026-11-09 a fourth, fresh revi
 Boost.Serialization and Blitz, put a macro layer between class code and Boost, switched the stack trace to
 `std::stacktrace`, removed the last SWIG names and deprecated the sqlite shelve (§0.6). §0 says what that found and
 what it changes here; §0.4 and §0.6 map every item of the skeleton's notes for geocal to a step of this plan.
-**Next:** Phase 7a (started 2026-11-20 with 7a.1). Decided 2026-11-19 (§0.12): the cheap steps' findings are fixed
+**Next:** Phase 7a.2 (7a.1 done 2026-11-20). Decided 2026-11-19 (§0.12): the cheap steps' findings are fixed
 before Phase 7a, and Phase 10's later steps come after Phase 9.
 **Phase T, test expansion, comes first (added 2026-11-08 at the maintainer's request):** before anything else in
 §5, raise geocal's test coverage so the later phases have a safety net. Measured on 2026-11-08: the C++ tests run 57%
@@ -84,7 +84,9 @@ finder's reruns confirmed them and found one regression, fixed (`80768ea5`); bac
 `b3e5c188`). New findings 21 to 23 (old code) wait for the next fix batch. **The fourth rifle run**
 (2026-11-20, `phase6_rifle_results4.md`): MSP, AirMSPI and the JPL data pass; two test fixes made there.
 
-**Next:** Phase 7a (§0.12), 7a.1 first.
+**Phase 7a.1** (GDAL RAII) done 2026-11-20.
+
+**Next:** Phase 7a.2 (FFTW → pocketfft).
 
 **Reminders for the maintainer** (pushes, the shared m4 upstream, package builds): §12, at each phase end.
 
@@ -2595,6 +2597,8 @@ Steps 7a.1 to 7a.4, in that order. After Phase 10's cheap steps and their fix ba
 remeasured at `f5aa9bdf` (§0.12) where they changed.
 
 #### 7a.1 GDAL call-site RAII (§3.7)
+
+***Done 2026-11-20*** (log, "Phase 7a.1"; ECOSTRESS `geocal_2.0` `35c1cf1`).
 
 Small, C++ only, independent of everything else, so it goes first (and could be done at any time).
 

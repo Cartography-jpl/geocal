@@ -36,7 +36,7 @@ BOOST_AUTO_TEST_CASE(geocal_gdal_test)
   BOOST_CHECK(m.number_y_pixel() == g.size()[0]);
   GDALDriver* driver = static_cast<GDALDriver*>(GDALGetDriverByName("hfa"));
   BOOST_REQUIRE(driver != nullptr);
-  std::shared_ptr<GDALDataset> gd(
+  std::shared_ptr<GDALDataset> gd = gdal_dataset_ptr(
       driver->Create("test_out/cib_sample.img", 30, 20, 1, GDT_Int16, nullptr));
   std::shared_ptr<Gdal<GInt16>> g2 = std::make_shared<Gdal<GInt16>>(gd);
   MapInfo m2(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), 10,

@@ -2,6 +2,7 @@
 #include "string_to_number.h"
 #include "memory_raster_image.h"
 #include "geocal_serialize_support.h"
+#include <array>
 #include <iostream>
 #include <memory>
 #include <utility>
@@ -469,10 +470,9 @@ GdalRasterImage::map_info_from_nitf_corner(bool Approx_ok) const
      !has_metadata("NITF_CORNERLON1") || !has_metadata("NITF_CORNERLON2") ||
      !has_metadata("NITF_CORNERLON3") || !has_metadata("NITF_CORNERLON4"))
     return std::shared_ptr<MapInfo>();
-  int ngcp = 4;
-  GDAL_GCP* gcps = static_cast<GDAL_GCP*>(
-      CPLMalloc(sizeof(GDAL_GCP) * static_cast<std::size_t>(ngcp)));
-  GDALInitGCPs(ngcp, gcps);
+  // Only the coordinates are used, so the GCPs don't need the id and
+  // info strings GDALInitGCPs would allocate.
+  std::array<GDAL_GCP, 4> gcps{};
   gcps[0].dfGCPPixel = 0.5;
   gcps[0].dfGCPLine = 0.5;
   gcps[1].dfGCPPixel = number_sample() - 0.5;
@@ -498,12 +498,9 @@ GdalRasterImage::map_info_from_nitf_corner(bool Approx_ok) const
   gcps[3].dfGCPY =
       parse_double(metadata<std::string>("NITF_CORNERLAT4").c_str());
   blitz::Array<double, 1> parm(6);
-  int status = GDALGCPsToGeoTransform(ngcp, gcps, parm.data(),
-                                      (Approx_ok ? TRUE : FALSE));
-  // Free before a possible throw. GDALInitGCPs allocated the id and info
-  // strings, which only GDALDeinitGCPs frees.
-  GDALDeinitGCPs(ngcp, gcps);
-  CPLFree(gcps);
+  int status =
+      GDALGCPsToGeoTransform(static_cast<int>(gcps.size()), gcps.data(),
+                             parm.data(), (Approx_ok ? TRUE : FALSE));
   if(!status)
     throw Exception("Call to GDALGCPsToGeoTransform failed");
   std::shared_ptr<CoordinateConverter> conv(new GeodeticConverter());

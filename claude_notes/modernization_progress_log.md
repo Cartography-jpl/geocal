@@ -3353,3 +3353,25 @@ the maintainer's call).
 * Lesson: **frenchpeas's gcc gives the same 7 warnings**; the fix batch's checks looked at `make`'s exit status
   only, and `check_all.sh` (which counts warnings) wasn't run before the handoff. Run `check_all.sh --clean`
   before a rifle handoff.
+
+### 2026-11-20: Phase 7a.1, GDAL call-site RAII
+
+* **The wider search** found two things the plan's list of 11 sites didn't have: datasets from `GDALOpen`,
+  `GDALOpenEx`, `Create` and `CreateCopy` were held in `shared_ptr`/`unique_ptr` with the default `delete`
+  rather than `GDALClose` (7 sites in `geocal_gdal.{h,cc}`, the `save_to_file` binding, two tests), and
+  `OgrWrapper` held its four coordinate transformations as raw pointers deleted by hand. No
+  `OGRFeature`, `OSRRelease` or raw `OGRSpatialReference` ownership.
+* **Changes:** `gdal_dataset_ptr` (`geocal_gdal.h`), a `shared_ptr` through `GDALDatasetUniquePtr`, so
+  `GDALClose`; `GDALDatasetUniquePtr` for the local datasets; `unique_ptr`s for the `gdal_translate`/`gdalbuildvrt`
+  options and datasets in `cart_lab_multifile.cc`; the transformations are `unique_ptr`s with
+  `OGRCoordinateTransformation::DestroyCT`; the WKT/proj4 buffers are `unique_ptr<char>` with `VSIFree`
+  (GDAL's `CPLCharUniquePtr` is only defined when compiling GDAL itself), and the export status is
+  checked (a failure raises; it returned "" or read null); `SetProjection`/`SetGCPs` use the `std::string`
+  `exportToWkt()` (in GDAL 3.11, the minimums build); the NITF corner GCPs are a `std::array` without
+  `GDALInitGCPs`' strings. No `GDALClose`, `CPLFree` or `delete` of a GDAL object is left outside a deleter.
+* **Test:** `cart_lab_multifile/create_subset` with an output `gdal_translate` can't write (the source open when
+  it fails).
+* **ECOSTRESS** `geocal_2.0` `35c1cf1`: `Ecostress::to_proj4` calls geocal's (its own copy, kept for older
+  geocal versions, did the `CPLFree` itself).
+* **Checks:** `check_all.sh` on build-pixi all ok (warnings 0, ECOSTRESS 9 ok, lint); the sanitizer build
+  215/215 with no ASan, LSan or UBSan report.

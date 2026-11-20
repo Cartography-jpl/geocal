@@ -235,10 +235,7 @@ void GeoCal::gdal_map_info(GDALDataset& D, const MapInfo& M)
     ogr = ogrconv->ogr().ogr();
   else
     throw Exception("Unrecognized coordinate converter in MapInfo");
-  char* d;
-  ogr.exportToWkt(&d);
-  int status = D.SetProjection(d);
-  CPLFree(d);
+  int status = D.SetProjection(ogr.exportToWkt().c_str());
   if(status == CE_Failure)
     throw Exception("SetProjection failed");
   status = D.SetGeoTransform(M.transform().data());
@@ -343,13 +340,14 @@ std::shared_ptr<GDALDataset> GeoCal::gdal_openex(
     opt3.push_back(const_cast<char*>(opt3_str.back().c_str()));
   }
   opt3.push_back(nullptr);
-  std::shared_ptr<GDALDataset> data_set(static_cast<GDALDataset*>(GDALOpenEx(
-      Fname.c_str(), (Update ? GA_Update : GA_ReadOnly),
-      // An empty (but non-null) list of allowed drivers means no driver is
-      // allowed, so pass null for an empty list.
-      (opt1.size() > 1 ? opt1.data() : nullptr),
-      (opt2.size() > 1 ? opt2.data() : nullptr),
-      (opt3.size() > 1 ? opt3.data() : nullptr))));
+  std::shared_ptr<GDALDataset> data_set =
+      gdal_dataset_ptr(GDALDataset::FromHandle(GDALOpenEx(
+          Fname.c_str(), (Update ? GA_Update : GA_ReadOnly),
+          // An empty (but non-null) list of allowed drivers means no driver is
+          // allowed, so pass null for an empty list.
+          (opt1.size() > 1 ? opt1.data() : nullptr),
+          (opt2.size() > 1 ? opt2.data() : nullptr),
+          (opt3.size() > 1 ? opt3.data() : nullptr))));
   if(!data_set)
     throw Exception("Trouble opening file " + Fname);
   return data_set;
@@ -363,8 +361,8 @@ std::shared_ptr<GDALDataset> GeoCal::gdal_openex(
 GDALDataType GeoCal::gdal_band_type(const std::string& Fname, int Band_id)
 {
   GdalRegister::gdal_register();
-  std::unique_ptr<GDALDataset> data_set(
-      static_cast<GDALDataset*>(GDALOpen(Fname.c_str(), GA_ReadOnly)));
+  GDALDatasetUniquePtr data_set(
+      GDALDataset::FromHandle(GDALOpen(Fname.c_str(), GA_ReadOnly)));
   if(!data_set) {
     Exception e;
     e << "Opening GDAL file " << Fname << " to get band type failed";
@@ -382,8 +380,8 @@ GDALDataType GeoCal::gdal_band_type(const std::string& Fname, int Band_id)
 std::string GeoCal::gdal_driver_name(const std::string& Fname)
 {
   GdalRegister::gdal_register();
-  std::unique_ptr<GDALDataset> data_set(
-      static_cast<GDALDataset*>(GDALOpen(Fname.c_str(), GA_ReadOnly)));
+  GDALDatasetUniquePtr data_set(
+      GDALDataset::FromHandle(GDALOpen(Fname.c_str(), GA_ReadOnly)));
   if(!data_set) {
     Exception e;
     e << "Opening GDAL file " << Fname << " to get driver type failed";
@@ -401,8 +399,8 @@ std::string GeoCal::gdal_driver_name(const std::string& Fname)
 bool GeoCal::gdal_has_map_info(const std::string& Fname)
 {
   GdalRegister::gdal_register();
-  std::unique_ptr<GDALDataset> data_set(
-      static_cast<GDALDataset*>(GDALOpen(Fname.c_str(), GA_ReadOnly)));
+  GDALDatasetUniquePtr data_set(
+      GDALDataset::FromHandle(GDALOpen(Fname.c_str(), GA_ReadOnly)));
   if(!data_set) {
     Exception e;
     e << "Opening GDAL file " << Fname << " to get map info failed";
@@ -497,7 +495,7 @@ GeoCal::gdal_create_dataset(const std::string& Fname,
     opt.push_back(const_cast<char*>(opt_str.back().c_str()));
   }
   opt.push_back(nullptr);
-  std::shared_ptr<GDALDataset> data_set(driver->Create(
+  std::shared_ptr<GDALDataset> data_set = gdal_dataset_ptr(driver->Create(
       Fname.c_str(), Number_sample, Number_line, Number_band, Dt, opt.data()));
   if(!data_set) {
     Exception e;
@@ -560,7 +558,7 @@ GeoCal::gdal_create_copy(const std::string& Fname,
   GDALProgressFunc progress = GDALDummyProgress;
   if(Log_progress)
     progress = GDALTermProgress;
-  std::shared_ptr<GDALDataset> data_set(driver->CreateCopy(
+  std::shared_ptr<GDALDataset> data_set = gdal_dataset_ptr(driver->CreateCopy(
       Fname.c_str(), const_cast<GDALDataset*>(&Source_dataset), 0, opt.data(),
       progress, nullptr));
   if(!data_set) {
@@ -620,8 +618,8 @@ GeoCal::gdal_create_erdas(const std::string& Fname,
 Rpc GeoCal::gdal_rpc(const std::string& Fname)
 {
   GdalRegister::gdal_register();
-  std::unique_ptr<GDALDataset> data_set(
-      static_cast<GDALDataset*>(GDALOpen(Fname.c_str(), GA_ReadOnly)));
+  GDALDatasetUniquePtr data_set(
+      GDALDataset::FromHandle(GDALOpen(Fname.c_str(), GA_ReadOnly)));
   if(!data_set) {
     Exception e;
     e << "Opening GDAL file " << Fname << " to get RPC failed";

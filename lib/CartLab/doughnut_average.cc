@@ -42,7 +42,9 @@ Array<double, 2> DoughnutAverage::cvdnorm(int band, int Lstart, int Sstart,
 		  int Number_line, int Number_sample) const
 {
   Range ra(Range::all());
-  range_check(band, 0, number_band());
+  // Bands are 1 based here (the input band is band - 1; geocal 2.0
+  // Phase 10 finding 10).
+  range_check(band, 1, number_band() + 1);
   Array<double, 3> davg = read_double(Lstart, Sstart, Number_line, 
 				      Number_sample);
   if(number_band() != 2)

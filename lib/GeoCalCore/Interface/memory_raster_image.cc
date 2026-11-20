@@ -34,6 +34,9 @@ MemoryRasterImage::MemoryRasterImage(const RasterImage& Img,
     Number_line_to_read = Img.number_tile_line();
   if(Number_sample_to_read == -1)
     Number_sample_to_read = Img.number_tile_sample();
+  // 0 never ended the loop below (geocal 2.0 Phase 10 finding 6).
+  range_min_check(Number_line_to_read, 1);
+  range_min_check(Number_sample_to_read, 1);
   for(int i = 0; i < Img.number_line(); i+= Number_line_to_read) {
     for(int j = 0; j < Img.number_sample(); j+= Number_sample_to_read) {
       int nline = Number_line_to_read;

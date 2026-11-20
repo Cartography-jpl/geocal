@@ -59,4 +59,20 @@ BOOST_AUTO_TEST_CASE(timing)
   for(int i = 0; i < 40000; ++i)
     ImageCoordinate ic = igc->image_coordinate(0, *gc);
 }
+BOOST_AUTO_TEST_CASE(subset)
+{
+#ifdef HAVE_MSPI_SHARED
+  AirMspiIgcCollection igcol(test_data_dir() + "mspi/3.master.config",
+                             test_data_dir() + "mspi/3.nav_gimbal.hdf4",
+                             test_data_dir() + "mspi/3.l1b1_table", "660-I",
+                             test_data_dir() + "mspi");
+  std::vector<int> ok(1, 1), bad(1, 2), neg(1, -1);
+  BOOST_CHECK_EQUAL(igcol.subset(ok)->number_image(), 1);
+  // An index outside the collection: the exception was built and never
+  // thrown (geocal 2.0 Phase 10 finding 15).
+  BOOST_CHECK_THROW(igcol.subset(bad), Exception);
+  BOOST_CHECK_THROW(igcol.subset(neg), Exception);
+#endif
+}
+
 BOOST_AUTO_TEST_SUITE_END()

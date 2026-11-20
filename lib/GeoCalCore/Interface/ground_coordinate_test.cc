@@ -1,4 +1,9 @@
 #include "unit_test_support.h"
+#include "constant.h"
+#include "spice_helper.h"
+#include "planet_coordinate.h"
+#include "eci_tod_burl.h"
+#include "eci_tod.h"
 #include "ecr.h"
 #include "eci.h"
 #include "geocal_time.h"
@@ -365,6 +370,43 @@ BOOST_AUTO_TEST_CASE(convert_position_and_velocity_rotation_derivative)
   BOOST_REQUIRE(!q.R_component_4().is_constant());
   BOOST_CHECK_CLOSE(q.R_component_4().gradient()(0),
                     (qb.R_component_4() - qa.R_component_4()) / eps, 1e-3);
+}
+
+BOOST_AUTO_TEST_CASE(surface_intersect_looking_away)
+{
+  // geocal 2.0 Phase 10 finding 9: an observer outside the surface
+  // looking away from it got the intersection behind it. (A look that
+  // misses the surface is still NaN in 1.28, except for Ecr.)
+  const double x = Constant::wgs84_a + 700000.0;
+  Ecr ecr(x, 0, 0);
+  BOOST_CHECK_CLOSE(ecr.reference_surface_intersect_approximate(
+                      CartesianFixedLookVector(-1, 0, 0))->position[0],
+                    Constant::wgs84_a, 1e-9);
+  BOOST_CHECK_THROW(ecr.reference_surface_intersect_approximate(
+                      CartesianFixedLookVector(1, 0, 0)), ConvergenceFailure);
+  Eci eci(x, 0, 0);
+  EciTod tod(x, 0, 0);
+  EciTodBurl burl(x, 0, 0);
+  const CartesianInertial* ci[3] = {&eci, &tod, &burl};
+  for(int i = 0; i < 3; ++i) {
+    BOOST_CHECK_CLOSE(ci[i]->reference_surface_intersect_approximate(
+                        CartesianInertialLookVector(-1, 0, 0))->position[0],
+                      Constant::wgs84_a, 1e-9);
+    BOOST_CHECK_THROW(ci[i]->reference_surface_intersect_approximate(
+                        CartesianInertialLookVector(1, 0, 0)),
+                      ConvergenceFailure);
+  }
+  if(!SpiceHelper::spice_available())
+    return;
+  int nc = PlanetConstant::MARS_NAIF_CODE;
+  double xm = PlanetConstant::a(nc) + 300000.0;
+  PlanetFixed pf(xm, 0, 0, nc);
+  BOOST_CHECK_THROW(pf.reference_surface_intersect_approximate(
+                      CartesianFixedLookVector(1, 0, 0)), ConvergenceFailure);
+  PlanetInertial pi(xm, 0, 0, nc);
+  BOOST_CHECK_THROW(pi.reference_surface_intersect_approximate(
+                      CartesianInertialLookVector(1, 0, 0)),
+                    ConvergenceFailure);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

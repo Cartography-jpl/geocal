@@ -226,6 +226,10 @@ Ecr::reference_surface_intersect_approximate(
   if(t < 0)
     throw ConvergenceFailure("Ecr::reference_surface_intersect_approximate failed to find a solution, often this is cause from a look vector that doesn't intersect the surface");
   double dl = -ddotp - sqrt(t);
+  // An observer outside the surface looking away from it: the only
+  // intersection is behind the observer (geocal 2.0 Phase 10 finding 9).
+  if(dot(pci, pci) > 1 && dl < 0)
+    throw ConvergenceFailure("Ecr::reference_surface_intersect_approximate: the look vector points away from the surface, so it doesn't intersect it");
   boost::array<double, 3> res;
   res[0] = (pci[0] + dirci[0] * dl) * aph;
   res[1] = (pci[1] + dirci[1] * dl) * aph;

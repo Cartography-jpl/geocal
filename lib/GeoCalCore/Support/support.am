@@ -30,6 +30,7 @@ geocalinc_HEADERS+= @srcsupport@/ostream_pad.h
 geocalinc_HEADERS+= @srcsupport@/wgs84_constant.h
 geocalinc_HEADERS+= @srcsupport@/printable.h
 geocalinc_HEADERS+= @srcsupport@/geocal_exception.h
+geocalinc_HEADERS+= @srcsupport@/c_locale_guard.h
 geocalinc_HEADERS+= @srcsupport@/tile.h
 geocalinc_HEADERS+= @srcsupport@/tiled_file.h
 libgeocal_la_SOURCES+= @srcsupport@/tiled_file.cc

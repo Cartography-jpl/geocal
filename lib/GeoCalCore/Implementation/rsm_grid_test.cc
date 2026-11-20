@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include <cmath>
 #include "rsm_grid.h"
 #include "rsm_fixture.h"
 #include "local_rectangular_coordinate.h"
@@ -125,6 +126,24 @@ BOOST_AUTO_TEST_CASE(tre_sample_digits)
   BOOST_CHECK_SMALL(r4->sample_grid()(7, 8, 2) - r.sample_grid()(7, 8, 2),
                     1e-3);
   BOOST_CHECK_SMALL(r4->line_grid()(7, 8, 2) - r.line_grid()(7, 8, 2), 0.1);
+}
+
+BOOST_AUTO_TEST_CASE(initial_grid_nan)
+{
+  // geocal 2.0 Phase 10 finding 14: the grid was uninitialized memory
+  // before a fit.
+  RsmGrid g(3, 4, 2);
+  bool all_nan = true;
+  for(int i = 0; i < 3; ++i)
+    for(int j = 0; j < 4; ++j)
+      for(int k = 0; k < 2; ++k)
+        all_nan = all_nan && std::isnan(g.line_grid()(i, j, k)) &&
+                  std::isnan(g.sample_grid()(i, j, k));
+  BOOST_CHECK(all_nan);
+  // A negative size raises (the fill would write outside the array)
+  BOOST_CHECK_THROW(RsmGrid(-1, 1, 1), Exception);
+  BOOST_CHECK_THROW(RsmGrid(1, -1, 1), Exception);
+  BOOST_CHECK_THROW(RsmGrid(1, 1, -1), Exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

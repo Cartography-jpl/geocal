@@ -127,6 +127,10 @@ PlanetFixed::reference_surface_intersect_approximate
   pci[2] = position[2] / bph;
   double ddotp = dot(dirci, pci);
   double dl = -ddotp - sqrt(ddotp * ddotp + (1 - dot(pci, pci)));
+  // An observer outside the surface looking away from it: the only
+  // intersection is behind the observer (geocal 2.0 Phase 10 finding 9).
+  if(dot(pci, pci) > 1 && dl < 0)
+    throw ConvergenceFailure("PlanetFixed::reference_surface_intersect_approximate: the look vector points away from the surface, so it doesn't intersect it");
   boost::array<double, 3> res;
   res[0] = (pci[0] + dirci[0] * dl) * aph;
   res[1] = (pci[1] + dirci[1] * dl) * aph;
@@ -248,6 +252,10 @@ PlanetInertial::reference_surface_intersect_approximate
   pci[2] = position[2] / bph;
   double ddotp = dot(dirci, pci);
   double dl = -ddotp - sqrt(ddotp * ddotp + (1 - dot(pci, pci)));
+  // An observer outside the surface looking away from it: the only
+  // intersection is behind the observer (geocal 2.0 Phase 10 finding 9).
+  if(dot(pci, pci) > 1 && dl < 0)
+    throw ConvergenceFailure("PlanetInertial::reference_surface_intersect_approximate: the look vector points away from the surface, so it doesn't intersect it");
   boost::array<double, 3> res;
   res[0] = (pci[0] + dirci[0] * dl) * aph;
   res[1] = (pci[1] + dirci[1] * dl) * aph;

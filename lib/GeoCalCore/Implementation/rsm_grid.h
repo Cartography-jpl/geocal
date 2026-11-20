@@ -40,8 +40,8 @@ public:
 	  const std::string& Rsm_support_data_edition="fake-1")
     : RsmBase(Image_identifier, Rsm_support_data_edition),
       have_z_range_(false),
-      line_(N_x, N_y, N_z),
-      sample_(N_x, N_y, N_z),
+      line_(grid_extent(N_x, N_y, N_z)),
+      sample_(line_.shape()),
       ignore_igc_error_in_fit_(Ignore_igc_error_in_fit),
       total_number_row_digit_(Total_number_row_digit),
       total_number_col_digit_(Total_number_col_digit),
@@ -49,7 +49,12 @@ public:
       number_fractional_col_digit_(Number_fractional_col_digit),
       row_section_number_(Row_section_number),
       col_section_number_(Col_section_number)
-  {}
+  {
+    // NaN is the grid's "no value": a grid that isn't fitted yet has
+    // none (geocal 2.0 Phase 10 finding 14: it was uninitialized memory).
+    line_ = std::numeric_limits<double>::quiet_NaN();
+    sample_ = std::numeric_limits<double>::quiet_NaN();
+  }
   virtual ~RsmGrid() {}
   virtual void print(std::ostream& Os) const;
   virtual boost::shared_ptr<RsmBase> clone() const
@@ -298,6 +303,15 @@ public:
 protected:
   RsmGrid() : have_z_range_(false) {}
 private:
+  // The grid size, checked before the arrays are made: a negative extent
+  // made an array that the NaN fill wrote outside of.
+  static blitz::TinyVector<int, 3> grid_extent(int N_x, int N_y, int N_z)
+  {
+    range_min_check(N_x, 0);
+    range_min_check(N_y, 0);
+    range_min_check(N_z, 0);
+    return blitz::TinyVector<int, 3>(N_x, N_y, N_z);
+  }
   bool have_z_range_;
   // Note, by convention we *don't* include the x_offset, y_offset in
   // line_ and sample_. So we always have things relative to the

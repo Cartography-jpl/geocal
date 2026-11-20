@@ -3,6 +3,7 @@
 #include <charconv>
 #include "geocal_config.h"
 #include "vicar_file.h"
+#include "c_locale_guard.h"
 #ifdef HAVE_GDAL
 #include "vicar_ogr.h"
 #endif
@@ -26,6 +27,22 @@
 #include <fstream>
 #include <sstream>
 #include <iomanip>
+
+//-----------------------------------------------------------------------
+/// A label property name is copied into a buffer of MAX_STRING_SIZE
+/// (132) characters: a longer one overflowed it and aborted the process
+/// (geocal 2.0 Phase 10 finding 4).
+//-----------------------------------------------------------------------
+
+#ifdef HAVE_VICAR_RTL
+static void vicar_property_check(const std::string& Property)
+{
+  if(Property.size() > MAX_STRING_SIZE)
+    throw GeoCal::Exception("VICAR label property name longer than " +
+                    std::to_string(MAX_STRING_SIZE) +
+                    " characters: " + Property.substr(0, 100) + "...");
+}
+#endif
 
 using namespace GeoCal;
 
@@ -536,6 +553,10 @@ void VicarFile::map_info(const MapInfo& M)
 void VicarFile::label_delete(const std::string& F, const std::string& Property)
 {
 #ifdef HAVE_VICAR_RTL
+  // VICAR labels and parameters always use "." (geocal 2.0 Phase 10
+  // finding 11).
+  CLocaleGuard c_locale;
+  vicar_property_check(Property);
   int status;
   if(Property == "") {
     status = zldel(unit(), const_cast<char*>("SYSTEM"), 
@@ -566,6 +587,10 @@ void VicarFile::label_set(const std::string& F,
 			  const std::string& Property)
 {
 #ifdef HAVE_VICAR_RTL
+  // VICAR labels and parameters always use "." (geocal 2.0 Phase 10
+  // finding 11).
+  CLocaleGuard c_locale;
+  vicar_property_check(Property);
   int status;
   if(Property == "") {
     status = zldel(unit(), const_cast<char*>("SYSTEM"), 
@@ -609,6 +634,10 @@ void VicarFile::label_set(const std::string& F,
 			  const std::string& Property)
 {
 #ifdef HAVE_VICAR_RTL
+  // VICAR labels and parameters always use "." (geocal 2.0 Phase 10
+  // finding 11).
+  CLocaleGuard c_locale;
+  vicar_property_check(Property);
   int status;
   if(Property == "") {
     status = zldel(unit(), const_cast<char*>("SYSTEM"), 
@@ -654,6 +683,10 @@ void VicarFile::label_set(const std::string& F,
 			  const std::string& Property)
 {
 #ifdef HAVE_VICAR_RTL
+  // VICAR labels and parameters always use "." (geocal 2.0 Phase 10
+  // finding 11).
+  CLocaleGuard c_locale;
+  vicar_property_check(Property);
   int status;
   if(Property == "") {
     status = zldel(unit(), const_cast<char*>("SYSTEM"), 
@@ -699,6 +732,10 @@ void VicarFile::label_set(const std::string& F,
 			  const std::string& Property)
 {
 #ifdef HAVE_VICAR_RTL
+  // VICAR labels and parameters always use "." (geocal 2.0 Phase 10
+  // finding 11).
+  CLocaleGuard c_locale;
+  vicar_property_check(Property);
   int status;
   if(Property == "") {
     status = zldel(unit(), const_cast<char*>("SYSTEM"), 
@@ -1137,6 +1174,9 @@ int VicarFile::zvwritw(void* buffer, int Line, int Band)
 int VicarFile::zlgetw(int unit, const char* type, const char* key, char* value)
 {
 #ifdef HAVE_VICAR_RTL
+  // VICAR labels and parameters always use "." (geocal 2.0 Phase 10
+  // finding 11).
+  CLocaleGuard c_locale;
   return zlget(unit, const_cast<char*>(type), 
 	       const_cast<char*>(key), value, NULL);
 #else
@@ -1160,6 +1200,11 @@ int VicarFile::zlget_double(int unit, const char* key, double* value,
 			    const char* prop)
 {
 #ifdef HAVE_VICAR_RTL
+  // VICAR labels and parameters always use "." (geocal 2.0 Phase 10
+  // finding 11).
+  CLocaleGuard c_locale;
+  if(prop)
+    vicar_property_check(prop);
   if(prop)
     return zlget(unit, const_cast<char*>("PROPERTY"), const_cast<char*>(key),
 		 reinterpret_cast<char*>(value), "FORMAT", "DOUB", "PROPERTY",
@@ -1247,6 +1292,11 @@ int VicarFile::zlgetw(int unit, const char* type, const char* key,
 		      char* value, const char* prop)
 {
 #ifdef HAVE_VICAR_RTL
+  // VICAR labels and parameters always use "." (geocal 2.0 Phase 10
+  // finding 11).
+  CLocaleGuard c_locale;
+  if(prop)
+    vicar_property_check(prop);
   return zlget(unit, const_cast<char*>(type), const_cast<char*>(key), 
 	       value, "PROPERTY", prop, NULL);
 #else
@@ -1264,6 +1314,9 @@ int VicarFile::zlgetw(int unit, const char* type, const char* key,
 		      char* value, int ulen)
 {
 #ifdef HAVE_VICAR_RTL
+  // VICAR labels and parameters always use "." (geocal 2.0 Phase 10
+  // finding 11).
+  CLocaleGuard c_locale;
   return zlget(unit, const_cast<char*>(type), const_cast<char*>(key), 
 	       value, "ULEN", ulen, NULL);
 #else
@@ -1281,6 +1334,11 @@ int VicarFile::zlgetw(int unit, const char* type, const char* key,
 		      char* value, int ulen, const char* prop)
 {
 #ifdef HAVE_VICAR_RTL
+  // VICAR labels and parameters always use "." (geocal 2.0 Phase 10
+  // finding 11).
+  CLocaleGuard c_locale;
+  if(prop)
+    vicar_property_check(prop);
   return zlget(unit, const_cast<char*>(type), const_cast<char*>(key), 
 	       value, "ULEN", ulen, "PROPERTY", prop, NULL);
 #else

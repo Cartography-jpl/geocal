@@ -281,4 +281,12 @@ BOOST_AUTO_TEST_CASE(scale_errors)
   BOOST_CHECK_EQUAL(m.scale(0.5, 2).number_x_pixel(), 200);
 }
 
+BOOST_AUTO_TEST_CASE(default_transform)
+{
+  // geocal 2.0 Phase 10 finding 13: the default MapInfo's transform was
+  // uninitialized memory.
+  MapInfo m;
+  BOOST_CHECK(blitz::all(m.transform() == 0.0));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

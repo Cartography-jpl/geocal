@@ -102,6 +102,10 @@ MaterialDetect::MaterialDetect(
     int bind2 = mfile.data<int>(i, band_index2_col);
     if(bind1 > bind2)
       std::swap(bind1, bind2);
+    // Bands are 1 based in the file; an index past the multispectral
+    // image read outside it (geocal 2.0 Phase 10 finding 15).
+    range_check(bind1, 1, mulspect->number_band() + 1);
+    range_check(bind2, 1, mulspect->number_band() + 1);
     int class_id = (int) mfile.data<double>(i, class_id_col);
     double mean = mfile.data<double>(i, mean_col);
     double sigma = mfile.data<double>(i, sigma_col);

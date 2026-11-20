@@ -85,7 +85,7 @@ def _create_image_chip(
             check=True,
         )
         subprocess.run(
-            f"gdalwarp -q -t_srs {tdir}/ichip.wkt -tr {res_x} {res_y} {tdir}/ichip_landsat.tif -overwrite -of {out_format} -r {resampling_method} {str(out_fname)}",
+            f"gdalwarp -q -t_srs {tdir}/ichip.wkt -tr {res_x} {res_y} -et {error_threshold} {tdir}/ichip_landsat.tif -overwrite -of {out_format} -r {resampling_method} {str(out_fname)}",
             shell=True,
             check=True,
         )

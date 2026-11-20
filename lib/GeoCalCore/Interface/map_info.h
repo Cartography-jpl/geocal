@@ -45,7 +45,11 @@ public:
 //-----------------------------------------------------------------------
 
   MapInfo() : is_point_(false),
-	      resolution_x_(-1), resolution_y_(-1), param(6) {}
+	      resolution_x_(-1), resolution_y_(-1), param(6)
+  {
+    // It was uninitialized (geocal 2.0 Phase 10 finding 13).
+    param = 0;
+  }
   MapInfo(const MapInfo& Mi)
     : conv_(Mi.conv_), is_point_(Mi.is_point_),
       number_x_pixel_(Mi.number_x_pixel_),

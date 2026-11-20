@@ -346,6 +346,8 @@ AirMspiIgcCollection::AirMspiIgcCollection
       Exception e;
       e << "Value " << i << " is outside of allowed index range of 0 to "
 	<< Original.number_image() - 1;
+      // It was built and never thrown (geocal 2.0 Phase 10 finding 15).
+      throw e;
     }
 
   dem = Original.dem;

@@ -295,9 +295,16 @@ void Ipi::time(const GroundCoordinate& Gp, Time& Tres, FrameCoordinate& Fres,
 				// How far off we can be from actual position 
 				// of point and still call it a true
 				// solution.
-      return (distance(*(p2->
-			 reference_surface_intersect_approximate(lv, height)),
+      // A look vector that misses the surface (Ecr) or points away from
+      // it (every coordinate class, geocal 2.0 Phase 10 finding 9) can't
+      // be the true solution.
+      try {
+	return (distance(*(p2->
+			   reference_surface_intersect_approximate(lv, height)),
 			 *p) > allowed_intersection_error);
+      } catch(const ConvergenceFailure&) {
+	return true;
+      }
     }
   private:
     boost::shared_ptr<Camera> cam;
@@ -501,10 +508,15 @@ void Ipi::time_with_derivative
 				// How far off we can be from actual position 
 				// of point and still call it a true
 				// solution.
-      return (distance(*(od->position_cf()->
-		 reference_surface_intersect_approximate(lv, 
-					 height)),
+      // See the other false_root above.
+      try {
+	return (distance(*(od->position_cf()->
+			   reference_surface_intersect_approximate(lv, 
+								   height)),
 			 *p) > allowed_intersection_error);
+      } catch(const ConvergenceFailure&) {
+	return true;
+      }
     }
   private:
     boost::shared_ptr<Camera> cam;

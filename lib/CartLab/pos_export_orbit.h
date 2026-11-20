@@ -25,8 +25,13 @@ protected:
   PosExportOrbit() {}
 private:
   void init(const std::string& Fname, const Time& Epoch);
-  void process_line(const Time& Epoch, const std::string& ln,
-		    Geodetic& Last_point, Time& Last_tm);
+  // One data line: the time, position and attitude of a point.
+  struct Point {
+    Time t;
+    Geodetic pos;
+    double roll, pitch, heading;
+  };
+  static Point parse_line(const Time& Epoch, const std::string& ln);
   std::string fname;
   Time file_epoch_;
   friend class boost::serialization::access;

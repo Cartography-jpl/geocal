@@ -1016,7 +1016,13 @@ public:
 //-----------------------------------------------------------------------
 
   virtual double elevation(int Y_index, int X_index) const
-  { return f_->read_double(band_, Y_index, X_index);}
+  {
+    // read_double doesn't check (it is per pixel, inline), so an index
+    // outside the file read other memory (geocal 2.0 Phase 10 finding 5).
+    range_check(Y_index, 0, f_->number_line());
+    range_check(X_index, 0, f_->number_sample());
+    return f_->read_double(band_, Y_index, X_index);
+  }
 
 //-----------------------------------------------------------------------
 /// Print to stream.

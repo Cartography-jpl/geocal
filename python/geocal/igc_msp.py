@@ -115,7 +115,9 @@ class IgcMsp(ImageGroundConnection):
         ) + self._msp.pixel_time_offset(ic.line, ic.sample)
 
     def ground_coordinate(self, ic: ImageCoordinate, dem=None):
-        return self.ground_coordinate_dem(ic, self.dem)
+        # The DEM given, if any (geocal 2.0 Phase 10 finding 20: it was
+        # ignored).
+        return self.ground_coordinate_dem(ic, dem if dem is not None else self.dem)
 
     def ground_coordinate_dem(self, ic: ImageCoordinate, dem: Dem) -> GroundCoordinate:
         if not isinstance(dem, SimpleDem):

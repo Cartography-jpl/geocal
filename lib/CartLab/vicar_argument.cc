@@ -1,5 +1,6 @@
 #include "geocal_config.h"
 #include "vicar_argument.h"
+#include "c_locale_guard.h"
 #include "geocal_exception.h"
 #ifdef HAVE_VICAR_RTL
 #include <zvproto.h>
@@ -128,6 +129,9 @@ void VicarArgument::print(std::ostream& Os) const
 int VicarArgument::zvpw(char *name, void *value, int *count)
 {
 #ifdef HAVE_VICAR_RTL
+  // VICAR labels and parameters always use "." (geocal 2.0 Phase 10
+  // finding 11).
+  CLocaleGuard c_locale;
   return zvp(name, value, count);
 #else
   throw VicarNotAvailableException();
@@ -144,6 +148,9 @@ int VicarArgument::zvparmw(char *name, void *value, int *count, int *def,
 			   int maxcnt, int length)
 {
 #ifdef HAVE_VICAR_RTL
+  // VICAR labels and parameters always use "." (geocal 2.0 Phase 10
+  // finding 11).
+  CLocaleGuard c_locale;
   return zvparm(name, value, count, def, maxcnt, length);
 #else
   throw VicarNotAvailableException();
@@ -160,6 +167,9 @@ int VicarArgument::zvparmdw(char *name, void *value, int *count, int *def,
 			    int maxcnt, int length)
 {
 #ifdef HAVE_VICAR_RTL
+  // VICAR labels and parameters always use "." (geocal 2.0 Phase 10
+  // finding 11).
+  CLocaleGuard c_locale;
   return zvparmd(name, value, count, def, maxcnt, length);
 #else
   throw VicarNotAvailableException();

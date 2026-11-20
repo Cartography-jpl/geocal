@@ -15,6 +15,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from fixtures.require_check import require_vicar
 
 import geocal
 from geocal import (
@@ -23,11 +24,10 @@ from geocal import (
     CcorrLsmMatcher,
     CcorrMatcher,
     DoughnutAverage,
-    Ecr,
     Eci,
+    Ecr,
     Geodetic,
     ImageCoordinate,
-    MapInfo,
     MemoryRasterImage,
     MemoryRasterImageFloat,
     PlanetFixed,
@@ -37,7 +37,6 @@ from geocal import (
     SimpleDem,
     Time,
 )
-from fixtures.require_check import require_vicar
 
 fix1 = pytest.mark.xfail(strict=True, reason="Phase 10 fix plan 1, not fixed yet")
 
@@ -342,9 +341,11 @@ def _parse_bad(x):
 
 @fix1
 def test_library_error_through_pool():
-    with multiprocessing.get_context("fork").Pool(2) as p:
-        with pytest.raises(RuntimeError, match="not a time"):
-            p.map(_parse_bad, [1, 2])
+    with (
+        multiprocessing.get_context("fork").Pool(2) as p,
+        pytest.raises(RuntimeError, match="not a time"),
+    ):
+        p.map(_parse_bad, [1, 2])
 
 
 # --- 13: a default MapInfo ---

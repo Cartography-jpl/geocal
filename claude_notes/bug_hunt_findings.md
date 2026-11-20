@@ -47,6 +47,9 @@ and not chased (decision 5).
 | 18 | One pixel can't be written with a float value: `image.write(line, sample, 1.5)` raises `TypeError` for every image class. C++ has `write(int, int, double)` (`raster_image.h:250`) and only the `int` form is bound, in 1.28 too. (An array works.) It fails loudly, so nothing is lost | A | V | py | old | confirmed (`0018`) | F6 |
 | 19 | Reading an archive whose object fails to load (a `CartLabMultifile` whose directory is gone, an `HdfFile` whose file is gone) leaks the half-made object: 888 and 119 bytes per read. Boost allocates the object, `load` throws, and nothing frees it. An error path, and small | L | ENV | py | old (pass 2 §3.13 noted the python subclass form of this) | valgrind (`cart_lab_multifile/load_missing_directory`, `hdf_file/serialization_missing_file`, `serialize_all/round_trip`) | F1 (leak check) |
 | 20 | Arguments that are accepted and then ignored (python). `TiePointCollect(..., use_intersection=...)` (`tie_point_collect.py:188`) is stored nowhere and read nowhere; `_create_image_chip(..., error_threshold)` (`cart_lab_multifile_extension.py:22`) is not passed on; `IgcMsp.ground_coordinate(ic, dem)` (`igc_msp.py:121`) ignores the DEM it is given; one ISIS function takes `min_height` and `max_height` (`isis_to_igc.py:496`) and never uses them. The caller gets a result computed with other settings than asked for, and no error. With these, two slips: `tie_point_collect.py:757` sets `ic1 = None` where `ic2` is meant, and `tre_struct.py:31` has a `__get__` with the wrong signature | W | V | py | old (each of the four read in the 1.28 source: the same) | by reading, from vulture's and ruff's unused argument reports | F2 |
+| 21 | `MaterialDetect.material_raster_image(Class_id)` can't be called from python: the binding defines the method and then a property of the same name, which replaces it (`material_detect_nb.cc:33`, `:49`; the same in 1.28's SWIG file). `md.material_raster_image(1)` is `TypeError: 'RasterImageMultiBandVariable' object is not callable`. The band can still be had as `md.material_raster_image.raster_image(i)`. The API comparison of F6 can't see this kind: a name bound twice | A | V | py | old | confirmed (`0021`) | fix batch 1 reruns |
+| 22 | `VicarLiteFile("/no/such/file")` raises `RuntimeError: basic_ios::clear: iostream error`: no file name, and not a library exception (no `cpp_exception`) | E | ENV | py | old | confirmed (`0022`) | fix batch 1 reruns |
+| 23 | An RSM grid TRE whose number of x or y points is negative (`-01` in the 3 character field) goes to `Array::resize` unchecked (`rsm_grid.cc:851`): `RuntimeError: std::bad_alloc` in an ordinary build, an abort in the sanitizer build. Zero, a count that is too large and a negative number of z planes all raise a proper error. Not an overflow: nothing is written | E | I (a bad file) | py | old | confirmed (`0023`) | fix batch 1 reruns |
 
 Findings 1 and 2 are the same kind: a C++ object that holds a plain reference to another, handed to python
 with nothing keeping the other alive. Both are valid python. Findings 3 to 6 are in classes the earlier probe
@@ -257,6 +260,54 @@ since Phase T, each a recorded fix (triage 18, 32, 56) or an addition.
 **Limit of the method:** it sees a change of an expectation, not an expectation that was wrong from the start, and
 not a test rewritten so that its numbers are computed instead of written down. That is F10's other parts
 (tests that assert nothing, mutation testing).
+
+### Fix batch 1: the finder's reruns (2026-11-19 and 20, the Fable session; fixes `503b34b2` to `80768ea5`)
+
+The fixes of findings 1 to 18 and 20 are the other session's (`bug_hunt_fix_plan_1.md`; my review is its §6).
+These are the checks of its C7 that fall to the finder, run against `build-pixi` and `build-asan/inst` as
+installed. No library code changed here.
+
+| Check | Result |
+|---|---|
+| Every finding program, 2.0 and 1.28 (`findings_fix1.txt`) | Each gives the right answer or a python error under 2.0. `0001` needed valid band numbers (the fix's new check refused its zeros) and got a third case, the band taken from the multi band image; 1.28 crashes on all three |
+| Findings 1 and 2 in the sanitizer build, by every way python gets the object | Clean: an image constructed, returned from C++ (a band of a multi band image, a `SubRasterImage`), unpickled, of a python subclass, and one handed to a C++ holder with every python name dropped; the iterator over a `MaterialDetect` image |
+| The typed probe in the sanitizer build, 357 classes | About 200 failing calls of findings 1, 2, 3, 5, 6, 10 and 15 are gone. **One regression found**, below. What is left: the allocation sizes for huge arguments as before (`ArrayAd`, `AttCsattb`, `PosCsephb`, `IgcRayCaster`, `VicarRasterImage`), `VicarArgument`'s exit, slow calls |
+| The same probe on objects whose parent is gone (`BH_DROP_ROOT=1`, new: the check §4 asked for) | The same list as the plain run, line for line: no object of the 105 classes reached through another crashes without its parent |
+| Floating point traps, 213 suites | `pos_export_orbit`, `ipi_more`, `golden_archive` and `serialize_all` no longer trap. New: `ellipsoid_intersect_check`, on its test of a NaN look vector. 13 suites trap, the 16 of F1 less those four, plus that one |
+| valgrind memcheck | `rsm_grid`, `serialize_all` clean now (finding 14) and `cart_lab_multifile` lost its 281 reports of uninitialized values (finding 13). 199 clean, 2 can't run, 11 with reports, each with the same kinds and counts as before (the VICAR library's). `resampler` not finished when this was written |
+| valgrind leak check | 207 of 213 clean; the same six as before (finding 19, left by decision D7; the plugin; the two that can't run) |
+| `api_compare.py` | Finding 17 gone from section C, 18 from F. One new line in F, as meant (`QuickBirdTimeTable.time` with three arguments has only the one argument binding). Nothing else changed |
+| Exception pickling (12), beyond the test | `pickle`, `copy`, `deepcopy`, fork and spawn pools and `ProcessPoolExecutor`, for a `ConvergenceFailure`, a SPICE error, a `VicarException` and a range error: the `RuntimeError`, its text, `cpp_exception` and `cpp_source` all arrive |
+| D1 as revised | `Dem.intersect` from 5000 m and 100 m gives the right heights; a look up from 20 km raises the new error |
+| Python tests, German locale, other time zone, a temporary directory with a space | 11 fail, was 23. The 12 that were geocal's pass. The 11 are the ones named in advance: 10 that read a VICAR file through the GDAL plugin (11b, another repository) and `air_mspi_igc_test.py::test_synthetic_hdf4` (11c, still not located) |
+| Python tests, development mode, no `HOME`, from a read-only directory | 2058 passed, was 19 failed. No `ResourceWarning` left |
+| Python tests with the heap pattern; random order, seeds 11 and 222 | 2058 passed each |
+| `expected_changes.py` over the batch | The three asserts on English error text, now `os.strerror`. See the limit below |
+
+**The regression, caught by the probe and fixed (`80768ea5`).** Finding 14's fix fills `RsmGrid`'s arrays in the
+sized constructor. With a negative size the array has a negative extent, and the fill wrote outside the heap
+(`RsmGrid(-1, 1, ...)`: heap buffer overflow in the sanitizer build). Before the fix the same array was made and
+never written. The sizes are now checked first; the probe's `RsmGrid` rows are clean. The lesson is the plan's
+rule for a fix: a fix that adds a write needs the invalid sizes tried, and the probe does that for free. Looking
+for the same in the TRE reader gave finding 23.
+
+**Three findings on the way (21 to 23)**, all old, none in this batch.
+
+**A side effect of 18's fix, kept and documented by the other session:** one pixel written with a float to an
+integer image is truncated toward zero (`write(1, 1, 1.7)` stores 1), as in C++; it raised `TypeError` before.
+
+**Checks that did not check, caught:**
+* `expected_changes.py` showed 0 hunks for the batch. It kept a hunk only for a changed number, a removed check or
+  a mark, so the three asserts whose expected *text* changed were not shown. It now keeps a changed string too. It
+  still can't show a changed test *input* (`ipi_test.cc`: the point "far off the side" was a NaN point and is now
+  a real one); that one was read by hand.
+* My first probe for objects without their parent only printed the object and read its properties. Tried on
+  1.28, which still has finding 1, it reported nothing: the crash needs a method call. Replaced by the typed
+  probe with `BH_DROP_ROOT=1`, which does find it there. (Rule 5, used as meant for once.)
+* The first random order run with seed 222 had 7 failures, all `No module named 'geocal'` in child processes: the
+  other session was installing its regression fix at that moment. Run again afterwards: 2058 passed.
+* `0001`'s program stopped testing the lifetime once the band check was added, since its file had band numbers 0;
+  it failed with the range error, which read as "raises a python error, fine". Given valid numbers.
 
 ## 4. Notes for later steps
 

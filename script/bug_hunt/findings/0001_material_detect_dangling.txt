@@ -7,6 +7,9 @@ def mk():
             m.write(i, j, i + j)
     return m
 ib = IbisFile("md.ibis", 10, ["FULL", "FULL"] + ["DOUB"] * 8)
+for i in range(10):
+    ib[i, 0] = 1
+    ib[i, 1] = 2
 ib.close()
 def md():
     return MaterialDetect(mk(), mk(), RasterImageMultiBandVariable([mk(), mk()]), np.array([1.0]), np.array([1.0]), np.array([1], dtype=np.int32), "md.ibis", 1.0)
@@ -24,6 +27,9 @@ def mk():
     m = MemoryRasterImage(20, 30)
     return m
 ib = IbisFile("md.ibis", 10, ["FULL", "FULL"] + ["DOUB"] * 8)
+for i in range(10):
+    ib[i, 0] = 1
+    ib[i, 1] = 2
 ib.close()
 def md():
     return MaterialDetect(mk(), mk(), RasterImageMultiBandVariable([mk(), mk()]), np.array([1.0]), np.array([1.0]), np.array([1], dtype=np.int32), "md.ibis", 1.0)
@@ -31,3 +37,21 @@ r2 = md().material_raster_image
 gc.collect()
 junk = [mk() for i in range(20)]
 print("OUT dropped:", r2.raster_image(0).read(1, 1))
+
+#--
+# 0001c a band taken from the multiband form, the multiband image and the MaterialDetect both dropped
+import gc
+def mk():
+    m = MemoryRasterImage(20, 30)
+    return m
+ib = IbisFile("md.ibis", 10, ["FULL", "FULL"] + ["DOUB"] * 8)
+for i in range(10):
+    ib[i, 0] = 1
+    ib[i, 1] = 2
+ib.close()
+def md():
+    return MaterialDetect(mk(), mk(), RasterImageMultiBandVariable([mk(), mk()]), np.array([1.0]), np.array([1.0]), np.array([1], dtype=np.int32), "md.ibis", 1.0)
+r2 = md().material_raster_image.raster_image(0)
+gc.collect()
+junk = [mk() for i in range(20)]
+print("OUT dropped:", r2.read(1, 1))

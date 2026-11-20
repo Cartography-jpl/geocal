@@ -1,0 +1,5 @@
+# 0022 VicarLiteFile of a file that doesn't exist
+try:
+    VicarLiteFile("/nonexistent/file.img")
+except RuntimeError as e:
+    print("OUT", type(e).__name__, str(e)[:100])

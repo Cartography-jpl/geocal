@@ -2,6 +2,10 @@
 
 Usage:  py.sh python typed_drv.py [class ...]         the ordinary build
         asan.sh python typed_drv.py --asan [class ...]  the sanitizer build
+        asan.sh env BH_DROP_ROOT=1 python typed_drv.py --asan
+            the same on objects whose parent object is gone (factory.py): a
+            crash that the plain run doesn't have is an object that points
+            into its parent with nothing keeping the parent alive
 
 One process per class. When a call crashes (or a sanitizer reports), the
 call is put on the skip list and the class is run again, so one run lists
@@ -28,7 +32,11 @@ args = sys.argv[1:]
 ASAN = "--asan" in args
 args = [a for a in args if a != "--asan"]
 names = args or sorted(n for n in dir(b) if inspect.isclass(getattr(b, n)))
-OUT = os.path.join(os.environ.get("BH_WORK", "."), "typed_asan" if ASAN else "typed")
+OUT = os.path.join(
+    os.environ.get("BH_WORK", "."),
+    ("typed_asan" if ASAN else "typed")
+    + ("_alone" if os.environ.get("BH_DROP_ROOT") == "1" else ""),
+)
 os.makedirs(OUT, exist_ok=True)
 EXTRA = {"FUZZ_SMALL": "1", "FUZZ_ALARM": "90"} if ASAN else {}
 TIMEOUT = 900 if ASAN else 300

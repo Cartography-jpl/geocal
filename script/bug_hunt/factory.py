@@ -323,11 +323,15 @@ def index():
 _keep = []
 
 
-def instances(name, limit=4, drop_root=False):
+def instances(name, limit=4, drop_root=None):
     """[(label, object)] of objects whose class is exactly `name`. Without the
     index file only the archives named for the class and BUILD are used.
     An object taken from another object keeps that one alive, unless
-    drop_root: that is the test of whether it can live alone."""
+    drop_root: that is the test of whether it can live alone. BH_DROP_ROOT=1
+    in the environment makes that the default, so a whole probe runs on
+    objects whose parents are gone."""
+    if drop_root is None:
+        drop_root = os.environ.get("BH_DROP_ROOT") == "1"
     idx = index()
     r = []
     if name in idx:

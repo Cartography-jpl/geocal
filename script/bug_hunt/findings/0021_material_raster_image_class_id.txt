@@ -1,0 +1,12 @@
+# 0021 MaterialDetect.material_raster_image(Class_id) from python
+def mk():
+    m = MemoryRasterImage(20, 30)
+    return m
+ib = IbisFile("md21.ibis", 10, ["FULL", "FULL"] + ["DOUB"] * 8)
+for i in range(10):
+    ib[i, 0] = 1
+    ib[i, 1] = 2
+ib.close()
+m = MaterialDetect(mk(), mk(), RasterImageMultiBandVariable([mk(), mk()]), np.array([1.0]), np.array([1.0]), np.array([1], dtype=np.int32), "md21.ibis", 1.0)
+print("OUT", type(m.material_raster_image).__name__)
+print("OUT", type(m.material_raster_image(0)).__name__)

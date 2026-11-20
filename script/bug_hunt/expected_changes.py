@@ -36,6 +36,7 @@ CHECK = re.compile(
 MARK = re.compile(
     r"xfail|pytest\.mark\.skip|pytest\.skip|expected_failures|disabled\(\)"
 )
+STR = re.compile(r'"(?:[^"\\]|\\.)*"')
 NUM = re.compile(r"(?<![\w.])-?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?(?![\w.])")
 
 
@@ -103,6 +104,11 @@ def main() -> None:
             and sorted(numbers(minus)) != sorted(numbers(plus))
         ):
             kinds.append("NUMBER")
+        # The text a check looks for (an error message, a printed form).
+        ms = sorted(q for x in mc for q in STR.findall(x))
+        ps = sorted(q for x in pc for q in STR.findall(x))
+        if mc and pc and ms != ps:
+            kinds.append("STRING")
         if not kinds:
             continue
         for k in kinds:

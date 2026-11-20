@@ -239,4 +239,14 @@ maintainer decides it as revised. Finding 14 is invalid input, as §6 says.
   same keywords to each). Every handler uses them only with `rsm=True`, and WAC and NAC raise for that ("We don't
   support RSM"). So they never give a result made with other settings than asked for. Raising when they are given
   would break a caller that passes them for whatever handler takes the cube.
-* Next: the rifle run (`phase6_rifle_handoff4.md`), the finder's §6 reruns, C8 (backport) and C9.
+* The finder's reruns (`bug_hunt_findings.md`, "Fix batch 1: the finder's reruns", `2d6a4564`) found one
+  regression: finding 14's NaN fill wrote outside an `RsmGrid` made with a negative size. Fixed in `80768ea5` (the
+  sizes are checked first). Against `80768ea5` everything else confirms the fixes:
+  * the probe, plain and with every parent dropped, is clean;
+  * German locale: 11 failures, the 10 VICAR-through-GDAL ones and `test_synthetic_hdf4`, as named in advance;
+  * a read-only directory, the heap pattern and two random orders: 2058 passed;
+  * valgrind: no new reports, and the `rsm_grid`, `serialize_all` and `cart_lab_multifile` ones are gone.
+
+  `write(line, sample, float)` on an integer image truncates, like the C++ `write`; that is documented, not
+  changed. New findings 21 to 23, all old, are for the next batch.
+* Next: the rifle run (`phase6_rifle_handoff4.md`), C8 (backport) and C9.

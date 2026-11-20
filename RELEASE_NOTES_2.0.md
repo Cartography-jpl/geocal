@@ -157,6 +157,31 @@ agree to 3e-11 pixel), and the N-D solver is the same MINPACK hybrid
 method (`Rpc` and `Rsm` ground coordinates identical in every bit in
 the comparison). See claude_notes/modernization_progress_log.md, Phase 3.
 
+### FFTW replaced by pocketfft; `Fftw2d*` renamed `Fft2d*`
+
+GeoCal no longer uses [FFTW](http://www.fftw.org) (GPL-2.0+; it was
+optional). The FFTs come from
+[pocketfft](https://github.com/mreineck/pocketfft) (BSD-3, the FFT that
+numpy and scipy use), a single header included with GeoCal
+(`thirdparty/pocketfft`), so there is nothing to install. configure no
+longer looks for FFTW (no `--with-fftw`, no "Have FFTW" line), and
+`geocal.pc` no longer lists it.
+
+- `PhaseCorrelationMatcher` is always available; before, it raised an
+  exception in a build without FFTW (and `picmtch5` wasn't built).
+  Its results are the same to rounding: in a comparison over 80 matches
+  the positions were identical and the correlation agreed to 1e-16. It
+  is about as fast for the usual sizes (template/search 32/32 the same,
+  32/64 and 64/128 up to 20% slower) and 4 times faster for 128/256.
+- Several `PhaseCorrelationMatcher`s can run in threads at once (FFTW's
+  planner wasn't thread safe). One matcher is still for one thread at a
+  time (`correlation_last_match` is per object).
+- `Fftw2dForward` and `Fftw2dBackward` are renamed `Fft2dForward` and
+  `Fft2dBackward` (header `geocal_fft.h`, was `geocal_fftw.h`), with the
+  same constructor, `data_in`, `data_out` and `run_fft`. The transform is
+  still unnormalized. `run_fft` no longer changes `data_in` (FFTW's could
+  destroy it).
+
 ### `std::optional` and `std::array` instead of the Boost types
 
 C++: `boost::optional` is now `std::optional` (`RsmId::full_number_line`
@@ -436,7 +461,7 @@ AirMSPI tests in the MSPI-Shared build.
 ## Other changes
 
 - From python: an array returned by a C++ object that is a view of memory
-  the object frees itself (FFTW's buffers, `MemoryMapArray`,
+  the object frees itself (`MemoryMapArray`,
   `RsmLowOrderPolynomial`'s coefficients) keeps the object alive, so it stays
   valid after the object is otherwise gone; before, it read freed memory.
   An array with memory of its own (a copy, such as the result of a raster
@@ -531,8 +556,9 @@ AirMSPI tests in the MSPI-Shared build.
   numbers); `RsmRationalPolynomial.fit_data`, `Rsm.fit_data`,
   `Rsm.compare_data`, `Rsm.compare_data_dist` and `RsmMultiSection.fit_start`
   with an array without 5 columns; the `CameraRadialDistortionAndTransform`
-  matrix and offset setters and the `Fftw2dForward`/`Fftw2dBackward`
-  `data_in`/`data_out` setters with an array of another shape; `AirMspiNavData`
+  matrix and offset setters and the `Fft2dForward`/`Fft2dBackward`
+  (1.x `Fftw2dForward`/`Fftw2dBackward`) `data_in`/`data_out` setters
+  with an array of another shape; `AirMspiNavData`
   with fewer than 14 values; a negative `MemoryRasterImageFloat` size, or a
   `write` start near the largest `int`; `MeasuredTimeTable.time_list(-1)`;
   `MemoryDem.elevation` and a tiled DEM's (`GdalDem`, `VicarDem`) with a
@@ -546,8 +572,8 @@ AirMSPI tests in the MSPI-Shared build.
   or one giving more than 100000 subpixels a pixel;
   `RsmMultiSection` with fewer than one section; a
   `ConstantSpacingFrameletTimeTable` time space of 0 or NaN; an `IbisFile`
-  created with no columns; an `Fftw2dForward` or `Fftw2dBackward` with a
-  size below 1 (or whose buffers FFTW can't allocate);
+  created with no columns; an `Fft2dForward` or `Fft2dBackward` with a
+  size below 1;
   `LocalRectangularCoordinate` with a default `LocalRcParameter`;
   `ArrayAd.reference` of itself (a no-op now); and a VICAR file or
   parameter name of 2048 characters or more (the VICAR library aborted the
@@ -666,7 +692,7 @@ AirMSPI tests in the MSPI-Shared build.
   error if writing the file fails (this used to end the program).
 - C++: classes that own a file, handle or buffer (`VicarFile`,
   `IbisFile`, `GeotiffFile`, `MemoryMapArray`, `RefractionMsp`,
-  `PhaseCorrelationMatcher`, the GSL and FFTW wrappers, ...) can no
+  `Fft2dForward`, `Fft2dBackward`, the GSL wrappers, ...) can no
   longer be copied; a copy released the resource twice. `RsmPolynomial`,
   `PiecewiseLinear`, `RsmIndirectCovarianceB`, `LsmMatcher` and
   `QuaternionOrbitData` can't be copy assigned (the implicit assignment
@@ -1144,8 +1170,9 @@ AirMSPI tests in the MSPI-Shared build.
     back exactly; they were written with `%.4f`, which lost precision for
     small scales (0.4% for a scale of 0.0123 degrees). Behavior change: more
     digits in files (triage #37).
-  - `Fftw2dForward.data_out` and `Fftw2dBackward.data_in` are now Nrow x
-    (Ncol / 2 + 1), the packed layout FFTW uses for a real transform. They
+  - `Fft2dForward.data_out` and `Fft2dBackward.data_in` (1.x
+    `Fftw2dForward`, `Fftw2dBackward`) are now Nrow x (Ncol / 2 + 1), the
+    packed layout of a real transform. They
     were Nrow x Ncol views of it, so every row after the first was wrong
     (triage #38).
   - A failed image match (`CcorrMatcher`, `LsmMatcher`, `CcorrLsmMatcher`,

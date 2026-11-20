@@ -77,8 +77,10 @@ def test_returned_copy_no_reference(isolated_dir):
 
 def test_returned_view_keeps_object_alive():
     """The other half of 3.1: an array that is a view of memory the object
-    frees itself (here a std::array member and an FFTW buffer) still keeps
-    the object alive (binding_triage_test.py has the freed memory case)."""
+    frees itself (here a std::array member) still keeps the object alive
+    (binding_triage_test.py has the freed memory case). A view of memory
+    blitz owns (an FFT array, since Phase 7a.2) keeps that memory instead,
+    and still writes through to the object."""
     ln, smp, x, y, z = fit_data()
     r = geocal.RsmLowOrderPolynomial()
     r.fit_data(ln, smp, x, y, z)
@@ -91,10 +93,17 @@ def test_returned_view_keeps_object_alive():
     junk = [np.full(10, 7.0) for _ in range(200)]
     assert p == pytest.approx(expect)
     del junk
-    f = geocal.Fftw2dForward(4, 4)
+    f = geocal.Fft2dForward(4, 4)
     n = sys.getrefcount(f)
-    out = f.data_out  # noqa: F841 (held on purpose)
-    assert sys.getrefcount(f) == n + 1
+    out = f.data_out
+    assert sys.getrefcount(f) == n
+    out[1, 1] = 5 + 2j
+    assert f.data_out[1, 1] == 5 + 2j
+    f = None
+    gc.collect()
+    junk = [np.full((4, 3), 7.0 + 7j) for _ in range(200)]
+    assert out[1, 1] == 5 + 2j
+    del junk
 
 
 # --- 3.2 and 3.3: least squares fits with non-finite or empty input ---

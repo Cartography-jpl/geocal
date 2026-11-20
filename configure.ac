@@ -83,7 +83,6 @@ AC_EIGEN(required)
 AC_SPICE(required)
 AC_HDF5(optional)
 AC_DOXYGEN(optional)
-AC_FFTW(optional)
 # We might make this optional at some point, but right now a lot of
 # unit tests depend on this. We could switch to having most tests use
 # VicarLite files, but we won't do that yet.
@@ -318,7 +317,6 @@ LOC_MSG([  ECOSTRESS archive test source: ${have_ecostress_source} ${ecostress_s
 LOC_MSG([  Have AFIDS Data:               ${have_afids_data}])
 LOC_MSG([  Have AFIDS:                    ${have_afids}])
 LOC_MSG([  Have Carto library:            ${have_carto}])
-LOC_MSG([  Have FFTW:                     ${have_fftw}])
 LOC_MSG([  Have HDF5:                     ${have_hdf5}])
 LOC_MSG([  Have HDFEOS5:                  ${have_hdfeos5}])
 LOC_MSG([  Have MSPI-Shared:              ${have_mspi_shared}])

@@ -90,7 +90,7 @@ def test_quaternion_double_truediv():
 
 
 # ---------------------------------------------------------------------
-# VicarFile labels, FFTW
+# VicarFile labels, FFT
 # ---------------------------------------------------------------------
 def test_vicar_file_labels(tmp_path):
     fname = str(tmp_path / "l.img")
@@ -134,11 +134,11 @@ def test_vicar_file_label_delete(tmp_path):
     assert "INT" in set(vf.label_list())
 
 
-def test_fftw_runs():
+def test_fft_runs():
     # Under SWIG the complex output wasn't usable from python, so this only
     # checked that the transforms run. It is a numpy array now.
-    f = geocal.Fftw2dForward(4, 4)
+    f = geocal.Fft2dForward(4, 4)
     f.data_in = np.arange(16.0).reshape(4, 4)
     f.run_fft()
     assert f.data_out[0, 0] == pytest.approx(120.0)
-    geocal.Fftw2dBackward(4, 4).run_fft()
+    geocal.Fft2dBackward(4, 4).run_fft()

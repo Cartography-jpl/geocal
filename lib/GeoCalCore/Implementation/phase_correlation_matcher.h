@@ -21,8 +21,10 @@ namespace GeoCal {
      pp. 163-165.
 
   Thread safety: not thread safe, even through the const functions:
-  match() keeps a scratch value in a mutable member without a lock. Use
-  one PhaseCorrelationMatcher per thread.
+  match() keeps the correlation of the last match (correlation_last_match)
+  in a mutable member without a lock. Use one PhaseCorrelationMatcher per
+  thread; several matchers can run at once (the FFTs, pocketfft, are
+  thread safe).
 *******************************************************************/
 
 class PhaseCorrelationMatcher : public ImageMatcher {
@@ -35,14 +37,6 @@ public:
   };
   explicit PhaseCorrelationMatcher(int Template_size = 32,
                                    int Search_size = 32);
-  PhaseCorrelationMatcher(const PhaseCorrelationMatcher&) = delete;
-  PhaseCorrelationMatcher& operator=(const PhaseCorrelationMatcher&) = delete;
-
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  ~PhaseCorrelationMatcher() override;
 
   void match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
                   const RasterImage& New, const ImageMask& New_mask,
@@ -79,7 +73,6 @@ public:
   // we'll move this back to private shortly.
   //private:
   int fftsize, search;
-  std::complex<double>*afftin, *afftout, *bfftin, *bfftout;
   bool nohpf{false}; // If true, shut off high pass filter.
   bool subpix{true}; // If true, then get subpixel accuracy.
   mutable double vmax{};

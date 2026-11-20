@@ -70,9 +70,6 @@
 /* Defined if we have Eigen */
 #undef HAVE_EIGEN
 
-/* Defined if we have FFTW */
-#undef HAVE_FFTW
-
 /* Defined if we have GDAL */
 #undef HAVE_GDAL
 

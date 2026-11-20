@@ -84,28 +84,29 @@ def test_opaque_returns():
     assert [x.value for x in vel_cf] == pytest.approx(vel, abs=1e-9)
 
 
-def test_fftw():
-    """#73 (FFTW output arrays), checked against numpy."""
+def test_fft():
+    """#73 (FFT output arrays), checked against numpy."""
     d = np.arange(16.0).reshape(4, 4)
-    f = geocal.Fftw2dForward(4, 4)
+    f = geocal.Fft2dForward(4, 4)
     f.data_in = d
     f.run_fft()
     assert f.data_out == pytest.approx(np.fft.rfft2(d))
-    b = geocal.Fftw2dBackward(4, 4)
+    b = geocal.Fft2dBackward(4, 4)
     b.data_in = f.data_out
     b.run_fft()
-    # FFTW doesn't normalize
+    # The transform doesn't normalize
     assert b.data_out == pytest.approx(d * 16)
 
 
 def test_returned_array_keeps_object_alive():
-    """An array returned from a C++ object can be a view of memory the
-    object frees itself (FFTW's buffers here, also MemoryMapArray and
-    RsmLowOrderPolynomial). The view keeps the object alive; before, it
-    read freed memory once the object was gone."""
+    """An array returned from a C++ object stays valid after the object is
+    gone; before, it read freed memory. A view of memory the object frees
+    itself (MemoryMapArray, RsmLowOrderPolynomial; the FFT arrays were
+    FFTW's buffers until Phase 7a.2) keeps the object alive, a view of
+    memory blitz owns (the FFT arrays now) keeps that memory."""
 
     def fft_out():
-        f = geocal.Fftw2dForward(4, 4)
+        f = geocal.Fft2dForward(4, 4)
         f.data_in = np.ones((4, 4))
         f.run_fft()
         return f.data_out

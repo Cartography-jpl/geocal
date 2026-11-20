@@ -1,12 +1,9 @@
 #include "phase_correlation_matcher.h"
 #include <vector>
 #include "geocal_serialize_support.h"
-#include "geocal_build_config.h"
+#include "geocal_pocketfft.h"
 #include <blitz/array.h>
-#ifdef HAVE_FFTW
-#include <fftw3.h>
-#include <array>
-#endif
+#include <complex>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -29,26 +26,6 @@ void PhaseCorrelationMatcher::load(Archive& ar,
   GEOCAL_BASE(PhaseCorrelationMatcher, ImageMatcher);
   ar& GEOCAL_NVP(fftsize) & GEOCAL_NVP(search) & GEOCAL_NVP(nohpf) &
       GEOCAL_NVP(subpix);
-#ifdef HAVE_FFTW
-  // Default constructor stet this up, presumably the wrong size. Free
-  // and then recreate
-  fftw_free(afftin);
-  fftw_free(afftout);
-  fftw_free(bfftin);
-  fftw_free(bfftout);
-  afftin = static_cast<std::complex<double>*>(fftw_malloc(
-      sizeof(std::complex<double>) * static_cast<std::size_t>(search) *
-      static_cast<std::size_t>(search)));
-  afftout = static_cast<std::complex<double>*>(fftw_malloc(
-      sizeof(std::complex<double>) * static_cast<std::size_t>(search) *
-      static_cast<std::size_t>(search)));
-  bfftin = static_cast<std::complex<double>*>(fftw_malloc(
-      sizeof(std::complex<double>) * static_cast<std::size_t>(search) *
-      static_cast<std::size_t>(search)));
-  bfftout = static_cast<std::complex<double>*>(fftw_malloc(
-      sizeof(std::complex<double>) * static_cast<std::size_t>(search) *
-      static_cast<std::size_t>(search)));
-#endif
 }
 
 GEOCAL_SPLIT_IMPLEMENT(PhaseCorrelationMatcher);
@@ -71,32 +48,6 @@ PhaseCorrelationMatcher::PhaseCorrelationMatcher(int Template_size,
   range_min_check(Search_size, Template_size);
   if(Template_size % 2 != 0 || Search_size % 2 != 0)
     throw Exception("Template and search size need to be even");
-#ifdef HAVE_FFTW
-  afftin = static_cast<std::complex<double>*>(fftw_malloc(
-      sizeof(std::complex<double>) * static_cast<std::size_t>(search) *
-      static_cast<std::size_t>(search)));
-  afftout = static_cast<std::complex<double>*>(fftw_malloc(
-      sizeof(std::complex<double>) * static_cast<std::size_t>(search) *
-      static_cast<std::size_t>(search)));
-  bfftin = static_cast<std::complex<double>*>(fftw_malloc(
-      sizeof(std::complex<double>) * static_cast<std::size_t>(search) *
-      static_cast<std::size_t>(search)));
-  bfftout = static_cast<std::complex<double>*>(fftw_malloc(
-      sizeof(std::complex<double>) * static_cast<std::size_t>(search) *
-      static_cast<std::size_t>(search)));
-#else
-  throw Exception("Require FFTW library to use PhaseCorrelationMatcher");
-#endif
-}
-
-PhaseCorrelationMatcher::~PhaseCorrelationMatcher()
-{
-#ifdef HAVE_FFTW
-  fftw_free(afftin);
-  fftw_free(afftout);
-  fftw_free(bfftin);
-  fftw_free(bfftout);
-#endif
 }
 
 // See base class for description
@@ -212,7 +163,6 @@ void PhaseCorrelationMatcher::rfit(double* vloff, double* vsoff,
                                    const blitz::Array<double, 2>& chip1,
                                    const blitz::Array<double, 2>& asrch) const
 {
-#ifdef HAVE_FFTW
   int srchdim = asrch.rows();
   int quadmark = srchdim / 2;
   int mincor = fftsize / 6 - 1;
@@ -220,27 +170,48 @@ void PhaseCorrelationMatcher::rfit(double* vloff, double* vsoff,
 
   double avg = sum(chip1) / (fftsize * fftsize);
 
-  for(int i = 0; i < srchdim; i++)
-    for(int j = 0; j < srchdim; j++) {
+  // The transforms' buffers, srchdim x srchdim, one row after another.
+  // One scratch array per thread, so match can run in several threads
+  // (each with its own matcher: correlation_last_match is per object),
+  // reused between calls: an array this size allocated for each call is
+  // new zeroed pages from the system each time, which took longer than
+  // the FFTs. Every element is written before it is read.
+  std::size_t nbuf =
+      static_cast<std::size_t>(srchdim) * static_cast<std::size_t>(srchdim);
+  thread_local std::vector<std::complex<double>> buf;
+  // Space between the four buffers, so they don't start at the same
+  // offset in the cache (srchdim is usually a power of 2), which made
+  // the loops below up to 1.5 times slower.
+  const std::size_t pad = 37;
+  if(buf.size() < 4 * (nbuf + pad))
+    buf.resize(4 * (nbuf + pad));
+  std::complex<double>* afftin = buf.data();
+  std::complex<double>* afftout = afftin + nbuf + pad;
+  std::complex<double>* bfftin = afftout + nbuf + pad;
+  std::complex<double>* bfftout = bfftin + nbuf + pad;
+  // pocketfft's description of the buffers: shape, strides in bytes and
+  // the axes to transform. The transforms are unnormalized, as FFTW's
+  // were.
+  pocketfft::shape_t shape{static_cast<std::size_t>(srchdim),
+                           static_cast<std::size_t>(srchdim)};
+  auto csize = static_cast<std::ptrdiff_t>(sizeof(std::complex<double>));
+  pocketfft::stride_t stride{csize * srchdim, csize};
+  pocketfft::shape_t axes{0, 1};
+  // The element by element loops go along the rows, in memory order.
+  for(int j = 0; j < srchdim; j++)
+    for(int i = 0; i < srchdim; i++) {
       bfftin[j * srchdim + i] = std::complex<double>(asrch(j, i), 0);
       afftin[j * srchdim + i] = std::complex<double>(avg, 0);
     }
   int koff = (srchdim - fftsize) / 2;
-  for(int i = 0; i < fftsize; i++)
-    for(int j = 0; j < fftsize; j++)
+  for(int j = 0; j < fftsize; j++)
+    for(int i = 0; i < fftsize; i++)
       afftin[(j + koff) * srchdim + i + koff].real(chip1(j, i));
 
-  fftw_plan p = fftw_plan_dft_2d(
-      srchdim, srchdim, reinterpret_cast<fftw_complex*>(afftin),
-      reinterpret_cast<fftw_complex*>(afftout), FFTW_FORWARD, FFTW_ESTIMATE);
-  fftw_execute(p);
-  fftw_destroy_plan(p);
-
-  p = fftw_plan_dft_2d(
-      srchdim, srchdim, reinterpret_cast<fftw_complex*>(bfftin),
-      reinterpret_cast<fftw_complex*>(bfftout), FFTW_FORWARD, FFTW_ESTIMATE);
-  fftw_execute(p);
-  fftw_destroy_plan(p);
+  pocketfft::c2c(shape, stride, stride, axes, pocketfft::FORWARD, afftin,
+                 afftout, 1.0);
+  pocketfft::c2c(shape, stride, stride, axes, pocketfft::FORWARD, bfftin,
+                 bfftout, 1.0);
 
   afftout[0] = std::complex<double>(0, 0);
   if(!nohpf)
@@ -250,8 +221,8 @@ void PhaseCorrelationMatcher::rfit(double* vloff, double* vsoff,
           std::complex<double>(0, 0);
     }
 
-  for(int i = 0; i < srchdim; i++)
-    for(int j = 0; j < srchdim; j++) {
+  for(int j = 0; j < srchdim; j++)
+    for(int i = 0; i < srchdim; i++) {
       double bij =
           afftout[j * srchdim + i].real() * bfftout[j * srchdim + i].real() +
           afftout[j * srchdim + i].imag() * bfftout[j * srchdim + i].imag();
@@ -263,11 +234,8 @@ void PhaseCorrelationMatcher::rfit(double* vloff, double* vsoff,
         v = 1.e-6;
       bfftin[j * srchdim + i] = std::complex<double>(bij / v, bij1 / v);
     }
-  p = fftw_plan_dft_2d(
-      srchdim, srchdim, reinterpret_cast<fftw_complex*>(bfftin),
-      reinterpret_cast<fftw_complex*>(bfftout), FFTW_BACKWARD, FFTW_ESTIMATE);
-  fftw_execute(p);
-  fftw_destroy_plan(p);
+  pocketfft::c2c(shape, stride, stride, axes, pocketfft::BACKWARD, bfftin,
+                 bfftout, 1.0);
 
   /* quadrant swap */
 
@@ -309,9 +277,6 @@ void PhaseCorrelationMatcher::rfit(double* vloff, double* vsoff,
     for(int j = 0; j < 3; j++)
       corr[static_cast<std::size_t>(j)][static_cast<std::size_t>(i)] =
           bfftout[(jxmax + j - 1) * srchdim + ixmax + i - 1].real();
-#else
-  throw Exception("Need FFTW library to use PhaseCorrelationMatcher");
-#endif
 }
 
 //-----------------------------------------------------------------------

@@ -89,3 +89,10 @@ unit.review_pass2_rereview_test::* | passed | new: the re-review's findings, as 
 # Phase 10 fix plan 1 (claude_notes/bug_hunt_fix_plan_1.md, 2026-11-19)
 unit.bug_hunt_fix1_test::* | passed | new: the findings of Phase 10's cheap steps, as tests
 unit.igc_msp_test::test_igc_msp_ground_coordinate_dem | passed,skipped | new: Phase 10 finding 20, IgcMsp.ground_coordinate uses the DEM given (runs with MSP only)
+# Phase 7a.2 (2026-11-20): FFTW replaced by pocketfft, Fftw2dForward/Backward
+# renamed Fft2dForward/Backward (RELEASE_NOTES_2.0.md).
+unit.swig_smoke_test::test_*[Fftw2d*] | missing | Phase 7a.2: the classes are Fft2dForward/Fft2dBackward now
+unit.swig_smoke_test::test_*[Fft2d*] | passed, skipped | Phase 7a.2: Fftw2d* renamed (the same tests)
+unit.swig_algorithms_methods_test::test_fftw_runs | missing | Phase 7a.2: renamed test_fft_runs
+unit.swig_algorithms_methods_test::test_fft_runs | passed | Phase 7a.2: was test_fftw_runs
+unit.binding_triage_test::test_fftw | missing | Phase 7a.2: renamed test_fft

@@ -2,7 +2,7 @@
 #include "phase_correlation_matcher.h"
 #include "geometric_model_image.h"
 #include "quadratic_geometric_model.h"
-#include "geocal_build_config.h"
+#include "geocal_thread_pool.h"
 #include "vicar_lite_file.h"
 #include "memory_raster_image.h"
 #include "image_mask_image.h"
@@ -15,9 +15,6 @@ BOOST_FIXTURE_TEST_SUITE(phase_correlation_matcher, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(picmtch4_test)
 {
-#ifndef HAVE_FFTW
-  return;
-#endif
   // This test matches the picmtch4 tests. The data used here was
   // extracted for that test.
   std::shared_ptr<RasterImage> img1(
@@ -107,9 +104,6 @@ std::shared_ptr<MemoryRasterImage> shifted_image(const std::string& dir,
 
 BOOST_AUTO_TEST_CASE(known_shift)
 {
-#ifndef HAVE_FFTW
-  return;
-#endif
   std::shared_ptr<MemoryRasterImage> ref = shifted_image(test_data_dir(), 0, 0);
   PhaseCorrelationMatcher m(32, 48);
   ImageCoordinate ref_loc(50, 50);
@@ -152,9 +146,6 @@ BOOST_AUTO_TEST_CASE(known_shift)
 
 BOOST_AUTO_TEST_CASE(parameters)
 {
-#ifndef HAVE_FFTW
-  return;
-#endif
   PhaseCorrelationMatcher m(16, 32);
   BOOST_CHECK_EQUAL(m.template_size(), 16);
   BOOST_CHECK_EQUAL(m.search_size(), 32);
@@ -194,9 +185,6 @@ BOOST_AUTO_TEST_CASE(parameters)
 
 BOOST_AUTO_TEST_CASE(failure_cases)
 {
-#ifndef HAVE_FFTW
-  return;
-#endif
   PhaseCorrelationMatcher m(32, 32);
   std::shared_ptr<MemoryRasterImage> ref = shifted_image(test_data_dir(), 0, 0);
   ImageCoordinate res;
@@ -238,9 +226,6 @@ BOOST_AUTO_TEST_CASE(failure_cases)
 
 BOOST_AUTO_TEST_CASE(refine_failure)
 {
-#ifndef HAVE_FFTW
-  return;
-#endif
   PhaseCorrelationMatcher m(32, 32);
   // Flat correlation surface: the quadratic fit is singular
   std::array<std::array<double, 3>, 3> flat = {
@@ -276,9 +261,6 @@ BOOST_AUTO_TEST_CASE(refine_failure)
 
 BOOST_AUTO_TEST_CASE(getzvl_test)
 {
-#ifndef HAVE_FFTW
-  return;
-#endif
   PhaseCorrelationMatcher m(32, 32);
   // Constant array of value 4. The weighted window sum, normalized by
   // (nw-1)^2, is 4 for a window at pixel centers (edges get half weight).
@@ -305,9 +287,6 @@ BOOST_AUTO_TEST_CASE(getzvl_test)
 
 BOOST_AUTO_TEST_CASE(lsqfit_test)
 {
-#ifndef HAVE_FFTW
-  return;
-#endif
   PhaseCorrelationMatcher m(32, 32);
   // Overdetermined linear fit y = 2 + 3 x, column major a (m x n)
   std::array<double, std::size_t{5} * 2> a{};
@@ -327,9 +306,6 @@ BOOST_AUTO_TEST_CASE(lsqfit_test)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-#ifndef HAVE_FFTW
-  return;
-#endif
   if(!have_serialize_supported())
     return;
   std::shared_ptr<ImageMatcher> m(new PhaseCorrelationMatcher(32, 96));
@@ -357,6 +333,58 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK(fabs(new_res.line - new_ic_expected.line) < line_sigma);
   BOOST_CHECK(fabs(new_res.sample - new_ic_expected.sample) < sample_sigma);
   BOOST_CHECK_CLOSE(mr->correlation_last_match(), 0.128168, 1e-2);
+}
+
+// Matching in several threads at once, one matcher per task, gives the
+// same results as matching in one thread (FFTW's planner, which this used
+// before pocketfft, wasn't thread safe; Phase 7a.2).
+BOOST_AUTO_TEST_CASE(parallel_match)
+{
+  // In memory, so the test is of the matcher, not of reading the file.
+  MemoryRasterImage img1(
+      VicarLiteRasterImage(test_data_dir() + "phase_correlation/xxim1"));
+  MemoryRasterImage img2(
+      VicarLiteRasterImage(test_data_dir() + "phase_correlation/xxim2"));
+  std::vector<ImageCoordinate> pts;
+  for(int ln = 50; ln <= 250; ln += 20)
+    for(int smp = 50; smp <= 250; smp += 20)
+      pts.emplace_back(ln, smp);
+  int npt = static_cast<int>(pts.size());
+  struct Result {
+    ImageCoordinate res;
+    double line_sigma = 0, sample_sigma = 0, corr = 0;
+    bool success = false;
+  };
+  auto match_block = [&](std::vector<Result>& R, int Start, int End) {
+    PhaseCorrelationMatcher m(32, 64);
+    for(int i = Start; i < End; ++i) {
+      auto& r = R[static_cast<std::size_t>(i)];
+      const ImageCoordinate& ic = pts[static_cast<std::size_t>(i)];
+      m.match(img1, img2, ic, ImageCoordinate(ic.line - 4, ic.sample - 5),
+              r.res, r.line_sigma, r.sample_sigma, r.success);
+      r.corr = m.correlation_last_match();
+    }
+  };
+  std::vector<Result> serial(pts.size()), parallel(pts.size());
+  match_block(serial, 0, npt);
+  ThreadPool& tp = ThreadPool::thread_pool();
+  int nthread_save = tp.number_thread();
+  tp.number_thread(4);
+  parallel_row_blocks(npt, 16, [&](int, int Start, int End) {
+    match_block(parallel, Start, End);
+  });
+  tp.number_thread(nthread_save);
+  int nsuccess = 0;
+  for(std::size_t i = 0; i < pts.size(); ++i) {
+    BOOST_CHECK_EQUAL(parallel[i].success, serial[i].success);
+    BOOST_CHECK_EQUAL(parallel[i].res.line, serial[i].res.line);
+    BOOST_CHECK_EQUAL(parallel[i].res.sample, serial[i].res.sample);
+    BOOST_CHECK_EQUAL(parallel[i].corr, serial[i].corr);
+    if(serial[i].success)
+      ++nsuccess;
+  }
+  // Most points match the known shift, so this compares real results.
+  BOOST_CHECK(nsuccess > npt / 2);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

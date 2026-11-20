@@ -730,8 +730,8 @@ reg_simple("RefractionSdp", 1000.0, 35.0)
 reg_simple("NoVelocityAberration")
 reg_simple("VelocityAberrationExact")
 reg_simple("VelocityAberrationFirstOrder")
-reg_simple("Fftw2dForward", 4, 4, pickle=False)
-reg_simple("Fftw2dBackward", 4, 4, pickle=False)
+reg_simple("Fft2dForward", 4, 4, pickle=False)
+reg_simple("Fft2dBackward", 4, 4, pickle=False)
 reg("IterativeMorphologicalDilation", pickle=False)(
     lambda c: geocal.IterativeMorphologicalDilation(
         np.ones((10, 10)), np.ones((10, 10), dtype=bool)

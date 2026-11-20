@@ -205,7 +205,7 @@ void init_covariance(nb::module_& m);
 void init_functor(nb::module_& m);
 void init_dfunctor_with_derivative(nb::module_& m);
 void init_generic_object_map(nb::module_& m);
-void init_geocal_fftw(nb::module_& m);
+void init_geocal_fft(nb::module_& m);
 void init_geocal_root(nb::module_& m);
 void init_geocal_temp_file(nb::module_& m);
 void init_geocal_thread_pool(nb::module_& m);
@@ -449,7 +449,7 @@ void geocal_nb_init_all(nb::module_& m)
   init_functor(m);
   init_dfunctor_with_derivative(m);
   init_generic_object_map(m);
-  init_geocal_fftw(m);
+  init_geocal_fft(m);
   init_geocal_root(m);
   init_geocal_temp_file(m);
   init_geocal_thread_pool(m);

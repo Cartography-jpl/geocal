@@ -3375,3 +3375,55 @@ the maintainer's call).
   geocal versions, did the `CPLFree` itself).
 * **Checks:** `check_all.sh` on build-pixi all ok (warnings 0, ECOSTRESS 9 ok, lint); the sanitizer build
   215/215 with no ASan, LSan or UBSan report.
+
+### 2026-11-20: Phase 7a.2, FFTW → pocketfft
+
+* **Vendored** `thirdparty/pocketfft/` (`pocketfft_hdronly.h` and `LICENSE.md` unchanged from the `cpp` branch,
+  commit `4d865cba`, 2026-10-18; `README.md` says how to update). No conda-forge package (`pixi search`). Eigen's
+  FFT module has a pocketfft backend but doesn't bundle pocketfft. Outside `lib/`, so `make format` and lint
+  skip it, and included with `-isystem` (libgeocal only), so the warning flags don't apply. Only through
+  `lib/GeoCalCore/Support/geocal_pocketfft.h` (not installed): `POCKETFFT_NO_MULTITHREADING` (geocal threads
+  itself) and `POCKETFFT_CACHE_SIZE 16` (the plan cache is behind pocketfft's own mutex).
+* **`Fft2dForward`/`Fft2dBackward`** (`geocal_fft.{h,cc}`, `_nb.cc`, `_test.cc`, `git mv` from `geocal_fftw*`):
+  pocketfft `r2c`/`c2r` over both axes, unnormalized; the arrays are ordinary blitz arrays (the binding's
+  `buffer_property` shape checks and the returned arrays keeping the object alive are unchanged); `run_fft` checks
+  the shapes (a C++ caller that resized an array got a write past the end); `data_in` is no longer destroyed.
+  New tests: odd sizes and 1 x 1, bad sizes, and 24 transforms in 4 threads against serial.
+* **`PhaseCorrelationMatcher`**: the four `fftw_malloc` member buffers are gone (and with them the custom `load`
+  and the destructor); `rfit` uses a `thread_local` scratch vector and `pocketfft::c2c`. The element by element
+  loops now go along rows, and the four buffers in the scratch vector are 37 elements apart. Measured: with
+  columns first and the buffers exactly 256 KB apart (search 128) the loops took twice as long as the three FFTs
+  (cache set conflicts); the reuse of the scratch vector made no measurable difference, but avoids an allocation
+  per call. New test `parallel_match`: 121 matches, one matcher per task, 16 tasks in 4 threads, identical to
+  serial.
+* **Found:** the matcher's 8 C++ test cases had `#ifndef HAVE_FFTW return;` guards, so once `HAVE_FFTW` was gone
+  they passed without running. Removed; they pass with their FFTW-era tolerances (`correlation_last_match`
+  0.4805 to 1e-2 %).
+* **Results** (scratch script, 4 window sizes, 20 points each): positions identical to FFTW, correlation to
+  1e-16, every success flag the same. **Speed**, µs per `match` (template/search), FFTW → pocketfft: 32/32 33 →
+  30; 32/64 80 → 98; 64/128 389 → 443; 128/256 11500 → 2700 (FFTW's per call `FFTW_ESTIMATE` plan is slow
+  there). Transforms alone (n x n complex, µs): pocketfft 6, 23, 118, 750 for n = 32, 64, 128, 256; FFTW
+  execute only 2, 9, 72, 3250, plan plus execute 8, 15, 79, 3300.
+* **Build:** `AC_FFTW` and its `LOC_MSG` out of `configure.ac` (`config/m4/ac_fftw.m4` left: shared m4);
+  `geocal.pc.in`, `geocal.am`, `support.am`, `bin/bin.am` (`picmtch5` only included `fftw3.h`, never called it;
+  it no longer needs `HAVE_FFTW`), the two config `.h.in`; `fftw` out of the four env manifests (`pixi lock`: the
+  linux and gcc14 locks are unchanged, FFTW stays as a dependency of the `afids` package).
+* **Python:** the five test files renamed; `phase6_pytest_expected.txt` entries for the renamed tests.
+  `script/bug_hunt/known_bugs.tsv` left: its rows describe the bugs as they were.
+* Downstream: ECOSTRESS `lib/` and framework don't use FFTW or the class names (frenchpeas); the other
+  downstream repositories are checked on rifle.
+* **Checks** (`geocal-build/phase7/check_7a2.sh`, after `config.status --recheck` in each build, since
+  `configure.ac` changed and werror, noser and asan aren't maintainer mode): `check_all.sh --clean` over
+  build-pixi, gcc14, clang, werror (215/215 each, golden ok, ECOSTRESS 9 ok, format, engine names, lint ok) and
+  noser `--cxx-only` all ok, except one new clang warning: removing the matcher's deleted copy constructor let
+  nanobind copy it, and clang's `-Wdeprecated-copy-with-dtor` flagged the declared (defaulted) destructor.
+  Destructor removed (rule of zero; the matcher owns nothing now, so copying it is fine); clang rebuilt with 0
+  warnings. The sanitizer build 215/215, no report (the parallel tests included). Python: 2058 passed, 287
+  skipped; `make mypy` clean.
+* **Python lifetime:** `review_pass2_test::test_returned_view_keeps_object_alive` failed: `Fft2dForward.data_out`
+  no longer adds a reference to the object. As designed (`blitz_array.h`, "To python"): the arrays are blitz
+  owned memory now, so the view keeps that memory, not the object; it stays writable and shared with the object,
+  and valid after the object is gone. The test now checks that; `RsmLowOrderPolynomial` still covers the
+  keep-the-object case.
+* Lesson: `make -j all geocal_test_all` in one command links `libgeocal.la` twice at once (a truncated
+  `libgeocal.a` member); run them as two commands.

@@ -31,7 +31,7 @@ all done (the third, T0–T9, on 2026-11-07). On 2026-11-09 a fourth, fresh revi
 Boost.Serialization and Blitz, put a macro layer between class code and Boost, switched the stack trace to
 `std::stacktrace`, removed the last SWIG names and deprecated the sqlite shelve (§0.6). §0 says what that found and
 what it changes here; §0.4 and §0.6 map every item of the skeleton's notes for geocal to a step of this plan.
-**Next:** Phase 7a.2 (7a.1 done 2026-11-20). Decided 2026-11-19 (§0.12): the cheap steps' findings are fixed
+**Next:** Phase 7a.3 (7a.1 and 7a.2 done 2026-11-20). Decided 2026-11-19 (§0.12): the cheap steps' findings are fixed
 before Phase 7a, and Phase 10's later steps come after Phase 9.
 **Phase T, test expansion, comes first (added 2026-11-08 at the maintainer's request):** before anything else in
 §5, raise geocal's test coverage so the later phases have a safety net. Measured on 2026-11-08: the C++ tests run 57%
@@ -84,9 +84,9 @@ finder's reruns confirmed them and found one regression, fixed (`80768ea5`); bac
 `b3e5c188`). New findings 21 to 23 (old code) wait for the next fix batch. **The fourth rifle run**
 (2026-11-20, `phase6_rifle_results4.md`): MSP, AirMSPI and the JPL data pass; two test fixes made there.
 
-**Phase 7a.1** (GDAL RAII) done 2026-11-20.
+**Phase 7a.1** (GDAL RAII) and **7a.2** (FFTW → pocketfft) done 2026-11-20.
 
-**Next:** Phase 7a.2 (FFTW → pocketfft).
+**Next:** Phase 7a.3 (`read_ptr` → `read_into`).
 
 **Reminders for the maintainer** (pushes, the shared m4 upstream, package builds): §12, at each phase end.
 
@@ -2615,6 +2615,9 @@ Small, C++ only, independent of everything else, so it goes first (and could be 
 
 #### 7a.2 FFTW → pocketfft (§3.5)
 
+***Done 2026-11-20*** (log, "Phase 7a.2"). Left: the rifle run (with 7a.3's), and the downstream
+repositories on rifle for the `Fftw2d*` names.
+
 Promoted from optional, because:
 
 * **Phase 8** lists pocketfft among the prerequisites to check, and `PhaseCorrelationMatcher::match` still makes
@@ -2742,7 +2745,8 @@ When starting it: redo the evaluation's search for `mutable` members,
 statics and library calls against the code as it is then, and check which of
 its prerequisites earlier phases already handled (the "Thread safety:"
 comments from Phase 1 item 10, per thread archive base directory instead of
-`DirChange`, pocketfft (done by then: Phase 7a.2), the Boost.Geometry R-tree (done in Phase 2:
+`DirChange`, pocketfft (done 2026-11-20, Phase 7a.2: several `PhaseCorrelationMatcher`s and `Fft2d*` objects
+can run in threads at once, tested; one matcher is still for one thread, `correlation_last_match`), the Boost.Geometry R-tree (done in Phase 2:
 `LocationToFile`'s const functions can run from several threads), a
 sanitizer build that can do TSan). Until then, avoid adding new non-const statics or unlocked
 `mutable` caches, so the list doesn't grow. `TiledFile::read_ptr`/`write_ptr` were left as they are by
@@ -2761,10 +2765,9 @@ wheel is a target of its own, `make wheel`, beside `make install`. It comes afte
 later steps (§0.12 decision A), and it needs nothing from Phase 7 or 8.
 
 **Decided (maintainer, 2026-11-17):**
-* Inside JPL at first. FFTW (GPL v2 or later) would be in the wheel, and what redistributing it outside
-  JPL needs is worked out later. Phase 7a.2 (scheduled before Phase 8) replaces FFTW with pocketfft
-  (BSD-3), which removes FFTW from the wheel and from that question; GDAL's chain still has LGPL and other
-  terms.
+* Inside JPL at first. What redistributing it outside JPL needs is worked out later. FFTW (GPL v2 or
+  later) is no longer part of that question: Phase 7a.2 (done 2026-11-20) replaced it with pocketfft
+  (BSD-3, vendored), so `libgeocal` doesn't link it. GDAL's chain still has LGPL and other terms.
 * Built **without carto** (below).
 
 **Steps.**
@@ -2822,7 +2825,7 @@ kernels, AFIDS data and elevation data stay outside and are named by environment
 | GDAL and its chain (GDAL 36, ICU data 33, spatialite, PROJ, GEOS, xerces, JPEG XL, curl, crypto, ...) | about 120 | about 50 |
 | `libgeocal.so` | 23 | 7 |
 | `geocal_cxx/_bindings.so` | 12.5 | 4 |
-| HDF5, VICAR RTL, FFTW, Boost and the small libraries | about 20 | about 7 |
+| HDF5, VICAR RTL, Boost and the small libraries (FFTW was here until Phase 7a.2) | about 20 | about 7 |
 | PROJ and GDAL data, plugins, python files | about 28 | about 6 |
 | `libstdc++`, if copied | 3 | 1 |
 | **Without carto** | **about 205** | **about 75** |
@@ -2832,8 +2835,8 @@ conda-forge's GDAL is the full one. A GDAL built only for the wheel (no xerces a
 JPEG XL or curl), as rasterio keeps for its wheels, would bring the wheel to 45 to 50 MB. Not planned:
 it is a build to maintain, and the size matters little inside JPL.
 
-**Not in this phase:** a wheel outside JPL (the FFTW question, gone once Phase 7a.2 is done, and LGPL and
-other terms in GDAL's chain); macOS; PyPI; the C++ side for downstream projects.
+**Not in this phase:** a wheel outside JPL (LGPL and other terms in GDAL's chain; FFTW is gone since
+Phase 7a.2); macOS; PyPI; the C++ side for downstream projects.
 
 **Done when:** `make wheel` gives one file; the container test passes; a `--without-carto` build passes
 `script/check_all.sh`; the conda package build is unchanged.
@@ -3465,7 +3468,7 @@ Measured on `lib/` (652 files, 106k lines, generated wrappers and
 | Accidentally using features newer than the minimum compiler | Phase 0 minimum-compiler (gcc 14) build, run regularly. |
 | Fixes needed on both `maintain_1.28` and `develop_2_0` | Keep 1.x to bug fixes only. Fix on `develop_2_0` first, then re-port to `maintain_1.28` by hand: a cherry-pick doesn't apply, because `lib/` was reformatted only on `develop_2_0` and 1.28 is C++17 (Phase 0 step 1). Keep the list of pending backports there current. |
 | `--without-boost-serialization` rots again | A regular C++-only build with the option (Phase 0 step 6); drop the option if it becomes a burden. |
-| Threaded `PhaseCorrelationMatcher` hitting FFTW's non-thread-safe planner | pocketfft, or the FFTW interim fixes in §3.5, before parallelizing tie-point collection; parallel-vs-serial unit test. |
+| ~~Threaded `PhaseCorrelationMatcher` hitting FFTW's non-thread-safe planner~~ | Done 2026-11-20 (Phase 7a.2): pocketfft, buffers per thread, and the parallel-vs-serial tests `phase_correlation_matcher/parallel_match` and `geocal_fft/parallel_transforms`. |
 | C++20/23 syntax in headers breaks SWIG | Keep `<=>`, `requires`, `consteval`/`constinit`, `using enum` and deducing `this` out of SWIG-parsed headers until nanobind (§4); repeat the SWIG header-syntax test with SWIG 4.4 at the C++23 switch. |
 | Old archives or pickles can no longer be read | Golden archive tests, and since 2026-11-14 real ECOSTRESS archives of both collections in production (`ecostress_archive_check`), compared with what geocal 1.28 writes; keep NVP names and layout. |
 | The ECOSTRESS sources the archive test compiles stop compiling as the API changes, and the test quietly drops to SKIP | Known break points listed in Phases 3–5; the end of phase check asks for "9 ok, 0 failed, 0 skipped", not for a pass; a converted copy of the sources for Phase 5. |
@@ -3973,9 +3976,15 @@ other repositories.
   fix, so under a decimal comma locale every VICAR file read through GDAL gets a truncated map corner. Another
   repository: fix it there (geocal's `string_to<T>` or `std::from_chars`), then rebuild the afids package.
 * **Phase 9's wheel outside JPL** (maintainer, 2026-11-17: later): the wheel
-  carries FFTW (GPL v2 or later) and GDAL's chain (LGPL and other terms).
+  carries GDAL's chain (LGPL and other terms); FFTW is gone (Phase 7a.2).
   Decide what giving it outside JPL needs before it leaves JPL.
 * **Branches reach rifle by a pull from rifle**, never a push from
   frenchpeas (JPL's firewall allows ssh out, not in). On 2026-11-15 rifle
   pulled `develop_2_0`, `maintain_1.28` and ECOSTRESS's `geocal_2.0`; later
-  commits on frenchpeas need the same pull before the rifle checks.
+  commits on frenchpeas need the same pull before the rifle checks.* **Move pocketfft to afids-conda-package** (maintainer, 2026-11-20: later, no hurry). Phase 7a.2 vendored
+  `pocketfft_hdronly.h` in `thirdparty/pocketfft/` because conda-forge has no package for it. Make a pocketfft
+  package in afids-conda-package (header only, the `cpp` branch; the vendored copy is commit `4d865cba`), add it
+  to the env manifests, and switch geocal to it. In geocal: `geocal_pocketfft.h` keeps the configuration macros;
+  the `-isystem $(srcdir)/thirdparty/pocketfft` line in `geocal.am` becomes the env's include directory (or a
+  configure check); remove `thirdparty/pocketfft` and its `EXTRA_DIST` lines; update `README.developer`,
+  `CLAUDE.md` (Key Dependencies) and the release note "FFTW replaced by pocketfft".

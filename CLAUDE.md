@@ -151,6 +151,7 @@ The division between Support/Interface/Implementation is somewhat loose - it's m
 - Boost ≥ 1.84
 - Blitz++ ≥ 0.9
 - Eigen ≥ 3.4 (header only, with its `unsupported/Eigen/NonLinearOptimization`; replaced GSL in 2.0)
+- pocketfft (header only, vendored in `thirdparty/pocketfft`; replaced FFTW in 2.0, Phase 7a.2)
 - CSPICE (shared library version)
 - GDAL
 - Python ≥ 3.13
@@ -159,7 +160,6 @@ The division between Support/Interface/Implementation is somewhat loose - it's m
 **Optional but commonly used:**
 - VICAR RTL & GDAL Plugin
 - HDF5, HDFEOS5
-- FFTW (for phase correlation)
 - Doxygen (documentation)
 
 ## File Naming Conventions

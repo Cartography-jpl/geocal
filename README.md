@@ -128,7 +128,6 @@ GeoCal is now configured
   Have AFIDS Data:               yes
   Have AFIDS:                    yes
   Have Carto library:            yes
-  Have FFTW:                     yes
   Have HDF5:                     yes
   Have HDFEOS5:                  yes
   Have MSPI-Shared:              yes
@@ -194,9 +193,6 @@ There are other libraries that will be used if available.
 * The [HDF5](http://www.hdfgroup.org/HDF5) library can be used to directly
   read and write HDF 5. There is also already support in GDAL for using HDF 5
   (depending on the build options used for GDAL).
-
-* The [FFTW](http://www.fftw.org) library can be used to do phase correlation
-  image matching.
 
 * The carto library is used for a few cartography lab classes. These are 
   primarily used for backwards testing, most people will not be interested

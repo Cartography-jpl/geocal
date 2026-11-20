@@ -3,7 +3,6 @@
 #include <cmath>
 #include <zvproto.h>
 #include <ibisfile.h>
-#include <fftw3.h>
 #include <algorithm>
 #include <memory>
 

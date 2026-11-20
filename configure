@@ -755,10 +755,6 @@ HAVE_GDAL_TRUE
 GDAL_PREFIX
 GDAL_LIBS
 GDAL_CFLAGS
-HAVE_FFTW_FALSE
-HAVE_FFTW_TRUE
-FFTW_LIBS
-FFTW_CFLAGS
 HAVE_DOXYGEN_FALSE
 HAVE_DOXYGEN_TRUE
 DOXYGEN
@@ -1028,7 +1024,6 @@ with_gsl
 with_eigen
 with_spice
 with_doxygen
-with_fftw
 with_gdal
 with_vicar_gdalplugin
 with_geotiff
@@ -1080,8 +1075,6 @@ GSL_CFLAGS
 GSL_LIBS
 SPICE_CFLAGS
 SPICE_LIBS
-FFTW_CFLAGS
-FFTW_LIBS
 GDAL_CFLAGS
 GDAL_LIBS
 GEOTIFF_CFLAGS
@@ -1823,8 +1816,6 @@ Optional Packages:
   --with-doxygen[=DIR]    use Doxygen (default is yes if found) - it is
                           possible to specify the root directory for Doxygen
                           (optional).
-  --with-fftw[=DIR]       use fftw (default is yes if found) - it is possible
-                          to specify the root directory for fftw (optional).
   --with-gdal[=DIR]       use GDAL (default is yes if found) - it is possible
                           to specify the root directory for GDAL (optional).
   --with-vicar-gdalplugin[=DIR]
@@ -1913,8 +1904,6 @@ Some influential environment variables:
   SPICE_CFLAGS
               C compiler flags for SPICE, overriding pkg-config
   SPICE_LIBS  linker flags for SPICE, overriding pkg-config
-  FFTW_CFLAGS C compiler flags for FFTW, overriding pkg-config
-  FFTW_LIBS   linker flags for FFTW, overriding pkg-config
   GDAL_CFLAGS C compiler flags for GDAL, overriding pkg-config
   GDAL_LIBS   linker flags for GDAL, overriding pkg-config
   GEOTIFF_CFLAGS
@@ -27585,188 +27574,6 @@ fi
 done_doxygen="yes"
 fi
 
-
-# Guard against running twice
-if test "x$done_fftw" = "x"; then
-
-have_fftw="no"
-want_fftw="no"
-if test "optional" != "do_not_use"; then
-
-# Check whether --with-fftw was given.
-if test ${with_fftw+y}
-then :
-  withval=$with_fftw;
-    if test "$withval" = "no"; then
-        want_fftw="no"
-    elif test "$withval" = "yes"; then
-        want_fftw="yes"
-        ac_fftw_path=""
-    else
-        want_fftw="yes"
-        ac_fftw_path="$withval"
-    fi
-
-else case e in #(
-  e)
-    want_fftw="yes"
-     ;;
-esac
-fi
-
-fi
-
-if test "x$want_fftw" = "xyes"; then
-        { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for Fftw library" >&5
-printf %s "checking for Fftw library... " >&6; }
-        succeeded=no
-        if test "$ac_fftw_path" != ""; then
-            FFTW_LIBS="-L$ac_fftw_path/lib -lfftw3"
-            FFTW_CFLAGS="-I$ac_fftw_path/include"
-            succeeded=yes
-        else
-
-
-pkg_failed=no
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for fftw3" >&5
-printf %s "checking for fftw3... " >&6; }
-
-if test -n "$FFTW_CFLAGS"; then
-    pkg_cv_FFTW_CFLAGS="$FFTW_CFLAGS"
- elif test -n "$PKG_CONFIG"; then
-    if test -n "$PKG_CONFIG" && \
-    { { printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$PKG_CONFIG --exists --print-errors \"fftw3\""; } >&5
-  ($PKG_CONFIG --exists --print-errors "fftw3") 2>&5
-  ac_status=$?
-  printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
-  test $ac_status = 0; }; then
-  pkg_cv_FFTW_CFLAGS=`$PKG_CONFIG --cflags "fftw3" 2>/dev/null`
-		      test "x$?" != "x0" && pkg_failed=yes
-else
-  pkg_failed=yes
-fi
- else
-    pkg_failed=untried
-fi
-if test -n "$FFTW_LIBS"; then
-    pkg_cv_FFTW_LIBS="$FFTW_LIBS"
- elif test -n "$PKG_CONFIG"; then
-    if test -n "$PKG_CONFIG" && \
-    { { printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$PKG_CONFIG --exists --print-errors \"fftw3\""; } >&5
-  ($PKG_CONFIG --exists --print-errors "fftw3") 2>&5
-  ac_status=$?
-  printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
-  test $ac_status = 0; }; then
-  pkg_cv_FFTW_LIBS=`$PKG_CONFIG --libs "fftw3" 2>/dev/null`
-		      test "x$?" != "x0" && pkg_failed=yes
-else
-  pkg_failed=yes
-fi
- else
-    pkg_failed=untried
-fi
-
-
-
-if test $pkg_failed = yes; then
-        { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
-printf "%s\n" "no" >&6; }
-
-if $PKG_CONFIG --atleast-pkgconfig-version 0.20; then
-        _pkg_short_errors_supported=yes
-else
-        _pkg_short_errors_supported=no
-fi
-        if test $_pkg_short_errors_supported = yes; then
-	        FFTW_PKG_ERRORS=`$PKG_CONFIG --short-errors --print-errors --cflags --libs "fftw3" 2>&1`
-        else
-	        FFTW_PKG_ERRORS=`$PKG_CONFIG --print-errors --cflags --libs "fftw3" 2>&1`
-        fi
-	# Put the nasty error message in config.log where it belongs
-	echo "$FFTW_PKG_ERRORS" >&5
-
-	succeeded=no
-elif test $pkg_failed = untried; then
-        { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
-printf "%s\n" "no" >&6; }
-	succeeded=no
-else
-	FFTW_CFLAGS=$pkg_cv_FFTW_CFLAGS
-	FFTW_LIBS=$pkg_cv_FFTW_LIBS
-        { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes" >&5
-printf "%s\n" "yes" >&6; }
-	succeeded=yes
-fi
-  if test "$succeeded" = "yes"; then
-     if test -z "$FFTW_PREFIX"; then
-        FFTW_PREFIX=`$PKG_CONFIG --variable=prefix "fftw3" 2>/dev/null`
-     fi
-  fi
-  if test "$succeeded" = "no"; then
-     for ac_path_tmp in $prefix $CONDA_PREFIX $THIRDPARTY /opt/afids_support /opt/afids /usr /usr/local /opt /opt/local /opt/local/lib/hdfeos5 /sw ; do
-       if test -e "$ac_path_tmp/include/fftw3.h" && test -r "$ac_path_tmp/include/fftw3.h"; then
-          FFTW_PREFIX=$ac_path_tmp
-          FFTW_CFLAGS="-I$ac_path_tmp/include/"
-          if test -e "$ac_path_tmp/lib/libfftw3.so"; then
-             FFTW_LIBS="-Wl,-rpath,$ac_path_tmp/lib/ -L$ac_path_tmp/lib/ -lfftw3"
-             succeeded=yes
-             break;
-          elif test -e "$ac_path_tmp/lib/libfftw3.dylib"; then
-             FFTW_LIBS="-Wl,-rpath,$ac_path_tmp/lib/ -L$ac_path_tmp/lib/ -lfftw3"
-             succeeded=yes
-             break;
-          elif test -e "$ac_path_tmp/lib64/libfftw3.so"; then
-             FFTW_LIBS="-Wl,-rpath,$ac_path_tmp/lib64/ -L$ac_path_tmp/lib64/ -lfftw3"
-             succeeded=yes
-             break;
-          elif test -e "$ac_path_tmp/lib64/libfftw3.dylib"; then
-             FFTW_LIBS="-Wl,-rpath,$ac_path_tmp/lib64/ -L$ac_path_tmp/lib64/ -lfftw3"
-             succeeded=yes
-             break;
-          fi
-       fi
-     done
-  fi
-
-        fi
-
-        if test "$succeeded" != "yes" ; then
-                { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
-printf "%s\n" "no" >&6; }
-        else
-                { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes" >&5
-printf "%s\n" "yes" >&6; }
-
-
-
-printf "%s\n" "#define HAVE_FFTW /**/" >>confdefs.h
-
-                have_fftw="yes"
-        fi
-fi
- if test "$have_fftw" = "yes"; then
-  HAVE_FFTW_TRUE=
-  HAVE_FFTW_FALSE='#'
-else
-  HAVE_FFTW_TRUE='#'
-  HAVE_FFTW_FALSE=
-fi
-
-
-
-if test "optional" = "required"; then
-  if test "$have_fftw" = "no"; then
-     as_fn_error $? "
-The fftw library is required by GeoCal. Try specifying
-location using --with-fftw if configure could't find the
-library." "$LINENO" 5
-  fi
-fi
-
-
-done_fftw="yes"
-fi
-
 # We might make this optional at some point, but right now a lot of
 # unit tests depend on this. We could switch to having most tests use
 # VicarLite files, but we won't do that yet.
@@ -31179,10 +30986,6 @@ if test -z "${HAVE_DOXYGEN_TRUE}" && test -z "${HAVE_DOXYGEN_FALSE}"; then
   as_fn_error $? "conditional \"HAVE_DOXYGEN\" was never defined.
 Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
-if test -z "${HAVE_FFTW_TRUE}" && test -z "${HAVE_FFTW_FALSE}"; then
-  as_fn_error $? "conditional \"HAVE_FFTW\" was never defined.
-Usually this means the macro was only invoked conditionally." "$LINENO" 5
-fi
 if test -z "${HAVE_GDAL_TRUE}" && test -z "${HAVE_GDAL_FALSE}"; then
   as_fn_error $? "conditional \"HAVE_GDAL\" was never defined.
 Usually this means the macro was only invoked conditionally." "$LINENO" 5
@@ -33769,9 +33572,6 @@ echo "  Have AFIDS:                    ${have_afids}"
 
 
 echo "  Have Carto library:            ${have_carto}"
-
-
-echo "  Have FFTW:                     ${have_fftw}"
 
 
 echo "  Have HDF5:                     ${have_hdf5}"

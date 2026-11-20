@@ -14,7 +14,10 @@ geocal_test_all_SOURCES =
 libgeocal_la_CXXFLAGS = $(AM_CXXFLAGS) $(GEOCAL_WARN_CXXFLAGS)
 libgeocal_la_CFLAGS = $(AM_CFLAGS)
 libgeocal_la_CPPFLAGS = $(AM_CPPFLAGS) $(VICAR_RTL_CFLAGS) $(BOOST_CPPFLAGS)
-libgeocal_la_CPPFLAGS+= $(SPICE_CFLAGS) $(FFTW_CFLAGS)
+libgeocal_la_CPPFLAGS+= $(SPICE_CFLAGS)
+# pocketfft, vendored (thirdparty/pocketfft/README.md); -isystem so our
+# warning flags don't apply to it
+libgeocal_la_CPPFLAGS+= -isystem $(srcdir)/thirdparty/pocketfft
 libgeocal_la_CPPFLAGS+= $(BLITZ_CFLAGS) $(CARTO_CFLAGS)
 libgeocal_la_CPPFLAGS+= $(EIGEN_CFLAGS)
 libgeocal_la_CPPFLAGS+= $(OPENMP_CFLAGS) $(GEOTIFF_CFLAGS)
@@ -65,9 +68,6 @@ libgeocal_la_CPPFLAGS+= $(HDF5_CFLAGS)
 endif 
 
 
-# Include FFTW in builds
-libgeocal_la_LDFLAGS+= $(FFTW_LIBS)
-
 # Include SDP toolkit
 libgeocal_la_LDFLAGS+=$(SDP_LDFLAGS)
 
@@ -107,7 +107,6 @@ geocal_test_all_CPPFLAGS = $(AM_CPPFLAGS)
 geocal_test_all_CPPFLAGS+= $(OPENMP_CFLAGS) $(GEOTIFF_CFLAGS)
 geocal_test_all_CPPFLAGS+= $(VICAR_RTL_CFLAGS)
 geocal_test_all_CPPFLAGS+= $(BOOST_CPPFLAGS) $(SPICE_CFLAGS) 
-geocal_test_all_CPPFLAGS+= $(FFTW_CFLAGS)
 geocal_test_all_CPPFLAGS+= $(BLITZ_CFLAGS) $(CARTO_CFLAGS) $(GDAL_CFLAGS) $(HDF5_CFLAGS)
 geocal_test_all_CPPFLAGS+= $(EIGEN_CFLAGS)
 # make check runs each top-level Boost test suite as its own TESTS entry
@@ -310,6 +309,8 @@ if WITH_DOCUMENTATION
 EXTRA_DIST+= config/doxygen.cfg
 EXTRA_DIST+= config/doc_footer.html
 EXTRA_DIST+= README.developer INSTALL
+EXTRA_DIST+= thirdparty/pocketfft/pocketfft_hdronly.h
+EXTRA_DIST+= thirdparty/pocketfft/LICENSE.md thirdparty/pocketfft/README.md
 doc/geocal.tag: $(geocalinc_HEADERS) $(libgeocal_la_SOURCES) config/doxygen.cfg $(DOXYGEN_TARGET)
 	$(MKDIR_P) doc/geocal
 	-rm -f doc/geocal/html/*

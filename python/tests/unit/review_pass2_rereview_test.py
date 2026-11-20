@@ -268,8 +268,8 @@ SIZE_CALLS = [
     "read_shelve(G['Rsm']).compare_data_dist(np.ones((3, 3)))",
     "setattr(read_shelve(G['CameraRadialDistortionAndTransform']), 'ccd_cen', np.ones(3000))",
     "setattr(read_shelve(G['CameraRadialDistortionAndTransform']), 't_m', np.ones((30, 30)))",
-    "setattr(Fftw2dForward(4, 4), 'data_in', np.ones((300, 300)))",
-    "setattr(Fftw2dBackward(4, 4), 'data_in', np.ones((300, 300), dtype=complex))",
+    "setattr(Fft2dForward(4, 4), 'data_in', np.ones((300, 300)))",
+    "setattr(Fft2dBackward(4, 4), 'data_in', np.ones((300, 300), dtype=complex))",
     "MemoryRasterImageFloat(-1, 1, 1.0)",
     "AirMspiNavData(np.ones(3), SimpleDatum(), True)",
 ]
@@ -294,8 +294,8 @@ COUNT_CALLS = [
     "ConstantSpacingFrameletTimeTable(Time.time_j2000(0), Time.time_j2000(10), 1, 0.0)",
     "LocalRectangularCoordinate(LocalRcParameter(), Ecr(1, 2, 3))",
     # From the sanitizer rerun of the probe (B5), and the plain one
-    "Fftw2dForward(0, 4)",
-    "Fftw2dBackward(4, -1)",
+    "Fft2dForward(0, 4)",
+    "Fft2dBackward(4, -1)",
     (
         "ConstantSpacingFrameletTimeTable(Time.time_j2000(0), Time.time_j2000(10), 1,"
         " float('nan'))"

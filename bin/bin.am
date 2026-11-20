@@ -1,5 +1,4 @@
 if HAVE_VICAR_RTL
-if HAVE_FFTW
 if HAVE_CARTO
 afidspythonvdev_PROGRAMS+= picmtch5
 picmtch5_SOURCES = @srcgeocalbin@/picmtch5.cc
@@ -7,7 +6,6 @@ EXTRA_picmtch5_DEPENDENCIES = picmtch5.pdf
 picmtch5_LDADD = libgeocal.la
 picmtch5_CPPFLAGS = $(AM_CPPFLAGS) $(VICAR_RTL_CFLAGS)
 picmtch5_CPPFLAGS+=  $(BOOST_CPPFLAGS) $(SPICE_CFLAGS) 
-picmtch5_CPPFLAGS+= $(FFTW_CPPFLAGS)
 picmtch5_CPPFLAGS+= $(BLITZ_CFLAGS) $(CARTO_CFLAGS) $(GDAL_CFLAGS) $(HDF5_CFLAGS)
 
 #=============================================
@@ -19,6 +17,5 @@ picmtch5.pdf:
 	ln -s $(srcdir)/$(srcgeocalbin)/picmtch5.pdf .
 
 dist_afidspythonvdev_DATA+= $(srcdir)/$(srcgeocalbin)/picmtch5.pdf
-endif
 endif
 endif

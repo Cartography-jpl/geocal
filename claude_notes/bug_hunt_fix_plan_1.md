@@ -223,3 +223,20 @@ C7, to rerun beyond what is listed (all are scripts in `script/bug_hunt/`, I run
 
 R1 to R4 and the smaller points of §6 are in §2 (D1, D2, D4, D8) and §4 (C0, C1, C2, C6, C7). D1 changed, so the
 maintainer decides it as revised. Finding 14 is invalid input, as §6 says.
+
+## 8. Progress (2026-11-19, the plan's session)
+
+* C0 to C6: `dfa66d98`, `0621dd1e`, `503b34b2`, `b213bb95` (finding 4's limit is the VICAR library's
+  `MAX_STRING_SIZE`, 132, not 2048), `92536649`.
+* C7 end checks at `92536649` (`geocal-build/bug_hunt_fix1/c7_*`): the six builds clean except lint; installcheck
+  2055 passed in pixi, asan and clang, with 3 failures, all of `swig_smoke_test`'s `MaterialDetect` (its IBIS file had
+  band numbers 0, which finding 1's check now rejects). Fixed with the lint findings in `df60c1bb`. Nothing else
+  unexpected in `compare_pytest` against `rereview_fix/b6_pytest.xml`.
+* C++ tests for findings 1, 2, 7, 8, 9, 13 and 14, as the finder asked, and the test pools in `with` blocks:
+  `61672944`. C++ 215/215 in pixi and asan.
+* **Finding 20's ISIS part needs no change.** `min_height` and `max_height` of the LRO WAC and NAC handlers
+  (`isis_to_igc.py`) are the RSM settings of the interface every handler shares (`IsisToIgcHandleSet` passes the
+  same keywords to each). Every handler uses them only with `rsm=True`, and WAC and NAC raise for that ("We don't
+  support RSM"). So they never give a result made with other settings than asked for. Raising when they are given
+  would break a caller that passes them for whatever handler takes the cube.
+* Next: the rifle run (`phase6_rifle_handoff4.md`), the finder's §6 reruns, C8 (backport) and C9.

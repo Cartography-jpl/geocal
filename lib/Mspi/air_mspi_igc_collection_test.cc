@@ -40,6 +40,25 @@ BOOST_AUTO_TEST_CASE(chain_test)
 #endif
 }
 
+BOOST_AUTO_TEST_CASE(subset)
+{
+#ifdef HAVE_MSPI_SHARED
+  AirMspiIgcCollection igcol(test_data_dir() + "mspi/3.master.config",
+                             test_data_dir() + "mspi/3.nav_gimbal.hdf4",
+                             test_data_dir() + "mspi/3.l1b1_table", "660-I",
+                             test_data_dir() + "mspi");
+  std::shared_ptr<IgcCollection> sub = igcol.subset({1});
+  BOOST_CHECK_EQUAL(sub->number_image(), 1);
+  // An index outside the collection: the exception was built and never
+  // thrown (Phase 10 finding 15).
+  BOOST_CHECK_THROW(igcol.subset({2}), Exception);
+  BOOST_CHECK_THROW(igcol.subset({-1}), Exception);
+#else
+  BOOST_WARN_MESSAGE(false, "Skipping AirMspiIgcCollection test, because we "
+                            "haven't build with MSPI_SHARED support");
+#endif
+}
+
 BOOST_AUTO_TEST_CASE(serialization)
 {
 #ifdef HAVE_MSPI_SHARED

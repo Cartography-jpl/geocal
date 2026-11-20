@@ -88,3 +88,4 @@ unit.review_pass2_rereview_test::* | passed | new: the re-review's findings, as 
 
 # Phase 10 fix plan 1 (claude_notes/bug_hunt_fix_plan_1.md, 2026-11-19)
 unit.bug_hunt_fix1_test::* | passed | new: the findings of Phase 10's cheap steps, as tests
+unit.igc_msp_test::test_igc_msp_ground_coordinate_dem | passed,skipped | new: Phase 10 finding 20, IgcMsp.ground_coordinate uses the DEM given (runs with MSP only)

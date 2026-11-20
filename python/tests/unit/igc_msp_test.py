@@ -1,7 +1,7 @@
 import pytest
 from fixtures.require_check import require_msp
 
-from geocal import GdalRasterImage, IgcMsp, ImageCoordinate, Time, distance
+from geocal import GdalRasterImage, IgcMsp, ImageCoordinate, SimpleDem, Time, distance
 from geocal.igc_msp import have_msp
 
 
@@ -65,3 +65,17 @@ def test_igc_msp(unit_test_data):
     assert igc.has_time
     texpect = Time.parse_time("2002-12-16T15:16:29.000000Z")
     assert abs(igc.pixel_time(ImageCoordinate(10, 10)) - texpect) < 1e-6
+
+
+@require_msp
+def test_igc_msp_ground_coordinate_dem(unit_test_data):
+    """Phase 10 finding 20: ground_coordinate ignored the DEM it was
+    given and used igc.dem."""
+    igc = IgcMsp(str(unit_test_data / "rpc.ntf"))
+    rpc = GdalRasterImage(str(unit_test_data / "rpc.ntf")).rpc
+    ic = ImageCoordinate(5, 5)
+    gp = igc.ground_coordinate(ic, SimpleDem(100))
+    assert distance(gp, rpc.ground_coordinate(ic, 100)) < 0.01
+    assert distance(gp, igc.ground_coordinate(ic)) > 1
+    # Without a DEM, igc.dem as before
+    assert distance(igc.ground_coordinate(ic), rpc.ground_coordinate(ic, 0)) < 0.01

@@ -1206,14 +1206,28 @@ batches: the plan's §5 "Before Phase 2" step 4 says how. When a bug is fixed on
 
 **Pending** (batch 5 below took the re-review's, per its decision 5). Later batches follow each
 review pass (plan §5); a bug fixed on `develop_2_0` gets a line here in the same commit.
-* **Batch 6, Phase 10 fix plan 1** (`bug_hunt_fix_plan_1.md` decision D8; the fixes on `develop_2_0` in the commit
-  that adds this list): findings 3, 4, 5, 6, 7, 8, 9 (only the root behind an observer outside the surface; the
-  NaN stays NaN in 1.28), 10, 11a (the C locale around the VICAR label calls), 13, 14, 15 (MaterialDetect bands,
-  GeoTIFF key types, the AirMSPI subset `throw`), 16, 20. Not 1 and 2 (their fixes need `weak_from_this`), 17 and 12 (2.0 only),
-  18 (a new binding), 19 (left, D7).
 * Not ported, by decision 7 of review pass 2: its §3.7–3.9 null and empty checks other than
   `change_to_geodetic` (port them only if asked). By decision 5 of the re-review: its §5 rows other than the three
   in batch 5 (the same).
+
+**Done: batch 6, 2026-11-20** (frenchpeas; `maintain_1.28` `b3e5c188`, nothing pushed; Phase 10 fix plan 1, decision
+D8):
+* The fixes of findings 3 to 11a, 13 to 16 and 20 (`bug_hunt_fix_plan_1.md`). Finding 9 only rejects the
+  intersection behind an observer outside the surface; a miss stays NaN in 1.28 (except `Ecr`, which already
+  raised). `Ipi`'s `false_root` treats the new error as a false root. `RsmGrid` takes the negative size check of
+  `80768ea5` too. Not ported: 1 and 2 (they need `weak_from_this`), 12, 17 and 18 (2.0 only), 19 (left, D7).
+* Differences from 2.0: `key_check` in `geotiff_file.cc` is `static`, not in an anonymous namespace (1.28's
+  doxygen then put the file's `extern "C"` declarations in that namespace, and SWIG failed on the doc file).
+  `std::find` for `std::ranges::find`. The no-op `BOOST_LEXICAL_CAST_ASSUME_C_LOCALE` defines stay.
+* Tests: `python/tests/unit/bug_hunt_backport_test.py` (2.0's `bug_hunt_fix1_test.py` without the findings not
+  ported), and C++ cases in `pos_export_orbit`, `ccorr_matcher`, `map_info`, `rsm_grid`, `ground_coordinate` and
+  `air_mspi_igc_collection` (the last only with MSPI-Shared).
+* gcc 15.2 and 11.2: the C++ suite passes and python 186 passed, 81 skipped. No new compiler warnings; three
+  doxygen warnings on old comments appear because the doc files were regenerated. The regenerated SWIG wrappers
+  (4.4.0 here, 4.4.1 committed) differed only in SWIG's runtime and path comments and were restored.
+* **1.28's `make check` runs the test program against the installed `libgeocal` when there is one** (its rpath
+  lists the env's `lib` before `.libs`): new library code is only tested after `make install`. Batch 6's first
+  check run failed for that reason and passed after the install.
 
 **Done: batch 5, 2026-11-19** (frenchpeas; `maintain_1.28` `4a3ba257`, nothing pushed; the re-review of review pass
 2, decision 5):
@@ -3295,3 +3309,30 @@ the maintainer's call).
 * **The fix plan** (§0.12 decision B): `bug_hunt_fix_plan_1.md`, with 8 decisions for the maintainer, steps C0 to
   C9 and backport batch 6.
 
+
+### 2026-11-19/20: Phase 10 fix plan 1 (findings 1 to 20); backport batch 6
+
+`bug_hunt_fix_plan_1.md` (the maintainer accepted D1 to D8; §8 there has the commits). On `develop_2_0`:
+* **C0**, the findings as strict xfail tests (`bug_hunt_fix1_test.py`, `dfa66d98`); **C1 to C6**, the fixes
+  (`503b34b2`, `b213bb95`): all but 19 (D7). Each test's mark came off with its fix. Release notes have the list.
+  Two patterns worth reusing:
+  * an object that holds a reference to another keeps `owner = Ri.weak_from_this().lock()` (findings 1 and 2;
+    `nb::keep_alive` with `nb::new_` also applies to `__init__`, so it can't do this);
+  * `exception_pickle` in the rules library makes a bound exception picklable (finding 12).
+* **D1 changed `Ipi`:** a look that misses the surface now raises in every frame, so `Ipi`'s `false_root`
+  treats that as a false root (`ipi_more` failed until then).
+* **C7 end checks** (`92536649`; 2 h 50 min): six builds clean except lint, and 3 failures from the smoke test's
+  `MaterialDetect` IBIS file (band 0, which finding 15's check now rejects). Both fixed in `df60c1bb`.
+* **C++ tests** for the fixed C++ code, at the finder's request, so the C++-only checks run it (`61672944`; new
+  suite `ellipsoid_intersect_check`); the test pools are in `with` blocks.
+* **Rifle:** the handoff `phase6_rifle_handoff4.md` (`25628f12`), with two rifle-only tests (`IgcMsp` with a DEM,
+  the AirMSPI `subset`). Finding 20's ISIS part needs no change (fix plan §8).
+* **The finder's reruns** (`2d6a4564`): one regression, `RsmGrid` with a negative size wrote outside its array
+  (finding 14's NaN fill), fixed in `80768ea5`. Everything else confirms the fixes. `write(line, sample, float)`
+  on an integer image truncates: documented, like the C++ `write`. New findings 21 to 23 (old) are for the next
+  batch.
+* **Backport batch 6** (C8): `maintain_1.28` `b3e5c188`, see "Backports to `maintain_1.28`".
+* Lessons:
+  * `make all` doesn't rebuild `geocal_test_all`: run `make geocal_test_all` or `make check`.
+  * A Boost.Test suite can't have the name of a function the test file uses (the suite is a namespace).
+  * In 1.28, `make check` tests the installed library: install first.

@@ -4,11 +4,15 @@
 # cxx-python-skeleton's config/m4_local/skeleton_common.m4). Call after
 # AFIDS_COMMON, which runs AC_ENABLE_DEBUG.
 #
-# * A debug build (--enable-debug) also turns on libstdc++'s assertions
+# * Every build, release and debug, turns on libstdc++'s assertions
 #   (-D_GLIBCXX_ASSERTIONS: bounds checks in std::vector, std::array,
-#   std::string and other precondition checks). It doesn't change the
-#   ABI, so code built with and without it can be mixed. Substituted as
-#   GEOCAL_DEBUG_CPPFLAGS, which common.am adds to AM_CPPFLAGS.
+#   std::string and other precondition checks), so a bad index aborts
+#   with a message instead of reading the wrong memory. Phase 7a.4
+#   measured no cost in release builds (within 1%; maintainer decision
+#   2026-11-20). It doesn't change the ABI, so code built with and without
+#   it can be mixed. Substituted as GEOCAL_ASSERT_CPPFLAGS, which common.am
+#   adds to AM_CPPFLAGS (before CPPFLAGS, so CPPFLAGS=-U_GLIBCXX_ASSERTIONS
+#   turns it off for a measurement).
 #
 # * --enable-sanitizers builds everything with AddressSanitizer and
 #   UndefinedBehaviorSanitizer, --enable-sanitizers=LIST with the ones in
@@ -23,11 +27,8 @@
 #=================================================================
 
 AC_DEFUN([GEOCAL_CHECK_OPTIONS],[
-GEOCAL_DEBUG_CPPFLAGS=
-if test "x$enable_debug" = "xyes"; then
-   GEOCAL_DEBUG_CPPFLAGS=-D_GLIBCXX_ASSERTIONS
-fi
-AC_SUBST([GEOCAL_DEBUG_CPPFLAGS])
+GEOCAL_ASSERT_CPPFLAGS=-D_GLIBCXX_ASSERTIONS
+AC_SUBST([GEOCAL_ASSERT_CPPFLAGS])
 
 AC_ARG_ENABLE([sanitizers],
   [AS_HELP_STRING([--enable-sanitizers@<:@=LIST@:>@],

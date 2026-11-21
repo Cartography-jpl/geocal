@@ -55,7 +55,7 @@ BOOST_AUTO_TEST_CASE(zero_rows)
 {
   // A file with no rows has empty column buffers. Reading and writing
   // these used to index element 0 of an empty vector, which aborts in
-  // builds with _GLIBCXX_ASSERTIONS (the default for gcc 15 at -O0).
+  // builds with _GLIBCXX_ASSERTIONS (all geocal builds since Phase 7a.4).
   if(!VicarFile::vicar_available())
     return;
   std::vector<std::string> fmt(2);

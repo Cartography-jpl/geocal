@@ -826,7 +826,7 @@ CURSES_LIBS
 GEOCAL_SANITIZERS_FALSE
 GEOCAL_SANITIZERS_TRUE
 GEOCAL_SANITIZER_PRELOAD
-GEOCAL_DEBUG_CPPFLAGS
+GEOCAL_ASSERT_CPPFLAGS
 geocalsupportdir
 pkgconfigdir
 PKG_CONFIG_LIBDIR
@@ -21771,13 +21771,10 @@ geocalsupportdir=$geocal_support_path
 
 
 
-# -D_GLIBCXX_ASSERTIONS in debug builds, --enable-sanitizers
+# -D_GLIBCXX_ASSERTIONS in all builds, --enable-sanitizers
 # (config/m4_local/geocal_checks.m4).
 
-GEOCAL_DEBUG_CPPFLAGS=
-if test "x$enable_debug" = "xyes"; then
-   GEOCAL_DEBUG_CPPFLAGS=-D_GLIBCXX_ASSERTIONS
-fi
+GEOCAL_ASSERT_CPPFLAGS=-D_GLIBCXX_ASSERTIONS
 
 
 # Check whether --enable-sanitizers was given.

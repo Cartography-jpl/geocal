@@ -3475,3 +3475,8 @@ the maintainer's call).
 * **Reading:** the assertions cost nothing measurable; `-fhardened` about 1–1.5%. hardrest's tie point number,
   above hardened's (whose flags include hardrest's), is code layout noise of a few percent.
 * Recommendation (§10 open item 19): `_GLIBCXX_ASSERTIONS` in release builds; not `-fhardened`. Decision open.
+* **Decided (maintainer, same day):** `_GLIBCXX_ASSERTIONS` in release builds, not `-fhardened`. Done:
+  `config/m4_local/geocal_checks.m4` sets `GEOCAL_ASSERT_CPPFLAGS=-D_GLIBCXX_ASSERTIONS` for every build (was
+  `GEOCAL_DEBUG_CPPFLAGS`, debug only), `common.am` adds it to `AM_CPPFLAGS` (before `CPPFLAGS`, so
+  `CPPFLAGS=-U_GLIBCXX_ASSERTIONS` turns it off). Release note under "Build notes". Two test comments that said
+  "aborts in -O0 builds" updated.

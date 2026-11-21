@@ -39,7 +39,7 @@ include_HEADERS =
 EXTRA_DIST = 
 pkgconfig_DATA =
 
-AM_CPPFLAGS= $(GEOCAL_RELEASE_CPPFLAGS) $(GEOCAL_DEBUG_CPPFLAGS)
+AM_CPPFLAGS= $(GEOCAL_RELEASE_CPPFLAGS) $(GEOCAL_ASSERT_CPPFLAGS)
 
 #=================================================================
 # Sanitizer options for the tests (configure --enable-sanitizers). The

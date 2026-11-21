@@ -3088,7 +3088,7 @@ FILECMD = @FILECMD@
 GDAL_CFLAGS = @GDAL_CFLAGS@
 GDAL_LIBS = @GDAL_LIBS@
 GDAL_PREFIX = @GDAL_PREFIX@
-GEOCAL_DEBUG_CPPFLAGS = @GEOCAL_DEBUG_CPPFLAGS@
+GEOCAL_ASSERT_CPPFLAGS = @GEOCAL_ASSERT_CPPFLAGS@
 GEOCAL_PC_EXTRA_LIBS = @GEOCAL_PC_EXTRA_LIBS@
 GEOCAL_RELEASE_CPPFLAGS = @GEOCAL_RELEASE_CPPFLAGS@
 GEOCAL_SANITIZER_PRELOAD = @GEOCAL_SANITIZER_PRELOAD@
@@ -3518,7 +3518,7 @@ pkgconfig_DATA = @libgeocal@/../geocal.pc
 # CXX_PYTHON_RULES_HAVE_BOOST_SERIALIZATION come from geocal_config.h,
 # so installed headers work without extra flags.
 # To pick up generated geocal_config.h file
-AM_CPPFLAGS = $(GEOCAL_RELEASE_CPPFLAGS) $(GEOCAL_DEBUG_CPPFLAGS) \
+AM_CPPFLAGS = $(GEOCAL_RELEASE_CPPFLAGS) $(GEOCAL_ASSERT_CPPFLAGS) \
 	-I$(srcdir)/@libgeocal@ -I$(srcdir)/@cxxpythonrules@/lib \
 	-I$(srcdir)/@srcsupport@ -I@srcsupport@ \
 	-I$(srcdir)/@srcinterface@ -I$(srcdir)/@srcimplementation@ \

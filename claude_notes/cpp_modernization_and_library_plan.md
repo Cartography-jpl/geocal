@@ -31,8 +31,7 @@ all done (the third, T0–T9, on 2026-11-07). On 2026-11-09 a fourth, fresh revi
 Boost.Serialization and Blitz, put a macro layer between class code and Boost, switched the stack trace to
 `std::stacktrace`, removed the last SWIG names and deprecated the sqlite shelve (§0.6). §0 says what that found and
 what it changes here; §0.4 and §0.6 map every item of the skeleton's notes for geocal to a step of this plan.
-**Next:** the maintainer's decision on 7a.4's hardening flags (§10 open item 19); 7a.1 to 7a.3 done and 7a.4
-measured 2026-11-20. Decided 2026-11-19 (§0.12): the cheap steps' findings are fixed
+**Next:** the rifle run for Phase 7a (7a.1 to 7a.4 done 2026-11-20). Decided 2026-11-19 (§0.12): the cheap steps' findings are fixed
 before Phase 7a, and Phase 10's later steps come after Phase 9.
 **Phase T, test expansion, comes first (added 2026-11-08 at the maintainer's request):** before anything else in
 §5, raise geocal's test coverage so the later phases have a safety net. Measured on 2026-11-08: the C++ tests run 57%
@@ -85,10 +84,10 @@ finder's reruns confirmed them and found one regression, fixed (`80768ea5`); bac
 `b3e5c188`). New findings 21 to 23 (old code) wait for the next fix batch. **The fourth rifle run**
 (2026-11-20, `phase6_rifle_results4.md`): MSP, AirMSPI and the JPL data pass; two test fixes made there.
 
-**Phase 7a.1** (GDAL RAII), **7a.2** (FFTW → pocketfft) and **7a.3** (`read_ptr` → `read_into`) done
-2026-11-20; **7a.4** (hardening flags) measured 2026-11-20.
+**Phase 7a.1** (GDAL RAII), **7a.2** (FFTW → pocketfft), **7a.3** (`read_ptr` → `read_into`) and **7a.4**
+(`_GLIBCXX_ASSERTIONS` in release builds) done 2026-11-20.
 
-**Next:** the maintainer's decision on the hardening flags (§10 open item 19), then the rifle run for 7a.
+**Next:** the rifle run for 7a.
 
 **Reminders for the maintainer** (pushes, the shared m4 upstream, package builds): §12, at each phase end.
 
@@ -2713,10 +2712,11 @@ The plan says to measure release-mode `-D_GLIBCXX_ASSERTIONS` on the hot loops f
   what costs under 2%).
 * **Done when:** the numbers are in the log and the decision in §10. About half a day.
 
-***Measured 2026-11-20*** (log, "Phase 7a.4"): `_GLIBCXX_ASSERTIONS` costs nothing measurable (within ±1%),
+***Done 2026-11-20*** (log, "Phase 7a.4"): `_GLIBCXX_ASSERTIONS` costs nothing measurable (within ±1%),
 `-fhardened` about 1–1.5%. `_FORTIFY_SOURCE=3` was not built: the conda sysroot is glibc 2.28 and level 3 needs
-2.34, so it is level 2 there; `-fstack-protector-strong` is already in the env's flags. Left: the decision (§10
-open item 19).
+2.34, so it is level 2 there; `-fstack-protector-strong` is already in the env's flags. Decided (maintainer,
+2026-11-20; §10 open item 19): `_GLIBCXX_ASSERTIONS` in every build (`config/m4_local/geocal_checks.m4`,
+`GEOCAL_ASSERT_CPPFLAGS`), no `-fhardened`. Left: the rifle run.
 
 ### Phase 7b: not scheduled, each item with its gate
 
@@ -3725,7 +3725,7 @@ any should differ for geocal):
    SWIG's `std_array.i` class under a new name, with typemaps through
    `ArrayAutoDerivativeDouble_1` as the fallback (Phase 4 step 4). It lasts
    only until Phase 6.
-19. **Hardening flags for release builds** (Phase 7a.4, measured 2026-11-20; log). Medians of 10 rounds on
+19. ~~**Hardening flags for release builds**~~ (Phase 7a.4, measured 2026-11-20; log). Medians of 10 rounds on
    frenchpeas, change from today's release build (`-O2`, the env's `-D_FORTIFY_SOURCE=2 -fstack-protector-strong`);
    round to round noise is about ±1% (test run) and ±1–3% (tie points):
 
@@ -3743,7 +3743,8 @@ any should differ for geocal):
    builds without it still link. `-fhardened` is also under the suggested 2%, but most of what it adds over the
    env (auto-var zeroing, stack clash probes, CET) guards against attacks on a program reading hostile input,
    which is not geocal's use; and it needs the env's `-D_FORTIFY_SOURCE=2` removed. Suggest not adopting it.
-   **To decide (maintainer):** which flags.
+   **Decided (maintainer, 2026-11-20):** as recommended: `_GLIBCXX_ASSERTIONS` in release builds, not
+   `-fhardened`. Done the same day (`GEOCAL_ASSERT_CPPFLAGS` in `config/m4_local/geocal_checks.m4`; release note).
 
 ---
 

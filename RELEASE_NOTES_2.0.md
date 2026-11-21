@@ -492,6 +492,14 @@ environment (so `LD_PRELOAD` is not needed), and to run ISIS commands with their
 `isis_support.py`). Until then the ISIS tests (marked `manual`, they need large cubes) run in the MSP/ISIS build and the
 AirMSPI tests in the MSPI-Shared build.
 
+### libstdc++ assertions in release builds
+
+Release builds, not only `--enable-debug` ones, are now compiled with `-D_GLIBCXX_ASSERTIONS`: an out of range
+`std::vector` or `std::array` index, `front()` on an empty container and similar misuse abort with a message instead
+of reading the wrong memory. It costs nothing measurable (within 1% on the test suite, the resampler and tie point
+collection). It doesn't change the ABI, so programs and libraries built without it still link with GeoCal. To build
+without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_ASSERTIONS`.
+
 ## Other changes
 
 - From python: an array returned by a C++ object that is a view of memory

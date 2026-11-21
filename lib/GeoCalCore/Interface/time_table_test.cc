@@ -414,7 +414,7 @@ BOOST_AUTO_TEST_CASE(serialization_constant_time_table)
 // time() at the ends of the allowed range, min_line() - 1 and
 // max_line() + 1, which are the padding times. max_line() + 1 used to read
 // one past the end of the time list (OrbitListCache asks for exactly this
-// line); that aborts in -O0 builds (_GLIBCXX_ASSERTIONS).
+// line); that aborts with _GLIBCXX_ASSERTIONS (all geocal builds).
 BOOST_AUTO_TEST_CASE(measured_time_table_range_ends)
 {
   Time t = Time::parse_time("2003-01-01T10:30:00Z");

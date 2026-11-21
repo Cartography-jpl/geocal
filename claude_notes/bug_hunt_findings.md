@@ -331,6 +331,13 @@ no `FORMAT` or no `NL` gives `Label FORMAT is not found in file p5.img` (`NL` li
 wrong with which file: `NL=abc` gives `Can't read an integer from "abc"`, and `NL=-2 NS=-3` gives `Out of range
 error in file .../memory_map_...` (1.28 opened both with no error, as a file of 0 or -2 lines). Low priority.
 
+### Fix batch 2c: the finder's reruns (2026-11-21, installed build, before the commit)
+
+| Finding | Program | Result in 2.0 after the fix |
+|---|---|---|
+| 29 | `0029` | fixed: `RuntimeError: Parameter index 99 in TRE is not in 1 to the number of parameters, 20` |
+| 30 | `0030` | fixed: all four methods have their text. Over the installed module, 3430 public members of the bound classes, 755 still with no text (enum values, `print_to_string` and the like, python-added methods); no member has its text twice from the header and the `.cc` (45 repeat a sentence, all sets of overloads). Still lost: a `///` block followed by `namespace {` before its function, in five RSM files (`rsm_adjustable_parameter.cc`, `_a.cc`, `_b.cc`, `rsm_direct_covariance_a.cc`, `rsm_indirect_covariance_b.cc`), e.g. `RsmAdjustableParameterA.tre_string` |
+
 ## 4. Notes for later steps
 
 * **A new check for F5, from finding 1: an object against its parent's lifetime.** For every object the factory

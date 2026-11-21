@@ -3455,3 +3455,23 @@ the maintainer's call).
   memory 2.1–3.3 → 1.1–2.0, constant 1.2–1.6 → 0.3–0.7, sub 1.4–2.2 → 0.7–2.0 (blitz block assignment instead of
   a loop per pixel); VICAR 2.8 → 2.5–2.8, GDAL 5.4–62 the same.
 * `make check` 215/215, ECOSTRESS 9 ok, python 2058 passed, `make mypy` clean.
+
+### 2026-11-20: Phase 7a.4, hardening flags measured
+
+* **What is already on:** the env's release flags have `-D_FORTIFY_SOURCE=2` and `-fstack-protector-strong`.
+  `_FORTIFY_SOURCE=3` was not built: the conda sysroot is glibc 2.28 (`sysroot_linux-64-2.28`), and level 3
+  needs 2.34, so it is level 2 there (`-fhardened` also gives level 2: checked with `-dM`).
+* **Four builds** (gcc 16.2, `-O2`, build-pixi's env, each installed into its own prefix,
+  `../geocal-build/build-harden-*`; scripts in `../geocal-build/phase7/harden/`): `base` (the env's flags),
+  `assert` (`-D_GLIBCXX_ASSERTIONS`), `hardened` (`-fhardened`, the env's `_FORTIFY_SOURCE` removed),
+  `hardrest` (`-ftrivial-auto-var-init=zero -fstack-clash-protection -fcf-protection=full`: `-fhardened`'s
+  options the env lacks, without the assertions). All built with no warnings.
+* **Measured,** round robin, 10 rounds, idle machine: `geocal_test_all` serial wall time, the resampler timing
+  test (`GEOCAL_RESAMPLER_TIMING=1 --run_test=resampler/timing`, 10 timings), and a 20 x 20 `tie_point_grid` on
+  the Stereo test data (3 images, 378 points in every run; `tp_bench.py`). Every test run passed.
+* **Medians, change from base:** `geocal_test_all` 40.64 s: assert +0.3%, hardened +1.6%, hardrest −0.1%
+  (sd about 0.3 s, 0.8%). Tie points 1.977 s: −1.6%, +0.9%, +3.7% (sd 0.02–0.06 s). Resampler: all within
+  −3.4% to +1.0%, no pattern. The full table is in §10 open item 19.
+* **Reading:** the assertions cost nothing measurable; `-fhardened` about 1–1.5%. hardrest's tie point number,
+  above hardened's (whose flags include hardrest's), is code layout noise of a few percent.
+* Recommendation (§10 open item 19): `_GLIBCXX_ASSERTIONS` in release builds; not `-fhardened`. Decision open.

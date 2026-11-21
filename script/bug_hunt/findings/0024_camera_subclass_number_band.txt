@@ -1,0 +1,21 @@
+# 0024 number_band of a python Camera subclass that doesn't define it
+class C(Camera):
+    def __init__(self):
+        super().__init__()
+    def number_line(self, band):
+        return 10
+    def number_sample(self, band):
+        return 20
+c = C()
+print("OUT", c.number_band)
+#--
+# 0024b the same camera used from C++ (SubCamera; in 1.28 this small class fails for another reason, not looked into)
+class C(Camera):
+    def __init__(self):
+        super().__init__()
+    def number_line(self, band):
+        return 10
+    def number_sample(self, band):
+        return 20
+s = SubCamera(C(), 0, 0, 5, 10)
+print("OUT", s.number_band, s.number_line(0))

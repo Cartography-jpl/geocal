@@ -17,6 +17,7 @@
 
 # Settled 2026-11-16 (claude_notes/phase6_intended_changes.md §3): SWIG's own
 # library classes are gone, so swig_smoke_table no longer registers them.
+unit.swig_smoke_test::test_*[Fftw2d*] | missing | Phase 7a.2: Fftw2dForward/Fftw2dBackward renamed Fft2dForward/Fft2dBackward (the Fft2d* entries pass)
 unit.swig_smoke_test::test_*[BlitzArray_*] | missing | SWIG's BlitzArray_<type>_<rank> classes are gone: a blitz::Array is a numpy array (intended changes §3)
 unit.swig_smoke_test::test_*[ArrayAutoDerivativeDouble_*] | missing | SWIG's ArrayAutoDerivativeDouble_1/_3 are gone: arrays of AutoDerivative are tuples (intended changes §1)
 unit.swig_auto_derivative_test::test_array_autoderivative_1 | missing | as the swig_smoke_test ArrayAutoDerivativeDouble_* entries (the test is removed; test_array_autoderivative_3 keeps its tuple checks)

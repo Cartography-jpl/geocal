@@ -3480,3 +3480,28 @@ the maintainer's call).
   `GEOCAL_DEBUG_CPPFLAGS`, debug only), `common.am` adds it to `AM_CPPFLAGS` (before `CPPFLAGS`, so
   `CPPFLAGS=-U_GLIBCXX_ASSERTIONS` turns it off). Release note under "Build notes". Two test comments that said
   "aborts in -O0 builds" updated.
+
+### 2026-11-21: the rules library copied back from cxx-python-skeleton; findings 24 and 25
+
+The skeleton session synced `cxx_python_rules/` from geocal `67c3acef9` and sent back its fixes (its
+`claude_notes/geocal_rules_sync_2026-11-21.md`). Commits:
+* `f05fe07ca`: the copy back. `director_load` exception safe (review pass 2 §3.13; the python object is a
+  reference until the C++ object is built and its state restored), unclaimed `pending_director` entries dropped at
+  the end of the outermost read (`DirectorReadScope`, added by hand to geocal's `serialize_function.cc`, which keeps
+  its `DirChange`), `Range`/`rational_int` weak referenceable, `stub_postprocess.py` keeps type arguments,
+  `check_binding_names.py`. Tests: three in `orbit_derived_test.py`, an every-class check in
+  `review_pass2_rereview_test.py` (failed before on `Range` and `rational_int`).
+* `b549df2e3`: finding 24, `Camera.number_band` on a python subclass (`TypeError: 'int' object is not callable`,
+  from python and through `SubCamera`; a 2.0 regression). Now `_v_number_band`, as `ImageGroundConnection`. Test:
+  `camera_director_test.py`.
+* `8179815a6`: finding 25, archives and `Exception` text in the classic locale (a C++ program with a decimal comma
+  global locale wrote `1,5`). Tests with `GlobalDecimalCommaLocale` (`unit_test_support.h`, a facet, no installed
+  locale needed).
+
+Checks on frenchpeas after each: C++ 215/215, python 2062 then 2064 passed, `make mypy` clean. Not run: `check_all`
+over the other builds and asan; they come with the findings 21–23 batch, which also adds `check_binding_names.py` to
+`check_all.sh` (it reports finding 21 until then).
+
+Checked for the skeleton: no hand-written `nb::class_<X, Base>` in geocal has `Base` at a non-zero offset (the one
+whose declaration lists another base first, `RsmAdjustableParameterB`, has `RsmAdjustableParameter` at offset 0,
+read from the generated code, because `RsmBParameterDesc` is a virtual base).

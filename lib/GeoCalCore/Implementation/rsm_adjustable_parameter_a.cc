@@ -115,7 +115,7 @@ RsmAdjustableParameterA::read_tre_string(const std::string& Tre_in)
   std::stringstream in(Tre_in);
   std::shared_ptr<RsmAdjustableParameterA> res(new RsmAdjustableParameterA);
   res->base_read_tre_string(in);
-  int nparm = read_size<int>(in, 2);
+  int nparm = read_count(in, 2, "number of parameters");
   blitz::Array<double, 1> parm(nparm);
   std::shared_ptr<LocalRcParameter> lp = std::make_shared<LocalRcParameter>();
   lp->cf_prototype = std::make_shared<Ecr>(0, 0, 0);

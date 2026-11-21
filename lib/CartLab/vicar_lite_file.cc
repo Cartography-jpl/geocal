@@ -104,6 +104,10 @@ void VicarLiteFile::initialize(const std::string& Fname, access_type Access,
   access_ = Access;
   fname_ = Fname;
   force_area_pixel_ = Force_area_pixel;
+  // A directory opens, then fails at the first read with a stream error
+  std::error_code ec;
+  if(std::filesystem::is_directory(fname_, ec))
+    throw Exception("Trouble opening file " + fname_ + ": it is a directory");
   f_ = std::make_shared<std::fstream>(
       fname_.c_str(),
       (Access == READ ? std::ios_base::in
@@ -270,21 +274,50 @@ VicarLiteFile::VicarLiteFile(std::string Fname, int Number_line,
 
 std::string VicarLiteFile::read_label(int& lblsize)
 {
-  //-----------------------------------------------------------------------
-  // Read in label size.
-  //-----------------------------------------------------------------------
+  // Errors name the file. Unchecked, a file that isn't VICAR (empty, cut
+  // off in its label, a directory, a text file, a bad LBLSIZE) gave a
+  // stream or std::string error, or read past the first word (Phase 10
+  // finding 27).
+  auto bad_label = [&](const std::string& Why) {
+    return Exception("Trouble reading the VICAR label of file " + fname_ +
+                     ": " + Why);
+  };
+  try {
+    //---------------------------------------------------------------------
+    // Read in label size.
+    //---------------------------------------------------------------------
 
-  std::string t;
-  (*f_) >> t;
-  lblsize = parse_int(t.c_str() + 8);
+    std::string t;
+    (*f_) >> t;
+    const std::string_view key = "LBLSIZE=";
+    if(!t.starts_with(key))
+      throw bad_label("it doesn't start with LBLSIZE=");
+    try {
+      lblsize = parse_int(t.substr(key.size()));
+    } catch(const Exception&) {
+      throw bad_label("it has " + t);
+    }
+    const auto pos = static_cast<std::uintmax_t>(f_->tellg());
+    const std::uintmax_t fsize = std::filesystem::file_size(fname_);
+    if(lblsize <= static_cast<int>(t.size()) ||
+       pos + (static_cast<std::uintmax_t>(lblsize) - t.size()) > fsize)
+      throw bad_label("LBLSIZE=" + std::to_string(lblsize) +
+                      " doesn't fit the file (" + std::to_string(fsize) +
+                      " bytes)");
 
-  //-----------------------------------------------------------------------
-  // Read in labels.
-  //-----------------------------------------------------------------------
+    //---------------------------------------------------------------------
+    // Read in labels.
+    //---------------------------------------------------------------------
 
-  std::string label_data(static_cast<std::size_t>(lblsize) - t.size(), '\0');
-  f_->read(&label_data[0], static_cast<std::streamsize>(label_data.size()));
-  return label_data;
+    std::string label_data(static_cast<std::size_t>(lblsize) - t.size(), '\0');
+    f_->read(label_data.data(),
+             static_cast<std::streamsize>(label_data.size()));
+    return label_data;
+  } catch(const std::ios_base::failure& e) {
+    throw bad_label(f_->eof() ? "the file ends in the label" : e.what());
+  } catch(const std::filesystem::filesystem_error& e) {
+    throw bad_label(e.what());
+  }
 }
 
 //-----------------------------------------------------------------------

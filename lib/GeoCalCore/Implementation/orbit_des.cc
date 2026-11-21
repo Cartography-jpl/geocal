@@ -459,7 +459,7 @@ std::shared_ptr<PosCsephb> PosCsephb::des_read(std::istream& In)
   t_mtime.insert(4, ":");
   t_mtime.insert(2, ":");
   res->min_time_ = Time::parse_time(d_mtime + "T" + t_mtime + "Z");
-  int sz = read_size<int>(In, 5);
+  int sz = read_count(In, 5, "number of records");
   res->pos.resize(sz, 3);
   for(int i = 0; i < sz; ++i) {
     res->pos(i, 0) = read_size<double>(In, 12);
@@ -660,7 +660,7 @@ std::shared_ptr<AttCsattb> AttCsattb::des_read(std::istream& In)
   t_mtime.insert(4, ":");
   t_mtime.insert(2, ":");
   res->min_time_ = Time::parse_time(d_mtime + "T" + t_mtime + "Z");
-  int sz = read_size<int>(In, 5);
+  int sz = read_count(In, 5, "number of records");
   res->att.resize(sz, 4);
   for(int i = 0; i < sz; ++i) {
     res->att(i, 0) = read_size<double>(In, 18);

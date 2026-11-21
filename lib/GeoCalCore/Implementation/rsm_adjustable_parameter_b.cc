@@ -101,7 +101,7 @@ std::string RsmBParameterDesc::rsm_b_parm_tre_string() const
 
 void RsmBParameterDesc::rsm_b_parm_read_tre_string(std::istream& In)
 {
-  int nparm = read_size<int>(In, 2);
+  int nparm = read_count(In, 2, "number of parameters");
   std::string aptype = read_size<std::string>(In, 1);
   std::string loctype = read_size<std::string>(In, 1);
   if(loctype != "R")
@@ -121,15 +121,16 @@ void RsmBParameterDesc::rsm_b_parm_read_tre_string(std::istream& In)
   cconv = std::make_shared<LocalRcConverter>(lp);
   std::string apbase = read_size<std::string>(In, 1);
   if(aptype == "I") {
-    int nisap __attribute__((unused)) = read_size<int>(In, 2);
-    int nisapr = read_size<int>(In, 2);
+    int nisap __attribute__((unused)) =
+        read_count(In, 2, "number of image space parameters");
+    int nisapr = read_count(In, 2, "number of row parameters");
     row_power_.resize(nisapr, 3);
     for(int i = 0; i < nisapr; ++i) {
       row_power_(i, 0) = read_size<int>(In, 1);
       row_power_(i, 1) = read_size<int>(In, 1);
       row_power_(i, 2) = read_size<int>(In, 1);
     }
-    int nisapc = read_size<int>(In, 2);
+    int nisapc = read_count(In, 2, "number of column parameters");
     col_power_.resize(nisapc, 3);
     for(int i = 0; i < nisapc; ++i) {
       col_power_(i, 0) = read_size<int>(In, 1);

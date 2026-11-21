@@ -126,12 +126,12 @@ RsmDirectCovarianceA::read_tre_string(const std::string& Tre_in)
   std::stringstream in(Tre_in);
   std::shared_ptr<RsmDirectCovarianceA> res(new RsmDirectCovarianceA);
   res->base_read_tre_string(in);
-  int nparm = read_size<int>(in, 2);
-  int nimge = read_size<int>(in, 3);
-  int npart = read_size<int>(in, 5);
+  int nparm = read_count(in, 2, "number of parameters");
+  int nimge = read_count(in, 3, "number of images");
+  int npart = read_count(in, 5, "total number of parameters");
   for(int i = 0; i < nimge; ++i) {
     std::string iidi = read_size<std::string>(in, 80);
-    int nparmi = read_size<int>(in, 2);
+    int nparmi = read_count(in, 2, "number of parameters of an image");
     boost::trim(iidi);
     res->add_image(iidi, nparmi);
   }

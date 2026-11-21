@@ -99,6 +99,23 @@ read_size<std::optional<int>>(std::istream& In, int size, bool trim_space)
   return convert_field<int>(f, trim_space);
 }
 
+//-----------------------------------------------------------------------
+// Read a count, a field that sizes an array or a loop. A negative count
+// is an Exception naming the field (unchecked, it was a std::bad_alloc,
+// a crash, or an array read with no error).
+//-----------------------------------------------------------------------
+
+inline int read_count(std::istream& In, int size, const char* Name)
+{
+  int res = read_size<int>(In, size);
+  if(res < 0) {
+    Exception e;
+    e << "Negative " << Name << " in TRE: " << res;
+    throw e;
+  }
+  return res;
+}
+
 // We use the convention that a missing number (so all spaces) is
 // returned as NaN, which we use as a holder for missing data
 inline double read_size_nan(std::istream& In, int size, bool trim_space = false)

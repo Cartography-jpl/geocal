@@ -210,6 +210,23 @@ MaterialDetect::material_raster_image() const
 }
 
 //-----------------------------------------------------------------------
+// An unknown class id is an error (it gave an image of zeros, Phase 10
+// finding 28).
+//-----------------------------------------------------------------------
+
+void MaterialDetect::check_class_id(int Class_id) const
+{
+  for(const MaterialClass& mc : material)
+    if(mc.class_id == Class_id)
+      return;
+  Exception e;
+  e << "Unknown class id " << Class_id << ". The classes are";
+  for(const MaterialClass& mc : material)
+    e << " " << mc.class_id;
+  throw e;
+}
+
+//-----------------------------------------------------------------------
 /// This returns a set image that gives the distance to the given
 /// material. By convention we multiple this difference by 100 so it can be viewed
 /// more easily in xvd (which prefers integers).
@@ -218,6 +235,7 @@ MaterialDetect::material_raster_image() const
 std::shared_ptr<RasterImage>
 MaterialDetect::material_raster_image(int Class_id) const
 {
+  check_class_id(Class_id);
   return std::shared_ptr<RasterImage>(
       new RasterImageWrapMaterial(*this, Class_id));
 }
@@ -271,6 +289,7 @@ blitz::Array<double, 2> MaterialDetect::material_dif(int Lstart, int Sstart,
                                                      int Number_sample,
                                                      int Class_id) const
 {
+  check_class_id(Class_id);
   Array<double, 3> msd =
       mulspect->read_double(Lstart, Sstart, Number_line, Number_sample);
   Array<double, 2> res(Number_line, Number_sample);

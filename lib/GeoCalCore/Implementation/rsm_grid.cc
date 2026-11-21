@@ -806,7 +806,7 @@ std::shared_ptr<RsmGrid> RsmGrid::read_tre_string(const std::string& Tre_in)
   std::string trash = read_size<std::string>(in, 21);
   trash = read_size<std::string>(in, 21);
   trash = read_size<std::string>(in, 1);
-  int num_z = read_size<int>(in, 3);
+  int num_z = read_count(in, 3, "number of z planes");
   res->z_delta_ = read_size<double>(in, 21);
   res->x_delta_ = read_size<double>(in, 21);
   res->y_delta_ = read_size<double>(in, 21);

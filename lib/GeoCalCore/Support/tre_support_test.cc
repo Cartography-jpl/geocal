@@ -31,6 +31,20 @@ BOOST_AUTO_TEST_CASE(read_size_test)
   BOOST_CHECK_EQUAL(read_size<int>(is4, 4, true), 12);
 }
 
+BOOST_AUTO_TEST_CASE(read_count_test)
+{
+  std::istringstream is("042000-01");
+  BOOST_CHECK_EQUAL(read_count(is, 3, "number of things"), 42);
+  BOOST_CHECK_EQUAL(read_count(is, 3, "number of things"), 0);
+  try {
+    read_count(is, 3, "number of things");
+    BOOST_FAIL("Should have thrown");
+  } catch(const Exception& e) {
+    BOOST_CHECK_EQUAL(std::string(e.what()),
+                      "Negative number of things in TRE: -1");
+  }
+}
+
 BOOST_AUTO_TEST_CASE(read_size_optional)
 {
   std::istringstream is("1.5       12  ");

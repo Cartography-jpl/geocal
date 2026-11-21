@@ -105,7 +105,7 @@ RsmIndirectCovarianceB::read_tre_string(const std::string& Tre_in)
   std::string incluc = read_size<std::string>(in, 1);
   if(inclic == "Y") {
     int norgparm __attribute__((unused)) = read_size<int>(in, 2);
-    int num_subgroup = read_size<int>(in, 2);
+    int num_subgroup = read_count(in, 2, "number of subgroups");
     res->cvdate = read_size<std::string>(in, 8);
     boost::trim(res->cvdate);
     res->rsm_b_parm_read_tre_string(in);
@@ -363,7 +363,7 @@ std::string RsmBSubgroup::tre_string() const
 
 void RsmBSubgroup::read_tre_string(std::istream& In)
 {
-  int nparm = read_size<int>(In, 2);
+  int nparm = read_count(In, 2, "number of parameters");
   cov_.resize(nparm, nparm);
   for(int i = 0; i < number_parameter(); ++i)
     for(int j = i; j < number_parameter(); ++j) {

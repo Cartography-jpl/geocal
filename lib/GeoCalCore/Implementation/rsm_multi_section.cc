@@ -549,9 +549,9 @@ RsmMultiSection::read_tre_string(const std::string& Tre_in)
   std::stringstream in(Tre_in);
   res->base_read_tre_string(in);
   res->lp.read_tre_string(in);
-  int nrow = read_size<int>(in, 3);
-  int ncol = read_size<int>(in, 3);
-  int sz = read_size<int>(in, 3);
+  int nrow = read_count(in, 3, "number of rows of sections");
+  int ncol = read_count(in, 3, "number of columns of sections");
+  int sz = read_count(in, 3, "number of sections");
   if(sz != nrow * ncol) {
     Exception e;
     e << "Bad total size in TRE. We expect this to be nrow * nsize:\n"

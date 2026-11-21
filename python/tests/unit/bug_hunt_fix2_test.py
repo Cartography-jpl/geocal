@@ -1,25 +1,33 @@
 # The findings of Phase 10 fixed in fix batch 2 (claude_notes/bug_hunt_findings.md,
-# findings 21 to 23; 24 and 25 have their tests in camera_director_test.py and the
-# C++ geocal_time/geocal_exception tests). The finder's programs are in
-# script/bug_hunt/findings/.
+# findings 21 to 23, and 26 to 28 in batch 2b; 24 and 25 have their tests in
+# camera_director_test.py and the C++ geocal_time/geocal_exception tests). The
+# finder's programs are in script/bug_hunt/findings/.
+import io
+import os
+
 import numpy as np
 import pytest
 from fixtures.require_check import require_vicar
 
+import geocal
 from geocal import (
+    AttCsattb,
     IbisFile,
+    KeplerOrbit,
     MaterialDetect,
     MemoryRasterImage,
+    PosCsephb,
     RasterImageMultiBandVariable,
     RsmGrid,
+    RsmMultiSection,
+    Time,
     VicarLiteFile,
 )
 
 # --- 21: MaterialDetect.material_raster_image(Class_id) couldn't be called ---
 
 
-@require_vicar
-def test_material_raster_image_for_class(isolated_dir):
+def make_material_detect():
     def mk():
         m = MemoryRasterImage(20, 30)
         m.write(0, 0, np.arange(600, dtype=np.int32).reshape(20, 30))
@@ -36,7 +44,7 @@ def test_material_raster_image_for_class(isolated_dir):
         ib[i, 3] = mean
         ib[i, 4] = 1.0
     ib.close()
-    md = MaterialDetect(
+    return MaterialDetect(
         mk(),
         mk(),
         RasterImageMultiBandVariable([mk(), mk()]),
@@ -46,6 +54,11 @@ def test_material_raster_image_for_class(isolated_dir):
         "md.ibis",
         1.0,
     )
+
+
+@require_vicar
+def test_material_raster_image_for_class(isolated_dir):
+    md = make_material_detect()
     # The property, all the classes as bands ordered by class id, stays
     mrimg = md.material_raster_image
     assert mrimg.number_band == 2
@@ -120,3 +133,134 @@ def test_rsm_grid_tre_negative_size(rsm_grid, bad, which):
     assert "bad_alloc" not in str(e.value)
     # The undamaged string still reads
     assert RsmGrid.read_tre_string(s).number_z == nz
+
+
+# --- 26: negative counts in the other RSM TREs (and the orbit DES) ---
+
+
+def assert_negative_count_error(read, s, at, width, name):
+    bad = "-" + "0" * (width - 2) + "1"
+    assert int(s[at : at + width]) >= 0
+    with pytest.raises(RuntimeError) as e:
+        read(s[:at] + bad + s[at + width :])
+    assert f"Negative {name} in TRE: -1" in str(e.value)
+    assert hasattr(e.value, "cpp_exception")
+
+
+@pytest.mark.parametrize(
+    "bad,name",
+    [
+        ("-01001-01", "number of rows of sections"),
+        ("-01-01001", "number of rows of sections"),
+        ("003-01-03", "number of columns of sections"),
+    ],
+)
+def test_rsm_multi_section_tre_negative_count(rsm_ms_polynomial, bad, name):
+    o = rsm_ms_polynomial
+    s = o.tre_string()
+    nr, nc = o.number_row_section, o.number_col_section
+    field = f"{nr:03d}{nc:03d}{nr * nc:03d}"
+    at = s.find(field)
+    assert at > 0 and s.find(field, at + 1) < 0
+    with pytest.raises(RuntimeError) as e:
+        RsmMultiSection.read_tre_string(s[:at] + bad + s[at + 9 :])
+    assert f"Negative {name} in TRE" in str(e.value)
+
+
+@pytest.fixture
+def rsm_id(rsm_rational_polynomial):
+    return geocal.RsmId(rsm_rational_polynomial, geocal.GeodeticRadianConverter())
+
+
+@pytest.mark.parametrize(
+    "cls,at,width,name",
+    [
+        ("RsmDirectCovarianceA", 160, 2, "number of parameters"),
+        ("RsmDirectCovarianceA", 162, 3, "number of images"),
+        ("RsmDirectCovarianceA", 165, 5, "total number of parameters"),
+        ("RsmAdjustableParameterA", 160, 2, "number of parameters"),
+    ],
+)
+def test_rsm_a_tre_negative_count(igc_rpc, rsm_id, cls, at, width, name):
+    c = getattr(geocal, cls)(igc_rpc, rsm_id, "triang-id")
+    c.activate_image_correction()
+    assert_negative_count_error(
+        getattr(geocal, cls).read_tre_string, c.tre_string(), at, width, name
+    )
+
+
+@pytest.mark.parametrize("cls,rec", [(PosCsephb, 36), (AttCsattb, 72)])
+def test_orbit_des_negative_count(cls, rec):
+    tdata = Time.parse_time("2003-01-01T11:11:00Z")
+    q = cls.EPHEMERIS_QUALITY_GOOD if cls is PosCsephb else cls.ATTITUDE_QUALITY_GOOD
+    o = cls(
+        KeplerOrbit(),
+        tdata - 10.0,
+        tdata + 10.0,
+        0.5,
+        cls.LINEAR,
+        cls.NO_LAGRANGE,
+        q,
+        cls.ACTUAL,
+        cls.CARTESIAN_FIXED,
+    )
+    f = io.BytesIO()
+    o.des_write(f)
+    s = f.getvalue().decode()
+    # The number of records (5 characters), the records, then the 9
+    # character length of the reserved field.
+    (at,) = [
+        len(s) - 9 - n * rec - 5
+        for n in range(1, 1000)
+        if s[len(s) - 9 - n * rec - 5 :].startswith(f"{n:05d}")
+    ]
+
+    def read(t):
+        return cls.des_read(io.BytesIO(t.encode()))
+
+    assert_negative_count_error(read, s, at, 5, "number of records")
+
+
+# --- 27: VicarLiteFile of a file that isn't VICAR ---
+
+
+@pytest.mark.parametrize(
+    "content,why",
+    [
+        ("", "the file ends in the label"),
+        ("LBLSIZE=1000  FORMAT='BYTE'", "doesn't fit the file"),
+        ("LBLSIZE=0   " + " " * 200, "LBLSIZE=0 doesn't fit the file"),
+        ("LBLSIZE=-5  " + " " * 200, "LBLSIZE=-5 doesn't fit the file"),
+        ("LBLSIZE=abc " + " " * 200, "it has LBLSIZE=abc"),
+        ("hello world\n" * 100, "it doesn't start with LBLSIZE="),
+        (None, "it is a directory"),
+    ],
+    ids=["empty", "cut off", "lblsize 0", "lblsize -5", "not a number", "text", "dir"],
+)
+def test_vicar_lite_file_not_vicar(isolated_dir, content, why):
+    if content is None:
+        os.mkdir("f27.img")
+    else:
+        with open("f27.img", "w") as f:
+            f.write(content)
+    with pytest.raises(RuntimeError) as e:
+        VicarLiteFile("f27.img")
+    msg = str(e.value)
+    assert "f27.img" in msg
+    assert why in msg
+    assert "basic_" not in msg
+    assert hasattr(e.value, "cpp_exception")
+
+
+# --- 28: MaterialDetect with an unknown class id ---
+
+
+@require_vicar
+def test_material_detect_unknown_class(isolated_dir):
+    md = make_material_detect()
+    with pytest.raises(RuntimeError, match="Unknown class id 77. The classes are"):
+        md.material_dif(0, 0, 20, 30, 77)
+    with pytest.raises(RuntimeError, match="Unknown class id 77"):
+        md.material_raster_image_for_class(77)
+    # The known ones still work
+    assert md.material_dif(0, 0, 20, 30, 5).shape == (20, 30)

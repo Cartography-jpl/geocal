@@ -8,6 +8,7 @@
 #include <iomanip>
 #include <filesystem>
 #include <array>
+#include <fstream>
 
 using namespace GeoCal;
 // Initialize before each test
@@ -121,6 +122,34 @@ BOOST_AUTO_TEST_CASE(missing_file)
                           return w.contains("Trouble opening file "
                                             "no_such_file.img for reading: ");
                         });
+}
+
+BOOST_AUTO_TEST_CASE(not_vicar)
+{
+  // Files that aren't VICAR give an error naming the file. A text file
+  // read past its first word, which an address sanitizer build reports
+  // (Phase 10 finding 27).
+  std::string text;
+  for(int i = 0; i < 100; ++i)
+    text += "hello world\n";
+  const std::array<std::pair<std::string, std::string>, 5> cases = {{
+      {"", "the file ends in the label"},
+      {"LBLSIZE=1000  FORMAT='BYTE'", "doesn't fit the file"},
+      {"LBLSIZE=-5  " + std::string(200, ' '), "LBLSIZE=-5 doesn't fit"},
+      {"LBLSIZE=abc " + std::string(200, ' '), "it has LBLSIZE=abc"},
+      {text, "it doesn't start with LBLSIZE="},
+  }};
+  for(const auto& [content, why] : cases) {
+    std::ofstream("not_vicar.img") << content;
+    BOOST_CHECK_EXCEPTION((void)VicarLiteFile("not_vicar.img"), Exception,
+                          [&](const Exception& e) {
+                            const std::string w = e.what();
+                            return w.contains("not_vicar.img") &&
+                                   w.contains(why);
+                          });
+  }
+  std::filesystem::create_directory("not_vicar_dir.img");
+  BOOST_CHECK_THROW((void)VicarLiteFile("not_vicar_dir.img"), Exception);
 }
 
 BOOST_AUTO_TEST_CASE(vicar_lite_raster_image)

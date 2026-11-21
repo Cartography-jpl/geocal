@@ -848,8 +848,10 @@ std::shared_ptr<RsmGrid> RsmGrid::read_tre_string(const std::string& Tre_in)
     if(i == 0) {
       num_x = num_x_new;
       num_y = num_y_new;
-      res->line_.resize(num_x, num_y, num_z);
-      res->sample_.resize(num_x, num_y, num_z);
+      // Checked: a negative count from the file went to resize as a
+      // huge size (std::bad_alloc, an abort under the sanitizers).
+      res->line_.resize(grid_extent(num_x, num_y, num_z));
+      res->sample_.resize(res->line_.shape());
     }
     if(num_x_new != num_x || num_y_new != num_y) {
       Exception e;

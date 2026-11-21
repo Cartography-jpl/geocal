@@ -111,6 +111,18 @@ BOOST_AUTO_TEST_CASE(vicar_lite_file)
   f.do_test(); // Test protected members.
 }
 
+BOOST_AUTO_TEST_CASE(missing_file)
+{
+  // The error names the file and the reason (it was "basic_ios::clear:
+  // iostream error"; Phase 10 finding 22).
+  BOOST_CHECK_EXCEPTION((void)VicarLiteFile("no_such_file.img"), Exception,
+                        [](const Exception& e) {
+                          const std::string w = e.what();
+                          return w.contains("Trouble opening file "
+                                            "no_such_file.img for reading: ");
+                        });
+}
+
 BOOST_AUTO_TEST_CASE(vicar_lite_raster_image)
 {
   VicarLiteRasterImage f(fname);

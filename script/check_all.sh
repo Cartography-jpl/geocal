@@ -8,7 +8,7 @@
 # --cxx-only, which builds and runs only the C++ library and its tests, for
 # the --without-boost-serialization build), and "make golden-check" and
 # "make ecostress-archive-check" once the build has those targets. Then, once, in the first DIR: "make
-# format-check" and "make lint" (make lint reads the compile commands of a
+# format-check", the engine and binding name checks and "make lint" (make lint reads the compile commands of a
 # gcc build, so put a gcc build first). Prints a summary table and exits
 # non-zero if anything failed. Logs are in each DIR, check_all_<step>.log.
 #
@@ -171,6 +171,19 @@ if python3 "$srcdir/script/check_engine_names.py" --root "$srcdir" > "$log" 2>&1
   add_summary "$name" engine-names "ok"
 else
   add_summary "$name" engine-names "FAILED (see $log)"
+  status=1
+fi
+# No name bound twice in one class of the bindings: nanobind lets a later
+# binding replace an earlier one without an error (Phase 10 findings 21 and
+# 24, a method replaced by a property).
+log=$dir/check_all_binding_names.log
+if python3 "$srcdir/cxx_python_rules/nanobind/check_binding_names.py" \
+     $(find "$srcdir/lib" "$srcdir/cxx_python_rules/nanobind" \
+         \( -name '*_nb.cc' -o -name '*_nb.h' -o -name 'cxx_python_rules_nb.cc' \) \
+         | sort) > "$log" 2>&1; then
+  add_summary "$name" binding-names "ok"
+else
+  add_summary "$name" binding-names "FAILED (see $log)"
   status=1
 fi
 # make lint fails on any finding. A lint run that finds nothing to check is

@@ -369,6 +369,17 @@ BOOST_AUTO_TEST_CASE(tre_details)
   BOOST_CHECK_THROW(RsmGrid::read_tre_string(t.substr(0, t.size() - 7)),
                     Exception);
   BOOST_CHECK_THROW(RsmGrid::read_tre_string(t + "xx"), Exception);
+  // A negative number of x or y points is an error, not a huge allocation
+  // (std::bad_alloc, an abort under the sanitizers; Phase 10 finding 23).
+  // The counts follow 322 characters and 8 per z plane after the first.
+  const std::size_t at = 322 + 8 * static_cast<std::size_t>(r.number_z() - 1);
+  BOOST_CHECK_EQUAL(std::stoi(t.substr(at, 3)), r.number_x(0));
+  BOOST_CHECK_EQUAL(std::stoi(t.substr(at + 3, 3)), r.number_y(0));
+  for(std::size_t field : {at, at + 3}) {
+    std::string bad = t;
+    bad.replace(field, 3, "-01");
+    BOOST_CHECK_THROW(RsmGrid::read_tre_string(bad), Exception);
+  }
   // Line and sample have their own number of fractional digits (the sample
   // values used to be scaled with the line's count, on write and read).
   r.total_number_row_digit(6);

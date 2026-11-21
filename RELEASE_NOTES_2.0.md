@@ -1442,6 +1442,16 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   (`read(1, 1, -2, -2)` was a segmentation fault), the same for
   `RasterImageMultiBand`, the `MemoryRasterImage` constructors,
   `TiePoint(-1)`. A size of 0 is still fine and gives an empty result.
+  `RsmGrid.read_tre_string` likewise for an RSMGGA TRE with a negative
+  number of x or y points (it was `std::bad_alloc`, an abort under the
+  sanitizers).
+- `MaterialDetect.material_raster_image_for_class(Class_id)` returns one
+  class's distance image. The method was bound as `material_raster_image`,
+  which the property of that name (all the classes, as bands) replaced, so
+  python couldn't call it (in 1.x too).
+- `VicarLiteFile` of a file that can't be opened says "Trouble opening file
+  F for reading: " and the reason, as a library exception (it was
+  "basic_ios::clear: iostream error").
 - `MapInfo.scale` throws for a scale factor that isn't greater than 0. A
   factor of 0 gave a map with -2147483648 pixels.
 - `serialize_write` and `serialize_write_binary` write to a temporary file

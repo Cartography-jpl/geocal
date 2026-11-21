@@ -14,6 +14,8 @@
 #include "vicar_ogr.h"
 #include <utility>
 #include <array>
+#include <cerrno>
+#include <cstring>
 #include <string_view>
 #endif
 using namespace GeoCal;
@@ -106,7 +108,14 @@ void VicarLiteFile::initialize(const std::string& Fname, access_type Access,
       fname_.c_str(),
       (Access == READ ? std::ios_base::in
                       : std::ios_base::in | std::ios_base::out));
-
+  // Checked before exceptions() is set, which throws at once for a stream
+  // that failed to open ("basic_ios::clear: iostream error", no file name).
+  if(!f_->is_open()) {
+    const int err = errno;
+    throw Exception("Trouble opening file " + fname_ +
+                    (Access == READ ? " for reading: " : " for update: ") +
+                    std::strerror(err));
+  }
   f_->exceptions(std::ios_base::badbit | std::ios_base::failbit);
 
   //-----------------------------------------------------------------------

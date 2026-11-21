@@ -30,7 +30,10 @@ void init_material_detect(nb::module_& m)
           "Pan_data"_a, "Pan_diff"_a, "Mulspect"_a, "Pan_diff_threshold"_a,
           "Spectral_diff_threshold"_a, "Class_priority"_a, "Ibis_fname"_a,
           "Pan_shadow_threshold"_a);
-    c.def("material_raster_image",
+    // Not "material_raster_image": the property of that name (all the
+    // classes, as bands) replaced this method, which python then couldn't
+    // call (Phase 10 finding 21).
+    c.def("material_raster_image_for_class",
           nb::overload_cast<int>(&MaterialDetect::material_raster_image,
                                  nb::const_),
           "Class_id"_a, doc("material_raster_image"));

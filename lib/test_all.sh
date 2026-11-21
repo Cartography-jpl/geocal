@@ -21,7 +21,9 @@ echo ""
 echo "==========================================================="
 
 if [ ${valgrind} ] ; then
-    tool_command="valgrind --max-stackframe=5000000 --error-exitcode=1 --track-origins=yes --suppressions=$(dirname $0)/../config/valgrind.suppressions --gen-suppressions=all"
+    # --num-callers=50: a suppression that names a test case frame needs the
+    # deep stack (the default 12 stops inside Boost; from cxx-python-skeleton).
+    tool_command="valgrind --max-stackframe=5000000 --num-callers=50 --error-exitcode=1 --track-origins=yes --suppressions=$(dirname $0)/../config/valgrind.suppressions --gen-suppressions=all"
 elif [ ${gdb} ]; then
     tool_command="gdb --args"
 else

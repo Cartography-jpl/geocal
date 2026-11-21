@@ -1,0 +1,13 @@
+# 0028 MaterialDetect.material_dif for a class id the IBIS file doesn't have
+def mk():
+    m = MemoryRasterImage(20, 30)
+    m.write(0, 0, np.arange(600, dtype=np.int32).reshape(20, 30) + 1)
+    return m
+ib = IbisFile("md28.ibis", 10, ["FULL", "FULL"] + ["DOUB"] * 8)
+for i in range(10):
+    ib[i, 0] = 1
+    ib[i, 1] = 2
+ib.close()
+m = MaterialDetect(mk(), mk(), RasterImageMultiBandVariable([mk(), mk()]), np.array([1.0]), np.array([1.0]), np.array([1], dtype=np.int32), "md28.ibis", 1.0)
+d = m.material_dif(0, 0, 20, 30, 77)
+print("OUT class 77:", d.shape, "all zero" if (d == 0).all() else "not zero")

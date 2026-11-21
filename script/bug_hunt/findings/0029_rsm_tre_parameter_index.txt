@@ -1,0 +1,18 @@
+# 0029 RsmAdjustableParameterA TRE, a parameter index of 99 with 1 or 2 parameters
+import sys
+sys.path.insert(0, U + "../script/bug_hunt")
+import factory
+def obj(cn):
+    for t in factory.instances(cn, limit=1):
+        for x in t if isinstance(t, tuple) else (t,):
+            if hasattr(x, "tre_string"):
+                return x
+o = obj("RsmAdjustableParameterA")
+o.activate_image_correction()
+s = o.tre_string()
+idx = s[414:486]
+print("OUT nparm", s[160:162], "index fields", repr(idx))
+k = next(i for i in range(0, 72, 2) if idx[i:i+2].strip())
+bad = s[:414 + k] + "99" + s[414 + k + 2:]
+r = RsmAdjustableParameterA.read_tre_string(bad)
+print("OUT read, no error; parameter", r.parameter)

@@ -1,0 +1,4 @@
+# 0030 docstrings of methods documented at their definition in the .cc file
+for c, m in [("RsmGrid", "read_tre_string"), ("RsmGrid", "tre_string"), ("MaterialDetect", "closest_material_dif"), ("MaterialDetect", "material_dif")]:
+    d = getattr(globals()[c], m).__doc__ or ""
+    print("OUT", c, m, "has text" if len(d.strip().split("\n")) > 1 else "no text")

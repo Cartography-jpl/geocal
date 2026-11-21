@@ -903,7 +903,11 @@ reg("ArgusOrbit")(lambda c: geocal.ArgusOrbit(str(c.data / "argus.csv")))
 
 # Planetary / SPICE based
 def _klist(c):
-    return geocal.SpiceKernelList([str(c.data / "spice/geocal.ker")])
+    # Not loaded (Skip_load): loading the test data's geocal.ker changed the
+    # earth orientation for every later test in the process, so a spawned
+    # multiprocessing worker (multiprocess_cxx_test.py) computed another
+    # position than its parent. spice_camera_test.py loads kernel lists.
+    return geocal.SpiceKernelList([str(c.data / "spice/geocal.ker")], True)
 
 
 reg("SpiceKernelList", marks=(require_spice,), pickle=False)(_klist)

@@ -581,6 +581,11 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   in 1.x (`AutoDerivativeDouble`, the look vector, observer and `ArrayAd`
   classes and the `Vector_*` classes didn't, nor did `Range` and
   `rational_int`).
+- A python subclass of `Camera` overrides the number of bands with
+  `def _v_number_band(self)`, as for `ImageGroundConnection`; `number_band`
+  stays a property. On a subclass that didn't override it, reading
+  `number_band` (from python, or from C++ such as `SubCamera`) raised
+  `TypeError: 'int' object is not callable`.
 - A python subclass object read from an archive that turns out to be damaged
   after its python part is freed when the read fails; before, it was kept
   for the life of the process. (From cxx-python-skeleton, which also made

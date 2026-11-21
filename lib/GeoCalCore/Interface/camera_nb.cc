@@ -36,7 +36,7 @@ public:
   }
   int number_band() const override
   {
-    NB_OVERRIDE_NAME("number_band", number_band);
+    NB_OVERRIDE_NAME("_v_number_band", number_band);
   }
   FrameCoordinate frame_coordinate(const ScLookVector& Sl,
                                    int Band) const override
@@ -219,14 +219,15 @@ void init_camera(nb::module_& m)
     c.def("number_sample",
           nb::overload_cast<int>(&Camera::number_sample, nb::const_), "Band"_a,
           doc("number_sample"));
-    c.def(
-        "number_band",
-        [](const Camera& self) -> decltype(auto) {
-          if(dynamic_cast<const PyCamera*>(&self))
-            return self.Camera::number_band();
-          return self.number_band();
-        },
-        doc("number_band"));
+    // A virtual property: a python subclass overrides _v_number_band
+    // (nanobind README, "A virtual property"). Binding the method as
+    // "number_band" too let the property replace it, and the trampoline
+    // then took the property for an override.
+    c.def("_v_number_band", [](const Camera& self) -> decltype(auto) {
+      if(dynamic_cast<const PyCamera*>(&self))
+        return self.Camera::number_band();
+      return self.number_band();
+    });
     c.def("frame_coordinate",
           nb::overload_cast<const ScLookVector&, int>(&Camera::frame_coordinate,
                                                       nb::const_),

@@ -316,6 +316,21 @@ integer image is truncated toward zero (`write(1, 1, 1.7)` stores 1), as in C++;
 * `0001`'s program stopped testing the lifetime once the band check was added, since its file had band numbers 0;
   it failed with the range error, which read as "raises a python error, fine". Given valid numbers.
 
+### Fix batches 2 and 2b: the finder's reruns (2026-11-21; fixes `9c3372dbb` and `98c9012f4`, installed build)
+
+| Finding | Program | Result in 2.0 after the fix |
+|---|---|---|
+| 21 | `0021` with the new name `material_raster_image_for_class(0)` | fixed: `RasterImage`. The property `material_raster_image` is unchanged, so the program as written (calling the property) still gets `TypeError`, which is right |
+| 26 | `0026` (four programs) | fixed: `RuntimeError: Negative number of rows of sections in TRE: -1`, `Negative number of parameters in TRE: -1`, `Negative total number of parameters in TRE: -1`. No crash, nothing read without an error |
+| 27 | `0027` (six programs) | fixed: all library exceptions naming the file: `Trouble reading the VICAR label of file f27.img: the file ends in the label`, `LBLSIZE=1000 doesn't fit the file`, the same for 0 and -5, `it doesn't start with LBLSIZE=` for the text file (no bytes from memory), `Trouble opening file f27.img: it is a directory` |
+| 28 | `0028` | fixed: `RuntimeError: Unknown class id 77. The classes are 0` |
+
+Also tried, labels with a good `LBLSIZE` and bad content (not finding programs; all library exceptions in 2.0):
+no `FORMAT` or no `NL` gives `Label FORMAT is not found in file p5.img` (`NL` likewise); `NL=1000 NS=1000` in a
+400 byte file gives `File to too small to fit requested size`. Two messages that are errors but don't say what is
+wrong with which file: `NL=abc` gives `Can't read an integer from "abc"`, and `NL=-2 NS=-3` gives `Out of range
+error in file .../memory_map_...` (1.28 opened both with no error, as a file of 0 or -2 lines). Low priority.
+
 ## 4. Notes for later steps
 
 * **A new check for F5, from finding 1: an object against its parent's lifetime.** For every object the factory

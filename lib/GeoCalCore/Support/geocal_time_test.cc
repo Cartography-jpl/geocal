@@ -262,6 +262,23 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK_CLOSE(tmr->pgs(), 100.0, 1e-6);
 }
 
+BOOST_AUTO_TEST_CASE(serialization_decimal_comma_locale)
+{
+  // An archive is the same whatever the C++ global locale: Boost's XML
+  // archive formats and parses numbers in its stream's locale, so a
+  // program with a decimal comma locale wrote "1,005e+02" and couldn't read
+  // an ordinary archive (found by cxx-python-skeleton's locale CI
+  // configuration).
+  if(!have_serialize_supported())
+    return;
+  std::shared_ptr<Time> tm(new Time(Time::time_pgs(100.5)));
+  std::string d = serialize_write_string(tm);
+  GlobalDecimalCommaLocale comma_locale;
+  BOOST_CHECK_EQUAL(serialize_write_string(tm), d);
+  std::shared_ptr<Time> tmr = serialize_read_string<Time>(d);
+  BOOST_CHECK_CLOSE(tmr->pgs(), 100.5, 1e-6);
+}
+
 BOOST_AUTO_TEST_CASE(serialization_time_with_derivative)
 {
   if(!have_serialize_supported())

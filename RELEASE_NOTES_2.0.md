@@ -586,6 +586,11 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   stays a property. On a subclass that didn't override it, reading
   `number_band` (from python, or from C++ such as `SubCamera`) raised
   `TypeError: 'int' object is not callable`.
+- Archives and exception messages are the same whatever the C++ global
+  locale: a C++ program that set a locale with a decimal comma
+  (`std::locale::global`) wrote `1,5` into XML archives and couldn't read
+  ordinary ones. (Python programs weren't affected: python's `setlocale`
+  doesn't change the C++ global locale.)
 - A python subclass object read from an archive that turns out to be damaged
   after its python part is freed when the read fails; before, it was kept
   for the life of the process. (From cxx-python-skeleton, which also made

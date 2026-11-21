@@ -317,4 +317,14 @@ BOOST_AUTO_TEST_CASE(copy_shares_message)
   BOOST_CHECK_EQUAL(std::string(e2.what()), "first second"); // NOLINT
 }
 
+BOOST_AUTO_TEST_CASE(decimal_comma_locale)
+{
+  // The message is the same in every C++ global locale, as for the
+  // std::format constructor: 2.5, not 2,5, and no thousands separator.
+  GlobalDecimalCommaLocale comma_locale;
+  Exception e;
+  e << 2.5 << " " << 12345;
+  BOOST_CHECK_EQUAL(std::string(e.what()), "2.5 12345");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

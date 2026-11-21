@@ -31,7 +31,7 @@ using namespace Skeleton;
 void init_foo(nb::module_& m)
 {
   const auto doc = cxx_python_rules_nb::docs("Skeleton::Foo");
-  nb::class_<Foo> c(m, "Foo", doc());
+  nb::class_<Foo> c(m, "Foo", doc(), nb::dynamic_attr(), nb::is_weak_referenceable());
   c.def(nb::new_([](int Count) { return std::make_shared<Foo>(Count); }), "Count"_a);
   c.def("sum", &Foo::sum, "A"_a, doc("sum"));
   c.def("value", nb::overload_cast<>(&Foo::value, nb::const_), doc("value"));
@@ -79,6 +79,25 @@ void init_foo(nb::module_& m)
 
 ## Rules for binding code
 
+* **A class without a nanobind base** (and every `nb::bind_vector`) gets `nb::dynamic_attr()`
+  and `nb::is_weak_referenceable()`; derived classes inherit both. Python code may then set its
+  own attributes on an object and take weak references to it, as with SWIG.
+  `tests/unit/rules_behavior_test.py` checks every bound class.
+* **An abstract class with a trampoline** is constructed with
+  `cxx_python_rules_nb::abstract_init<Args...>(c, "Arg"_a...)`, not `nb::init`: `nb::init`
+  constructs the trampoline for the class itself too, so the class could be constructed and its
+  pure virtual functions failed later. With `abstract_init` it is a `TypeError`; a python
+  subclass constructs.
+* **A class whose `==` compares values** and whose objects can change is
+  `cxx_python_rules_nb::unhashable` (`__hash__ = None`, python's rule, which nanobind doesn't
+  apply). So is every `nb::bind_vector` (a list is unhashable).
+* **The library's exception class** calls `cxx_python_rules_nb::exception_pickle(c)`, so a
+  library error raised in a `multiprocessing` worker reaches the parent.
+* **One name, one kind of binding, in a class.** A later `.def`/`.def_prop_*`/`.def_static` of a
+  name replaces the earlier one without an error (nanobind sets an attribute), so a method and a
+  property of the same name leave only the property. Overloads (several `.def` of one name) are
+  fine. `check_binding_names.py` finds the others (`script/check_all.sh` runs it), and
+  `i_to_nanobind.py` marks them `HAND CONVERT`.
 * Never declare a virtual base as a nanobind base (`nb::class_<Derived, VirtualBase>`): nanobind
   uses a static offset, which is wrong for a virtual base and crashes. Bind the first
   non-virtual base only; bind the other bases' methods on the class (the converter does).

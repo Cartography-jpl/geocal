@@ -41,6 +41,7 @@ import inspect
 import re
 import sys
 import types
+from collections.abc import Callable
 from typing import Any
 
 # Imports for the annotations copied from python code.
@@ -97,9 +98,17 @@ def add_bases(stub: str, bases: dict[str, tuple[str, ...]]) -> str:
 
 
 def _annotation(a: Any) -> str | None:
+    """An annotation as stub text. A string (a module with "from __future__
+    import annotations") as written; a class by its name; anything else
+    (list[float], int | None) as python writes it, which keeps the type
+    arguments (its __name__ would drop them: "list")."""
     if a is inspect.Parameter.empty:
         return None
-    return a if isinstance(a, str) else getattr(a, "__name__", repr(a))
+    if isinstance(a, str):
+        return a
+    if isinstance(a, type) and not isinstance(a, types.GenericAlias):
+        return a.__name__
+    return inspect.formatannotation(a)
 
 
 def _signature(f: Callable[..., Any], skip_first: bool) -> str:
@@ -140,11 +149,16 @@ def python_members(cls: type, package: str) -> list[tuple[str, list[str]]]:
     for name, v in cls.__dict__.items():
         if isinstance(v, property):
             f = v.fget
-            if not isinstance(f, types.FunctionType) or f.__module__.startswith(package):
+            if not isinstance(f, types.FunctionType) or f.__module__.startswith(
+                package
+            ):
                 continue
             lines = ["    @property", f"    def {name}{_signature(f, True)}: ..."]
             if isinstance(v.fset, types.FunctionType):
-                lines += [f"    @{name}.setter", f"    def {name}{_signature(v.fset, True)}: ..."]
+                lines += [
+                    f"    @{name}.setter",
+                    f"    def {name}{_signature(v.fset, True)}: ...",
+                ]
             res.append((name, lines))
             continue
         deco = []
@@ -188,7 +202,11 @@ def add_python_members(stub: str, mod: types.ModuleType, package: str) -> str:
         new = [ln for mname, lines in members if mname not in have for ln in lines]
         if not new:
             continue
-        insert = "\n    # Added by python code (stub_postprocess.py)\n" + "\n".join(new) + "\n\n"
+        insert = (
+            "\n    # Added by python code (stub_postprocess.py)\n"
+            + "\n".join(new)
+            + "\n\n"
+        )
         stub = stub[:end].rstrip("\n") + "\n" + insert + stub[end:]
     return stub
 
@@ -211,7 +229,11 @@ def bound_vectors(stub: str) -> dict[str, str]:
     res = {}
     for m in re.finditer(r"^class (\w+)\b.*:\n", stub, re.MULTILINE):
         body = stub[m.end() : _class_body_end(stub, m.start())]
-        a = re.search(r"^    def append\(self, arg: ([\w.\[\], |]+), /\) -> None", body, re.MULTILINE)
+        a = re.search(
+            r"^    def append\(self, arg: ([\w.\[\], |]+), /\) -> None",
+            body,
+            re.MULTILINE,
+        )
         if a and re.search(r"^    def __len__\(self\)", body, re.MULTILINE):
             res[m.group(1)] = a.group(1)
     return res
@@ -228,7 +250,9 @@ def widen_vector_arguments(stub: str) -> str:
     for ln in stub.split("\n"):
         if re.match(r"\s*def ", ln):
             head, sep, ret = ln.partition(") ->")
-            head = pat.sub(lambda m: f": {m.group(1)} | Sequence[{vectors[m.group(1)]}]", head)
+            head = pat.sub(
+                lambda m: f": {m.group(1)} | Sequence[{vectors[m.group(1)]}]", head
+            )
             ln = head + sep + ret
         out.append(ln)
     return "\n".join(out)
@@ -259,11 +283,15 @@ def type_handle_properties(stub: str) -> str:
         body = stub[m.end() : end]
         local = _v_types(body)
 
-        def types(name: str) -> tuple[str | None, str | None]:
+        # local and array_props are bound as defaults: the functions are
+        # used in this iteration only, but that makes it plain.
+        def prop_types(
+            name: str, local: dict[str, tuple[str | None, str | None]] = local
+        ) -> tuple[str | None, str | None]:
             return local.get(name) or every.get(name) or (None, None)
 
         def getter(mm: re.Match[str]) -> str:
-            g, _ = types(mm.group(2))
+            g, _ = prop_types(mm.group(2))
             return f"{mm.group(1)}{g}:" if g else mm.group(0)
 
         # A property whose getter returns a numpy array and whose setter
@@ -276,14 +304,17 @@ def type_handle_properties(stub: str) -> str:
             )
         )
 
-        def setter(mm: re.Match[str]) -> str:
-            _, st = types(mm.group(2))
+        def setter(mm: re.Match[str], array_props: set[str] = array_props) -> str:
+            _, st = prop_types(mm.group(2))
             if not st and mm.group(2) in array_props:
                 st = "numpy.typing.ArrayLike"
             return f"{mm.group(1)}{st}, /) -> None:" if st else mm.group(0)
 
         body = re.sub(
-            r"^(    @property\n    def (\w+)\(self\) -> )object:", getter, body, flags=re.MULTILINE
+            r"^(    @property\n    def (\w+)\(self\) -> )object:",
+            getter,
+            body,
+            flags=re.MULTILINE,
         )
         body = re.sub(
             r"^(    @\w+\.setter\n    def (\w+)\(self, arg: )object, /\) -> None:",
@@ -304,7 +335,9 @@ def main() -> None:
     package = module_name.split(".")[0]
     with open(stub_file) as fh:
         stub = fh.read()
-    stub = type_handle_properties(widen_vector_arguments(add_bases(stub, cxx_bases(mod, stub))))
+    stub = type_handle_properties(
+        widen_vector_arguments(add_bases(stub, cxx_bases(mod, stub)))
+    )
     if python_modules:
         for p in python_modules:
             importlib.import_module(p)

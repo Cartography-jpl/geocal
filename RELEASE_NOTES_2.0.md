@@ -579,7 +579,12 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   directly, as the other abstract classes do.
 - Every bound object can be weakly referenced and takes new attributes, as
   in 1.x (`AutoDerivativeDouble`, the look vector, observer and `ArrayAd`
-  classes and the `Vector_*` classes didn't).
+  classes and the `Vector_*` classes didn't, nor did `Range` and
+  `rational_int`).
+- A python subclass object read from an archive that turns out to be damaged
+  after its python part is freed when the read fails; before, it was kept
+  for the life of the process. (From cxx-python-skeleton, which also made
+  the read of such an object safe when its python state can't be restored.)
 - `AutoDerivativeDouble`, `Quaternion_double`, `TimeWithDerivative` and the
   `Vector_*` classes are unhashable: their `==` compares values and they
   can change, so they can't be dictionary keys or set members (two equal

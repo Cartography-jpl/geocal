@@ -326,7 +326,7 @@ template<class C> void printable(C& cls)
 /// base: a virtual base, or a second base (nanobind has single, non
 /// virtual inheritance only), by their python names. Python doesn't
 /// inherit from them (isinstance is False), but:
-///  * the stubs list them as bases (stub_cxx_bases.py, run after
+///  * the stubs list them as bases (stub_postprocess.py, run after
 ///    nanobind.stubgen), so mypy follows the C++ hierarchy;
 ///  * python code adding a method to such a base can add it to these
 ///    classes too (they are in the class's own _cxx_bases).
@@ -405,18 +405,45 @@ inline std::string director_dumps(nb::handle Self)
   return std::string(b.c_str(), b.size());
 }
 
-// Make the python object for the C++ object at D (not yet constructed).
-// Construct must placement-new the C++ object at D.
+// Make the python object for the C++ object at D (not yet constructed;
+// Boost allocated the memory). Construct must placement-new the C++
+// object at D.
+//
+// The python object is made first, because nanobind's trampoline
+// constructor finds it by address, but only as a reference to D, not its
+// owner. Until D is constructed and the python state restored, a failure
+// must leave the memory to Boost (which frees it or not, by version, as
+// for any object whose construction failed) and must not have python run
+// the destructor of an object that was never constructed. So python owns
+// D only once nothing else can fail. (geocal review pass 2 §3.13: this
+// took ownership first.)
 template<class Tramp, class Construct>
 void director_load(const std::string& Python_object, Tramp* D,
                    Construct Construct_func)
 {
   nb::tuple cs = nb::cast<nb::tuple>(support().attr("director_loads")(
       nb::bytes(Python_object.data(), Python_object.size())));
-  nb::object inst = nb::inst_take_ownership(cs[0], static_cast<void*>(D));
+  nb::object inst = nb::inst_reference(cs[0], static_cast<void*>(D));
   Construct_func(D);
-  nb::getattr(inst, "__dict__").attr("update")(cs[1]);
-  pending_director()[static_cast<GenericObject*>(D)] = inst;
+  try {
+    nb::getattr(inst, "__dict__").attr("update")(cs[1]);
+    pending_director()[static_cast<GenericObject*>(D)] = inst;
+  } catch(...) {
+    // inst doesn't own D, so dropping it leaves D alone.
+    D->~Tramp();
+    throw;
+  }
+  // Python owns D from here: it runs the destructor and frees the memory
+  // when the python object goes. An entry director_hook_func doesn't
+  // claim (the read fails later) is dropped by director_read_end_func.
+  nb::inst_set_state(inst, true, true);
+}
+
+// The number of python subclass objects read but not yet claimed, on this
+// thread. For tests: 0 after any read.
+inline std::size_t pending_director_count()
+{
+  return pending_director().size();
 }
 }
 

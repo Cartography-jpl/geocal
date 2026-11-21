@@ -167,6 +167,25 @@ def test_new_attribute(name):
     assert o.review_note == 1
 
 
+def test_every_class_weak_referenceable_with_attributes():
+    """Every bound class, the rules library's own (Range, rational_int)
+    included, takes weak references and new attributes (from
+    cxx-python-skeleton's rules_behavior_test.py, which found the two)."""
+    import enum
+    import inspect
+
+    import geocal_cxx._bindings as b
+
+    missing = [
+        name
+        for name, cls in inspect.getmembers(b, inspect.isclass)
+        if cls.__module__ == b.__name__
+        and not issubclass(cls, (BaseException, enum.Enum))
+        and (cls.__weakrefoffset__ == 0 or cls.__dictoffset__ == 0)
+    ]
+    assert missing == []
+
+
 # --- 4.5: the star import doesn't export modules ---
 
 

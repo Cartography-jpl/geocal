@@ -3375,6 +3375,7 @@ EXTRA_DIST = @libgeocal@/test_all.sh @libgeocal@/run_test_suite.sh \
 	@srcmsp@/msp.h @srcmsp@/README.md @srcmsp@/msp.cc \
 	@srcmsp@/msp_nb.cc @srcmsp@/msp_cxx/__init__.py \
 	@cxxpythonrules@/nanobind/i_to_nanobind.py \
+	@cxxpythonrules@/nanobind/check_binding_names.py \
 	@cxxpythonrules@/nanobind/stub_postprocess.py \
 	@cxxpythonrules@/nanobind/doxy2nanobind.py \
 	@cxxpythonrules@/nanobind/doxygen_nanobind.cfg \

@@ -1,5 +1,6 @@
 #include "serialize_function.h"
 #include "serialize_shared_ptr.h"
+#include "director_hook.h"
 #include "weak_ptr_serialize_support.h"
 #include <atomic>
 #include <cerrno>
@@ -388,6 +389,9 @@ private:
 
 template<class IArchive> std::shared_ptr<GenericObject> read(std::istream& Is)
 {
+  // Drops a python subclass object a failed read left unclaimed
+  // (director_hook.h).
+  DirectorReadScope director_scope;
   IArchive ia(Is);
   std::shared_ptr<GenericObject> obj;
   ia >> make_nvp(top_name, obj);

@@ -125,3 +125,22 @@ def test_blitz_range():
     assert (r.first(), r.last(), r.stride()) == (2, 8, 2)
     assert r.length() == 4
     assert geocal.Range(3).first() == 3
+
+
+@pytest.mark.parametrize(
+    "args",
+    [(1, 5, 0), (1, 5, -1), (5, 1, 1), (0, 5, 2)],
+    ids=["stride 0", "wrong way up", "wrong way down", "not dividing"],
+)
+def test_blitz_range_invalid(args):
+    """Blitz's own checks of a Range are assertions: an abort in a BZ_DEBUG
+    build, and a division by zero in length() for a stride of 0 (found by
+    cxx-python-skeleton's bug_hunt probe)."""
+    with pytest.raises(ValueError):
+        geocal.Range(*args)
+
+
+def test_blitz_range_open_length():
+    with pytest.raises(ValueError, match="open"):
+        geocal.Range().length()
+    assert geocal.Range(5, 1, -2).length() == 3

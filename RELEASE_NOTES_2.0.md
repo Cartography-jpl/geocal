@@ -57,7 +57,10 @@ change GeoCal). `from geocal import ...` works as before. What changes:
   exception, with `stacktrace()`) and `cpp_source` attributes.
 - A `weak_ptr` held in C++ to a python subclass object that only python owns
   expires at once.
-- `Range` and `rational_int` can be constructed from python. Raw GDAL
+- `Range` and `rational_int` can be constructed from python. A `Range`
+  whose stride is 0, goes the wrong way or doesn't divide the range raises
+  `ValueError`, as does `length()` of an open range (`Range()`); Blitz only
+  checks these with assertions (an abort, or a division by zero). Raw GDAL
   objects aren't in python: `OgrWrapper.ogr`, `transform`,
   `inverse_transform`, `cf_transform`, `cf_inverse_transform`, the
   constructor and `add_spatial_reference` taking an `OGRSpatialReference`

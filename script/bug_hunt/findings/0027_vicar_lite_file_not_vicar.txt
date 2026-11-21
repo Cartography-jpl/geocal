@@ -1,0 +1,66 @@
+# 0027 VicarLiteFile of an empty file
+open("f27.img", "w").close()
+try:
+    VicarLiteFile("f27.img")
+    print("OUT no error")
+except RuntimeError as e:
+    print("OUT", "library error" if hasattr(e, "cpp_exception") else "NOT a library error", repr(str(e))[:70])
+finally:
+    import os, shutil
+    shutil.rmtree("f27.img") if os.path.isdir("f27.img") else os.remove("f27.img")
+#--
+# 0027 VicarLiteFile of a file cut off in its label
+open("f27.img", "w").write("LBLSIZE=1000  FORMAT='BYTE'")
+try:
+    VicarLiteFile("f27.img")
+    print("OUT no error")
+except RuntimeError as e:
+    print("OUT", "library error" if hasattr(e, "cpp_exception") else "NOT a library error", repr(str(e))[:70])
+finally:
+    import os, shutil
+    shutil.rmtree("f27.img") if os.path.isdir("f27.img") else os.remove("f27.img")
+#--
+# 0027 VicarLiteFile of LBLSIZE=0
+open("f27.img", "w").write("LBLSIZE=0   " + " " * 200)
+try:
+    VicarLiteFile("f27.img")
+    print("OUT no error")
+except RuntimeError as e:
+    print("OUT", "library error" if hasattr(e, "cpp_exception") else "NOT a library error", repr(str(e))[:70])
+finally:
+    import os, shutil
+    shutil.rmtree("f27.img") if os.path.isdir("f27.img") else os.remove("f27.img")
+#--
+# 0027 VicarLiteFile of LBLSIZE=-5
+open("f27.img", "w").write("LBLSIZE=-5  " + " " * 200)
+try:
+    VicarLiteFile("f27.img")
+    print("OUT no error")
+except RuntimeError as e:
+    print("OUT", "library error" if hasattr(e, "cpp_exception") else "NOT a library error", repr(str(e))[:70])
+finally:
+    import os, shutil
+    shutil.rmtree("f27.img") if os.path.isdir("f27.img") else os.remove("f27.img")
+#--
+# 0027 VicarLiteFile of a text file
+open("f27.img", "w").write("hello world\n" * 100)
+try:
+    VicarLiteFile("f27.img")
+    print("OUT no error")
+except RuntimeError as e:
+    print("OUT", "library error" if hasattr(e, "cpp_exception") else "NOT a library error", repr(str(e))[:70])
+finally:
+    import os, shutil
+    shutil.rmtree("f27.img") if os.path.isdir("f27.img") else os.remove("f27.img")
+#--
+# 0027 VicarLiteFile of a directory
+import os
+os.makedirs("f27.img", exist_ok=True)
+try:
+    VicarLiteFile("f27.img")
+    print("OUT no error")
+except RuntimeError as e:
+    print("OUT", "library error" if hasattr(e, "cpp_exception") else "NOT a library error", repr(str(e))[:70])
+finally:
+    import os, shutil
+    shutil.rmtree("f27.img") if os.path.isdir("f27.img") else os.remove("f27.img")

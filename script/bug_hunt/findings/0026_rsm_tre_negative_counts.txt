@@ -1,0 +1,57 @@
+# 0026 RsmMultiSection TRE, rows -1, columns 1, total -1
+import sys
+sys.path.insert(0, U + "../script/bug_hunt")
+import factory
+def obj(cn):
+    for t in factory.instances(cn, limit=1):
+        for x in t if isinstance(t, tuple) else (t,):
+            if hasattr(x, "tre_string"):
+                return x
+o = obj("RsmMultiSection")
+s = o.tre_string()
+nr, nc = o.number_row_section, o.number_col_section
+at = s.find(f"{nr:03d}{nc:03d}{nr*nc:03d}")
+r = RsmMultiSection.read_tre_string(s[:at] + "-01001-01" + s[at + 9 :])
+print("OUT read, no error")
+#--
+# 0026b RsmMultiSection TRE, rows -1, columns -1, total 1
+import sys
+sys.path.insert(0, U + "../script/bug_hunt")
+import factory
+def obj(cn):
+    for t in factory.instances(cn, limit=1):
+        for x in t if isinstance(t, tuple) else (t,):
+            if hasattr(x, "tre_string"):
+                return x
+o = obj("RsmMultiSection")
+s = o.tre_string()
+nr, nc = o.number_row_section, o.number_col_section
+at = s.find(f"{nr:03d}{nc:03d}{nr*nc:03d}")
+r = RsmMultiSection.read_tre_string(s[:at] + "-01-01001" + s[at + 9 :])
+print("OUT read, no error", r.number_row_section, r.number_col_section)
+#--
+# 0026c RsmDirectCovarianceA TRE, number of parameters -1 (2 characters at 160)
+import sys
+sys.path.insert(0, U + "../script/bug_hunt")
+import factory
+def obj(cn):
+    for t in factory.instances(cn, limit=1):
+        for x in t if isinstance(t, tuple) else (t,):
+            if hasattr(x, "tre_string"):
+                return x
+s = obj("RsmDirectCovarianceA").tre_string()
+r = RsmDirectCovarianceA.read_tre_string(s[:160] + "-1" + s[162:])
+print("OUT read, no error")
+#--
+# 0026d RsmDirectCovarianceA TRE, covariance size -1 (5 characters at 165)
+import sys
+sys.path.insert(0, U + "../script/bug_hunt")
+import factory
+def obj(cn):
+    for t in factory.instances(cn, limit=1):
+        for x in t if isinstance(t, tuple) else (t,):
+            if hasattr(x, "tre_string"):
+                return x
+s = obj("RsmDirectCovarianceA").tre_string()
+r = RsmDirectCovarianceA.read_tre_string(s[:165] + "-0001" + s[170:])
+print("OUT read, no error")

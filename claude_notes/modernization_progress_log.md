@@ -3505,3 +3505,23 @@ over the other builds and asan; they come with the findings 21–23 batch, which
 Checked for the skeleton: no hand-written `nb::class_<X, Base>` in geocal has `Base` at a non-zero offset (the one
 whose declaration lists another base first, `RsmAdjustableParameterB`, has `RsmAdjustableParameter` at offset 0,
 read from the generated code, because `RsmBParameterDesc` is a virtual base).
+
+### 2026-11-21: the Phase 7a rifle run merged; Range checks; a flaky spawn test
+
+* **Rifle run** (`phase7a_rifle_results.md`, merged as `5fd3dd49c`): clean. No `_GLIBCXX_ASSERTIONS` abort in
+  either build (C++, ECOSTRESS archives, python with MSP, AirMSPI and the JPL data); build-pixi 2141 passed,
+  build-mspi-shared 2153 passed with the 3 known preload failures; no "Unexpected, bad" after one
+  `phase6_pytest_expected.txt` entry for the renamed `Fftw2d*` smoke tests; `make mypy` clean. The downstream search
+  (maia-misc-tools, oco3-level1, sbg-l1, emit, MSPI-Shared, MSPI-Ground, the ECOSTRESS repositories, MAIA,
+  use-geocal-skeleton) found no use of `Fftw2d*`, `read_ptr` or `write_ptr`.
+* **`0cf131f3e`**, from the skeleton's `180f2fd` (its bug_hunt kit): `Range` checks its arguments (`ValueError`
+  for a stride of 0, the wrong direction, a stride that doesn't divide; `length()` of an open range), so Blitz's
+  assertions can't abort or divide by zero; `doxy2nanobind.py` executable. `diff -r` of the rules libraries: only
+  `DirChange`.
+* **`6bb83a9ad`**: `multiprocess_cxx_test.py::test_multiprocessing_cxx[spawn]` failed once in a full run (a few mm
+  off). Reproduced with `--randomly-seed=1002`, bisected over the xdist worker's order to
+  `swig_smoke_test.py::test_construct[SpiceKernelList]`, whose factory loaded the test data's `geocal.ker` into the
+  process. Now constructed without loading.
+* For the findings 21–23 batch, from the skeleton: a test that provokes `std::bad_alloc` (finding 23) can't run
+  under ASan or valgrind (both stop at the failed allocation); its `test_can_provoke_bad_alloc()` skips it there.
+  Valgrind suppressions matching a test frame need `--num-callers=50` (geocal's `lib/test_all.sh` uses the default).

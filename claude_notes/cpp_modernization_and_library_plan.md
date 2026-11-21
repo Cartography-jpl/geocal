@@ -31,7 +31,7 @@ all done (the third, T0–T9, on 2026-11-07). On 2026-11-09 a fourth, fresh revi
 Boost.Serialization and Blitz, put a macro layer between class code and Boost, switched the stack trace to
 `std::stacktrace`, removed the last SWIG names and deprecated the sqlite shelve (§0.6). §0 says what that found and
 what it changes here; §0.4 and §0.6 map every item of the skeleton's notes for geocal to a step of this plan.
-**Next:** the rifle run for Phase 7a (7a.1 to 7a.4 done 2026-11-20). Decided 2026-11-19 (§0.12): the cheap steps' findings are fixed
+**Next:** the Phase 10 fix batch for findings 21 to 23 (with `check_binding_names.py` in `check_all.sh`), then Phase 8. Phase 7a is done, its rifle run clean (merged 2026-11-21, `phase7a_rifle_results.md`). Decided 2026-11-19 (§0.12): the cheap steps' findings are fixed
 before Phase 7a, and Phase 10's later steps come after Phase 9.
 **Phase T, test expansion, comes first (added 2026-11-08 at the maintainer's request):** before anything else in
 §5, raise geocal's test coverage so the later phases have a safety net. Measured on 2026-11-08: the C++ tests run 57%

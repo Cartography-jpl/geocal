@@ -900,6 +900,17 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   - New C++ helper `parallel_row_blocks`, which divides rows into blocks
     for the pool and always waits for the tasks, even if one throws.
     `array_local_median` now uses it.
+  - Since then (Phase 8): a function using the pool through
+    `parallel_row_blocks` (all of geocal's: `array_local_median`,
+    `linear_gradient_bad_pixel_detection`, the `Resampler`) can be called
+    from several python threads at once. A second call waits for the
+    first to finish and then uses the whole pool; it used to fail with
+    "ThreadPool is already being used by another thread". Called from
+    inside a pool task, it runs serially in that task instead of
+    throwing. `linear_gradient_bad_pixel_detection` releases the GIL
+    while it runs, like the other pool users. Calling `add_task` or
+    `wait_tasks_finish` directly (C++ only) from a second thread or a task
+    still throws.
 - Development environment pins SWIG to 4.4, matching the committed
   wrappers (it was pinned to `<4.4.0`, so regenerated wrappers used an
   older SWIG than the rest).

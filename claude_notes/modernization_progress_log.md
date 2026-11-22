@@ -3593,3 +3593,27 @@ straight to it); now checked, and the DES readers skip that field. 1.28 build an
   misses a member, covered by a test per composite and review.
 * Checks: `check_all` on the five builds, install, installcheck (2121 passed, 287 skipped), asan (215 pass), and
   `tsan_check.sh`, all clean.
+
+## Phase 8 step 8.2: ThreadPool policy and the GIL rule (2026-11-22)
+
+`phase8_threading_plan.md` step 8.2.
+
+* `parallel_row_blocks` from inside a pool task runs serially in that task (`F(0, 0, N)`, as the one task case)
+  instead of throwing.
+* A second thread's `parallel_row_blocks` waits for its turn (`ThreadPool::wait_turn`, a mutex held for the whole
+  call, declared before the `WaitGuard`) and then uses the whole pool; it threw "already being used by another
+  thread". The maintainer's choice (wait, not run serially). Direct `add_task`/`wait_tasks_finish` misuse from a
+  second thread or a task still throws. Serial calls take no turn. `number_thread_` is `std::atomic` (read without a
+  lock).
+* `linear_gradient_bad_pixel_detection` and `Resampler.determine_range` (found by a6; a scoped release, since the
+  lambda builds a tuple) release the GIL. Every binding that reaches the pool now does, and the class comment states
+  both GIL rules (tasks never call python; bindings that reach the pool release the GIL), each enough alone.
+* Comments from a6's review: same thread direct `add_task` then `parallel_row_blocks` waits for and rethrows the
+  earlier tasks; F may get fewer tasks than asked for; no waiting order; a `fork` during a pool call leaves the
+  child's turn mutex locked.
+* Tests: nested use, four threads sharing the pool (no overlap between calls), a direct owner making another
+  thread's call throw and then work, same thread direct then helper; python `test_threads_share_pool`, which fails
+  against the old pool. A first version checked Boost.Test macros in pool threads, which TSan caught (Boost.Test
+  isn't thread safe): the tasks now record and the main thread checks.
+* Checks: `check_all` on the five builds clean apart from three clang-tidy findings in the new test (fixed; then
+  `make lint` and `format-check` clean), install, installcheck (2122 passed), asan (215), `tsan_check.sh` clean.

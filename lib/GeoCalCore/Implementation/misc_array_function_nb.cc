@@ -27,6 +27,8 @@ void init_misc_array_function(nb::module_& m)
       "Percentile"_a = 90.0, "Thresh_fact"_a = 2.0,
       "Nfail_thresh_percentage"_a = 75.0,
       "Edge_handle"_a = ARRAY_LOCAL_MEDIAN_TRUNCATE, "Number_task"_a = 1,
+      // Runs on the ThreadPool, so it releases the GIL (no python here).
+      nb::call_guard<nb::gil_scoped_release>(),
       cxx_python_rules_nb::doc("GeoCal::linear_gradient_bad_pixel_detection"));
   m.def("ray_cast_ground_coordinate", &ray_cast_ground_coordinate, "Igc"_a,
         "Cconv"_a,

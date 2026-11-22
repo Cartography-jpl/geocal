@@ -97,11 +97,78 @@ BOOST_AUTO_TEST_CASE(nested_use)
   } catch(const Exception& e) {
     BOOST_CHECK(std::string(e.what()).contains("inside a ThreadPool task"));
   }
-  // Same thing through parallel_row_blocks
-  auto outer_block = [](int, int, int) {
-    parallel_row_blocks(10, 2, [](int, int, int) {});
+}
+
+BOOST_AUTO_TEST_CASE(nested_parallel_row_blocks)
+{
+  // parallel_row_blocks inside a task runs serially in that task,
+  // with a single call covering all its rows.
+  std::vector<std::atomic<int>> cnt(std::size_t{40});
+  std::vector<std::atomic<int>> inner_calls(4);
+  std::atomic<bool> bad_call(false);
+  parallel_row_blocks(4, 4, [&](int, int ostart, int oend) {
+    for(int o = ostart; o < oend; ++o)
+      parallel_row_blocks(10, 5, [&, o](int k, int istart, int iend) {
+        // Boost.Test isn't thread safe, so we check these afterwards.
+        if(!ThreadPool::inside_task() || k != 0)
+          bad_call = true;
+        inner_calls[static_cast<std::size_t>(o)] += 1;
+        for(int i = istart; i < iend; ++i)
+          cnt[(static_cast<std::size_t>(o) * 10) +
+              static_cast<std::size_t>(i)] += 1;
+      });
+  });
+  for(auto& v : cnt)
+    BOOST_CHECK_EQUAL(v.load(), 1);
+  for(auto& v : inner_calls)
+    BOOST_CHECK_EQUAL(v.load(), 1);
+  BOOST_CHECK(!bad_call);
+  BOOST_CHECK(!ThreadPool::inside_task());
+  // An exception from the nested call is passed on
+  auto throw_block = [](int, int, int) {
+    parallel_row_blocks(10, 2, [](int k, int, int) {
+      if(k == 0)
+        throw Exception("Inner failed");
+    });
   };
-  BOOST_CHECK_THROW(parallel_row_blocks(10, 4, outer_block), Exception);
+  BOOST_CHECK_THROW(parallel_row_blocks(10, 4, throw_block), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(concurrent_parallel_row_blocks)
+{
+  // Several threads using parallel_row_blocks at once each wait
+  // their turn, and all get the right answer. Each task also checks
+  // that no task of another thread's call is running with it.
+  const int nthread = 4;
+  const int nrow = 1000;
+  std::vector<std::atomic<int>> running(nthread);
+  std::atomic<bool> overlap(false);
+  std::vector<std::vector<int>> res(nthread, std::vector<int>(nrow, -1));
+  std::vector<std::thread> threads;
+  threads.reserve(nthread);
+  for(int t = 0; t < nthread; ++t)
+    threads.emplace_back([&, t]() {
+      for(int pass = 0; pass < 5; ++pass)
+        parallel_row_blocks(nrow, 8, [&, t](int, int istart, int iend) {
+          running[static_cast<std::size_t>(t)] += 1;
+          for(int u = 0; u < nthread; ++u)
+            if(u != t && running[static_cast<std::size_t>(u)] != 0)
+              overlap = true;
+          for(int i = istart; i < iend; ++i)
+            res[static_cast<std::size_t>(t)][static_cast<std::size_t>(i)] =
+                i * (t + 1);
+          std::this_thread::yield();
+          running[static_cast<std::size_t>(t)] -= 1;
+        });
+    });
+  for(auto& th : threads)
+    th.join();
+  BOOST_CHECK(!overlap);
+  for(int t = 0; t < nthread; ++t)
+    for(int i = 0; i < nrow; ++i)
+      BOOST_CHECK_EQUAL(
+          res[static_cast<std::size_t>(t)][static_cast<std::size_t>(i)],
+          i * (t + 1));
 }
 
 BOOST_AUTO_TEST_CASE(concurrent_use)
@@ -203,6 +270,78 @@ BOOST_AUTO_TEST_CASE(helper_cleanup)
   });
   t2.join();
   BOOST_CHECK(other_thread_ok);
+}
+
+BOOST_AUTO_TEST_CASE(direct_owner_and_parallel_row_blocks)
+{
+  // A thread owning the pool through a direct add_task makes another
+  // thread's parallel_row_blocks throw rather than hang, and that
+  // call gives up its turn, so it works once the owner has waited.
+  ThreadPool& tpool = ThreadPool::thread_pool();
+  std::atomic<bool> go(false);
+  // add_task keeps a reference to the function, so it must outlive
+  // the wait.
+  auto wait_func = [&go](int) {
+    while(!go)
+      std::this_thread::yield();
+  };
+  tpool.add_task(wait_func, 0);
+  bool first_threw = false;
+  bool second_ok = false;
+  std::atomic<bool> first_call_done(false);
+  std::atomic<bool> owner_waited(false);
+  std::thread t2([&]() {
+    try {
+      parallel_row_blocks(10, 5, [](int, int, int) {});
+    } catch(const Exception& e) {
+      first_threw = std::string(e.what()).contains("another thread");
+    }
+    first_call_done = true;
+    while(!owner_waited)
+      std::this_thread::yield();
+    std::vector<int> res(10, -1);
+    parallel_row_blocks(10, 5, [&res](int, int istart, int iend) {
+      for(int i = istart; i < iend; ++i)
+        res[static_cast<std::size_t>(i)] = i;
+    });
+    second_ok = (res[9] == 9);
+  });
+  // Let t2 make its first call while we still own the pool.
+  while(!first_call_done)
+    std::this_thread::yield();
+  go = true;
+  tpool.wait_tasks_finish();
+  owner_waited = true;
+  t2.join();
+  BOOST_CHECK(first_threw);
+  BOOST_CHECK(second_ok);
+}
+
+BOOST_AUTO_TEST_CASE(direct_tasks_then_parallel_row_blocks)
+{
+  // In the same thread, parallel_row_blocks after a direct add_task
+  // also waits for the earlier task, and rethrows its exception.
+  ThreadPool& tpool = ThreadPool::thread_pool();
+  auto throw_func = [](int) { throw Exception("Direct task failed"); };
+  tpool.add_task(throw_func, 0);
+  std::vector<int> res(10, -1);
+  try {
+    parallel_row_blocks(10, 5, [&res](int, int istart, int iend) {
+      for(int i = istart; i < iend; ++i)
+        res[static_cast<std::size_t>(i)] = i;
+    });
+    BOOST_FAIL("parallel_row_blocks should have thrown an exception");
+  } catch(const Exception& e) {
+    BOOST_CHECK(std::string(e.what()).contains("Direct task failed"));
+  }
+  // Its own tasks still ran, and the pool is usable afterwards
+  BOOST_CHECK_EQUAL(res[9], 9);
+  res.assign(10, -1);
+  parallel_row_blocks(10, 5, [&res](int, int istart, int iend) {
+    for(int i = istart; i < iend; ++i)
+      res[static_cast<std::size_t>(i)] = i;
+  });
+  BOOST_CHECK_EQUAL(res[9], 9);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

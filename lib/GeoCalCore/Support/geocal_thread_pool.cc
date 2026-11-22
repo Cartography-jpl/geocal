@@ -89,7 +89,8 @@ boost::asio::thread_pool& ThreadPool::pool()
 {
   std::scoped_lock lock(tpool_mutex);
   if(!tpool)
-    tpool = std::make_shared<boost::asio::thread_pool>(number_thread_);
+    tpool = std::make_shared<boost::asio::thread_pool>(
+        static_cast<std::size_t>(number_thread_.load()));
   return *tpool;
 }
 

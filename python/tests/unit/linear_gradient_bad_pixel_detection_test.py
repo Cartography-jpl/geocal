@@ -198,3 +198,31 @@ def test_bad_pixel_detection_options():
         .bad_pixel_detection(_gradient_image(100))
         .any()
     )
+
+
+def test_threads_share_pool():
+    """Several python threads using the ThreadPool at once each wait their
+    turn (they used to get "ThreadPool is already being used by another
+    thread"), and get the same answer as a call on its own."""
+    import concurrent.futures
+
+    data = _gradient_image(400)
+    data[50, 60] = 40.0
+    data[300, 30] = -40.0
+    det = LinearGradientBadPixelDetection(thresh_fact=2.5, number_task=8)
+    expect = det.bad_pixel_detection(data)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+        res = list(ex.map(lambda _: det.bad_pixel_detection(data), range(16)))
+    for r in res:
+        assert np.array_equal(r, expect)
+    # array_local_median already released the GIL before the pool let
+    # threads wait, so this is the case that used to throw.
+    from geocal import array_local_median
+
+    expect = array_local_median(data, 5, 5, Number_task=8)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+        res = list(
+            ex.map(lambda _: array_local_median(data, 5, 5, Number_task=8), range(16))
+        )
+    for r in res:
+        assert np.array_equal(r, expect)

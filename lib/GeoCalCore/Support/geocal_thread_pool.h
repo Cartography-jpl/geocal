@@ -3,6 +3,7 @@
 #include <boost/asio/thread_pool.hpp>
 #include <boost/asio/post.hpp>
 #include <memory>
+#include <atomic>
 #include <exception>
 #include <mutex>
 #include <thread>
@@ -16,20 +17,52 @@ namespace GeoCal {
   depend on.)
 
   There is one global pool, and wait_tasks_finish waits for all the
-  tasks in it. So the pool can only be used by one thread at a time,
-  and a task can't use the pool itself (no nested use). We don't
-  support either of these, but we do detect them and throw an
-  Exception rather than hanging or crashing. An exception thrown by
-  a task is caught, and rethrown by wait_tasks_finish.
+  tasks in it. So the pool is used by one thread at a time (calls that
+  run serially, see parallel_row_blocks, don't use it).
 
   Most code should use parallel_row_blocks rather than calling
-  add_task and wait_tasks_finish directly. This makes sure we always
-  wait for the tasks, even if an exception is thrown.
+  add_task and wait_tasks_finish directly. It makes sure we always
+  wait for the tasks, even if an exception is thrown, and it handles
+  the two cases add_task can't:
 
-  Thread safety: add_task, wait_tasks_finish and parallel_row_blocks are
-  for one thread at a time (detected, an Exception rather than a hang),
-  and not from inside a task. The tasks themselves run concurrently, so
-  what they share must be safe for that.
+  - Called from a second thread while another thread is using the
+    pool through parallel_row_blocks, it waits for that call to
+    finish, and then uses the whole pool. Waiting threads go in no
+    particular order (std::mutex), not first come, first served.
+  - Called from inside a task (nested use), it runs serially in that
+    task.
+
+  Calling add_task or wait_tasks_finish directly from a second thread
+  while the pool has tasks that haven't been waited for, or from
+  inside a task, isn't supported. We detect it and throw an Exception
+  rather than hanging or crashing. An exception thrown by a task is
+  caught, and rethrown by wait_tasks_finish.
+
+  Calling add_task directly and then parallel_row_blocks in the same
+  thread works, but parallel_row_blocks then waits for the earlier
+  tasks too, and rethrows an exception one of them threw.
+
+  A thread waiting for the pool can't make the thread using it wait,
+  as long as the tasks never wait for anything the waiting thread
+  holds. Two rules make sure of that for the GIL, each enough on its
+  own:
+
+  - The tasks never call python (a python subclass of a geocal
+    class). Algorithms run serially when given an object that isn't
+    marked thread safe, which a python subclass never is.
+  - Every python binding that can reach parallel_row_blocks releases
+    the GIL (nb::call_guard<nb::gil_scoped_release>), so a waiting
+    thread doesn't hold it. This also lets other python threads run
+    while it waits.
+
+  See claude_notes/phase8_threading_plan.md.
+
+  Thread safety: parallel_row_blocks can be called from several
+  threads at once, and from inside a task, as described above.
+  add_task and wait_tasks_finish are for one thread at a time and not
+  from inside a task (detected, an Exception rather than a hang). The
+  tasks themselves run concurrently, so what they share must be safe
+  for that.
 *******************************************************************/
 
 class ThreadPool : public Printable<ThreadPool> {
@@ -73,6 +106,24 @@ public:
   }
 
   void wait_tasks_finish();
+
+  //-----------------------------------------------------------------------
+  /// True if this thread is running a ThreadPool task.
+  //-----------------------------------------------------------------------
+
+  static bool inside_task() { return in_task; }
+
+  //-----------------------------------------------------------------------
+  /// Wait until no other thread is using the pool through
+  /// parallel_row_blocks, and keep it until the returned lock is
+  /// released. Used by parallel_row_blocks, which holds it for the
+  /// whole call.
+  //-----------------------------------------------------------------------
+
+  [[nodiscard]] std::unique_lock<std::mutex> wait_turn()
+  {
+    return std::unique_lock<std::mutex>(turn_mutex);
+  }
 private:
   explicit ThreadPool(int Number_thread = default_number_thread);
   boost::asio::thread_pool& pool();
@@ -84,6 +135,10 @@ private:
   static thread_local bool in_task;
   // Created when first needed, so we don't start threads unless we
   // use them (e.g., this matters if python later forks the process).
+  // Don't fork while another thread is in parallel_row_blocks: the
+  // child gets turn_mutex locked, and its first parallel use of the
+  // pool hangs (python 3.14 uses forkserver on Linux by default, so
+  // this needs an explicit "fork" start method or os.fork).
   // A boost::asio::thread_pool can't be reused after join, so
   // wait_tasks_finish releases it and we create a new one as needed.
   std::shared_ptr<boost::asio::thread_pool> tpool;
@@ -93,7 +148,11 @@ private:
   // if we aren't being used.
   std::thread::id owner;
   std::mutex tpool_mutex;
-  int number_thread_;
+  // Held by parallel_row_blocks for the whole call, so a second
+  // thread waits for its turn.
+  std::mutex turn_mutex;
+  // Read without a lock by parallel_row_blocks.
+  std::atomic<int> number_thread_;
 };
 
 //-----------------------------------------------------------------------
@@ -103,9 +162,17 @@ private:
 /// returning, and rethrow the first exception a task threw.
 ///
 /// If Number_task is 1 or the ThreadPool has only 1 thread, we just
-/// call F directly in this thread. Number_task is limited to
+/// call F(0, 0, Number_row) directly in this thread. We do the same
+/// when called from inside a ThreadPool task (nested use), since the
+/// workers are already busy. If another thread is using the pool
+/// through parallel_row_blocks, we wait for it to finish first (see
+/// ThreadPool); the serial calls don't wait. Number_task is limited to
 /// Number_row, so all the blocks have at least one row. If
 /// Number_row is 0 we don't call F at all.
+///
+/// So F may be called with fewer tasks than asked for: storage per
+/// task index needs neutral initial values, and callers must not
+/// assume every task index is used.
 ///
 /// Note that the number of tasks selected is just how we
 /// divide up the work, the actual number of threads used is
@@ -119,13 +186,16 @@ template<class F> void parallel_row_blocks(int Number_row, int Number_task, F f)
     return;
   ThreadPool& tpool = ThreadPool::thread_pool();
   int ntask = std::max(std::min(Number_task, Number_row), 1);
-  if(ntask == 1 || tpool.number_thread() == 1) {
+  if(ntask == 1 || tpool.number_thread() == 1 || ThreadPool::inside_task()) {
     f(0, 0, Number_row);
     return;
   }
+  // Declared before the WaitGuard, so we keep our turn until the
+  // tasks are done.
+  auto turn = tpool.wait_turn();
   // Make sure we wait for the tasks we have already added, even if
-  // add_task throws partway through (e.g., we are being called from
-  // inside a task). Otherwise the tasks could run after f goes out of
+  // add_task throws partway through (e.g., another thread used
+  // add_task directly). Otherwise the tasks could run after f goes out of
   // scope, and the pool would stay owned by this thread.
   struct WaitGuard {
     ThreadPool& tpool;

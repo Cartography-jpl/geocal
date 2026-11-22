@@ -168,9 +168,11 @@ void VicarLiteFile::initialize(const std::string& Fname, access_type Access,
 //-----------------------------------------------------------------------
 
   if(label_["EOL"] == "1") {
-    int data_size = number_line_ *
-      (number_sample_ * byte_per_pixel + number_byte_binary_) * number_band_ ;
-    f_->seekg(data_offset_ + data_size, std::ios_base::beg);
+    // 64 bit: the int product overflowed for a file over 2 GB
+    std::streamoff data_size = (std::streamoff) number_line_ *
+      ((std::streamoff) number_sample_ * byte_per_pixel +
+       number_byte_binary_) * number_band_ ;
+    f_->seekg((std::streamoff) data_offset_ + data_size, std::ios_base::beg);
     int trash;
     label_data += read_label(trash);
     label_.clear();

@@ -153,10 +153,9 @@ BOOST_AUTO_TEST_CASE(synthetic)
       md2.material_raster_image(1)->read_double(0, 0, 1, 5);
   BOOST_CHECK_SMALL(cd3(0, 0) - 0.0004625, 1e-5);
   BOOST_CHECK_SMALL(cd3(0, 1) - 999.9995375, 1e-4);
-  // A class not in the file has no distance
-  blitz::Array<double, 2> none =
-      md.material_raster_image(99)->read_double(0, 0, 1, 5);
-  BOOST_CHECK(blitz::all(none == 0.0));
+  // A class not in the file is an error (it was an image of zeros)
+  BOOST_CHECK_THROW(md.material_raster_image(99), Exception);
+  BOOST_CHECK_THROW(md.material_dif(0, 0, 1, 5, 99), Exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

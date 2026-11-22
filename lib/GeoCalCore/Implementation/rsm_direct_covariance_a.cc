@@ -123,12 +123,12 @@ RsmDirectCovarianceA::read_tre_string(const std::string& Tre_in)
   std::stringstream in(Tre_in);
   boost::shared_ptr<RsmDirectCovarianceA> res(new RsmDirectCovarianceA);
   res->base_read_tre_string(in);
-  int nparm = read_size<int>(in, 2);
-  int nimge = read_size<int>(in, 3);
-  int npart = read_size<int>(in, 5);
+  int nparm = read_count(in, 2, "number of parameters");
+  int nimge = read_count(in, 3, "number of images");
+  int npart = read_count(in, 5, "total number of parameters");
   for(int i = 0; i < nimge; ++i) {
     std::string iidi = read_size<std::string>(in, 80);
-    int nparmi = read_size<int>(in, 2);
+    int nparmi = read_count(in, 2, "number of parameters of an image");
     boost::trim(iidi);
     res->add_image(iidi, nparmi);
   }
@@ -143,13 +143,12 @@ RsmDirectCovarianceA::read_tre_string(const std::string& Tre_in)
     for(int i = 0; i < 3; ++i)
       lp->cf_to_rc[i][j] = read_size<double>(in, 21);
   res->cconv = boost::make_shared<LocalRcConverter>(lp);
-  for(int i = 0; i < res->parm_index.rows(); ++i) {
-    boost::optional<int> ind = read_size<boost::optional<int> >(in, 2);
-    if(ind)
-      res->parm_index(i) = *ind;
-    else
-      res->parm_index(i) = -1;
-  }
+  for(int i = 0; i < res->parm_index.rows(); ++i)
+    res->parm_index(i) = read_parameter_index(in, 2, nparm);
+  check_parameter_index(res->parm_index, nparm);
+  // The upper triangle of the covariance, 21 characters a number
+  check_characters_left(in, (double) npart * ((double) npart + 1) / 2 * 21,
+			"covariance");
   res->cov.resize(npart, npart);
   // Data is row order, upper triangular. We fill in the lower
   // triangle at the same time.

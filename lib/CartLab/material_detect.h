@@ -75,6 +75,7 @@ private:
   // This way we can avoid processing lower priority materials if we
   // already have a match with a higher priority material.
   std::vector<MaterialClass> material;
+  void check_class_id(int Class_id) const;
 };
 }
 #endif

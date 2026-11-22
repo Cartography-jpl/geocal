@@ -188,6 +188,7 @@ boost::shared_ptr<RasterImageMultiBand> MaterialDetect::material_raster_image() 
 
 boost::shared_ptr<RasterImage> MaterialDetect::material_raster_image(int Class_id) const
 {
+  check_class_id(Class_id);
   return boost::shared_ptr<RasterImage>(new RasterImageWrapMaterial(*this, Class_id));
 }
 
@@ -231,6 +232,22 @@ blitz::Array<double, 2> MaterialDetect::closest_material_dif(int Lstart, int Sst
 }
 
 //-----------------------------------------------------------------------
+// An unknown class id is an error (it gave an image of zeros).
+//-----------------------------------------------------------------------
+
+void MaterialDetect::check_class_id(int Class_id) const
+{
+  BOOST_FOREACH(const MaterialClass& mc, material)
+    if(mc.class_id == Class_id)
+      return;
+  Exception e;
+  e << "Unknown class id " << Class_id << ". The classes are";
+  BOOST_FOREACH(const MaterialClass& mc, material)
+    e << " " << mc.class_id;
+  throw e;
+}
+
+//-----------------------------------------------------------------------
 /// Calculate the distance for every point from the given material. By
 /// convention we multiple this by 100.
 //-----------------------------------------------------------------------
@@ -238,6 +255,7 @@ blitz::Array<double, 2> MaterialDetect::closest_material_dif(int Lstart, int Sst
 blitz::Array<double, 2> MaterialDetect::material_dif(int Lstart, int Sstart, int Number_line,
 						     int Number_sample, int Class_id) const
 {
+  check_class_id(Class_id);
   Array<double, 3> msd =
     mulspect->read_double(Lstart, Sstart, Number_line, Number_sample);
   Array<double, 2> res(Number_line, Number_sample);

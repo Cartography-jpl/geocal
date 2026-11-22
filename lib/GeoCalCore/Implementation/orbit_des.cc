@@ -472,7 +472,7 @@ boost::shared_ptr<PosCsephb> PosCsephb::des_read(std::istream& In)
   t_mtime.insert(4, ":");
   t_mtime.insert(2, ":");
   res->min_time_ = Time::parse_time(d_mtime + "T" + t_mtime + "Z");
-  int sz = read_size<int>(In, 5);
+  int sz = read_count(In, 5, "number of records");
   res->pos.resize(sz, 3);
   for(int i = 0; i < sz; ++i) {
     res->pos(i,0) = read_size<double>(In, 12);
@@ -480,8 +480,12 @@ boost::shared_ptr<PosCsephb> PosCsephb::des_read(std::istream& In)
     res->pos(i,2) = read_size<double>(In, 12);
   }
   int reserved_len = read_size<int>(In, 9);
-  if(reserved_len > 0)
-    std::string skipped = read_size<std::string>(In, reserved_len);
+  if(reserved_len > 0) {
+    // Skipped without the fixed size buffer of read_size
+    In.ignore(reserved_len);
+    if(In.gcount() != reserved_len)
+      throw Exception("Not enough characters to read");
+  }
   return res;
 }
 
@@ -674,7 +678,7 @@ boost::shared_ptr<AttCsattb> AttCsattb::des_read(std::istream& In)
   t_mtime.insert(4, ":");
   t_mtime.insert(2, ":");
   res->min_time_ = Time::parse_time(d_mtime + "T" + t_mtime + "Z");
-  int sz = read_size<int>(In, 5);
+  int sz = read_count(In, 5, "number of records");
   res->att.resize(sz, 4);
   for(int i = 0; i < sz; ++i) {
     res->att(i,0) = read_size<double>(In, 18);
@@ -683,8 +687,12 @@ boost::shared_ptr<AttCsattb> AttCsattb::des_read(std::istream& In)
     res->att(i,3) = read_size<double>(In, 18);
   }
   int reserved_len = read_size<int>(In, 9);
-  if(reserved_len > 0)
-    std::string skipped = read_size<std::string>(In, reserved_len);
+  if(reserved_len > 0) {
+    // Skipped without the fixed size buffer of read_size
+    In.ignore(reserved_len);
+    if(In.gcount() != reserved_len)
+      throw Exception("Not enough characters to read");
+  }
   return res;
 }
 

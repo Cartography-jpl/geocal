@@ -366,3 +366,187 @@ ib.close()
 def test_tie_point_collect_use_intersection_raises():
     with pytest.raises(ValueError, match="use_intersection"):
         geocal.TiePointCollect(None, use_intersection=True)
+
+
+# --- Backport batch 7: geocal 2.0 Phase 10 fix batches 2, 2b and 2c (findings
+# --- 23, 26, 28, 29 and the sizes from their reviews). Not backported: 21
+# --- (a new method name), 22 and 27 (error messages only), 30 (2.0 only).
+
+
+@pytest.mark.parametrize("bad", ["-01", "-99"])
+@pytest.mark.parametrize("which", ["x", "y"])
+def test_rsm_grid_tre_negative_size(rsm_grid, bad, which):
+    s = rsm_grid.tre_string()
+    # The base's 120 characters, then 49 to the number of z planes (3
+    # characters), 6 numbers of 21, 2 of 9, 2 of 2, 2 of 1, and 8 per z
+    # plane after the first: then the number of x and y points (3 each).
+    nz = int(s[169:172])
+    at = 322 + 8 * (nz - 1) + (0 if which == "x" else 3)
+    assert int(s[at : at + 3]) > 0
+    with pytest.raises(RuntimeError) as e:
+        geocal.RsmGrid.read_tre_string(s[:at] + bad + s[at + 3 :])
+    assert "bad_alloc" not in str(e.value)
+    assert geocal.RsmGrid.read_tre_string(s).number_z == nz
+
+
+def test_rsm_grid_tre_no_z_planes(rsm_grid):
+    s = rsm_grid.tre_string()
+    assert int(s[169:172]) > 0
+    for bad, msg in [
+        ("000", "RSM grid TRE has no z planes"),
+        ("-01", "Negative number of z planes in TRE: -1"),
+    ]:
+        with pytest.raises(RuntimeError, match=msg):
+            geocal.RsmGrid.read_tre_string(s[:169] + bad + s[172:])
+
+
+@pytest.mark.parametrize(
+    "bad,name",
+    [
+        ("-01001-01", "number of rows of sections"),
+        ("-01-01001", "number of rows of sections"),
+        ("003-01-03", "number of columns of sections"),
+    ],
+)
+def test_rsm_multi_section_tre_negative_count(rsm_ms_polynomial, bad, name):
+    # The first of these crashed
+    o = rsm_ms_polynomial
+    s = o.tre_string()
+    nr, nc = o.number_row_section, o.number_col_section
+    field = f"{nr:03d}{nc:03d}{nr * nc:03d}"
+    at = s.find(field)
+    assert at > 0 and s.find(field, at + 1) < 0
+    with pytest.raises(RuntimeError, match=f"Negative {name} in TRE"):
+        geocal.RsmMultiSection.read_tre_string(s[:at] + bad + s[at + 9 :])
+    assert geocal.RsmMultiSection.read_tre_string(s).tre_string() == s
+
+
+@pytest.fixture
+def rsm_id(rsm_rational_polynomial):
+    return geocal.RsmId(rsm_rational_polynomial, geocal.GeodeticRadianConverter())
+
+
+def rsm_a_tre(cls, igc_rpc, rsm_id):
+    """The TRE of cls with the image correction (20 parameters) on, and
+    where its 36 parameter index fields start (after the counts, the image
+    list of RSMDCA, and 12 numbers of 21 characters)."""
+    c = getattr(geocal, cls)(igc_rpc, rsm_id, "triang-id")
+    c.activate_image_correction()
+    s = c.tre_string()
+    if cls == "RsmAdjustableParameterA":
+        at = 162
+    else:
+        at = 170 + 82 * int(s[162:165])
+    at += 12 * 21
+    assert [s[at + 2 * i : at + 2 * i + 2] for i in range(3)] == ["01", "02", "03"]
+    return s, at
+
+
+@pytest.mark.parametrize(
+    "cls,at,width,name",
+    [
+        ("RsmDirectCovarianceA", 160, 2, "number of parameters"),
+        ("RsmDirectCovarianceA", 162, 3, "number of images"),
+        ("RsmDirectCovarianceA", 165, 5, "total number of parameters"),
+        ("RsmAdjustableParameterA", 160, 2, "number of parameters"),
+    ],
+)
+def test_rsm_a_tre_negative_count(igc_rpc, rsm_id, cls, at, width, name):
+    s, _ = rsm_a_tre(cls, igc_rpc, rsm_id)
+    bad = "-" + "0" * (width - 2) + "1"
+    assert int(s[at : at + width]) >= 0
+    with pytest.raises(RuntimeError, match=f"Negative {name} in TRE: -1"):
+        getattr(geocal, cls).read_tre_string(s[:at] + bad + s[at + width :])
+
+
+@pytest.mark.parametrize("cls", ["RsmAdjustableParameterA", "RsmDirectCovarianceA"])
+@pytest.mark.parametrize(
+    "field,value,msg",
+    [
+        (
+            0,
+            "99",
+            "Parameter index 99 in TRE is not in 1 to the number of parameters, 20",
+        ),
+        (0, "-1", "Parameter index -1 in TRE is not in 1"),
+        (0, "00", "TRE has 19 parameter indexes for 20 parameters"),
+        (1, "01", "Parameter index 1 is used twice in TRE"),
+        (1, "  ", "TRE has 19 parameter indexes for 20 parameters"),
+        (25, "05", "Parameter index 5 is used twice in TRE"),
+    ],
+)
+def test_rsm_a_tre_parameter_index(igc_rpc, rsm_id, cls, field, value, msg):
+    # An index past the number of parameters was used to read and write
+    # outside an array.
+    s, at = rsm_a_tre(cls, igc_rpc, rsm_id)
+    p = at + 2 * field
+    read = getattr(geocal, cls).read_tre_string
+    with pytest.raises(RuntimeError, match=msg):
+        read(s[:p] + value + s[p + 2 :])
+    assert read(s).tre_string() == s
+
+
+def test_rsm_direct_covariance_a_tre_large_size(igc_rpc, rsm_id):
+    # 99999 asked for an 80 GB array
+    s, _ = rsm_a_tre("RsmDirectCovarianceA", igc_rpc, rsm_id)
+    with pytest.raises(RuntimeError, match="TRE is too short for its covariance"):
+        geocal.RsmDirectCovarianceA.read_tre_string(s[:165] + "99999" + s[170:])
+
+
+def test_vicar_lite_file_eol_label_past_2gb(isolated_dir):
+    # A sparse file of 50000 x 50000 bytes with a second label after the
+    # data (EOL=1). The data size was an int product, which overflowed, so
+    # the second label wasn't found.
+    lab = "LBLSIZE=200"
+    for k, v in [
+        ("FORMAT", "'BYTE'"),
+        ("TYPE", "'IMAGE'"),
+        ("ORG", "'BSQ'"),
+        ("NL", 50000),
+        ("NS", 50000),
+        ("NB", 1),
+        ("NLB", 0),
+        ("NBB", 0),
+        ("RECSIZE", 50000),
+        ("EOL", 1),
+    ]:
+        lab += f"  {k}={v}"
+    eol = "LBLSIZE=60  PASTEND='found'"
+    with open("big.img", "wb") as f:
+        f.write(lab.ljust(200).encode())
+        f.seek(200 + 50000 * 50000)
+        f.write(eol.ljust(60).encode())
+    f = geocal.VicarLiteFile("big.img")
+    assert f.number_line == 50000
+    assert f.label_string("PASTEND") == "found"
+
+
+@require_vicar
+def test_material_detect_unknown_class(isolated_dir):
+    # It returned an image of zeros, which reads as a perfect match
+    def mk():
+        m = MemoryRasterImage(20, 30)
+        m.write(0, 0, np.arange(600, dtype=np.int32).reshape(20, 30))
+        return m
+
+    ib = geocal.IbisFile("md.ibis", 4, ["FULL", "FULL"] + ["DOUB"] * 8)
+    for i, (cid, mean) in enumerate([(6, 10.0), (6, 10.0), (5, 50.0), (5, 50.0)]):
+        ib[i, 0] = 1
+        ib[i, 1] = 2
+        ib[i, 2] = cid
+        ib[i, 3] = mean
+        ib[i, 4] = 1.0
+    ib.close()
+    md = geocal.MaterialDetect(
+        mk(),
+        mk(),
+        RasterImageMultiBandVariable([mk(), mk()]),
+        np.array([1.0, 1.0]),
+        np.array([1.0, 1.0]),
+        np.array([2, 1], dtype=np.int32),
+        "md.ibis",
+        1.0,
+    )
+    with pytest.raises(RuntimeError, match="Unknown class id 77. The classes are"):
+        md.material_dif(0, 0, 20, 30, 77)
+    assert md.material_dif(0, 0, 20, 30, 5).shape == (20, 30)

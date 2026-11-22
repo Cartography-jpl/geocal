@@ -115,7 +115,7 @@ RsmAdjustableParameterA::read_tre_string(const std::string& Tre_in)
   std::stringstream in(Tre_in);
   boost::shared_ptr<RsmAdjustableParameterA> res(new RsmAdjustableParameterA);
   res->base_read_tre_string(in);
-  int nparm = read_size<int>(in, 2);
+  int nparm = read_count(in, 2, "number of parameters");
   blitz::Array<double, 1> parm(nparm);
   boost::shared_ptr<LocalRcParameter> lp =
     boost::make_shared<LocalRcParameter>();
@@ -127,13 +127,9 @@ RsmAdjustableParameterA::read_tre_string(const std::string& Tre_in)
     for(int i = 0; i < 3; ++i)
       lp->cf_to_rc[i][j] = read_size<double>(in, 21);
   res->cconv = boost::make_shared<LocalRcConverter>(lp);
-  for(int i = 0; i < res->parm_index.rows(); ++i) {
-    boost::optional<int> ind = read_size<boost::optional<int> >(in, 2);
-    if(ind)
-      res->parm_index(i) = *ind;
-    else
-      res->parm_index(i) = -1;
-  }
+  for(int i = 0; i < res->parm_index.rows(); ++i)
+    res->parm_index(i) = read_parameter_index(in, 2, nparm);
+  check_parameter_index(res->parm_index, nparm);
   for(int i = 0; i < parm.rows(); ++i)
     parm(i) = read_size<double>(in, 21);
   res->parameter(parm);

@@ -248,21 +248,20 @@ void GeoCal::gdal_map_info(GDALDataset& D, const MapInfo& M)
 
 //-----------------------------------------------------------------------
 /// Register GDAL drivers once. Not normally directly called by the
-/// user, this is an internal function.
+/// user, this is an internal function. Safe to call from several
+/// threads (a function local static is initialized once).
 //-----------------------------------------------------------------------
 
 void GdalRegister::gdal_register()
 {
-  static bool registered = false;
-  if(!registered) {
+  [[maybe_unused]] static const bool registered = [] {
     GDALAllRegister();
     // Silence printing out error information. Note for debugging a
     // specific problem it can be useful to turn this silencing off, although we
     // generally don't want GDAL printing errors and warninings
-    if(true)
-      CPLSetErrorHandler(CPLQuietErrorHandler);
-    registered = true;
-  }
+    CPLSetErrorHandler(CPLQuietErrorHandler);
+    return true;
+  }();
 }
 
 /** \defgroup Gdal Gdal support routines **/

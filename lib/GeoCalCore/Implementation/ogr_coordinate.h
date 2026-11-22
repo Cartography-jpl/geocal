@@ -44,6 +44,9 @@ class Planetocentric;
   Thread safety: not thread safe: GDAL's OGRCoordinateTransformation
   objects aren't, so don't use one OgrWrapper (or OgrCoordinate,
   OgrCoordinateConverter using it) from several threads at once.
+  Separate OgrWrapper objects can be created and used in different
+  threads, and add_spatial_reference called at any time: the shared
+  planet tables have a lock.
 *******************************************************************/
 
 class OgrWrapper : public Printable<OgrWrapper> {
@@ -154,6 +157,13 @@ private:
   CtPtr ogr_cf_inverse_transform_;
   int naif_code_{};
   static void init_naif();
+  static void add_spatial_reference_locked(
+      const std::string& Name, int Naif_code,
+      const std::shared_ptr<OGRSpatialReference>& Geodetic_or_planetocentric,
+      const std::shared_ptr<OGRSpatialReference>& Cf);
+  static std::shared_ptr<OGRSpatialReference>
+  planetocentric_from_wkt(const std::string& Wkt_planetocentric);
+  // The planet tables, guarded by a mutex in ogr_coordinate.cc.
   static bool init_naif_done;
   static std::map<std::string, int> name_to_naif;
   static std::map<int, std::shared_ptr<OGRSpatialReference>> naif_to_g_or_pc;

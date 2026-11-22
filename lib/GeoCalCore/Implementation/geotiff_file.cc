@@ -179,16 +179,17 @@ GeotiffFile::tagtype_t GeotiffFile::key_type(GeotiffFile::geokey_t K)
 
 const std::vector<GeotiffFile::geokey_t>& GeotiffFile::geotiff_tag_ascii()
 {
-  static bool filled_in = false;
-  static std::vector<geokey_t> data;
-  if(!filled_in) {
+  // Filled in once; a function local static is initialized once, even
+  // with several threads.
+  static const std::vector<geokey_t> data_once = [] {
+    std::vector<geokey_t> data;
     data.push_back(GTCitationGeoKey);
     data.push_back(GeogCitationGeoKey);
     data.push_back(PCSCitationGeoKey);
     data.push_back(VerticalCitationGeoKey);
-    filled_in = true;
-  }
-  return data;
+    return data;
+  }();
+  return data_once;
 }
 
 //-----------------------------------------------------------------------
@@ -197,9 +198,10 @@ const std::vector<GeotiffFile::geokey_t>& GeotiffFile::geotiff_tag_ascii()
 
 const std::vector<GeotiffFile::geokey_t>& GeotiffFile::geotiff_tag_double()
 {
-  static bool filled_in = false;
-  static std::vector<geokey_t> data;
-  if(!filled_in) {
+  // Filled in once; a function local static is initialized once, even
+  // with several threads.
+  static const std::vector<geokey_t> data_once = [] {
+    std::vector<geokey_t> data;
     data.push_back(GeogInvFlatteningGeoKey);
     data.push_back(GeogSemiMajorAxisGeoKey);
     data.push_back(GeogSemiMinorAxisGeoKey);
@@ -226,9 +228,9 @@ const std::vector<GeotiffFile::geokey_t>& GeotiffFile::geotiff_tag_double()
     data.push_back(ProjCenterEastingGeoKey);
     data.push_back(ProjCenterNorthingGeoKey);
     data.push_back(ProjScaleAtCenterGeoKey);
-    filled_in = true;
-  }
-  return data;
+    return data;
+  }();
+  return data_once;
 }
 
 //-----------------------------------------------------------------------
@@ -237,9 +239,10 @@ const std::vector<GeotiffFile::geokey_t>& GeotiffFile::geotiff_tag_double()
 
 const std::vector<GeotiffFile::geokey_t>& GeotiffFile::geotiff_tag_short()
 {
-  static bool filled_in = false;
-  static std::vector<geokey_t> data;
-  if(!filled_in) {
+  // Filled in once; a function local static is initialized once, even
+  // with several threads.
+  static const std::vector<geokey_t> data_once = [] {
+    std::vector<geokey_t> data;
     data.push_back(GTModelTypeGeoKey);
     data.push_back(GTRasterTypeGeoKey);
     data.push_back(GeogAngularUnitsGeoKey);
@@ -256,9 +259,9 @@ const std::vector<GeotiffFile::geokey_t>& GeotiffFile::geotiff_tag_short()
     data.push_back(VerticalCSTypeGeoKey);
     data.push_back(VerticalDatumGeoKey);
     data.push_back(VerticalUnitsGeoKey);
-    filled_in = true;
-  }
-  return data;
+    return data;
+  }();
+  return data_once;
 }
 
 namespace {

@@ -3,6 +3,9 @@
 #include "ecr.h"
 #include "planet_coordinate.h"
 #include <memory>
+#include <atomic>
+#include <thread>
+#include <vector>
 
 using namespace GeoCal;
 BOOST_FIXTURE_TEST_SUITE(ogr_coordinate, GlobalFixture)
@@ -371,6 +374,54 @@ BOOST_AUTO_TEST_CASE(serialize_ogr_coordinate)
   BOOST_CHECK_CLOSE(cr->y, 995452.6722696, 1e-6);
   BOOST_CHECK_CLOSE(cr->z, 0.0, 1e-6);
   BOOST_CHECK(cr->utm_zone() == 29);
+}
+
+BOOST_AUTO_TEST_CASE(wrappers_in_threads)
+{
+  // Separate OgrWrapper objects can be created and used in several
+  // threads at once, while another thread adds a planet. They share
+  // the planet tables and their OGRSpatialReference objects (run
+  // under TSan by script/tsan_check.sh, which sees the tables but not
+  // GDAL's own objects, since GDAL isn't built for it). Earth only, the
+  // planets go through SPICE, which isn't thread safe yet.
+  std::string wkt = "GEOGCS[\"Test planet 2000\",\
+    DATUM[\"D_Test_2000\",\
+        SPHEROID[\"Test_2000_IAU_IAG\",1000000,0]],\
+    PRIMEM[\"Reference meridian 0\",0],\
+    UNIT[\"Decimal_Degree\",0.0174532925199433]]";
+  std::atomic<int> bad(0);
+  std::atomic<int> readers_done(0);
+  std::atomic<bool> adder_started(false);
+  std::vector<std::thread> threads;
+  threads.reserve(5);
+  for(int t = 0; t < 4; ++t)
+    threads.emplace_back([&bad, &readers_done, &adder_started, t]() {
+      while(!adder_started)
+        std::this_thread::yield();
+      for(int i = 0; i < 10; ++i) {
+        auto w = OgrWrapper::from_epsg(32611 + (t % 2));
+        Geodetic g(34.0 + (0.01 * i), -117.0 - (0.01 * t), 10.0);
+        OgrCoordinate c(w, g);
+        // Boost.Test isn't thread safe, so count failures and check
+        // them afterwards.
+        if(std::abs(c.latitude() - g.latitude()) > 1e-6 ||
+           std::abs(c.longitude() - g.longitude()) > 1e-6)
+          ++bad;
+      }
+      ++readers_done;
+    });
+  threads.emplace_back([&wkt, &readers_done, &adder_started]() {
+    // A new planet each time, so the tables change shape while the
+    // other threads read them. Keep going until they are done.
+    for(int i = 0; i < 100000 && readers_done < 4; ++i) {
+      OgrWrapper::add_spatial_reference("test planet " + std::to_string(i),
+                                        1000000 + i, wkt);
+      adder_started = true;
+    }
+  });
+  for(auto& th : threads)
+    th.join();
+  BOOST_CHECK_EQUAL(bad.load(), 0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

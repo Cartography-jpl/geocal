@@ -202,9 +202,10 @@ void RsmDirectCovarianceA::print(std::ostream& Os) const
 
 const std::vector<std::string>& RsmDirectCovarianceA::full_parameter_name()
 {
-  static bool filled_in = false;
-  static std::vector<std::string> res;
-  if(!filled_in) {
+  // Filled in once; a function local static is initialized once, even
+  // with several threads.
+  static const std::vector<std::string> res_once = [] {
+    std::vector<std::string> res;
     res.emplace_back("Image row constant");
     res.emplace_back("Image row X");
     res.emplace_back("Image row Y");
@@ -241,9 +242,9 @@ const std::vector<std::string>& RsmDirectCovarianceA::full_parameter_name()
     res.emplace_back("Ground Z proportional to X index");
     res.emplace_back("Ground Z proportional to Y index");
     res.emplace_back("Ground Z proportional to Z index");
-    filled_in = true;
-  }
-  return res;
+    return res;
+  }();
+  return res_once;
 }
 
 //-----------------------------------------------------------------------

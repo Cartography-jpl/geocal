@@ -7,6 +7,7 @@
 #include <boost/algorithm/string.hpp>
 #include <memory>
 #include <cpl_string.h>
+#include <mutex>
 using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
@@ -66,15 +67,21 @@ std::map<int, std::shared_ptr<OGRSpatialReference>> OgrWrapper::naif_to_g_or_pc;
 std::map<int, std::shared_ptr<OGRSpatialReference>> OgrWrapper::naif_to_cf;
 bool OgrWrapper::init_naif_done = false;
 
+namespace {
+// Guards the planet tables above and the OGRSpatialReference objects
+// in them, which GDAL doesn't make safe to use from several threads
+// even to read. A leaf lock: only GDAL is called while holding it.
+std::mutex naif_mutex;
+}
+
 //-----------------------------------------------------------------------
-/// Set of planets we initialize.
+/// Set of planets we initialize. Called with naif_mutex held.
 //-----------------------------------------------------------------------
 
 void OgrWrapper::init_naif()
 {
   if(init_naif_done)
     return;
-  init_naif_done = true;
   auto o1 = std::make_shared<OGRSpatialReference>();
   auto o2 = std::make_shared<OGRSpatialReference>();
   OGRErr status = o1->SetWellKnownGeogCS("WGS84");
@@ -85,7 +92,7 @@ void OgrWrapper::init_naif()
   if(status != OGRERR_NONE)
     throw Exception("Call to importFromEPSG failed");
   handle_gis_order(*o2, true);
-  add_spatial_reference("earth", Ecr::EARTH_NAIF_CODE, o1, o2);
+  add_spatial_reference_locked("earth", Ecr::EARTH_NAIF_CODE, o1, o2);
   std::string wkt = "GEOGCS[\"Mars 2000\",\
     DATUM[\"D_Mars_2000\",\
         SPHEROID[\"Mars_2000_IAU_IAG\",3396190.0,169.89444722361179]],\
@@ -95,7 +102,8 @@ void OgrWrapper::init_naif()
   // GDAL (version 2.0.2) seems to have trouble converting correctly
   // we have a coordinate system with a spherical mars model. See
   // Issue #19 in github for details on this.
-  add_spatial_reference("mars", PlanetConstant::MARS_NAIF_CODE, wkt);
+  add_spatial_reference_locked("mars", PlanetConstant::MARS_NAIF_CODE,
+                               planetocentric_from_wkt(wkt), nullptr);
   // Newer version of gdal (3.9) doesn't seem to like a flattening
   // between 0 and 1. This is pretty close to sphere, but for now just
   // comment this out. We can try to sort this out if we actually need
@@ -111,11 +119,42 @@ void OgrWrapper::init_naif()
         SPHEROID[\"Moon_2000_IAU_IAG\",1737400,0]],\
     PRIMEM[\"Reference meridian 0\",0],\
     UNIT[\"Decimal_Degree\",0.0174532925199433]]";
-  add_spatial_reference("moon", PlanetConstant::MOON_NAIF_CODE, wkt);
+  add_spatial_reference_locked("moon", PlanetConstant::MOON_NAIF_CODE,
+                               planetocentric_from_wkt(wkt), nullptr);
 
   // Can add new planets here. Can also just call
   // add_spatial_reference directly from C++ or python to add a planet
   // without/before updating this code.
+  init_naif_done = true;
+}
+
+//-----------------------------------------------------------------------
+/// Add a planet to the tables. Called with naif_mutex held.
+//-----------------------------------------------------------------------
+
+void OgrWrapper::add_spatial_reference_locked(
+    const std::string& Name, int Naif_code,
+    const std::shared_ptr<OGRSpatialReference>& Geodetic_or_planetocentric,
+    const std::shared_ptr<OGRSpatialReference>& Cf)
+{
+  name_to_naif[Name] = Naif_code;
+  naif_to_g_or_pc[Naif_code] = Geodetic_or_planetocentric;
+  naif_to_cf[Naif_code] = Cf;
+}
+
+//-----------------------------------------------------------------------
+/// Planetocentric OGRSpatialReference from a WKT string.
+//-----------------------------------------------------------------------
+
+std::shared_ptr<OGRSpatialReference>
+OgrWrapper::planetocentric_from_wkt(const std::string& Wkt_planetocentric)
+{
+  auto o1 = std::make_shared<OGRSpatialReference>();
+  OGRErr status = o1->importFromWkt(Wkt_planetocentric.c_str());
+  if(status != OGRERR_NONE)
+    throw Exception("Call to importFromWkt failed for " + Wkt_planetocentric);
+  handle_gis_order(*o1, true);
+  return o1;
 }
 
 //-----------------------------------------------------------------------
@@ -193,10 +232,9 @@ void OgrWrapper::add_spatial_reference(
     std::shared_ptr<OGRSpatialReference>& Geodetic_or_planetocentric,
     std::shared_ptr<OGRSpatialReference>& Cf)
 {
+  std::scoped_lock lock(naif_mutex);
   init_naif();
-  name_to_naif[Name] = Naif_code;
-  naif_to_g_or_pc[Naif_code] = Geodetic_or_planetocentric;
-  naif_to_cf[Naif_code] = Cf;
+  add_spatial_reference_locked(Name, Naif_code, Geodetic_or_planetocentric, Cf);
 }
 
 //-----------------------------------------------------------------------
@@ -211,13 +249,10 @@ void OgrWrapper::add_spatial_reference(
 void OgrWrapper::add_spatial_reference(const std::string& Name, int Naif_code,
                                        const std::string& Wkt_planetocentric)
 {
-  auto o1 = std::make_shared<OGRSpatialReference>();
-  std::shared_ptr<OGRSpatialReference> o2;
-  OGRErr status = o1->importFromWkt(Wkt_planetocentric.c_str());
-  if(status != OGRERR_NONE)
-    throw Exception("Call to importFromWkt failed for " + Wkt_planetocentric);
-  handle_gis_order(*o1, true);
-  add_spatial_reference(Name, Naif_code, o1, o2);
+  auto o1 = planetocentric_from_wkt(Wkt_planetocentric);
+  std::scoped_lock lock(naif_mutex);
+  init_naif();
+  add_spatial_reference_locked(Name, Naif_code, o1, nullptr);
 }
 
 //-----------------------------------------------------------------------
@@ -250,6 +285,9 @@ blitz::Array<double, 2> OgrWrapper::lat_lon_coordinate_convert(
 void OgrWrapper::init(const std::shared_ptr<OGRSpatialReference>& Ogr)
 {
   ogr_ = Ogr;
+  // Held to the end: the transforms below read the shared reference
+  // OGRSpatialReference objects in the tables.
+  std::scoped_lock lock(naif_mutex);
   init_naif();
   std::string gname = geogcs_name();
   if(gname.empty())
@@ -262,8 +300,14 @@ void OgrWrapper::init(const std::shared_ptr<OGRSpatialReference>& Ogr)
       naif_code_ = i.second;
       break;
     }
-  OGRSpatialReference* og = naif_to_g_or_pc[naif_code_].get();
-  OGRSpatialReference* og_cf = naif_to_cf[naif_code_].get();
+  // A planet name with no table entry (can't happen, every name is
+  // added with its code) gives null, the same as no reference.
+  auto lookup = [](const auto& Table, int Code) {
+    auto i = Table.find(Code);
+    return i == Table.end() ? nullptr : i->second.get();
+  };
+  OGRSpatialReference* og = lookup(naif_to_g_or_pc, naif_code_);
+  OGRSpatialReference* og_cf = lookup(naif_to_cf, naif_code_);
   // Create and stash the converts to and from the
   // geodetic/planetocentric and cartesian fixed coordinates. We use
   // this to convert between other coordinate systems.

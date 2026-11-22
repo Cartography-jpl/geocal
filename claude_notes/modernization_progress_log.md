@@ -3525,3 +3525,48 @@ read from the generated code, because `RsmBParameterDesc` is a virtual base).
 * For the findings 21–23 batch, from the skeleton: a test that provokes `std::bad_alloc` (finding 23) can't run
   under ASan or valgrind (both stop at the failed allocation); its `test_can_provoke_bad_alloc()` skips it there.
   Valgrind suppressions matching a test frame need `--num-callers=50` (geocal's `lib/test_all.sh` uses the default).
+
+### 2026-11-21: Phase 10 fix batches 2, 2b, 2c (findings 21 to 30)
+
+Findings 21 to 23 from the cheap steps; 26, 27 and 29 from geocal-repo-a6's reviews of the batches; 28 found while
+writing the test for 21; 30 noticed here (missing docstrings), its cause found by a6. 24 and 25 were fixed earlier
+(`b549df2e3`, `8179815a6`). Tests in `python/tests/unit/bug_hunt_fix2_test.py` and the C++ suites. Batches 2, 2b
+and 2c each had a full `check_all` run (five builds, installcheck, asan) and a6's reruns of its finding programs;
+the follow-up had a6's review and probes, and its own full run.
+
+* **Batch 2, `9c3372dbb`**:
+  * 21: `MaterialDetect.material_raster_image(Class_id)` was hidden by the property of that name. It is now
+    `material_raster_image_for_class`.
+  * `check_binding_names.py` is the `check_all.sh` step "binding-names". A python test covers the cross-class
+    case: no attribute hides a base attribute of another kind.
+  * 22: `VicarLiteFile` of a file that can't be opened names the file and the reason.
+  * 23: `RsmGrid.read_tre_string` checks the number of x and y points.
+  * `lib/test_all.sh` runs valgrind with `--num-callers=50`.
+* **Batch 2b, `98c9012f4`**:
+  * 26: `read_count` (`tre_support.h`) checks every count read from a TRE or DES that sizes an array or a loop:
+    the RSM multi section, direct covariance A, adjustable parameter A and B, indirect covariance B and grid TREs,
+    and the `PosCsephb`/`AttCsattb` DES.
+  * 27: `VicarLiteFile` of a file that isn't VICAR gives "Trouble reading the VICAR label of file F: ...". A
+    short first word was read past (`t.c_str() + 8`), which gave a different garbled message each run.
+  * 28: `MaterialDetect` with an unknown class id throws (it returned zeros).
+* **Batch 2c, `5b797856f`**:
+  * 29: the RSMAPA/RSMDCA parameter indexes are checked (1..nparm, each used once).
+  * 30: `NB_DOXYGEN_INPUT` (`lib/lib.am`) also takes the library's `.cc` files, so comments at definitions are
+    docstrings again, as in 1.x. Doxygen takes 6 s instead of 4; 1916 more names are documented.
+  * From a6's review of 2b: the RSMDCA covariance size must fit the TRE (`check_characters_left`); an RSMGGA TRE
+    needs a z plane; `VicarLiteFile` handles a file cut off before its EOL label (64 bit size) and a non-numeric
+    or negative label value, and bounds the first word it reads.
+* **Follow-up, from a6's review of 2c**:
+  * Five RSM files had a doc comment above an anonymous `namespace {`, which doxygen attached to the namespace.
+    In four the namespace now comes first; in `rsm_adjustable_parameter.cc` the comment documented nothing
+    defined there and was dropped.
+  * A parameter index of `00` is an unused parameter again, as before 2c.
+  * `VicarLiteFile` computes NLB × RECSIZE in 64 bits and checks it.
+
+All of 21 to 23 and 26 to 29 are in 1.28 too (old code). **Backport batch 7** (`maintain_1.28` `e0d44d2c6`, by a6,
+not pushed; the maintainer chose the scope): 23/26, 29 (`00` and blank unused), the RSMDCA covariance size, the
+RSMGGA z plane, the VICAR EOL size in 64 bits, and 28. Left out, as messages only or new API: 21, 22, 27, the first
+word bound, the label messages; 30 is 2.0 only. Plus a 1.28 only bug a6 found: its `tre_support.h` readers read
+into a 1000 character stack buffer with no size check (the DES reserved field length, 9 digits from the file, went
+straight to it); now checked, and the DES readers skip that field. 1.28 build and tests pass (pytest 213 passed,
+27 new in `bug_hunt_backport_test.py`, which fail against the old 1.28 install, one with a segfault); the gcc 11.2 build passes too. Told the skeleton about the `check_binding_names` limits, finding 30 and the namespace comments.

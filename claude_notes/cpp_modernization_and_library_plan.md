@@ -31,7 +31,7 @@ all done (the third, T0–T9, on 2026-11-07). On 2026-11-09 a fourth, fresh revi
 Boost.Serialization and Blitz, put a macro layer between class code and Boost, switched the stack trace to
 `std::stacktrace`, removed the last SWIG names and deprecated the sqlite shelve (§0.6). §0 says what that found and
 what it changes here; §0.4 and §0.6 map every item of the skeleton's notes for geocal to a step of this plan.
-**Next:** the Phase 10 fix batch for findings 21 to 23 (with `check_binding_names.py` in `check_all.sh`), then Phase 8. Phase 7a is done, its rifle run clean (merged 2026-11-21, `phase7a_rifle_results.md`). Decided 2026-11-19 (§0.12): the cheap steps' findings are fixed
+**Next:** Phase 8. The Phase 10 fix batches 2, 2b and 2c (findings 21 to 23 and 26 to 30; 24 and 25 were fixed before them) are done (2026-11-21, progress log); their old-code fixes are backport batch 7 (`maintain_1.28` `e0d44d2c6`). Phase 7a is done, its rifle run clean (merged 2026-11-21, `phase7a_rifle_results.md`). Decided 2026-11-19 (§0.12): the cheap steps' findings are fixed
 before Phase 7a, and Phase 10's later steps come after Phase 9.
 **Phase T, test expansion, comes first (added 2026-11-08 at the maintainer's request):** before anything else in
 §5, raise geocal's test coverage so the later phases have a safety net. Measured on 2026-11-08: the C++ tests run 57%
@@ -81,7 +81,7 @@ AirMSPI, `airmspi_dem --run-long`), tag `nanobind-1` (`f5aa9bdf`), and the plan 
 **Phase 10's cheap steps** (F0, F1, F2, F6, F10.1; 2026-11-19, by geocal-repo-a6): findings 1 to 20, and **their fix
 batch** (`bug_hunt_fix_plan_1.md`, 2026-11-19/20): all but 19 fixed (left, D7), with python and C++ tests; the
 finder's reruns confirmed them and found one regression, fixed (`80768ea5`); backport batch 6 (`maintain_1.28`
-`b3e5c188`). New findings 21 to 23 (old code) wait for the next fix batch. **The fourth rifle run**
+`b3e5c188`). Findings 21 to 23 from these steps, and 26 to 30 found while fixing them (reviews of the fix batches, a test, missing docstrings), were fixed in fix batches 2, 2b and 2c (2026-11-21); 24 and 25 separately before them. **The fourth rifle run**
 (2026-11-20, `phase6_rifle_results4.md`): MSP, AirMSPI and the JPL data pass; two test fixes made there.
 
 **Phase 7a.1** (GDAL RAII), **7a.2** (FFTW → pocketfft), **7a.3** (`read_ptr` → `read_into`) and **7a.4**

@@ -7,6 +7,8 @@
 #include <istream>
 #include <limits>
 #include <string>
+#include <cstdint>
+#include <vector>
 
 namespace GeoCal {
 // We do most of our TRE code in python (see python/lib/nitf),
@@ -114,6 +116,77 @@ inline int read_count(std::istream& In, int size, const char* Name)
     throw e;
   }
   return res;
+}
+
+//-----------------------------------------------------------------------
+// Read a 1 based parameter index of Size characters, blank for a
+// parameter that isn't used (returned as -1). A present index must be in
+// 1 to Nparm (unchecked, a bad one was used to index an array, Phase 10
+// finding 29).
+//-----------------------------------------------------------------------
+
+inline int read_parameter_index(std::istream& In, int Size, int Nparm)
+{
+  std::string f = read_field(In, Size);
+  if(all_space(f))
+    return -1;
+  int res = convert_field<int>(f, false);
+  if(res < 1 || res > Nparm) {
+    Exception e;
+    e << "Parameter index " << res << " in TRE is not in 1 to the number "
+      << "of parameters, " << Nparm;
+    throw e;
+  }
+  return res;
+}
+
+//-----------------------------------------------------------------------
+// Check the parameter indexes read with read_parameter_index (Ind(i) for
+// i from 0 to Ind.rows() - 1, -1 for unused): each of 1 to Nparm is used
+// exactly once.
+//-----------------------------------------------------------------------
+
+template<class A> inline void check_parameter_index(const A& Ind, int Nparm)
+{
+  std::vector<bool> seen(static_cast<std::size_t>(Nparm), false);
+  int count = 0;
+  for(int i = 0; i < Ind.rows(); ++i)
+    if(Ind(i) > 0) {
+      auto j = static_cast<std::size_t>(Ind(i) - 1);
+      if(seen[j]) {
+        Exception e;
+        e << "Parameter index " << Ind(i) << " is used twice in TRE";
+        throw e;
+      }
+      seen[j] = true;
+      ++count;
+    }
+  if(count != Nparm) {
+    Exception e;
+    e << "TRE has " << count << " parameter indexes for " << Nparm
+      << " parameters";
+    throw e;
+  }
+}
+
+//-----------------------------------------------------------------------
+// Check that In has at least N characters left, before making an array
+// that size implies (a large count from a bad TRE asked for many GB).
+//-----------------------------------------------------------------------
+
+inline void check_characters_left(std::istream& In, std::uintmax_t N,
+                                  const char* What)
+{
+  const auto pos = In.tellg();
+  In.seekg(0, std::ios_base::end);
+  const auto end = In.tellg();
+  In.seekg(pos);
+  if(pos < 0 || end < pos || static_cast<std::uintmax_t>(end - pos) < N) {
+    Exception e;
+    e << "TRE is too short for its " << What << " (" << N
+      << " characters needed)";
+    throw e;
+  }
 }
 
 // We use the convention that a missing number (so all spaces) is

@@ -82,7 +82,7 @@ public:
       off_t file_size = lseek(fd_, 0, SEEK_END);
       if(num_elements_ * sizeof(T) + static_cast<std::size_t>(Offset) >
          static_cast<size_t>(file_size)) {
-        Exception e("File to too small to fit requested size\n");
+        Exception e("File too small to fit requested size\n");
         e << "  File:        " << Fname << "\n"
           << "  Size:        " << file_size << "\n"
           << "  Offset:      " << Offset << "\n"

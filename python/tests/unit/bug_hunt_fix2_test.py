@@ -264,3 +264,168 @@ def test_material_detect_unknown_class(isolated_dir):
         md.material_raster_image_for_class(77)
     # The known ones still work
     assert md.material_dif(0, 0, 20, 30, 5).shape == (20, 30)
+
+
+# --- 29: RSM parameter indexes not checked (fix batch 2c), and the
+# --- smaller points from the review of batch 2b ---
+
+
+def rsm_a_tre(cls, igc_rpc, rsm_id):
+    """The TRE of cls with the image correction (20 parameters) on, and
+    where its 36 parameter index fields start (after the counts, the image
+    list of RSMDCA, and 12 numbers of 21 characters)."""
+    c = getattr(geocal, cls)(igc_rpc, rsm_id, "triang-id")
+    c.activate_image_correction()
+    s = c.tre_string()
+    if cls == "RsmAdjustableParameterA":
+        at = 162
+    else:
+        at = 170 + 82 * int(s[162:165])
+    at += 12 * 21
+    assert [s[at + 2 * i : at + 2 * i + 2] for i in range(3)] == ["01", "02", "03"]
+    return s, at
+
+
+@pytest.mark.parametrize("cls", ["RsmAdjustableParameterA", "RsmDirectCovarianceA"])
+@pytest.mark.parametrize(
+    "field,value,msg",
+    [
+        (
+            0,
+            "99",
+            "Parameter index 99 in TRE is not in 1 to the number of parameters, 20",
+        ),
+        (0, "-1", "Parameter index -1 in TRE is not in 1"),
+        (0, "00", "Parameter index 0 in TRE is not in 1"),
+        (1, "01", "Parameter index 1 is used twice in TRE"),
+        (1, "  ", "TRE has 19 parameter indexes for 20 parameters"),
+        (25, "05", "Parameter index 5 is used twice in TRE"),
+    ],
+)
+def test_rsm_a_tre_parameter_index(igc_rpc, rsm_id, cls, field, value, msg):
+    s, at = rsm_a_tre(cls, igc_rpc, rsm_id)
+    p = at + 2 * field
+    read = getattr(geocal, cls).read_tre_string
+    with pytest.raises(RuntimeError, match=msg):
+        read(s[:p] + value + s[p + 2 :])
+    assert read(s).tre_string() == s
+
+
+def test_rsm_direct_covariance_a_tre_large_size(igc_rpc, rsm_id):
+    s, _ = rsm_a_tre("RsmDirectCovarianceA", igc_rpc, rsm_id)
+    with pytest.raises(RuntimeError, match="TRE is too short for its covariance"):
+        geocal.RsmDirectCovarianceA.read_tre_string(s[:165] + "99999" + s[170:])
+
+
+def test_rsm_grid_tre_no_z_planes(rsm_grid):
+    s = rsm_grid.tre_string()
+    assert int(s[169:172]) > 0
+    with pytest.raises(RuntimeError, match="RSM grid TRE has no z planes"):
+        RsmGrid.read_tre_string(s[:169] + "000" + s[172:])
+
+
+def vicar_label(lblsize, **kw):
+    lab = f"LBLSIZE={lblsize}"
+    for k, v in kw.items():
+        lab += f"  {k}={v}"
+    return lab.ljust(lblsize)
+
+
+@pytest.mark.parametrize("extra", ["", "LBLSIZE=40", "x" * 10])
+def test_vicar_lite_file_cut_off_before_eol_label(isolated_dir, extra):
+    lab = vicar_label(
+        200,
+        FORMAT="'BYTE'",
+        TYPE="'IMAGE'",
+        ORG="'BSQ'",
+        NL=2,
+        NS=3,
+        NB=1,
+        NLB=0,
+        NBB=0,
+        RECSIZE=3,
+        EOL=1,
+    )
+    with open("eol.img", "wb") as f:
+        f.write(lab.encode() + bytes(6) + extra.encode())
+    with pytest.raises(RuntimeError) as e:
+        VicarLiteFile("eol.img")
+    msg = str(e.value)
+    assert "Trouble reading the VICAR label of file eol.img" in msg
+    assert "basic_" not in msg
+
+
+def test_vicar_lite_file_eol_label_past_the_end(isolated_dir):
+    # A data size that puts the EOL label past the end of the file (and,
+    # with the int arithmetic, overflowed).
+    lab = vicar_label(
+        200,
+        FORMAT="'DOUB'",
+        TYPE="'IMAGE'",
+        ORG="'BSQ'",
+        NL=100000,
+        NS=100000,
+        NB=1,
+        NLB=0,
+        NBB=0,
+        RECSIZE=800000,
+        EOL=1,
+    )
+    with open("eol.img", "wb") as f:
+        f.write(lab.encode() + bytes(16))
+    with pytest.raises(RuntimeError, match="the file ends before its EOL label"):
+        VicarLiteFile("eol.img")
+
+
+def test_vicar_lite_file_no_white_space(isolated_dir):
+    with open("big.img", "wb") as f:
+        f.write(b"x" * 1_000_000)
+    with pytest.raises(RuntimeError, match="it doesn't start with LBLSIZE="):
+        VicarLiteFile("big.img")
+
+
+@pytest.mark.parametrize(
+    "labels,msg",
+    [
+        ({"NL": "abc"}, "Label NL in file lab.img: "),
+        ({"NL": -2, "NS": -3}, "NL, NS, NB, NLB and NBB can't be negative"),
+    ],
+)
+def test_vicar_lite_file_bad_label_value(isolated_dir, labels, msg):
+    kw = {
+        "FORMAT": "'BYTE'",
+        "TYPE": "'IMAGE'",
+        "ORG": "'BSQ'",
+        "NL": 2,
+        "NS": 3,
+        "NB": 1,
+        "NLB": 0,
+        "NBB": 0,
+        "RECSIZE": 3,
+    }
+    kw.update(labels)
+    with open("lab.img", "wb") as f:
+        f.write(vicar_label(200, **kw).encode() + bytes(6))
+    with pytest.raises(RuntimeError, match=msg):
+        VicarLiteFile("lab.img")
+
+
+# --- 30: the doxygen comments at definitions in .cc files are docstrings ---
+
+
+@pytest.mark.parametrize(
+    "f,text",
+    [
+        (
+            MaterialDetect.material_dif,
+            "distance for every point from the given material",
+        ),
+        (MaterialDetect.material_raster_image_for_class, "distance to the given"),
+        (RsmGrid.read_tre_string, "TRE"),
+    ],
+)
+def test_docstring_from_cc(f, text):
+    doc = f.__doc__
+    # Not just the signature
+    assert len(doc.splitlines()) > 1
+    assert text in " ".join(doc.split())

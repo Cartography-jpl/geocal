@@ -56,8 +56,12 @@ EXTRA_DIST += @libgeocal@/geocal_nb_opaque.h
 EXTRA_DIST += @libgeocal@/geocal_nb_extras.h
 NB_LIBADD = libgeocal.la
 # Docstrings come from the documented headers in the source tree, not the
-# two configuration headers configure writes in the build directory.
+# two configuration headers configure writes in the build directory, and
+# from the library's .cc files: most functions are documented at their
+# definition there (without them, Phase 10 finding 30, those had only
+# their signature in python). The wildcard drops generated sources.
 NB_DOXYGEN_INPUT = $(addprefix $(srcdir)/, $(filter-out %/geocal_config.h %/geocal_external_config.h, $(filter %.h, $(geocalinc_HEADERS))))
+NB_DOXYGEN_INPUT += $(wildcard $(addprefix $(srcdir)/, $(filter %.cc, $(libgeocal_la_SOURCES))))
 # The stub (_bindings.pyi) also has the methods geocal's python code adds to
 # the bound classes (stub_postprocess.py imports geocal to find them).
 NB_STUB_PYTHON_MODULES = geocal

@@ -285,7 +285,11 @@ inline int VicarLiteFile::label<int>(const std::string& F,
   std::map<std::string, std::string>::const_iterator i = label_.find(t);
   if(i == label_.end())
     throw Exception("Label " + F + " is not found in file " + fname_);
-  return parse_int((*i).second.c_str());
+  try {
+    return parse_int((*i).second);
+  } catch(const Exception& e) {
+    throw Exception("Label " + F + " in file " + fname_ + ": " + e.what());
+  }
 }
 
 //-----------------------------------------------------------------------
@@ -316,7 +320,11 @@ inline double VicarLiteFile::label<double>(const std::string& F,
   std::map<std::string, std::string>::const_iterator i = label_.find(t);
   if(i == label_.end())
     throw Exception("Label " + F + " is not found in file " + fname_);
-  return parse_double((*i).second.c_str());
+  try {
+    return parse_double((*i).second);
+  } catch(const Exception& e) {
+    throw Exception("Label " + F + " in file " + fname_ + ": " + e.what());
+  }
 }
 
 //-----------------------------------------------------------------------

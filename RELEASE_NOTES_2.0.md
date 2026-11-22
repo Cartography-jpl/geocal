@@ -1449,7 +1449,11 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   `RsmAdjustableParameterA` and `B`, `RsmIndirectCovarianceB`, and
   `PosCsephb.des_read` and `AttCsattb.des_read` ("Negative number of
   sections in TRE: -1" and the like; some read with no error, some
-  crashed).
+  crashed). The parameter indexes of an RSMAPA or RSMDCA TRE must be 1 to
+  the number of parameters, each used once (an index past the end was
+  used to read and write outside an array), an RSMDCA covariance size
+  must fit the TRE (99999 asked for 80 GB), and an RSMGGA TRE must have at
+  least one z plane.
 - `MaterialDetect.material_raster_image_for_class(Class_id)` returns one
   class's distance image. The method was bound as `material_raster_image`,
   which the property of that name (all the classes, as bands) replaced, so
@@ -1461,7 +1465,12 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   cut off in its label, a text file, a directory, a bad `LBLSIZE`) gives
   "Trouble reading the VICAR label of file F: " and what is wrong, where
   it gave a stream or `std::string` error, or for a text file a message
-  of whatever memory followed the first word.
+  of whatever memory followed the first word. A file cut off before its
+  EOL label, a non numeric label value ("Label NL in file F: ...") and a
+  negative NL, NS, NB, NLB or NBB are errors naming the file too.
+- Python docstrings again have the documentation written at a function's
+  definition in a `.cc` file (most of the library's functions), not only
+  their signature. 1.x had it.
 - `MapInfo.scale` throws for a scale factor that isn't greater than 0. A
   factor of 0 gave a map with -2147483648 pixels.
 - `serialize_write` and `serialize_write_binary` write to a temporary file

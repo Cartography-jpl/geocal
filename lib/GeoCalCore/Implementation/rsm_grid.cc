@@ -807,6 +807,9 @@ std::shared_ptr<RsmGrid> RsmGrid::read_tre_string(const std::string& Tre_in)
   trash = read_size<std::string>(in, 21);
   trash = read_size<std::string>(in, 1);
   int num_z = read_count(in, 3, "number of z planes");
+  // 0 planes read as a grid with no data
+  if(num_z < 1)
+    throw Exception("RSM grid TRE has no z planes");
   res->z_delta_ = read_size<double>(in, 21);
   res->x_delta_ = read_size<double>(in, 21);
   res->y_delta_ = read_size<double>(in, 21);

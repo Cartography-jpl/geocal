@@ -145,13 +145,14 @@ RsmDirectCovarianceA::read_tre_string(const std::string& Tre_in)
     for(auto& i : lp->cf_to_rc)
       i[j] = read_size<double>(in, 21);
   res->cconv = std::make_shared<LocalRcConverter>(lp);
-  for(int i = 0; i < res->parm_index.rows(); ++i) {
-    std::optional<int> ind = read_size<std::optional<int>>(in, 2);
-    if(ind)
-      res->parm_index(i) = *ind;
-    else
-      res->parm_index(i) = -1;
-  }
+  for(int i = 0; i < res->parm_index.rows(); ++i)
+    res->parm_index(i) = read_parameter_index(in, 2, nparm);
+  check_parameter_index(res->parm_index, nparm);
+  // The upper triangle of the covariance, 21 characters a number
+  check_characters_left(in,
+                        static_cast<std::uintmax_t>(npart) *
+                            (static_cast<std::uintmax_t>(npart) + 1) / 2 * 21,
+                        "covariance");
   res->cov.resize(npart, npart);
   // Data is row order, upper triangular. We fill in the lower
   // triangle at the same time.

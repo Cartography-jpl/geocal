@@ -16,6 +16,8 @@
 #include <array>
 #include <cerrno>
 #include <cstring>
+#include <cstdint>
+#include <iomanip>
 #include <string_view>
 #endif
 using namespace GeoCal;
@@ -153,6 +155,16 @@ void VicarLiteFile::initialize(const std::string& Fname, access_type Access,
   number_line_binary_ = label<int>("NLB");
   data_offset_ += number_line_binary_ * label<int>("RECSIZE");
   number_byte_binary_ = label<int>("NBB");
+  if(number_line_ < 0 || number_sample_ < 0 || number_band_ < 0 ||
+     number_line_binary_ < 0 || number_byte_binary_ < 0) {
+    Exception e;
+    e << "Trouble reading the VICAR label of file " << fname_
+      << ": NL, NS, NB, NLB and NBB can't be negative (NL=" << number_line_
+      << " NS=" << number_sample_ << " NB=" << number_band_
+      << " NLB=" << number_line_binary_ << " NBB=" << number_byte_binary_
+      << ")";
+    throw e;
+  }
 
   //-----------------------------------------------------------------------
   /// Don't currently support binary labels that aren't even multiple of
@@ -178,10 +190,18 @@ void VicarLiteFile::initialize(const std::string& Fname, access_type Access,
   //-----------------------------------------------------------------------
 
   if(label_["EOL"] == "1") {
-    int data_size = number_line_ *
-                    (number_sample_ * byte_per_pixel + number_byte_binary_) *
-                    number_band_;
-    f_->seekg(data_offset_ + data_size, std::ios_base::beg);
+    // 64 bit: the int product overflowed for a file over 2 GB
+    const std::int64_t data_size =
+        static_cast<std::int64_t>(number_line_) *
+        (static_cast<std::int64_t>(number_sample_) * byte_per_pixel +
+         number_byte_binary_) *
+        number_band_;
+    const std::int64_t eol_pos = data_offset_ + data_size;
+    if(data_size < 0 ||
+       std::cmp_greater(eol_pos, std::filesystem::file_size(fname_)))
+      throw Exception("Trouble reading the VICAR label of file " + fname_ +
+                      ": the file ends before its EOL label");
+    f_->seekg(eol_pos, std::ios_base::beg);
     int trash;
     label_data += read_label(trash);
     label_.clear();
@@ -287,8 +307,9 @@ std::string VicarLiteFile::read_label(int& lblsize)
     // Read in label size.
     //---------------------------------------------------------------------
 
+    // Bounded: a large file with no white space was read whole first
     std::string t;
-    (*f_) >> t;
+    (*f_) >> std::setw(64) >> t;
     const std::string_view key = "LBLSIZE=";
     if(!t.starts_with(key))
       throw bad_label("it doesn't start with LBLSIZE=");

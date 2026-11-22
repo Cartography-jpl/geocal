@@ -31,7 +31,7 @@ all done (the third, T0–T9, on 2026-11-07). On 2026-11-09 a fourth, fresh revi
 Boost.Serialization and Blitz, put a macro layer between class code and Boost, switched the stack trace to
 `std::stacktrace`, removed the last SWIG names and deprecated the sqlite shelve (§0.6). §0 says what that found and
 what it changes here; §0.4 and §0.6 map every item of the skeleton's notes for geocal to a step of this plan.
-**Next:** Phase 8. The Phase 10 fix batches 2, 2b and 2c (findings 21 to 23 and 26 to 30; 24 and 25 were fixed before them) are done (2026-11-21, progress log); their old-code fixes are backport batch 7 (`maintain_1.28` `e0d44d2c6`). Phase 7a is done, its rifle run clean (merged 2026-11-21, `phase7a_rifle_results.md`). Decided 2026-11-19 (§0.12): the cheap steps' findings are fixed
+**Next:** Phase 8, step 8.1 (detailed plan: `phase8_threading_plan.md`, 2026-11-22). The Phase 10 fix batches 2, 2b and 2c (findings 21 to 23 and 26 to 30; 24 and 25 were fixed before them) are done (2026-11-21, progress log); their old-code fixes are backport batch 7 (`maintain_1.28` `e0d44d2c6`). Phase 7a is done, its rifle run clean (merged 2026-11-21, `phase7a_rifle_results.md`). Decided 2026-11-19 (§0.12): the cheap steps' findings are fixed
 before Phase 7a, and Phase 10's later steps come after Phase 9.
 **Phase T, test expansion, comes first (added 2026-11-08 at the maintainer's request):** before anything else in
 §5, raise geocal's test coverage so the later phases have a safety net. Measured on 2026-11-08: the C++ tests run 57%
@@ -2732,6 +2732,8 @@ The plan says to measure release-mode `-D_GLIBCXX_ASSERTIONS` on the hot loops f
 (`std::stacktrace` moved to Phase 1 item 6, 2026-11-09.)
 
 ### Phase 8: C++ multithreading (added 2026-11-09)
+**Detailed plan (2026-11-22): `claude_notes/phase8_threading_plan.md`**, from two independent redos of the
+search below (`phase8_search_8a.md`, `phase8_search_a6.md`). Steps 8.1–8.10.
 A separate step after Phase 7a and review pass 2 with its re-review. Phase 10's later steps (which took over
 review pass 3) come after Phase 9, over the code as it is then (§0.12 decision A).
 It touches much of the same code as the earlier phases (`shared_ptr`,

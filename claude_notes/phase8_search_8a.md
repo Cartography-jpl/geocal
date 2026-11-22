@@ -1,5 +1,7 @@
 # Phase 8: the threading search redone (geocal-repo-8a, 2026-11-22)
 
+Compared with the a6 search and merged into `phase8_threading_plan.md`; two corrections from that comparison are marked below.
+
 The plan's Phase 8 section says to redo `cpp_threading_evaluation.md`'s search (2026-11-09) against the code as it
 is when the phase starts. This is that search, on `develop_2_0` at `b87d0aceb`. geocal-repo-a6 did the same search
 on its own (`phase8_search_a6.md`); the two are compared before the detailed plan is written.
@@ -12,7 +14,7 @@ Sizes: S is under a day, M is 1–3 days, L is a week or more.
 |---|---|
 | `magnify_bilinear.cc` static `ln, smp` (§3.1) | **Gone**: per call vectors. |
 | `SpiceHelper` static `m[3][3]`, `m2[6][6]` (§3.1) | **Gone.** |
-| `DirChange` in archive loading (§3.1, §3.4 blocker for clone per thread) | **Gone from archive loading**: `cxx_python_rules/lib/serialize_function.cc:38` has a `thread_local archive_base_dir`. `DirChange` is still used by `SpiceHelper` kernel loading (`spice_helper.cc:508`), which is under SPICE anyway, and by the test fixture. So clone per thread through serialization is no longer blocked. |
+| `DirChange` in archive loading (§3.1, §3.4 blocker for clone per thread) | **Still there** (corrected after comparing with the a6 search; my grep output was cut off): the `thread_local archive_base_dir` exists (`cxx_python_rules/lib/serialize_function.cc:38`), but no geocal class calls `resolve_archive_path` and the temporary `DirChange` is in both read paths (`:429`, `:514`). Clone per thread through serialization is still blocked for file backed objects. |
 | FFTW planner (§2) | **Gone**: pocketfft (Phase 7a.2). `PhaseCorrelationMatcher` has a `thread_local` buffer (`phase_correlation_matcher.cc:181`); one matcher is still for one thread (`correlation_last_match`). |
 | libsdbx R*-tree in `LocationToFile` (§2) | **Gone**: Boost.Geometry R-tree (Phase 2); const queries safe. |
 | `geocal_gdal.h` mutable `data_set_` (§3.4) | Now RAII (Phase 7a.1); only `mutable GDALRasterBand* raster_band_` (`geocal_gdal.h:307`) is left. A dataset still can't be used from two threads at once. |
@@ -61,7 +63,7 @@ Same list as the evaluation's §3.3; all still there:
 | `QuaternionOrbitData` | `orbit.h:546-553` CI cache (7 members) | M |
 | `CombineOrbit` | `combine_orbit.h:47-48` index and orbit hint | S |
 | `Ipi` | `ipi.h:240` `last_time` starting guess (results depend on call order) | S–M |
-| `CameraRadialDistortion`, `SensrbCamera` | `camera_radial_distortion.h:106-108`, `sensrb_camera.h:176-178` | S |
+| `CameraRadialDistortion`, `SensrbCamera` | `camera_radial_distortion.h:106-108` (corrected: recomputed into the members on **every** call, a wrong answer race; found by a6), `sensrb_camera.h:176-178` (dead) | S |
 | `TleOrbit` | `tle_orbit.h:61-63` | S |
 | `MapInfo` | `map_info.h:312` resolution | S |
 | `OrbitOffsetCorrection` | `orbit_correction.h:48-49` | S |

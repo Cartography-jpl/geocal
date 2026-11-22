@@ -39,6 +39,10 @@ namespace GeoCal {
 
   This is a bit awkward, but this is the best approach I could come up
   with to map VICAR and GDAL together. 
+
+  Thread safety: the conversion functions read a map that a missing key
+  inserts into (the global objects vogr and vlogr share it), so use from
+  one thread at a time.
 *******************************************************************/
 
 class VicarOgr : public Printable<VicarOgr> {

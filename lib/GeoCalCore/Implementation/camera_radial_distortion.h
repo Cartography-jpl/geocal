@@ -21,8 +21,9 @@ namespace GeoCal {
   generalize this if that ends up being useful.
 
   Thread safety: not thread safe, even through the const functions: the
-  maximum distortion radius is calculated the first time it's needed and
-  kept in mutable members without a lock.
+  maximum distortion radius is recalculated on every call into mutable
+  members without a lock, so two threads sharing a camera can read a
+  half calculated value.
 *******************************************************************/
 class CameraRadialDistortion : public QuaternionCamera {
 public:

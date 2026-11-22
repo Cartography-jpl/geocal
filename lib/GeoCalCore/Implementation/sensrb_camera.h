@@ -45,6 +45,9 @@ namespace GeoCal {
   QuaternionCamera. We handle mapping this too and from the sensor
   angles used NITF through the various static functions (e.g.,
   quaternion_to_sensor_angle). 
+
+  Thread safety: like QuaternionCamera, the const functions can be used
+  from several threads at once.
 *******************************************************************/
 class SensrbCamera : public QuaternionCamera {
 public:

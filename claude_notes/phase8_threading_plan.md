@@ -78,7 +78,7 @@ orders them.
 
 * A nested `parallel_row_blocks` (inside a task) runs serially instead of throwing (evaluation §4).
 * A second owner thread waits for the pool instead of throwing, since python threads can now arrive at once.
-  **Maintainer decision (default: wait).** Implemented in `parallel_row_blocks` (held for the whole call); a direct
+  **Maintainer decision: wait (default accepted 2026-11-22).** Implemented in `parallel_row_blocks` (held for the whole call); a direct
   `add_task` misuse still throws. Safe only with the "workers never reach a trampoline" rule. (The alternative,
   "pool busy: run this call serially in the caller", never blocks but makes run time unpredictable.)
 * `linear_gradient_bad_pixel_detection` releases the GIL like the other pool users (responsiveness).
@@ -133,7 +133,7 @@ a6 §2.1, one commit per group, in this order:
 Evaluation §3.6: three levels (not thread safe / copyable / thread safe) by exact dynamic type, combined over the
 object graph; `parallel_row_blocks` runs serially when anything reached isn't marked. Mark the classes 8.3–8.5
 made safe. The first real algorithm as the proof, on objects that need no tile work. **Maintainer decision
-(default: `IgcMapProjected`, the more useful; RSM fitting, `RsmGrid::fit`, is the smallest, with no image and no
+(`IgcMapProjected`, the default, accepted 2026-11-22; the more useful; RSM fitting, `RsmGrid::fit`, is the smallest, with no image and no
 `CalcRaster`).** For `IgcMapProjected`, before it: `ic_line`/`ic_sample` (`igc_map_projected.h:45`, refilled per
 grid cell in `interpolate_ic`) become per task locals; the proof uses a `MemoryRasterImage` (a file image is a
 `TiledFile`, 8.8) and a `MemoryDem`/`SimpleDem`; a projected `MapInfo` needs 8.5's OGR item. Test: a python

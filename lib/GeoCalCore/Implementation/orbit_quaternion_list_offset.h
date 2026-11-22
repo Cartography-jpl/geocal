@@ -22,6 +22,9 @@ namespace GeoCal {
   use this particular case for performance reasons, overriding the
   cached orbit_data_create rather than doing the correction every time
   we create a orbit data.
+
+  Thread safety: not thread safe, even through the const functions: the
+  orbit data is filled in lazily (see OrbitQuaternionList).
 *******************************************************************/
 
 class OrbitQuaternionListOffset : public OrbitQuaternionList {

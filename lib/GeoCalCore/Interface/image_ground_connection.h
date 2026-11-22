@@ -62,6 +62,11 @@ public:
 
   This doesn't hurt anything, for other code and because of how boost
   deals with multiple inheritance is required.
+
+  Thread safety: depends on the derived class and the objects it uses
+  (orbit, camera, DEM, image). image_coordinate_jac_parm_fd changes the
+  parameters while it runs, so nothing else may use the object then. A
+  python subclass is never thread safe.
 *******************************************************************/
 
 class ImageGroundConnection : public Printable<ImageGroundConnection>,

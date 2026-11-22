@@ -21850,7 +21850,7 @@ ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
 ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
 ac_compiler_gnu=$ac_cv_c_compiler_gnu
 
-  for geocal_san in address:asan undefined:ubsan; do
+  for geocal_san in address:asan undefined:ubsan thread:tsan; do
     case ",$geocal_sanitizers," in
       *,${geocal_san%%:*},*)
         GEOCAL_SANITIZER_PRELOAD="$GEOCAL_SANITIZER_PRELOAD `$CXX -print-file-name=lib${geocal_san##*:}.so`" ;;

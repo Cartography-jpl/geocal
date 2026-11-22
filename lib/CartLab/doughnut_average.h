@@ -25,6 +25,10 @@ namespace GeoCal {
   consult that program for details. But basically this is used to
   examine small features (smaller than the doughnut whole) that are
   significantly different than the nearby background.
+
+  Thread safety: not thread safe, even through the const functions: calc
+  fills the input data in a mutable member, and the CalcRasterMultiBand
+  tile cache has no lock.
 *******************************************************************/
 
 class DoughnutAverage : public CalcRasterMultiBand {

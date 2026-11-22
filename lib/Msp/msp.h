@@ -119,6 +119,10 @@ private:
   This library isn't intended to be used as an actual
   ImageGroundConnection, it is not written to be overly efficient.
   But it should be sufficient for comparing things.
+
+  Thread safety: not thread safe. MSP isn't documented as thread safe,
+  and the library handle and services are statics. Use from one thread
+  only.
 *******************************************************************/
 
 class Msp {

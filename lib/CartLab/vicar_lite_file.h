@@ -30,6 +30,10 @@ namespace GeoCal {
   Vicar environment.
 
   This class does *not* handle new VICAR features such as compression.
+
+  Thread safety: reading a memory mapped file from several threads at
+  once is safe. Otherwise (not mapped, or compressed) the reads seek and
+  read one shared stream, so use from one thread at a time.
 *******************************************************************/
 
 class VicarLiteFile : public Printable<VicarLiteFile> {

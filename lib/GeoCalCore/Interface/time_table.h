@@ -15,6 +15,8 @@ namespace GeoCal {
   interval between one line and the next. However this class can be
   used to model any instrument complications that need to be modelled
   (e.g., missing lines, drift in spacing).
+
+  Thread safety: depends on the derived class.
 *******************************************************************/
 
 class TimeTable : public Printable<TimeTable>, public WithParameter {

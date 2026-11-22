@@ -16,7 +16,9 @@
 #
 # * --enable-sanitizers builds everything with AddressSanitizer and
 #   UndefinedBehaviorSanitizer, --enable-sanitizers=LIST with the ones in
-#   LIST (e.g. address, or undefined). The flags are added here, after
+#   LIST (e.g. address, or undefined). --enable-sanitizers=thread is the
+#   ThreadSanitizer build (Phase 8): it can't be combined with address, so
+#   it is a build directory of its own. The flags are added here, after
 #   AC_ENABLE_DEBUG has set CXXFLAGS, so a debug build keeps them. "make
 #   check" then sets the sanitizer options (common.am) and, for the python
 #   tests, preloads the sanitizer runtimes: libtool links shared libraries
@@ -66,7 +68,7 @@ if test -n "$geocal_sanitizers"; then
     [AC_MSG_RESULT([no])
      AC_MSG_ERROR([$CXX can't build with $geocal_san_flags])])
   AC_LANG_POP([C++])
-  for geocal_san in address:asan undefined:ubsan; do
+  for geocal_san in address:asan undefined:ubsan thread:tsan; do
     case ",$geocal_sanitizers," in
       *,${geocal_san%%:*},*)
         GEOCAL_SANITIZER_PRELOAD="$GEOCAL_SANITIZER_PRELOAD `$CXX -print-file-name=lib${geocal_san##*:}.so`" ;;

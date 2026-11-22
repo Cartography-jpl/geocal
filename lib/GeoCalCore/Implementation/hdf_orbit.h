@@ -34,6 +34,9 @@ namespace GeoCal {
    By default, the reported attitude goes from the spacecraft to the
    reference frame (e.g., ECI). However, you can optionally specify
    that the attitude goes in the other direction. 
+
+  Thread safety: not thread safe: the orbit data is read from an HdfFile
+  and filled in lazily (OrbitQuaternionList).
 *******************************************************************/
 
 template<class PositionType, class TimeCreatorType>

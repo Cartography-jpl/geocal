@@ -578,6 +578,11 @@ private:
    available for. Requesting data outside of this range will cause an
    exception to be thrown. For Time T, we must have 
    min_time() <= T < max_time().
+
+  Thread safety: depends on the derived class (see its comment). Most
+  orbits fill in their data lazily, so they aren't safe to share between
+  threads even through the const functions. A python subclass is never
+  thread safe.
 *******************************************************************/
 
 class Orbit : public Printable<Orbit>,

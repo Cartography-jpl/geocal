@@ -3531,9 +3531,11 @@ AM_CPPFLAGS = $(GEOCAL_RELEASE_CPPFLAGS) $(GEOCAL_ASSERT_CPPFLAGS) \
 # C++ tests check for leaks, with accepted leaks suppressed
 # (script/lsan.supp); the python tests don't (python doesn't free
 # everything at exit) and preload the sanitizer runtimes (see
-# config/m4_local/geocal_checks.m4).
+# config/m4_local/geocal_checks.m4). The ThreadSanitizer build stops at
+# the first report; script/tsan.supp lists the accepted ones.
 @GEOCAL_SANITIZERS_TRUE@SANITIZER_ENV = UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1:suppressions=$(abs_top_srcdir)/script/ubsan.supp \
-@GEOCAL_SANITIZERS_TRUE@  LSAN_OPTIONS=suppressions=$(abs_top_srcdir)/script/lsan.supp
+@GEOCAL_SANITIZERS_TRUE@  LSAN_OPTIONS=suppressions=$(abs_top_srcdir)/script/lsan.supp \
+@GEOCAL_SANITIZERS_TRUE@  TSAN_OPTIONS=halt_on_error=1:second_deadlock_stack=1:suppressions=$(abs_top_srcdir)/script/tsan.supp
 
 @GEOCAL_SANITIZERS_FALSE@SANITIZER_CXX_ENV = 
 @GEOCAL_SANITIZERS_TRUE@SANITIZER_CXX_ENV = $(SANITIZER_ENV) ASAN_OPTIONS=fast_unwind_on_malloc=0
@@ -3959,15 +3961,15 @@ NB_SRC = @libgeocal@/swig_quaternion_nb.cc \
 # std::stacktrace for Exception (libstdc++exp for gcc, configure's
 # AC_GEOCAL_STACKTRACE), with -Wl,--exclude-libs so its symbols aren't
 # exported.
+
 # Include blitz in builds
 
 # Include SDP toolkit
 libgeocal_la_LDFLAGS = $(am__append_1) $(GEOTIFF_LIBS) \
 	-Wl,-rpath,$(BOOST_LIBDIR) -L$(BOOST_LIBDIR) \
 	$(BOOST_IOSTREAMS_LIB) $(BOOST_FILESYSTEM_LIB) \
-	$(BOOST_SERIALIZATION_LIB) $(STACKTRACE_LIBS) $(OPENMP_CFLAGS) \
-	$(BLITZ_LIBS) $(am__append_3) $(am__append_5) $(am__append_7) \
-	$(SDP_LDFLAGS)
+	$(BOOST_SERIALIZATION_LIB) $(STACKTRACE_LIBS) $(BLITZ_LIBS) \
+	$(am__append_3) $(am__append_5) $(am__append_7) $(SDP_LDFLAGS)
 dist_afidspythonvdev_SCRIPTS =  \
 	$(srcdir)/$(srcpythonbin)/sample_vicar_python \
 	$(srcdir)/$(srcpythonbin)/gtproj2 \
@@ -4401,9 +4403,8 @@ libgeocal_la_CFLAGS = $(AM_CFLAGS)
 libgeocal_la_CPPFLAGS = $(AM_CPPFLAGS) $(VICAR_RTL_CFLAGS) \
 	$(BOOST_CPPFLAGS) $(SPICE_CFLAGS) -isystem \
 	$(srcdir)/thirdparty/pocketfft $(BLITZ_CFLAGS) $(CARTO_CFLAGS) \
-	$(EIGEN_CFLAGS) $(OPENMP_CFLAGS) $(GEOTIFF_CFLAGS) \
-	$(am__append_2) $(am__append_4) $(am__append_6) \
-	$(am__append_8)
+	$(EIGEN_CFLAGS) $(GEOTIFF_CFLAGS) $(am__append_2) \
+	$(am__append_4) $(am__append_6) $(am__append_8)
 libgeocal_la_LIBADD = $(CARTO_LIBS) $(VICAR_RTL_LIBS) $(FLIBS) \
 	$(SPICE_LIBS) $(MSPI_SHARED_LIBS)
 geocal_test_all_LDADD = libgeocal.la $(CARTO_LIBS) $(VICAR_RTL_LIBS) \
@@ -4413,13 +4414,13 @@ geocal_test_all_LDADD = libgeocal.la $(CARTO_LIBS) $(VICAR_RTL_LIBS) \
 # LDFLAGS first), so the tests use the library just built, not an older
 # installed one (claude_notes/cpp_modernization_and_library_plan.md
 # §6.1). Only for programs that are never installed.
-geocal_test_all_LDFLAGS = -no-install -Wl,-rpath,$(abs_top_builddir)/.libs $(OPENMP_CFLAGS)
+geocal_test_all_LDFLAGS = -no-install -Wl,-rpath,$(abs_top_builddir)/.libs
 geocal_test_all_CXXFLAGS = $(AM_CXXFLAGS) $(GEOCAL_WARN_CXXFLAGS) \
 	$(GEOCAL_TEST_CXXFLAGS)
-geocal_test_all_CPPFLAGS = $(AM_CPPFLAGS) $(OPENMP_CFLAGS) \
-	$(GEOTIFF_CFLAGS) $(VICAR_RTL_CFLAGS) $(BOOST_CPPFLAGS) \
-	$(SPICE_CFLAGS) $(BLITZ_CFLAGS) $(CARTO_CFLAGS) $(GDAL_CFLAGS) \
-	$(HDF5_CFLAGS) $(EIGEN_CFLAGS)
+geocal_test_all_CPPFLAGS = $(AM_CPPFLAGS) $(GEOTIFF_CFLAGS) \
+	$(VICAR_RTL_CFLAGS) $(BOOST_CPPFLAGS) $(SPICE_CFLAGS) \
+	$(BLITZ_CFLAGS) $(CARTO_CFLAGS) $(GDAL_CFLAGS) $(HDF5_CFLAGS) \
+	$(EIGEN_CFLAGS)
 # make check runs each top-level Boost test suite as its own TESTS entry
 # (the list is lib/test_suites.am), so make -jN check runs them in
 # parallel, with a log per suite (cxx_test/<suite>.log), make recheck, and

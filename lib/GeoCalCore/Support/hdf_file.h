@@ -16,6 +16,9 @@ namespace GeoCal {
   
   Right now, we don't support writing. This is just because I don't
   happen to need this. We can add this if we ever want to write files.
+
+  Thread safety: not thread safe. HDF5's C++ API isn't covered by the
+  thread safe HDF5 build. Use one HdfFile from one thread only.
 *******************************************************************/
 
 class HdfFile : public Printable<HdfFile> {

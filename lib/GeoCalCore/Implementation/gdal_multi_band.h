@@ -6,6 +6,9 @@
 namespace GeoCal {
 /****************************************************************/ /**
   This is a set of Gdal RasterImages, one for each band.
+
+  Thread safety: not thread safe; its bands share one GDALDataset (see
+  GdalBase).
 *******************************************************************/
 
 class GdalMultiBand : public RasterImageMultiBandVariable {

@@ -1,0 +1,5 @@
+# ThreadSanitizer suppressions for the --enable-sanitizers=thread build
+# (Phase 8, claude_notes/phase8_threading_plan.md step 8.1). Only reports
+# inside third-party libraries that aren't built with TSan (GDAL, HDF5,
+# OpenBLAS, python) go here, each with the reason. A report in geocal's
+# own code is fixed, not suppressed.

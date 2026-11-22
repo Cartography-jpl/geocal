@@ -5,6 +5,9 @@
 namespace GeoCal {
 /****************************************************************/ /**
   This reads and writes a VICAR file, as a TiledFile.
+
+  Thread safety: not thread safe: the VICAR RTL isn't, and the TiledFile
+  tile cache has no lock. Use from one thread only.
 *******************************************************************/
 
 template<class T> class VicarTiledFile : public TiledFile<T, 2> {
@@ -138,6 +141,5 @@ protected:
 private:
   std::shared_ptr<VicarFile> vicar_file_;
   int band_id;
-  mutable int last_max_index{0};
 };
 }

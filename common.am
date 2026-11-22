@@ -46,10 +46,12 @@ AM_CPPFLAGS= $(GEOCAL_RELEASE_CPPFLAGS) $(GEOCAL_ASSERT_CPPFLAGS)
 # C++ tests check for leaks, with accepted leaks suppressed
 # (script/lsan.supp); the python tests don't (python doesn't free
 # everything at exit) and preload the sanitizer runtimes (see
-# config/m4_local/geocal_checks.m4).
+# config/m4_local/geocal_checks.m4). The ThreadSanitizer build stops at
+# the first report; script/tsan.supp lists the accepted ones.
 if GEOCAL_SANITIZERS
 SANITIZER_ENV = UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1:suppressions=$(abs_top_srcdir)/script/ubsan.supp \
-  LSAN_OPTIONS=suppressions=$(abs_top_srcdir)/script/lsan.supp
+  LSAN_OPTIONS=suppressions=$(abs_top_srcdir)/script/lsan.supp \
+  TSAN_OPTIONS=halt_on_error=1:second_deadlock_stack=1:suppressions=$(abs_top_srcdir)/script/tsan.supp
 SANITIZER_CXX_ENV = $(SANITIZER_ENV) ASAN_OPTIONS=fast_unwind_on_malloc=0
 SANITIZER_PYTHON_ENV = $(SANITIZER_ENV) ASAN_OPTIONS=detect_leaks=0
 SANITIZER_PRELOAD = $(GEOCAL_SANITIZER_PRELOAD)

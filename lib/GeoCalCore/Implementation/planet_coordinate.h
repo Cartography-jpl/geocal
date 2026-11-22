@@ -14,6 +14,9 @@ class Planetocentric;
 
   Note that "Planet" also includes "Moon of planet", basically 
   anything with a NAIF_CODE
+
+  Thread safety: not thread safe yet: the constants of each body are
+  read from SPICE on first use into a static map without a lock.
 *******************************************************************/
 class PlanetConstant {
 public:

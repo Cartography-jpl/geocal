@@ -22,6 +22,10 @@ class GlasGfmCameraModelImp;
   lower level class for actually using the camera. We may revisit
   this, but at least for now this is really tied in with the NITF code
   in the python code in geocal_nitf_des.
+
+  Thread safety: not thread safe, even through the const functions: the
+  field angle map helpers cache their set up in mutable members without
+  a lock (refilled after a parameter change).
 *******************************************************************/
 class GlasGfmCamera : public Camera {
 public:

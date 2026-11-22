@@ -23,6 +23,9 @@ namespace GeoCal {
   VICAR we need to parse arguments the same way.
 
   This class handles the arguments. 
+
+  Thread safety: not thread safe (the VICAR RTL isn't). Use from one
+  thread only.
 *******************************************************************/
 class VicarArgument : public Printable<VicarArgument> {
 public:

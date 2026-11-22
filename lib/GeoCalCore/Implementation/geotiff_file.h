@@ -38,6 +38,9 @@ namespace GeoCal {
   exposed. So we can't depend on gdal. We have a direct dependency
   on geotiff. We can remove the hardcoded stuff at some point, but
   for now just leave in place since we already have that.
+
+  Thread safety: not thread safe (one libtiff handle). Use from one
+  thread only.
 *******************************************************************/
 
 class GeotiffFile : public Printable<GeotiffFile> {

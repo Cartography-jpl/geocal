@@ -2,6 +2,12 @@
 #include "ground_coordinate.h"
 
 namespace GeoCal {
+/****************************************************************/ /**
+  Base class for a refraction correction.
+
+  Thread safety: depends on the derived class (RefractionMsp isn't).
+*******************************************************************/
+
 class Refraction : public Printable<Refraction> {
 public:
   Refraction() = default;

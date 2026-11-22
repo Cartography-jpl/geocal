@@ -77,6 +77,9 @@ namespace GeoCal {
    for the first line, and we assume it holds for the full
    orbit. Again, we could relax this if desired and calculate this for
    every line. But we don't do that right now.
+
+  Thread safety: not thread safe: it keeps the results of the current
+  position in members. Use one per thread.
 *******************************************************************/
 class IgcRayCaster : public RayCaster {
   // We can't copy this because of the result_cache. We could create a

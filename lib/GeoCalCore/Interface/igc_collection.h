@@ -4,6 +4,10 @@
 namespace GeoCal {
 /****************************************************************/ /**
   This is a collection of ImageGroundConnection. 
+
+  Thread safety: depends on the derived class and the
+  ImageGroundConnections it holds. image_coordinate_jac_parm_fd changes
+  the parameters while it runs, so nothing else may use the object then.
 *******************************************************************/
 
 class IgcCollection : public Printable<IgcCollection>,

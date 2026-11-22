@@ -36,6 +36,9 @@ namespace GeoCal {
    should serialize this data itself or let the derived object handle
    this (e.g. HdfOrbit stores a file name, and gets the data from that
    file).
+
+  Thread safety: not thread safe, even through the const functions: the
+  orbit data is filled in lazily (see OrbitQuaternionList).
 *******************************************************************/
 
 template<class PositionType, class TimeCreatorType>

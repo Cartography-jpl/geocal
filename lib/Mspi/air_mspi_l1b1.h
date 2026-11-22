@@ -17,6 +17,10 @@ namespace GeoCal {
   instead you'll want to relate the *row numbers* to each other, which
   are consistent. AirMspiIgc handles this correctly, but if you are
   directly working with these classes you'll need to do that yourself.
+
+  Thread safety: not thread safe, even through the const functions: the
+  row numbers are read the first time they're needed, into a mutable
+  member without a lock.
 *******************************************************************/
 class AirMspiL1b1File : public TiledFile<float, 2> {
 public:

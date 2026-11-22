@@ -18,6 +18,9 @@ namespace GeoCal {
   when the Camera is updated. To facilitate that, this class in
   an Oberverable, and objects can add themselves as Observers to be
   notified when the Camera is updated.
+
+  Thread safety: depends on the derived class (see its comment). A
+  python subclass is never thread safe.
 *******************************************************************/
 
 class Camera : public Printable<Camera>,

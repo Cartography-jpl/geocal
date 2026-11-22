@@ -11,6 +11,8 @@ namespace GeoCal {
 
   The type of T should be one we can convert to and from a int, since
   this is what a RasterImage works in.
+
+  Thread safety: not thread safe, see GdalBase and TiledFile.
 *******************************************************************/
 
 class GdalRasterImage : public RasterImageTiledFile {

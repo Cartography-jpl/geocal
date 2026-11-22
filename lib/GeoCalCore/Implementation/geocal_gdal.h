@@ -125,6 +125,11 @@ gdal_create_erdas(const std::string& Fname, const GDALDataset& Source_dataset,
 /****************************************************************/ /**
   Base class of Gdal<T>. This contains the portion that doesn't depend
   on T.
+
+  Thread safety: not thread safe. A GDALDataset can't be used from two
+  threads at once, and several objects can share one dataset
+  (GdalMultiBand, ArgusOrbitData), so keep all the objects on a dataset
+  to one thread. The raster band is a mutable member.
 *******************************************************************/
 
 class GdalBase : public Printable<GdalBase> {

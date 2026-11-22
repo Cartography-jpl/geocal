@@ -3570,3 +3570,26 @@ word bound, the label messages; 30 is 2.0 only. Plus a 1.28 only bug a6 found: i
 into a 1000 character stack buffer with no size check (the DES reserved field length, 9 digits from the file, went
 straight to it); now checked, and the DES readers skip that field. 1.28 build and tests pass (pytest 213 passed,
 27 new in `bug_hunt_backport_test.py`, which fail against the old 1.28 install, one with a segfault); the gcc 11.2 build passes too. Told the skeleton about the `check_binding_names` limits, finding 30 and the namespace comments.
+
+## Phase 8 step 8.1: TSan build and the thread safety comments (2026-11-22)
+
+`phase8_threading_plan.md` step 8.1.
+
+* `--enable-sanitizers=thread` makes a working ThreadSanitizer build (its own directory, it can't be combined with
+  ASan): configure preloads `libtsan` for the python tests, `SANITIZER_ENV` sets `TSAN_OPTIONS` (stop at the first
+  report, `script/tsan.supp` for accepted third-party reports, empty so far).
+* `script/tsan_check.sh [-j N] DIR[@MANIFEST] [SUITE ...]` builds `geocal_test_all` there and runs the suites that
+  use threads; later steps add their threaded tests to its list. Frenchpeas build:
+  `/data2/smythdata/geocal-build/build-tsan` (`-O1 -g --without-documentation`). The seven suites are clean.
+* Proof that it reports: a scratch program sharing one `CameraRadialDistortion` between pool threads (a6's race)
+  gave a TSan report at `camera_radial_distortion.cc:90/98` and exit status 66.
+* "Thread safety:" comments: the `CameraRadialDistortion` one corrected (its limits are recomputed into the
+  members on every call); 25 added (GDAL, VICAR, HDF, MSP, AirMSPI, the base classes, `Refraction` and others).
+* `VicarTiledFile::last_max_index` (dead) deleted; the four `$(OPENMP_CFLAGS)` uses in `geocal.am` removed.
+  `SensrbCamera`'s unused max radius members are left (a note there says the author kept them on purpose).
+* Decided by the maintainer (defaults accepted): a second python thread waits for the pool (8.2); the first
+  threaded algorithm is `IgcMapProjected` (8.6). The maintainer asked whether a python derived IGC is checked:
+  yes, by the exact class marking over the object graph (8.6); its weak point is a composite whose member list
+  misses a member, covered by a test per composite and review.
+* Checks: `check_all` on the five builds, install, installcheck (2121 passed, 287 skipped), asan (215 pass), and
+  `tsan_check.sh`, all clean.

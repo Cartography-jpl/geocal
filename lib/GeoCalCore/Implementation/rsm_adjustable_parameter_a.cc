@@ -25,6 +25,12 @@ void RsmAdjustableParameterA::serialize(
 GEOCAL_IMPLEMENT(RsmAdjustableParameterA);
 #endif
 
+namespace {
+constexpr std::string_view numint = "{:02d}";
+constexpr std::string_view numint_missing = "{:>2}";
+constexpr std::string_view num_format = "{:+21.14E}";
+} // namespace
+
 //-----------------------------------------------------------------------
 /// Write to TRE string.
 ///
@@ -32,12 +38,6 @@ GEOCAL_IMPLEMENT(RsmAdjustableParameterA);
 /// front two). It is convenient to treat those special. (We can
 /// revisit this in the future if we need to).
 //-----------------------------------------------------------------------
-
-namespace {
-constexpr std::string_view numint = "{:02d}";
-constexpr std::string_view numint_missing = "{:>2}";
-constexpr std::string_view num_format = "{:+21.14E}";
-} // namespace
 
 std::string RsmAdjustableParameterA::tre_string() const
 {

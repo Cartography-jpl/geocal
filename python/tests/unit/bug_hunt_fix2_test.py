@@ -296,7 +296,7 @@ def rsm_a_tre(cls, igc_rpc, rsm_id):
             "Parameter index 99 in TRE is not in 1 to the number of parameters, 20",
         ),
         (0, "-1", "Parameter index -1 in TRE is not in 1"),
-        (0, "00", "Parameter index 0 in TRE is not in 1"),
+        (0, "00", "TRE has 19 parameter indexes for 20 parameters"),
         (1, "01", "Parameter index 1 is used twice in TRE"),
         (1, "  ", "TRE has 19 parameter indexes for 20 parameters"),
         (25, "05", "Parameter index 5 is used twice in TRE"),
@@ -389,6 +389,7 @@ def test_vicar_lite_file_no_white_space(isolated_dir):
     [
         ({"NL": "abc"}, "Label NL in file lab.img: "),
         ({"NL": -2, "NS": -3}, "NL, NS, NB, NLB and NBB can't be negative"),
+        ({"NLB": 1, "RECSIZE": -3}, "bad NLB=1 or RECSIZE=-3"),
     ],
 )
 def test_vicar_lite_file_bad_label_value(isolated_dir, labels, msg):
@@ -422,6 +423,10 @@ def test_vicar_lite_file_bad_label_value(isolated_dir, labels, msg):
         ),
         (MaterialDetect.material_raster_image_for_class, "distance to the given"),
         (RsmGrid.read_tre_string, "TRE"),
+        # A comment before an anonymous namespace was attached to it
+        (geocal.RsmAdjustableParameterA.tre_string, "Write to TRE string"),
+        (geocal.RsmDirectCovarianceA.tre_string, "Write to TRE string"),
+        (geocal.RsmIndirectCovarianceB.tre_string, "Write to TRE string"),
     ],
 )
 def test_docstring_from_cc(f, text):

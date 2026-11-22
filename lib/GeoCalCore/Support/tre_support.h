@@ -119,10 +119,10 @@ inline int read_count(std::istream& In, int size, const char* Name)
 }
 
 //-----------------------------------------------------------------------
-// Read a 1 based parameter index of Size characters, blank for a
-// parameter that isn't used (returned as -1). A present index must be in
-// 1 to Nparm (unchecked, a bad one was used to index an array, Phase 10
-// finding 29).
+// Read a 1 based parameter index of Size characters, blank (or 0, which
+// was always read as unused) for a parameter that isn't used (returned as
+// -1). A present index must be in 1 to Nparm (unchecked, a bad one was
+// used to index an array, Phase 10 finding 29).
 //-----------------------------------------------------------------------
 
 inline int read_parameter_index(std::istream& In, int Size, int Nparm)
@@ -131,6 +131,8 @@ inline int read_parameter_index(std::istream& In, int Size, int Nparm)
   if(all_space(f))
     return -1;
   int res = convert_field<int>(f, false);
+  if(res == 0)
+    return -1;
   if(res < 1 || res > Nparm) {
     Exception e;
     e << "Parameter index " << res << " in TRE is not in 1 to the number "

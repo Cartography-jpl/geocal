@@ -38,6 +38,12 @@ GEOCAL_IMPLEMENT(RsmBParameterDesc);
 GEOCAL_IMPLEMENT(RsmAdjustableParameterB);
 #endif
 
+namespace {
+constexpr std::string_view numint = "{:02d}";
+constexpr std::string_view num_format = "{:+21.14E}";
+constexpr std::string_view numpow = "{:1d}{:1d}{:1d}";
+} // namespace
+
 //-----------------------------------------------------------------------
 /// Write to TRE string.
 ///
@@ -45,12 +51,6 @@ GEOCAL_IMPLEMENT(RsmAdjustableParameterB);
 /// front two). It is convenient to treat those special. (We can
 /// revisit this in the future if we need to).
 //-----------------------------------------------------------------------
-
-namespace {
-constexpr std::string_view numint = "{:02d}";
-constexpr std::string_view num_format = "{:+21.14E}";
-constexpr std::string_view numpow = "{:1d}{:1d}{:1d}";
-} // namespace
 
 std::string RsmBParameterDesc::rsm_b_parm_tre_string() const
 {

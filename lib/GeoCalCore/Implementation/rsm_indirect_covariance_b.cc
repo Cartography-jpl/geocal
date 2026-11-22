@@ -44,6 +44,13 @@ GEOCAL_IMPLEMENT(RsmBUnmodeledCovariance);
 GEOCAL_IMPLEMENT(RsmIndirectCovarianceB);
 #endif
 
+namespace {
+constexpr std::string_view numint = "{:02d}";
+constexpr std::string_view numint1 = "{:01d}";
+constexpr std::string_view num_format = "{:+21.14E}";
+constexpr std::string_view date_format = "{:<8}";
+} // namespace
+
 //-----------------------------------------------------------------------
 /// Write to TRE string.
 ///
@@ -51,13 +58,6 @@ GEOCAL_IMPLEMENT(RsmIndirectCovarianceB);
 /// front two). It is convenient to treat those special. (We can
 /// revisit this in the future if we need to).
 //-----------------------------------------------------------------------
-
-namespace {
-constexpr std::string_view numint = "{:02d}";
-constexpr std::string_view numint1 = "{:01d}";
-constexpr std::string_view num_format = "{:+21.14E}";
-constexpr std::string_view date_format = "{:<8}";
-} // namespace
 
 std::string RsmIndirectCovarianceB::tre_string() const
 {

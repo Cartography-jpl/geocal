@@ -153,7 +153,19 @@ void VicarLiteFile::initialize(const std::string& Fname, access_type Access,
   number_sample_ = label<int>("NS");
   number_band_ = label<int>("NB");
   number_line_binary_ = label<int>("NLB");
-  data_offset_ += number_line_binary_ * label<int>("RECSIZE");
+  {
+    // 64 bit, then checked: the int product could overflow
+    const int recsize = label<int>("RECSIZE");
+    const std::int64_t off =
+        data_offset_ + static_cast<std::int64_t>(number_line_binary_) * recsize;
+    if(recsize < 0 || number_line_binary_ < 0 || !std::in_range<int>(off)) {
+      Exception e;
+      e << "Trouble reading the VICAR label of file " << fname_
+        << ": bad NLB=" << number_line_binary_ << " or RECSIZE=" << recsize;
+      throw e;
+    }
+    data_offset_ = static_cast<int>(off);
+  }
   number_byte_binary_ = label<int>("NBB");
   if(number_line_ < 0 || number_sample_ < 0 || number_band_ < 0 ||
      number_line_binary_ < 0 || number_byte_binary_ < 0) {

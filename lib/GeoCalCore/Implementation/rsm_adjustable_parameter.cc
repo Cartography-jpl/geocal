@@ -26,14 +26,6 @@ void RsmAdjustableParameter::serialize(
 GEOCAL_IMPLEMENT(RsmAdjustableParameter);
 #endif
 
-//-----------------------------------------------------------------------
-/// Write to TRE string.
-///
-/// Note that this is all the fields *except* the CETAG and CEL (the
-/// front two). It is convenient to treat those special. (We can
-/// revisit this in the future if we need to).
-//-----------------------------------------------------------------------
-
 namespace {
 constexpr std::string_view f_format = "{:<80}{:<40}{:<40}";
 } // namespace

@@ -1451,7 +1451,8 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   sections in TRE: -1" and the like; some read with no error, some
   crashed). The parameter indexes of an RSMAPA or RSMDCA TRE must be 1 to
   the number of parameters, each used once (an index past the end was
-  used to read and write outside an array), an RSMDCA covariance size
+  used to read and write outside an array; a blank or 00 index is an
+  unused parameter, as before), an RSMDCA covariance size
   must fit the TRE (99999 asked for 80 GB), and an RSMGGA TRE must have at
   least one z plane.
 - `MaterialDetect.material_raster_image_for_class(Class_id)` returns one

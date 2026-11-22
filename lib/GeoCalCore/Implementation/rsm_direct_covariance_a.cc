@@ -26,14 +26,6 @@ void RsmDirectCovarianceA::serialize(
 GEOCAL_IMPLEMENT(RsmDirectCovarianceA);
 #endif
 
-//-----------------------------------------------------------------------
-/// Write to TRE string.
-///
-/// Note that this is all the fields *except* the CETAG and CEL (the
-/// front two). It is convenient to treat those special. (We can
-/// revisit this in the future if we need to).
-//-----------------------------------------------------------------------
-
 namespace {
 constexpr std::string_view numint = "{:02d}";
 constexpr std::string_view numint3 = "{:03d}";
@@ -42,6 +34,14 @@ constexpr std::string_view numint_missing = "{:>2}";
 constexpr std::string_view num_format = "{:+21.14E}";
 constexpr std::string_view str_format = "{:<80}";
 } // namespace
+
+//-----------------------------------------------------------------------
+/// Write to TRE string.
+///
+/// Note that this is all the fields *except* the CETAG and CEL (the
+/// front two). It is convenient to treat those special. (We can
+/// revisit this in the future if we need to).
+//-----------------------------------------------------------------------
 
 std::string RsmDirectCovarianceA::tre_string() const
 {

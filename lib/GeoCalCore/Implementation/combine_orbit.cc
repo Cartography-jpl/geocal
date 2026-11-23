@@ -11,13 +11,10 @@ void CombineOrbit::serialize(Archive& ar,
 {
   ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(orb_list);
 
-  // On deserialization, reset transient cache and sort the list (older
-  // archives may not have it sorted)
-  if(Archive::is_loading::value) {
-    last_used_index_ = -1;
-    last_used_orbit_.reset();
+  // On deserialization, sort the list (older archives may not have it
+  // sorted)
+  if(Archive::is_loading::value)
     sort_orbit_list();
-  }
 }
 
 GEOCAL_IMPLEMENT(CombineOrbit);
@@ -137,18 +134,21 @@ void CombineOrbit::add_orbit(const std::shared_ptr<GeoCal::Orbit>& orb)
 
   // Keep the list sorted, for the binary search in orbit_data
   sort_orbit_list();
-
-  // Invalidate cache
-  last_used_index_ = -1;
-  last_used_orbit_.reset();
 }
 
-/// Sort orbit list by min_time
+/// Sort orbit list by min_time, then max_time (so of two orbits starting
+/// at the same time, the one that ends first is used where both apply).
+/// A stable sort, so equal orbits keep their order, also through
+/// serialization.
 void CombineOrbit::sort_orbit_list()
 {
-  std::ranges::sort(orb_list_, [](const std::shared_ptr<Orbit>& a,
-                                  const std::shared_ptr<Orbit>& b) {
-    return a->min_time() < b->min_time();
+  std::ranges::stable_sort(orb_list_, [](const std::shared_ptr<Orbit>& a,
+                                         const std::shared_ptr<Orbit>& b) {
+    if(a->min_time() < b->min_time())
+      return true;
+    if(b->min_time() < a->min_time())
+      return false;
+    return a->max_time() < b->max_time();
   });
 }
 
@@ -161,120 +161,62 @@ void CombineOrbit::print(std::ostream& Os) const
     opad << *i << "\n";
 }
 
-/// See base class for description
-std::shared_ptr<OrbitData> CombineOrbit::orbit_data(Time T) const
+namespace {
+//-------------------------------------------------------------------------
+/// The orbit in the sorted list Orb_list that contains T, the one with
+/// the earliest min_time if several do. Throws if none does.
+///
+/// add_orbit allows at most one orbit to start inside another. Every
+/// orbit sorted after an orbit A and starting at or before T starts
+/// inside A if A contains T, so A is one of the last two orbits starting
+/// at or before T. (Not the last orbit alone: with A = [0, 1000) and
+/// B = [100, 150), A contains 200 and B is last.)
+//-------------------------------------------------------------------------
+
+template<class TimeT>
+const std::shared_ptr<Orbit>&
+find_orbit(const std::vector<std::shared_ptr<Orbit>>& Orb_list, const TimeT& T)
 {
-  // Check empty list
-  if(orb_list_.empty()) {
-    GeoCal::Exception e;
+  if(Orb_list.empty()) {
+    Exception e;
     e << "Time " << T << " not found - orbit list is empty";
     throw e;
   }
-
-  // Check cached orbit first (temporal locality optimization)
-  if(last_used_orbit_ && T >= last_used_orbit_->min_time() &&
-     T < last_used_orbit_->max_time())
-    return last_used_orbit_->orbit_data(T);
-
-  // Binary search: find first orbit with min_time > T
+  // The first orbit with min_time > T.
   // NOLINTBEGIN(modernize-use-ranges): comparator mixes types
   auto upper =
-      std::upper_bound(orb_list_.begin(), orb_list_.end(), T,
-                       [](const Time& t, const std::shared_ptr<Orbit>& orb) {
+      std::upper_bound(Orb_list.begin(), Orb_list.end(), T,
+                       [](const TimeT& t, const std::shared_ptr<Orbit>& orb) {
                          return t < orb->min_time();
                        });
   // NOLINTEND(modernize-use-ranges)
 
-  // Candidate is the orbit just before upper
-  if(upper == orb_list_.begin()) {
-    GeoCal::Exception e;
-    e << "Time " << T << " not found in orbit list";
-    throw e;
+  // The orbits before upper start at or before T, so one contains T if
+  // it ends after T. Take the earlier of the last two that does.
+  const std::shared_ptr<Orbit>* res = nullptr;
+  auto it = upper;
+  for(int i = 0; i < 2 && it != Orb_list.begin(); ++i) {
+    --it;
+    if(T < (*it)->max_time())
+      res = &*it;
   }
-
-  auto candidate = std::prev(upper);
-
-  // Walk backwards from candidate to find earliest orbit containing T
-  // Stop when we find an orbit with max_time <= T (no earlier orbit can contain T)
-  for(auto it = candidate;; --it) {
-    if(T >= (*it)->min_time() && T < (*it)->max_time()) {
-      // Found orbit containing T with earliest min_time
-      last_used_orbit_ = *it;
-      last_used_index_ = static_cast<int>(std::distance(orb_list_.begin(), it));
-      return (*it)->orbit_data(T);
-    }
-
-    // If this orbit ends before T, no earlier orbit can contain T
-    if((*it)->max_time() <= T) {
-      break;
-    }
-
-    // Stop if we've reached the beginning
-    if(it == orb_list_.begin()) {
-      break;
-    }
-  }
-
-  GeoCal::Exception e;
+  if(res)
+    return *res;
+  Exception e;
   e << "Time " << T << " not found in orbit list";
   throw e;
 }
+} // namespace
 
-std::shared_ptr<GeoCal::OrbitData>
-CombineOrbit::orbit_data(const GeoCal::TimeWithDerivative& T) const
+/// See base class for description
+std::shared_ptr<OrbitData> CombineOrbit::orbit_data(Time T) const
 {
-  // Check empty list
-  if(orb_list_.empty()) {
-    GeoCal::Exception e;
-    e << "Time " << T << " not found - orbit list is empty";
-    throw e;
-  }
+  return find_orbit(orb_list_, T)->orbit_data(T);
+}
 
-  // Check cached orbit first
-  if(last_used_orbit_ && T >= last_used_orbit_->min_time() &&
-     T < last_used_orbit_->max_time())
-    return last_used_orbit_->orbit_data(T);
-
-  // Binary search: find first orbit with min_time > T
-  // NOLINTBEGIN(modernize-use-ranges): comparator mixes types
-  auto upper = std::upper_bound(
-      orb_list_.begin(), orb_list_.end(), T,
-      [](const TimeWithDerivative& t, const std::shared_ptr<Orbit>& orb) {
-        return t < orb->min_time();
-      });
-  // NOLINTEND(modernize-use-ranges)
-
-  // Candidate is the orbit just before upper
-  if(upper == orb_list_.begin()) {
-    GeoCal::Exception e;
-    e << "Time " << T << " not found in orbit list";
-    throw e;
-  }
-
-  auto candidate = std::prev(upper);
-
-  // Walk backwards from candidate to find earliest orbit containing T
-  // Stop when we find an orbit with max_time <= T (no earlier orbit can contain T)
-  for(auto it = candidate;; --it) {
-    if(T >= (*it)->min_time() && T < (*it)->max_time()) {
-      // Found orbit containing T with earliest min_time
-      last_used_orbit_ = *it;
-      last_used_index_ = static_cast<int>(std::distance(orb_list_.begin(), it));
-      return (*it)->orbit_data(T);
-    }
-
-    // If this orbit ends before T, no earlier orbit can contain T
-    if((*it)->max_time() <= T) {
-      break;
-    }
-
-    // Stop if we've reached the beginning
-    if(it == orb_list_.begin()) {
-      break;
-    }
-  }
-
-  GeoCal::Exception e;
-  e << "Time " << T << " not found in orbit list";
-  throw e;
+/// See base class for description
+std::shared_ptr<OrbitData>
+CombineOrbit::orbit_data(const TimeWithDerivative& T) const
+{
+  return find_orbit(orb_list_, T)->orbit_data(T);
 }

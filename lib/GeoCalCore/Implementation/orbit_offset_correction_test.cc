@@ -13,6 +13,9 @@
 #include "constant.h"
 #include "wgs84_constant.h"
 #include <array>
+#include <atomic>
+#include <thread>
+#include <vector>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -709,6 +712,53 @@ BOOST_AUTO_TEST_CASE(serialization_settings)
       1e-10);
   // outside_is_error survived
   BOOST_CHECK_THROW(ocr->orbit_data(Time::time_pgs(100.0)), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(threads)
+{
+  // Several threads sharing one OrbitOffsetCorrection, before anything
+  // has found whether the uncorrected orbit uses CartesianFixed. The
+  // threads count what is wrong and we check here (Boost.Test isn't
+  // thread safe).
+  std::shared_ptr<Orbit> ok = kepler_orbit();
+  Time tk = kepler_time();
+  auto make = [&] {
+    auto oc = std::make_shared<OrbitOffsetCorrection>(ok);
+    oc->insert_position_time_point(tk);
+    oc->insert_position_time_point(tk + 20);
+    oc->insert_attitude_time_point(tk);
+    oc->insert_attitude_time_point(tk + 20);
+    blitz::Array<double, 1> parm(12);
+    parm = 1, 2, 3, 5, -4, 9, 10, 20, 30, -10, 5, 15;
+    oc->parameter(parm);
+    return oc;
+  };
+  // The expected values, from another object.
+  std::shared_ptr<OrbitOffsetCorrection> oc_expect = make();
+  const std::vector<double> dtlist = {-5, 0, 7.3, 20, 30};
+  std::vector<std::array<double, 3>> expect;
+  expect.reserve(dtlist.size());
+  for(double dt : dtlist)
+    expect.push_back(oc_expect->position_cf(tk + dt)->position);
+  std::shared_ptr<OrbitOffsetCorrection> oc = make();
+  const std::size_t nthread = 4;
+  std::atomic<int> nbad{0};
+  std::vector<std::thread> workers;
+  workers.reserve(nthread);
+  for(std::size_t th = 0; th < nthread; ++th)
+    workers.emplace_back([&, th] {
+      for(int rep = 0; rep < 20; ++rep)
+        for(std::size_t i = 0; i < dtlist.size(); ++i) {
+          std::size_t j = (i + th) % dtlist.size();
+          std::array<double, 3> p = oc->position_cf(tk + dtlist[j])->position;
+          for(std::size_t k = 0; k < 3; ++k)
+            if(std::abs(p[k] - expect[j][k]) > 1e-6)
+              ++nbad;
+        }
+    });
+  for(auto& w : workers)
+    w.join();
+  BOOST_CHECK_EQUAL(nbad.load(), 0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

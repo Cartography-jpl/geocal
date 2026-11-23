@@ -5,9 +5,13 @@ namespace GeoCal {
 /****************************************************************/ /**
   This combines multiple orbits into one virtual orbit.
 
-  Thread safety: not thread safe, even through the const functions:
-  orbit_data() caches the last orbit used in mutable members without a
-  lock.
+  When several orbits contain a time, the one with the earliest
+  min_time is used (of two with the same min_time, the one with the
+  earlier max_time).
+
+  Thread safety: the const functions can be called from several threads
+  at once if the orbits in the list allow it. add_orbit isn't thread
+  safe.
 *******************************************************************/
 
 class CombineOrbit : public GeoCal::Orbit {
@@ -44,9 +48,6 @@ public:
   void print(std::ostream& Os) const override;
 private:
   std::vector<std::shared_ptr<Orbit>> orb_list_;
-  mutable int last_used_index_{-1}; ///< Cache last successful orbit index
-  mutable std::shared_ptr<Orbit>
-      last_used_orbit_; ///< Cache pointer for temporal locality
 
   void sort_orbit_list();
 

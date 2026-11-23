@@ -3720,3 +3720,30 @@ straight to it); now checked, and the DES readers skip that field. 1.28 build an
   `outside_is_error()` rule. `SensrbCamera`'s dead `fill_in_max` noted for cleanup before 8.6.
 * Checks: `check_all` on the five builds, install, installcheck (2122 passed, 287 skipped), asan (216), and
   `tsan_check.sh` with fifteen suites clean.
+
+## Phase 8 step 8.5, group 2: `MapInfo`, `OrbitCorrection`, `CombineOrbit` (2026-11-23)
+
+`phase8_threading_plan.md` step 8.5, group 2 (a6 §2.1). `TleOrbit`, also in the group, was done in 8.4.
+
+* `MapInfo`: `resolution_x_`, `resolution_y_` are `std::atomic<double>` (relaxed; every thread computes the same
+  value). Not computed in the constructor: `subset` and `scale` make many `MapInfo`s that never need them, and
+  it would need the (not yet thread safe) OGR converter at construction.
+* `OrbitCorrection`: the two flags became one atomic tri-state (`-1` not known yet). Thread safety comments on
+  `OrbitOffsetCorrection` and `OrbitPiecewiseCorrection`.
+* `CombineOrbit`: the last-orbit cache is gone; both `orbit_data` use one search (`find_orbit`). Bug fix: in an
+  overlap the old search returned the *later* orbit, against the header and the ECOSTRESS overlap commit
+  (`049cb5b`, "earliest min_time is preferred"), and the cache kept whichever was used last, so the answer
+  depended on call order. The tests couldn't see it: the overlapping test orbits were identical KeplerOrbits.
+  `orb_overlap2` now has a different semimajor axis; the boundary check at 200 expected `orb_overlap3` (the old
+  "latest" behavior, contradicting the check at 175), now `orb_overlap2`, and a check at 250 gives
+  `orb_overlap3`.
+* a6's review: `find_orbit` stopped at the first orbit ending at or before T, so a time in an orbit with a
+  shorter one nested inside it, after the inner one ends, was "not found" (older than this change). Since
+  `add_orbit` lets at most one orbit start inside another, the orbit containing T is one of the last two starting
+  at or before T; both are checked, still O(log n). The sort breaks ties on `max_time` and is stable, so the choice
+  between two orbits with the same `min_time` no longer depends on add order or a serialization round trip.
+* Tests: a threaded test per class, added to `tsan_check.sh` (each fails under TSan on the old code; `map_info`
+  needed a latch to start the threads together); the call order check in `overlapping_orbits`; `nested_orbits`
+  and `same_min_time`, each in both add orders.
+* Checks: `check_all` on the five builds (the ECOSTRESS archives unchanged), install, installcheck (2122 passed,
+  287 skipped), asan (216), and `tsan_check.sh` with eighteen suites clean.

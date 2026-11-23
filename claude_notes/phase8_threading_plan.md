@@ -183,7 +183,7 @@ while workers don't convert to python and import holds the GIL, real only with f
 documented rule that python's `os.chdir` (`local_target.py:416,433`, `vicar_interface.py:180,225`,
 `tempdir.py:104,107`) changes the directory under any C++ running with the GIL released. The fork list: a mutex
 held by another thread at a fork stays locked in the child (the pool's turn mutex, `PerThread`'s table lock, the
-other leaf mutexes; the SPICE lock is reset by its atfork handler). Dead code to clean up before marking (8.6): `SensrbCamera`'s `mutable max_*` and `fill_in_max`, all uses commented out.
+other leaf mutexes; the SPICE lock is reset by its atfork handler). Dead code to clean up before marking (8.6): `SensrbCamera`'s `mutable max_*` and `fill_in_max`, all uses commented out. `OrbitCorrection::orb_uncorr` is a public member, and `pos_corr_is_cf` isn't recomputed if it is assigned (as before 8.5): make it private, or document it (a6's 8.5 group 2 review).
 
 ## Left serial (documented in 8.1)
 

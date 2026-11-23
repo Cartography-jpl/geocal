@@ -2,6 +2,9 @@
 #include "unit_test_support.h"
 #include "combine_orbit.h"
 #include "orbit.h"
+#include <atomic>
+#include <thread>
+#include <vector>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -25,10 +28,11 @@ public:
 
     // Overlapping orbits
     orb_overlap1 = std::make_shared<KeplerOrbit>(t0, t1); // [100, 200)
-    orb_overlap2 =
-        std::make_shared<KeplerOrbit>(Time::time_pgs(150.0),
-                                      Time::time_pgs(250.0)); // [150, 250)
-    orb_overlap3 = std::make_shared<KeplerOrbit>(t1, t2);     // [200, 300)
+    // A different orbit, so the tests can tell which one is used.
+    orb_overlap2 = std::make_shared<KeplerOrbit>(
+        Time::time_pgs(150.0), Time::time_pgs(250.0),
+        Time::time_pgs(173357492.32), 7100000);           // [150, 250)
+    orb_overlap3 = std::make_shared<KeplerOrbit>(t1, t2); // [200, 300)
 
     // For constraint violation tests
     orb_bad1 = std::make_shared<KeplerOrbit>(
@@ -132,17 +136,25 @@ BOOST_AUTO_TEST_CASE(overlapping_orbits)
   BOOST_CHECK_CLOSE(pos_overlap->position[1], pos_orb1->position[1], 1e-6);
   BOOST_CHECK_CLOSE(pos_overlap->position[2], pos_orb1->position[2], 1e-6);
 
-  // Query at exact boundary (200) - should use orb_overlap3
+  // At 200 orb_overlap1 has ended; orb_overlap2 and orb_overlap3 both
+  // contain it, so orb_overlap2 (the earlier min_time) is used. At 250
+  // orb_overlap2 has ended, so orb_overlap3 is used.
   Time t_boundary = Time::time_pgs(200.0);
-  std::shared_ptr<OrbitData> od_boundary = corb->orbit_data(t_boundary);
-  std::shared_ptr<CartesianInertial> pos_boundary = od_boundary->position_ci();
+  std::shared_ptr<CartesianInertial> pos_boundary =
+      corb->orbit_data(t_boundary)->position_ci();
+  std::shared_ptr<CartesianInertial> pos_orb2_boundary =
+      orb_overlap2->position_ci(t_boundary);
+  for(std::size_t i = 0; i < 3; ++i)
+    BOOST_CHECK_CLOSE(pos_boundary->position[i], pos_orb2_boundary->position[i],
+                      1e-6);
+  Time t_boundary2 = Time::time_pgs(250.0);
+  pos_boundary = corb->orbit_data(t_boundary2)->position_ci();
   std::shared_ptr<CartesianInertial> pos_orb3 =
-      orb_overlap3->position_ci(t_boundary);
-  BOOST_CHECK_CLOSE(pos_boundary->position[0], pos_orb3->position[0], 1e-6);
-  BOOST_CHECK_CLOSE(pos_boundary->position[1], pos_orb3->position[1], 1e-6);
-  BOOST_CHECK_CLOSE(pos_boundary->position[2], pos_orb3->position[2], 1e-6);
+      orb_overlap3->position_ci(t_boundary2);
+  for(std::size_t i = 0; i < 3; ++i)
+    BOOST_CHECK_CLOSE(pos_boundary->position[i], pos_orb3->position[i], 1e-6);
 
-  // Query in non-overlapping region of orb_overlap2 [200, 250)
+  // Query in the overlap of orb_overlap2 and orb_overlap3 [200, 250)
   Time t_middle = Time::time_pgs(225.0);
   std::shared_ptr<OrbitData> od_middle = corb->orbit_data(t_middle);
   std::shared_ptr<CartesianInertial> pos_middle = od_middle->position_ci();
@@ -151,6 +163,18 @@ BOOST_AUTO_TEST_CASE(overlapping_orbits)
   BOOST_CHECK_CLOSE(pos_middle->position[0], pos_orb2->position[0], 1e-6);
   BOOST_CHECK_CLOSE(pos_middle->position[1], pos_orb2->position[1], 1e-6);
   BOOST_CHECK_CLOSE(pos_middle->position[2], pos_orb2->position[2], 1e-6);
+
+  // The answer doesn't depend on the earlier queries: after a query
+  // that used orb_overlap2, the overlap region still uses orb_overlap1,
+  // for both Time and TimeWithDerivative.
+  BOOST_CHECK(std::abs(orb_overlap2->position_ci(t_overlap)->position[0] -
+                       pos_orb1->position[0]) > 1000);
+  pos_overlap = corb->orbit_data(t_overlap)->position_ci();
+  BOOST_CHECK_CLOSE(pos_overlap->position[0], pos_orb1->position[0], 1e-6);
+  corb->orbit_data(t_middle);
+  TimeWithDerivative td = TimeWithDerivative::time_pgs(t_overlap.pgs());
+  BOOST_CHECK_CLOSE(corb->orbit_data(td)->position_ci()->position[0],
+                    pos_orb1->position[0], 1e-6);
 }
 
 BOOST_AUTO_TEST_CASE(add_order_independence)
@@ -178,23 +202,101 @@ BOOST_AUTO_TEST_CASE(add_order_independence)
   BOOST_CHECK(od3);
 }
 
-BOOST_AUTO_TEST_CASE(cache_effectiveness)
+BOOST_AUTO_TEST_CASE(threads)
 {
-  std::shared_ptr<CombineOrbit> corb = std::make_shared<CombineOrbit>();
-  corb->add_orbit(orb1);
-  corb->add_orbit(orb2);
+  // Several threads sharing one CombineOrbit, each going between the
+  // orbits. The threads count what is wrong and we check here
+  // (Boost.Test isn't thread safe).
+  auto corb = std::make_shared<CombineOrbit>();
+  corb->add_orbit(orb_overlap1); // [100, 200)
+  corb->add_orbit(orb_overlap2); // [150, 250)
+  corb->add_orbit(orb_overlap3); // [200, 300)
+  const std::vector<double> tlist = {110, 175, 225, 260, 199};
+  const std::vector<std::shared_ptr<KeplerOrbit>> expect = {
+      orb_overlap1, orb_overlap1, orb_overlap2, orb_overlap3, orb_overlap1};
+  const std::size_t nthread = 4;
+  std::atomic<int> nbad{0};
+  std::vector<std::thread> workers;
+  workers.reserve(nthread);
+  for(std::size_t t = 0; t < nthread; ++t)
+    workers.emplace_back([&, t] {
+      for(int rep = 0; rep < 200; ++rep)
+        for(std::size_t i = 0; i < tlist.size(); ++i) {
+          std::size_t j = (i + t) % tlist.size();
+          Time tm = Time::time_pgs(tlist[j]);
+          if(std::abs(corb->position_ci(tm)->position[0] -
+                      expect[j]->position_ci(tm)->position[0]) > 1e-3)
+            ++nbad;
+        }
+    });
+  for(auto& w : workers)
+    w.join();
+  BOOST_CHECK_EQUAL(nbad.load(), 0);
+}
 
-  // Query same orbit multiple times
-  Time t = Time::time_pgs(150.0);
-  for(int i = 0; i < 10; ++i) {
-    std::shared_ptr<OrbitData> od = corb->orbit_data(t);
-    BOOST_CHECK(od);
+BOOST_AUTO_TEST_CASE(nested_orbits)
+{
+  // An orbit inside another is allowed. A time in the outer orbit after
+  // the inner one ends was "not found". Both add orders.
+  auto outer = std::make_shared<KeplerOrbit>(Time::time_pgs(0.0),
+                                             Time::time_pgs(1000.0));
+  auto inner = std::make_shared<KeplerOrbit>(
+      Time::time_pgs(100.0), Time::time_pgs(150.0),
+      Time::time_pgs(173357492.32), 7100000);
+  for(int order = 0; order < 2; ++order) {
+    auto corb = std::make_shared<CombineOrbit>();
+    if(order == 0) {
+      corb->add_orbit(outer);
+      corb->add_orbit(inner);
+    } else {
+      corb->add_orbit(inner);
+      corb->add_orbit(outer);
+    }
+    for(double t : {50.0, 125.0, 200.0, 999.0}) {
+      Time tm = Time::time_pgs(t);
+      BOOST_CHECK_CLOSE(corb->position_ci(tm)->position[0],
+                        outer->position_ci(tm)->position[0], 1e-6);
+    }
+    BOOST_CHECK(
+        std::abs(inner->position_ci(Time::time_pgs(125.0))->position[0] -
+                 outer->position_ci(Time::time_pgs(125.0))->position[0]) >
+        1000);
   }
+}
 
-  // Query consecutive times in same orbit
-  for(int t_pgs = 110; t_pgs < 190; t_pgs += 10) {
-    std::shared_ptr<OrbitData> od = corb->orbit_data(Time::time_pgs(t_pgs));
-    BOOST_CHECK(od);
+BOOST_AUTO_TEST_CASE(same_min_time)
+{
+  // Two orbits starting at the same time: the one that ends first is
+  // used where both apply, whatever the add order, and after a
+  // serialization round trip.
+  auto shorter = std::make_shared<KeplerOrbit>(Time::time_pgs(100.0),
+                                               Time::time_pgs(200.0));
+  auto longer = std::make_shared<KeplerOrbit>(
+      Time::time_pgs(100.0), Time::time_pgs(300.0),
+      Time::time_pgs(173357492.32), 7100000);
+  for(int order = 0; order < 2; ++order) {
+    auto corb = std::make_shared<CombineOrbit>();
+    if(order == 0) {
+      corb->add_orbit(shorter);
+      corb->add_orbit(longer);
+    } else {
+      corb->add_orbit(longer);
+      corb->add_orbit(shorter);
+    }
+    std::vector<std::shared_ptr<CombineOrbit>> clist;
+    clist.reserve(2);
+    clist.push_back(corb);
+    if(have_serialize_supported())
+      clist.push_back(
+          serialize_read_string<CombineOrbit>(serialize_write_string(corb)));
+    for(const auto& c : clist) {
+      Time tm = Time::time_pgs(150.0);
+      BOOST_CHECK_CLOSE(c->position_ci(tm)->position[0],
+                        shorter->position_ci(tm)->position[0], 1e-6);
+      tm = Time::time_pgs(250.0);
+      BOOST_CHECK_CLOSE(c->position_ci(tm)->position[0],
+                        longer->position_ci(tm)->position[0], 1e-6);
+    }
   }
 }
 

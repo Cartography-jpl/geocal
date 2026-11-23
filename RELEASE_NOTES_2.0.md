@@ -958,6 +958,19 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   so another thread could get wrong results: a height outside the DEM
   came back as 0 instead of an exception. `RefractionMsp::f_r` (C++ only,
   a helper of the calculation) is no longer public.
+- Bug fix: when orbits in a `CombineOrbit` overlap, a time in the overlap
+  uses the orbit with the earliest `min_time`, as documented (of two with
+  the same `min_time`, the one that ends first). Before, a first query in
+  an overlap gave the later orbit, and a cache of the last orbit used
+  made later answers depend on the earlier calls. The cache is gone, so
+  `CombineOrbit` can also be used from several threads at once. Also, a
+  time in an orbit that has a shorter orbit nested inside it, after the
+  inner one ends, was reported as not found.
+- `MapInfo` (its `resolution_x`, `resolution_y` and `resolution_meter`)
+  and `OrbitCorrection` (`OrbitOffsetCorrection`,
+  `OrbitPiecewiseCorrection`, given an uncorrected orbit that can) can be
+  used from several threads at once. Before, they computed a value the
+  first time it was needed and kept it without a lock.
 - Development environment pins SWIG to 4.4, matching the committed
   wrappers (it was pinned to `<4.4.0`, so regenerated wrappers used an
   older SWIG than the rest).

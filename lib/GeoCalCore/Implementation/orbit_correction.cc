@@ -22,17 +22,18 @@ GEOCAL_IMPLEMENT(OrbitCorrection);
 
 bool OrbitCorrection::pos_corr_is_cf() const
 {
-  if(!pos_corr_is_cf_cache_valid_) {
+  signed char res = pos_corr_is_cf_cache_.load(std::memory_order_relaxed);
+  if(res < 0) {
     std::shared_ptr<QuaternionOrbitData> oc_uncorr =
         std::dynamic_pointer_cast<QuaternionOrbitData>(
             orb_uncorr->orbit_data(orb_uncorr->min_time()));
     if(!oc_uncorr)
       throw Exception("OrbitCorrection only works with orbits that return a "
                       "QuaternionOrbitData");
-    pos_corr_is_cf_cache_ = oc_uncorr->from_cf();
-    pos_corr_is_cf_cache_valid_ = true;
+    res = oc_uncorr->from_cf() ? 1 : 0;
+    pos_corr_is_cf_cache_.store(res, std::memory_order_relaxed);
   }
-  return pos_corr_is_cf_cache_;
+  return res == 1;
 }
 
 // See base class for description

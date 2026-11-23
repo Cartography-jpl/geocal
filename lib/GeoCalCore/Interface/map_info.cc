@@ -39,8 +39,7 @@ MapInfo::MapInfo(const std::shared_ptr<CoordinateConverter>& Conv, double Ulc_x,
                  double Ulc_y, double Lrc_x, double Lrc_y, int Number_x_pixel,
                  int Number_y_pixel, bool Is_point)
   : conv_(Conv), is_point_(Is_point), number_x_pixel_(Number_x_pixel),
-    number_y_pixel_(Number_y_pixel), resolution_x_(-1), resolution_y_(-1),
-    param(6)
+    number_y_pixel_(Number_y_pixel), param(6)
 {
   range_min_check(number_x_pixel_, 0);
   range_min_check(number_y_pixel_, 0);
@@ -66,8 +65,7 @@ MapInfo::MapInfo(const std::shared_ptr<CoordinateConverter>& Conv,
                  const blitz::Array<double, 1>& Param, int Number_x_pixel,
                  int Number_y_pixel, bool Is_point)
   : conv_(Conv), is_point_(Is_point), number_x_pixel_(Number_x_pixel),
-    number_y_pixel_(Number_y_pixel), resolution_x_(-1), resolution_y_(-1),
-    param(Param.copy())
+    number_y_pixel_(Number_y_pixel), param(Param.copy())
 {
   range_min_check(number_x_pixel_, 0);
   range_min_check(number_y_pixel_, 0);
@@ -302,14 +300,16 @@ double MapInfo::resolution_meter() const
 
 double MapInfo::resolution_x() const
 {
-  if(resolution_x_ < 0) {
+  double res = resolution_x_.load(std::memory_order_relaxed);
+  if(res < 0) {
     std::shared_ptr<GroundCoordinate> gc1 =
         ground_coordinate(number_x_pixel() / 2, number_y_pixel() / 2);
     std::shared_ptr<GroundCoordinate> gc2 =
         ground_coordinate(number_x_pixel() / 2 + 1, number_y_pixel() / 2);
-    resolution_x_ = distance(*gc1, *gc2);
+    res = distance(*gc1, *gc2);
+    resolution_x_.store(res, std::memory_order_relaxed);
   }
-  return resolution_x_;
+  return res;
 }
 
 //-----------------------------------------------------------------------
@@ -320,14 +320,16 @@ double MapInfo::resolution_x() const
 
 double MapInfo::resolution_y() const
 {
-  if(resolution_y_ < 0) {
+  double res = resolution_y_.load(std::memory_order_relaxed);
+  if(res < 0) {
     std::shared_ptr<GroundCoordinate> gc1 =
         ground_coordinate(number_x_pixel() / 2, number_y_pixel() / 2);
     std::shared_ptr<GroundCoordinate> gc2 =
         ground_coordinate(number_x_pixel() / 2, number_y_pixel() / 2 + 1);
-    resolution_y_ = distance(*gc1, *gc2);
+    res = distance(*gc1, *gc2);
+    resolution_y_.store(res, std::memory_order_relaxed);
   }
-  return resolution_y_;
+  return res;
 }
 
 //-----------------------------------------------------------------------

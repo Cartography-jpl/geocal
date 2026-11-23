@@ -1,7 +1,11 @@
 #include "unit_test_support.h"
 #include <limits>
 #include "map_info.h"
+#include <atomic>
 #include <cmath>
+#include <latch>
+#include <thread>
+#include <vector>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -405,6 +409,41 @@ BOOST_AUTO_TEST_CASE(default_transform)
   // uninitialized memory.
   MapInfo m;
   BOOST_CHECK(blitz::all(m.transform() == 0.0));
+}
+
+BOOST_AUTO_TEST_CASE(threads)
+{
+  // Several threads sharing one MapInfo, before anything has computed
+  // the resolution. The threads count what is wrong and we check here
+  // (Boost.Test isn't thread safe).
+  const MapInfo mi(std::make_shared<GeodeticConverter>(), 50, 60, 75, -40, 100,
+                   200);
+  // Copies through a function, since the copy constructor is under test.
+  auto copy = [](const MapInfo& M) { return MapInfo(M); };
+  const MapInfo mi_expect = copy(mi);
+  const double rx = mi_expect.resolution_x();
+  const double ry = mi_expect.resolution_y();
+  const std::size_t nthread = 4;
+  std::atomic<int> nbad{0};
+  // Start together, so the first calls overlap.
+  std::latch start(static_cast<std::ptrdiff_t>(nthread));
+  std::vector<std::thread> workers;
+  workers.reserve(nthread);
+  for(std::size_t t = 0; t < nthread; ++t)
+    workers.emplace_back([&] {
+      start.arrive_and_wait();
+      for(int i = 0; i < 100; ++i) {
+        // A copy made while the others compute the resolution.
+        const MapInfo mi2 = copy(mi);
+        if(mi.resolution_x() != rx || mi.resolution_y() != ry ||
+           mi.resolution_meter() != std::max(rx, ry) ||
+           mi2.resolution_x() != rx)
+          ++nbad;
+      }
+    });
+  for(auto& w : workers)
+    w.join();
+  BOOST_CHECK_EQUAL(nbad.load(), 0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -1,5 +1,6 @@
 #pragma once
 #include "orbit.h"
+#include <atomic>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -8,9 +9,11 @@ namespace GeoCal {
   correction, derived classes need to supply the actual corrections 
   to use.
 
-  Thread safety: not thread safe, even through the const functions:
-  whether the uncorrected orbit uses CartesianFixed is found the first
-  time it's needed and kept in mutable members without a lock.
+  Thread safety: the const functions can be called from several threads
+  at once if the uncorrected orbit and the derived class allow it.
+  (Whether the uncorrected orbit uses CartesianFixed is found the first
+  time it's needed and kept in an atomic.) Changing the parameters or
+  orb_uncorr isn't thread safe.
 *******************************************************************/
 class OrbitCorrection : public Orbit {
 public:
@@ -30,10 +33,10 @@ public:
   position_cf_with_derivative(const TimeWithDerivative& T) const override;
   explicit OrbitCorrection(const std::shared_ptr<Orbit>& Orb_uncorr)
     : Orbit(Orb_uncorr->min_time(), Orb_uncorr->max_time()),
-      orb_uncorr(Orb_uncorr), pos_corr_is_cf_cache_valid_(false)
+      orb_uncorr(Orb_uncorr)
   {
   }
-  OrbitCorrection() : pos_corr_is_cf_cache_valid_(false) {};
+  OrbitCorrection() = default;
   std::shared_ptr<Orbit> orb_uncorr;
   virtual std::array<AutoDerivative<double>, 3>
   pcorr_with_derivative(const TimeWithDerivative& Tm,
@@ -45,8 +48,10 @@ public:
   virtual boost::math::quaternion<double> acorr(const Time& T) const = 0;
   bool pos_corr_is_cf() const;
 private:
-  mutable bool pos_corr_is_cf_cache_{};
-  mutable bool pos_corr_is_cf_cache_valid_;
+  // pos_corr_is_cf(), found on first use: -1 until then, else 0 or 1.
+  // Threads finding it at once all get the same value, so relaxed
+  // atomics are enough.
+  mutable std::atomic<signed char> pos_corr_is_cf_cache_{-1};
   GEOCAL_SERIALIZABLE();
 };
 }

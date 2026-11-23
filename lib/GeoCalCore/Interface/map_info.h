@@ -3,6 +3,7 @@
 #include "coordinate_converter.h"
 #include "dem.h"
 #include "printable.h"
+#include <atomic>
 #include <memory>
 #include <blitz/array.h>
 #include "blitz_shape_check.h"
@@ -38,11 +39,10 @@ namespace GeoCal {
   averages over area.
 
   Thread safety: the const functions can be called from several threads
-  at once, except resolution_x() and resolution_y() (and functions that
-  call them), which compute their value on the first call and cache it
-  without a lock. Call each once first if they are needed from several
-  threads. The coordinate converter's own thread safety applies to the
-  functions that use it (coordinate, ground_coordinate); the affine ones
+  at once. (resolution_x() and resolution_y() compute their value on
+  the first call and keep it in an atomic.) The coordinate converter's
+  own thread safety applies to the functions that use it (coordinate,
+  ground_coordinate); the affine ones
   (coordinate_to_index, index_to_coordinate) are pure arithmetic. The
   Resampler's parallel passes use only those.
 *******************************************************************/
@@ -53,16 +53,15 @@ public:
   /// Default constructor.
   //-----------------------------------------------------------------------
 
-  MapInfo() : is_point_(false), resolution_x_(-1), resolution_y_(-1), param(6)
-  {
-    param = 0;
-  }
+  MapInfo() : is_point_(false), param(6) { param = 0; }
   ~MapInfo() override = default;
   MapInfo(const MapInfo& Mi)
     : GenericObject(Mi), Printable<MapInfo>(Mi), conv_(Mi.conv_),
       is_point_(Mi.is_point_), number_x_pixel_(Mi.number_x_pixel_),
-      number_y_pixel_(Mi.number_y_pixel_), resolution_x_(Mi.resolution_x_),
-      resolution_y_(Mi.resolution_y_), param(Mi.param.copy())
+      number_y_pixel_(Mi.number_y_pixel_),
+      resolution_x_(Mi.resolution_x_.load(std::memory_order_relaxed)),
+      resolution_y_(Mi.resolution_y_.load(std::memory_order_relaxed)),
+      param(Mi.param.copy())
   {
   }
 
@@ -78,8 +77,10 @@ public:
       is_point_ = Mi.is_point_;
       number_x_pixel_ = Mi.number_x_pixel_;
       number_y_pixel_ = Mi.number_y_pixel_;
-      resolution_x_ = Mi.resolution_x_;
-      resolution_y_ = Mi.resolution_y_;
+      resolution_x_.store(Mi.resolution_x_.load(std::memory_order_relaxed),
+                          std::memory_order_relaxed);
+      resolution_y_.store(Mi.resolution_y_.load(std::memory_order_relaxed),
+                          std::memory_order_relaxed);
       param.reference(Mi.param.copy());
     }
     return *this;
@@ -309,7 +310,9 @@ private:
                                               /// interpreted as a point
   int number_x_pixel_{};                      ///< Number of X pixels in image
   int number_y_pixel_{};                      ///< Number of Y pixels in image
-  mutable double resolution_x_, resolution_y_;
+  // Computed on first use, -1 until then. Threads computing them at
+  // once all get the same value, so relaxed atomics are enough.
+  mutable std::atomic<double> resolution_x_{-1}, resolution_y_{-1};
   blitz::Array<double, 1> param; ///< Affine parameters.
   void latitude_range_correct();
   GEOCAL_SERIALIZABLE();

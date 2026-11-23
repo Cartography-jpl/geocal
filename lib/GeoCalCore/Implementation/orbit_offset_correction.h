@@ -36,6 +36,10 @@ namespace GeoCal {
 
   The underlying orbit should return a QuaternionOrbitData orbit data, 
   since this is currently the only type supported.
+
+  Thread safety: the const functions can be called from several threads
+  at once if the uncorrected orbit allows it (see OrbitCorrection).
+  Changing the parameters isn't thread safe.
 *******************************************************************/
 class OrbitOffsetCorrection : public OrbitCorrection {
 public:

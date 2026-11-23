@@ -32,7 +32,7 @@ double DemTiledFile::elevation(int Y_index, int X_index) const
   // flag value, and is the bit pattern that will be in the value
   // for no data value.
   if(t == no_data_value_) {
-    if(outside_dem_is_error()) {
+    if(outside_is_error()) {
       Exception e;
       e << "Height requested has NoDataValue in Dem data "
         << "xindex: " << X_index << " yindex: " << Y_index << "\n";

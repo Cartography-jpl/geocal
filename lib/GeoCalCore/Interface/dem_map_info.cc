@@ -6,6 +6,24 @@
 
 using namespace GeoCal;
 
+namespace {
+// The DemMapInfo whose intersect is running in this thread, if any.
+// Its height functions then don't treat a point outside the DEM (or a
+// no data value) as an error. Other threads using the object aren't
+// affected; so if intersect ever handed its search to the thread pool,
+// this wouldn't reach the workers.
+thread_local const DemMapInfo* intersect_running = nullptr;
+} // namespace
+
+//-----------------------------------------------------------------------
+/// outside_dem_is_error, except while intersect runs in this thread.
+//-----------------------------------------------------------------------
+
+bool DemMapInfo::outside_is_error() const
+{
+  return outside_dem_is_error_ && intersect_running != this;
+}
+
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void DemMapInfo::serialize(Archive& ar, const unsigned int version)
@@ -55,7 +73,7 @@ void DemMapInfo::gradient(int Y_index, int X_index, double& dz_dx,
   // a more optimized version of this in a derived class if needed.
   if(X_index < 0 || X_index + 1 >= map_info_.number_x_pixel() || Y_index < 0 ||
      Y_index + 1 >= map_info_.number_y_pixel()) {
-    if(outside_dem_is_error_) {
+    if(outside_is_error()) {
       Exception e;
       e << "gradient requested outside of the range of the Dem data "
         << "xindex: " << X_index << " (max " << map_info_.number_x_pixel() - 1
@@ -235,7 +253,7 @@ double DemMapInfo::height_datum(const GroundCoordinate& Gp) const
   int yi = static_cast<int>(floor(y));
   if(xi < 0 || xi + 1 >= map_info_.number_x_pixel() || yi < 0 ||
      yi + 1 >= map_info_.number_y_pixel()) {
-    if(outside_dem_is_error_) {
+    if(outside_is_error()) {
       Exception e;
       e << "Height requested outside of the range of the Dem data "
         << "xindex: " << xi << " (max " << map_info_.number_x_pixel() - 1
@@ -262,7 +280,7 @@ double DemMapInfo::height_datum(const Geodetic& Gp) const
   int yi = static_cast<int>(floor(y));
   if(xi < 0 || xi + 1 >= map_info_.number_x_pixel() || yi < 0 ||
      yi + 1 >= map_info_.number_y_pixel()) {
-    if(outside_dem_is_error_) {
+    if(outside_is_error()) {
       Exception e;
       e << "Height requested outside of the range of the Dem data "
         << "xindex: " << xi << " (max " << map_info_.number_x_pixel() - 1
@@ -313,16 +331,16 @@ DemMapInfo::intersect(const CartesianFixed& Cf,
   // explore areas outside of the DEM bounding box. However, the
   // solution found must satisfy the constraint imposed by
   // outside_dem_is_error_.
-  bool outside_dem_is_error_save = outside_dem_is_error_;
+  const DemMapInfo* intersect_running_save = intersect_running;
   std::shared_ptr<CartesianFixed> res;
   try {
-    outside_dem_is_error_ = false;
+    intersect_running = this;
     res = Dem::intersect(Cf, Lv, Resolution, Max_height);
   } catch(...) {
-    outside_dem_is_error_ = outside_dem_is_error_save;
+    intersect_running = intersect_running_save;
     throw;
   }
-  outside_dem_is_error_ = outside_dem_is_error_save;
+  intersect_running = intersect_running_save;
   // Side effect of this is to check outside_dem_is_error_ is
   // satisfied.
   height_reference_surface(*res);
@@ -410,7 +428,7 @@ void DemMapInfo::height_range(const GroundCoordinate& Ulc,
     for(int j = jmin; j <= jmax; ++j)
       if(i < 0 || i >= map_info_.number_y_pixel() || j < 0 ||
          j >= map_info_.number_x_pixel()) {
-        if(!outside_dem_is_error_) {
+        if(!outside_is_error()) {
           Min_h = std::min(0.0, Min_h);
           Max_h = std::max(0.0, Max_h);
           had_point = true;

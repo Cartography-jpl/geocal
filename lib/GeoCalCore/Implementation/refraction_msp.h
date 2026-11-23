@@ -7,9 +7,8 @@ namespace GeoCal {
   This calculates refraction. The algorithm used here is the one the
   MSP library uses.
 
-  Thread safety: not thread safe, even through the const functions: the
-  calculation keeps its intermediate values in mutable members without a
-  lock.
+  Thread safety: the const functions can be called from several
+  threads at once.
 *******************************************************************/
 class RefractionMsp : public Refraction {
 public:
@@ -57,25 +56,25 @@ public:
   //-----------------------------------------------------------------------
 
   double pressure() const { return pressure_; }
-
-  double f_r(double r) const;
 private:
   double wavelength_, temperature_, pressure_;
   double r_calc(double lat, double h) const;
-  double r_tropopause(const GroundCoordinate& Gc_target) const;
-  double r_stratopause(const GroundCoordinate& Gc_target) const;
-  double r_ellipsoid(const GroundCoordinate& Gc_target) const;
+  // The atmosphere along one path, worked out by refraction_calc for
+  // each call (radii from the earth center in meters, the temperatures
+  // and densities at rp and r1).
+  struct Path {
+    double rp, r1, r2, ro, s, t_rp, d_rp, t_r1, d_r1;
+  };
+  double r_tropopause(double Lat) const;
+  double r_stratopause(double Lat) const;
+  double r_ellipsoid(double Lat) const;
   double delta_temperature(double r_a, double r_b) const;
   double d_scale_factor_tropopause(double r_a, double r_b, double t_b) const;
   double d_scale_factor_stratopause(double r_a, double r_b, double t_b) const;
-  double temperature_r(double r) const;
-  double d_r(double r) const;
-  double k_r(double r) const;
-
-  // We use these in a few places, so as an optimization calculate
-  // once and save
-  mutable double rp{}, r1{}, r2{}, ro{}, s{};
-  mutable double lat{}, lon{}, hrefsurf{}, t_rp{}, d_rp{}, t_r1{}, d_r1{};
+  double temperature_r(const Path& P, double r) const;
+  double d_r(const Path& P, double r) const;
+  double k_r(const Path& P, double r) const;
+  double f_r(const Path& P, double r) const;
   GEOCAL_SERIALIZABLE();
 };
 }

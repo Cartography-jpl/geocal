@@ -84,10 +84,11 @@ double CameraRadialDistortion::dr_over_r_calc_from_x_y(double x, double y) const
 /// four focal plane conversions.)
 //-----------------------------------------------------------------------
 
-void CameraRadialDistortion::fill_in_max() const
+CameraRadialDistortion::MaxDistortion
+CameraRadialDistortion::max_distortion() const
 {
   double xfp_max = 0, yfp_max = 0;
-  max_rp2 = 0;
+  double max_rp2 = 0;
   for(int ln_i = 0; ln_i < 2; ++ln_i)
     for(int smp_i = 0; smp_i < 2; ++smp_i) {
       FrameCoordinate fc(ln_i * number_line(0), smp_i * number_sample(0));
@@ -100,22 +101,23 @@ void CameraRadialDistortion::fill_in_max() const
         yfp_max = yfp;
       }
     }
-  max_dr_over_r = dr_over_r_calc(max_rp2);
+  double max_dr_over_r = dr_over_r_calc(max_rp2);
   double x = xfp_max * (1 - max_dr_over_r);
   double y = yfp_max * (1 - max_dr_over_r);
-  max_r2 = x * x + y * y;
+  return MaxDistortion{
+      .rp2 = max_rp2, .r2 = x * x + y * y, .dr_over_r = max_dr_over_r};
 }
 
 void CameraRadialDistortion::dcs_to_focal_plane(
     int Band, const boost::math::quaternion<double>& Dcs, double& Xfp,
     double& Yfp) const
 {
-  fill_in_max();
+  const MaxDistortion mx = max_distortion();
   double x, y;
   QuaternionCamera::dcs_to_focal_plane(Band, Dcs, x, y);
   double dr_over_r;
-  if(x * x + y * y > max_r2)
-    dr_over_r = max_dr_over_r;
+  if(x * x + y * y > mx.r2)
+    dr_over_r = mx.dr_over_r;
   else
     dr_over_r = dr_over_r_calc_from_x_y(x, y);
   Xfp = x / (1 - dr_over_r);
@@ -126,12 +128,12 @@ void CameraRadialDistortion::dcs_to_focal_plane(
     int Band, const boost::math::quaternion<AutoDerivative<double>>& Dcs,
     AutoDerivative<double>& Xfp, AutoDerivative<double>& Yfp) const
 {
-  fill_in_max();
+  const MaxDistortion mx = max_distortion();
   AutoDerivative<double> x, y;
   QuaternionCamera::dcs_to_focal_plane(Band, Dcs, x, y);
   double dr_over_r;
-  if(x.value() * x.value() + y.value() * y.value() > max_r2)
-    dr_over_r = max_dr_over_r;
+  if(x.value() * x.value() + y.value() * y.value() > mx.r2)
+    dr_over_r = mx.dr_over_r;
   else
     dr_over_r = dr_over_r_calc_from_x_y(x.value(), y.value());
   Xfp = x / (1 - dr_over_r);
@@ -142,11 +144,11 @@ boost::math::quaternion<double>
 CameraRadialDistortion::focal_plane_to_dcs(int Band, double Xfp,
                                            double Yfp) const
 {
-  fill_in_max();
+  const MaxDistortion mx = max_distortion();
   double rp2 = (Xfp * Xfp + Yfp * Yfp);
   double dr_over_r;
-  if(rp2 > max_rp2)
-    dr_over_r = max_dr_over_r;
+  if(rp2 > mx.rp2)
+    dr_over_r = mx.dr_over_r;
   else
     dr_over_r = dr_over_r_calc(rp2);
   double x = Xfp * (1 - dr_over_r);
@@ -159,11 +161,11 @@ CameraRadialDistortion::focal_plane_to_dcs(
     int Band, const AutoDerivative<double>& Xfp,
     const AutoDerivative<double>& Yfp) const
 {
-  fill_in_max();
+  const MaxDistortion mx = max_distortion();
   double rp2 = (Xfp.value() * Xfp.value() + Yfp.value() * Yfp.value());
   double dr_over_r;
-  if(rp2 > max_rp2)
-    dr_over_r = max_dr_over_r;
+  if(rp2 > mx.rp2)
+    dr_over_r = mx.dr_over_r;
   else
     dr_over_r = dr_over_r_calc(rp2);
   AutoDerivative<double> x = Xfp * (1 - dr_over_r);

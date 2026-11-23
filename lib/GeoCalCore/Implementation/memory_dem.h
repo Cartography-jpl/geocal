@@ -89,7 +89,7 @@ public:
     int yi = static_cast<int>(floor(y));
     if(xi < 0 || xi + 1 >= map_info().number_x_pixel() || yi < 0 ||
        yi + 1 >= map_info().number_y_pixel()) {
-      if(outside_dem_is_error()) {
+      if(outside_is_error()) {
         Exception e;
         e << "Height requested outside of the range of the Dem data "
           << "xindex: " << xi << " (max " << map_info().number_x_pixel() - 1

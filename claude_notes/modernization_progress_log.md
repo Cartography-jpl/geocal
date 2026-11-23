@@ -3700,3 +3700,23 @@ straight to it); now checked, and the DES readers skip that field. 1.28 build an
   acquire load. 40 TSan runs clean; with both made relaxed, 33 of 40 fail.
 * Checks: `check_all` on the five builds, install, installcheck (2122 passed, 287 skipped), asan (216); after the
   fix `make check` (216), format-check, clang-tidy on the files, and `tsan_check.sh` with twelve suites clean.
+
+## Phase 8 step 8.5, group 1: the caches that gave wrong answers (2026-11-23)
+
+`phase8_threading_plan.md` step 8.5, group 1 (a6 §2.1).
+
+* `CameraRadialDistortion`: `fill_in_max` (recalculated on every call into mutable members) became
+  `max_distortion()`, returning a struct used as locals. Same cost.
+* `RefractionMsp`: the per call values are in a private `Path` struct passed to the helpers; the `r_*` helpers
+  take the latitude (they read the member anyway). `f_r` is no longer public (unused outside, not bound).
+* `DemMapInfo::intersect` no longer turns `outside_dem_is_error` off on the object: a file local `thread_local`
+  pointer to the object whose intersect runs in this thread, and a protected `outside_is_error()` that derived
+  classes ask (`DemTiledFile`'s no data check, `MemoryDem::jacobian`). Passing a flag down would have bypassed the
+  virtual height chain (`MolaDemFile` overrides `height_reference_surface`).
+* Tests: a threaded test per class (each fails under TSan on the old code: `fill_in_max`, `height_datum` against
+  `intersect`, `lat_lon_height` into the members), added to `tsan_check.sh`; `gdal_dem/intersect_over_no_data`.
+* a6's review: the `DemTiledFile` no data check read the public accessor, so an intersect crossing a no data
+  hole would have thrown (must fix; the new test fails without the fix). Comments on the per thread limit and the
+  `outside_is_error()` rule. `SensrbCamera`'s dead `fill_in_max` noted for cleanup before 8.6.
+* Checks: `check_all` on the five builds, install, installcheck (2122 passed, 287 skipped), asan (216), and
+  `tsan_check.sh` with fifteen suites clean.

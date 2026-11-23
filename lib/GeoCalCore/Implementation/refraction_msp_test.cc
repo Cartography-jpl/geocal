@@ -1,4 +1,7 @@
 #include "unit_test_support.h"
+#include <atomic>
+#include <thread>
+#include <vector>
 #include "orbit.h"
 #include "refraction_msp.h"
 #include "simple_dem.h"
@@ -97,6 +100,43 @@ BOOST_AUTO_TEST_CASE(timing_refraction_gfm)
         auto gp =
             igc->ground_coordinate_approx_height(ImageCoordinate(ln, smp), 0);
     }
+}
+
+BOOST_AUTO_TEST_CASE(threads)
+{
+  // One RefractionMsp shared by several threads. The calculation used to
+  // keep its intermediate values in mutable members. Boost.Test isn't
+  // thread safe, so the threads count what is wrong and we check here.
+  Time tmin = Time::parse_time("2003-01-01T11:11:00Z");
+  KeplerOrbit orb;
+  std::shared_ptr<OrbitData> od = orb.orbit_data(tmin);
+  std::shared_ptr<CartesianFixed> pos = od->position_cf();
+  SimpleCamera cam;
+  SimpleDem dem;
+  const RefractionMsp ref;
+  std::vector<std::shared_ptr<GroundCoordinate>> gc;
+  std::vector<CartesianFixedLookVector> expect;
+  for(int i = 0; i < 20; ++i) {
+    gc.push_back(od->surface_intersect(cam, FrameCoordinate(0, i * 75), dem));
+    expect.push_back(ref.refraction_apply(*pos, *gc.back()));
+  }
+  const std::size_t nthread = 8;
+  std::atomic<int> nbad{0};
+  std::vector<std::thread> workers;
+  workers.reserve(nthread);
+  for(std::size_t t = 0; t < nthread; ++t)
+    workers.emplace_back([&] {
+      for(int rep = 0; rep < 10; ++rep)
+        for(std::size_t i = 0; i < gc.size(); ++i) {
+          CartesianFixedLookVector lv = ref.refraction_apply(*pos, *gc[i]);
+          for(std::size_t j = 0; j < 3; ++j)
+            if(lv.look_vector[j] != expect[i].look_vector[j])
+              ++nbad;
+        }
+    });
+  for(auto& w : workers)
+    w.join();
+  BOOST_CHECK_EQUAL(nbad.load(), 0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -2,6 +2,7 @@
 #include "gdal_dem.h"
 #include "gdal_datum.h"
 #include "gdal_raster_image.h"
+#include "ecr.h"
 #include <memory>
 #include <array>
 using namespace GeoCal;
@@ -149,6 +150,41 @@ BOOST_AUTO_TEST_CASE(serialization)
   std::shared_ptr<GdalDem> demr = serialize_read_string<GdalDem>(d);
   Geodetic g1(35.895, 44.800, 100);
   BOOST_CHECK_CLOSE(demr->height_reference_surface(g1), 69.6 + 10.0, 1e-4);
+}
+
+BOOST_AUTO_TEST_CASE(intersect_over_no_data)
+{
+  // A ray passing over a no data hole in the DEM, landing beyond it. While
+  // intersect searches, a no data pixel counts as height 0 even with
+  // outside_dem_is_error true; only the final point must be in good data.
+  // So the hole doesn't change the result.
+  const double fill = -9999;
+  make_plane_dem("test_out/gdal_dem_plane_nohole.tif", GdalRasterImage::Float32,
+                 true);
+  {
+    make_plane_dem("test_out/gdal_dem_plane_hole.tif", GdalRasterImage::Float32,
+                   true);
+    GdalRasterImage img("test_out/gdal_dem_plane_hole.tif", 1, 4, true);
+    img.set_fill_value(fill);
+    // Pixels around latitude 35.25, longitude 44.05 to 44.15.
+    for(int i = 20; i < 30; ++i)
+      for(int j = 5; j < 15; ++j)
+        img.write(i, j, fill);
+  }
+  GdalDem dhole("test_out/gdal_dem_plane_hole.tif", std::make_shared<NoDatum>(),
+                1, true);
+  GdalDem d("test_out/gdal_dem_plane_nohole.tif", std::make_shared<NoDatum>(),
+            1, true);
+  BOOST_CHECK_THROW(dhole.height_datum(Geodetic(35.25, 44.1, 0)), Exception);
+  Ecr start(Geodetic(35.25, 43.9, 6000));
+  Ecr target(Geodetic(35.25, 44.25, plane(35.25, 44.25)));
+  CartesianFixedLookVector lv(start, target);
+  std::shared_ptr<CartesianFixed> res = d.intersect(start, lv, 1.0, 2000);
+  BOOST_CHECK(distance(*res, target) < 5.0);
+  std::shared_ptr<CartesianFixed> reshole;
+  BOOST_CHECK_NO_THROW(reshole = dhole.intersect(start, lv, 1.0, 2000));
+  if(reshole)
+    BOOST_CHECK(distance(*res, *reshole) < 1e-6);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

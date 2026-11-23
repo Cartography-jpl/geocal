@@ -1,4 +1,7 @@
 #include "unit_test_support.h"
+#include <atomic>
+#include <thread>
+#include <vector>
 #include "dem_map_info.h"
 #include "gdal_dem.h"
 #include "srtm_dem.h"
@@ -237,6 +240,43 @@ BOOST_AUTO_TEST_CASE(dem_intersect)
   std::shared_ptr<GroundCoordinate> sp = d.surface_point(start);
   BOOST_CHECK_CLOSE(sp->height_reference_surface(),
                     d.height_reference_surface(start), 1e-8);
+}
+
+BOOST_AUTO_TEST_CASE(intersect_threads)
+{
+  // intersect used to turn outside_dem_is_error off on the object while
+  // it ran, so another thread asking for a height outside the Dem got a
+  // value instead of an exception. Boost.Test isn't thread safe, so the
+  // threads count what is wrong and we check here.
+  const DemMapInfoPlane d(true);
+  Ecr pos(Geodetic(70.3, 100.7, 5000));
+  CartesianFixedLookVector lv(-pos.position[0], -pos.position[1],
+                              -pos.position[2]);
+  const std::array<double, 3> expect =
+      d.intersect(pos, lv, 1.0, 5000)->position;
+  const Geodetic out(10, 10, 100);
+  const std::size_t nthread = 8;
+  std::atomic<int> nbad{0};
+  std::vector<std::thread> workers;
+  workers.reserve(nthread);
+  for(std::size_t t = 0; t < nthread; ++t)
+    workers.emplace_back([&, t] {
+      for(int rep = 0; rep < 200; ++rep) {
+        if(t % 2 == 0) {
+          if(d.intersect(pos, lv, 1.0, 5000)->position != expect)
+            ++nbad;
+        } else {
+          try {
+            d.height_datum(out);
+            ++nbad;
+          } catch(const Exception&) {
+          }
+        }
+      }
+    });
+  for(auto& w : workers)
+    w.join();
+  BOOST_CHECK_EQUAL(nbad.load(), 0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

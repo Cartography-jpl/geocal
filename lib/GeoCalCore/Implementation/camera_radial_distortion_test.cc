@@ -1,4 +1,7 @@
 #include "unit_test_support.h"
+#include <atomic>
+#include <thread>
+#include <vector>
 #include "camera_radial_distortion.h"
 #include "constant.h"
 #include <iostream>
@@ -192,6 +195,48 @@ BOOST_AUTO_TEST_CASE(failure_paths)
   std::ostringstream os;
   os << cam_mask;
   BOOST_CHECK(os.str().contains("CameraRadialDistortion"));
+}
+
+BOOST_AUTO_TEST_CASE(threads)
+{
+  // One camera shared by several threads. The distortion limit used to
+  // be kept in mutable members, so threads could read each other's half
+  // calculated values. Boost.Test isn't thread safe, so the threads
+  // count what is wrong and we check here.
+  blitz::Array<double, 1> k_radial(3);
+  k_radial = 0.00734339259200545, -0.0000283758786362417,
+  -0.0000000128419891240271;
+  const double pitch = 7e-3;
+  const CameraRadialDistortion cam(boost::math::quaternion<double>(1, 0, 0, 0),
+                                   k_radial, 1, 5000, pitch, pitch, 352.9271664,
+                                   FrameCoordinate(-0.07, 2580.96));
+  std::vector<FrameCoordinate> fc_expect;
+  const int npoint = 50;
+  for(int i = 0; i < npoint; ++i) {
+    // Some points well past the edge of the camera, where the limit applies.
+    ScLookVector slv =
+        cam.sc_look_vector(FrameCoordinate(0.5, i * 150.0 - 1000), 0);
+    fc_expect.push_back(cam.frame_coordinate(slv, 0));
+  }
+  const std::size_t nthread = 8;
+  std::atomic<int> nbad{0};
+  std::vector<std::thread> workers;
+  workers.reserve(nthread);
+  for(std::size_t t = 0; t < nthread; ++t)
+    workers.emplace_back([&] {
+      for(int rep = 0; rep < 20; ++rep)
+        for(int i = 0; i < npoint; ++i) {
+          ScLookVector slv =
+              cam.sc_look_vector(FrameCoordinate(0.5, i * 150.0 - 1000), 0);
+          FrameCoordinate fc = cam.frame_coordinate(slv, 0);
+          const FrameCoordinate& e = fc_expect[static_cast<std::size_t>(i)];
+          if(fc.line != e.line || fc.sample != e.sample)
+            ++nbad;
+        }
+    });
+  for(auto& w : workers)
+    w.join();
+  BOOST_CHECK_EQUAL(nbad.load(), 0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

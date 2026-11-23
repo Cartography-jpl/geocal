@@ -28,9 +28,9 @@ namespace GeoCal {
 
 
   Thread safety: not safe to use one object from several threads at
-  once: intersect (const) changes outside_dem_is_error while it runs,
-  and the height functions read the underlying RasterImage, which
-  usually caches tiles (see that class).
+  once: the height functions read the underlying RasterImage, which
+  usually caches tiles (see that class). (intersect no longer changes
+  the object: it ignores outside_dem_is_error only for its own thread.)
 *******************************************************************/
 class DemMapInfoOffset;
 class DemMapInfo : public Dem {
@@ -172,16 +172,24 @@ protected:
 
   void initialize(const std::shared_ptr<Datum>& D, const MapInfo& M,
                   bool Outside_dem_is_error = false);
-  friend class DemMapInfoOffset;        // Allows this class access to the
-                                        // protected member elevation.
-  std::shared_ptr<Datum> datum_;        ///< Datum height is relative to.
-  MapInfo map_info_;                    ///< Map info used to look up
-                                        ///elevation values.
-  mutable bool outside_dem_is_error_{}; ///< If false, height requests
-                                        ///outside of underlying Dem will
-                                        ///return 0, otherwise throw an
-                                        ///exception.
+  friend class DemMapInfoOffset; // Allows this class access to the
+                                 // protected member elevation.
+  std::shared_ptr<Datum> datum_; ///< Datum height is relative to.
+  MapInfo map_info_;             ///< Map info used to look up
+                                 ///elevation values.
+  bool outside_dem_is_error_{};  ///< If false, height requests
+                                 ///outside of underlying Dem will
+                                 ///return 0, otherwise throw an
+                                 ///exception.
   int naif_code_{};
+  //-----------------------------------------------------------------------
+  /// Whether a height outside the DEM (or a no data value) is an error
+  /// right now: outside_dem_is_error, except while intersect runs in
+  /// this thread. Derived classes deciding what to do should ask this,
+  /// not outside_dem_is_error().
+  //-----------------------------------------------------------------------
+
+  bool outside_is_error() const;
 private:
   GEOCAL_SERIALIZABLE();
 };

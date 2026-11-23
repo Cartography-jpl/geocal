@@ -86,65 +86,66 @@ RefractionMsp::refraction_calc(const GroundCoordinate& Spacecraft_pos,
                                const GroundCoordinate& Gc_before_correction,
                                bool Forward_calc) const
 {
-  // We use these in a few places, so as an optimization calculate
-  // once and save
+  double lat, lon, hrefsurf;
   Gc_before_correction.lat_lon_height(lat, lon, hrefsurf);
+  Path p{};
 
   // The integration is split into target to tropopause, tropopause to
   // stratopause, stratopause to sensor. The documentation refers to
   // this as rp, r1, r2, ro (where r is radius from earth center in
   // meters).
 
-  rp = r_calc(lat, hrefsurf);
-  r1 = r_tropopause(Gc_before_correction);
-  r2 = r_stratopause(Gc_before_correction);
+  p.rp = r_calc(lat, hrefsurf);
+  p.r1 = r_tropopause(lat);
+  p.r2 = r_stratopause(lat);
   double lat_s, lon_s, h_s;
   Spacecraft_pos.lat_lon_height(lat_s, lon_s, h_s);
-  ro = r_calc(lat_s, h_s);
+  p.ro = r_calc(lat_s, h_s);
+  const double ro = p.ro;
 
   // Also need the ellipsoid surface radius, to calculate temperature
   // and pressure (default values are at ellipsoid, need to translate
   // to Gc_before_correction
-  double re = r_ellipsoid(Gc_before_correction);
+  double re = r_ellipsoid(lat);
 
   // Snell's Law spherical symmetric structure.
   CartesianFixedLookVector lv(Spacecraft_pos, Gc_before_correction);
   auto ro_v = Spacecraft_pos.convert_to_cf();
-  s = ro * sqrt(1 - sqr(dot(lv.direction(), ro_v->position) / ro));
+  p.s = ro * sqrt(1 - sqr(dot(lv.direction(), ro_v->position) / ro));
   // Angle between light direction and ro_v.
   double a_o = acos(-dot(lv.direction(), ro_v->position) / ro);
 
   // Calculate temperature and pressure at the target point,
   // if not given. Use to calculate the density at the target point
   if(temperature_ > 0)
-    t_rp = temperature_;
+    p.t_rp = temperature_;
   else
-    t_rp = t_default_ellipsoid + delta_temperature(rp, re);
+    p.t_rp = t_default_ellipsoid + delta_temperature(p.rp, re);
 
   // Units of d_rp is 100kg / m^3
   if(pressure_ > 0)
-    d_rp = pressure_ / (rho * t_rp);
+    p.d_rp = pressure_ / (rho * p.t_rp);
   else
-    d_rp = d_default_ellipsoid *
-           d_scale_factor_tropopause(rp, re, t_default_ellipsoid);
+    p.d_rp = d_default_ellipsoid *
+             d_scale_factor_tropopause(p.rp, re, t_default_ellipsoid);
 
   // Density function changes as we go from transition from
   // troposphere to stratosphere. Save the value at r1
-  d_r1 = d_rp * d_scale_factor_tropopause(r1, rp, t_rp);
-  t_r1 = temperature_r(r1);
+  p.d_r1 = p.d_rp * d_scale_factor_tropopause(p.r1, p.rp, p.t_rp);
+  p.t_r1 = temperature_r(p, p.r1);
 
   // Integration is divided up into 3 pieces. The MSP library uses a
   // fixed 10 point Gauss-Legendre quadrature for its integrals, so we do
   // too (boost's table has the same nodes and weights as the GSL one
   // used before).
   using quadrature = boost::math::quadrature::gauss<double, 10>;
-  auto f = [this](double r) { return f_r(r); };
-  double w1 = s * quadrature::integrate(f, rp, r1);
-  double w2 = s * quadrature::integrate(f, r1, r2);
-  double w3 = asin(s / r2) - asin(s / ro);
+  auto f = [this, &p](double r) { return f_r(p, r); };
+  double w1 = p.s * quadrature::integrate(f, p.rp, p.r1);
+  double w2 = p.s * quadrature::integrate(f, p.r1, p.r2);
+  double w3 = asin(p.s / p.r2) - asin(p.s / ro);
   double w = w1 + w2 + w3;
   // Geometric zenith of the primary mirror vertex at the ground point P
-  double alpha_g = atan(ro * sin(w) / (ro * cos(w) - rp));
+  double alpha_g = atan(ro * sin(w) / (ro * cos(w) - p.rp));
 
   // Geometric zenith of the ground point p at the primary mirror vertex
   double beta_g = alpha_g - w;
@@ -193,49 +194,31 @@ double RefractionMsp::r_calc(double Lat, double H) const
 /// Distance from center of earth to tropopause above the target point.
 //-----------------------------------------------------------------------
 
-double RefractionMsp::r_tropopause(
-    [[maybe_unused]] const GroundCoordinate& Gc_target) const
+double RefractionMsp::r_tropopause(double Lat) const
 {
-  // We use these in a few places, so as an optimization calculate
-  // once and save
-  // double lat, lon, hrefsurf;
-  // Gc_target.lat_lon_height(lat, lon ,hrefsurf);
-
   // Different height depending on if we are between -60 to 60 or not.
   // This height is in meters, and above WGS-84
-  double h1 = (fabs(lat) < 60 ? 11019 : 8000);
-  return r_calc(lat, h1);
+  double h1 = (fabs(Lat) < 60 ? 11019 : 8000);
+  return r_calc(Lat, h1);
 }
 
 //-----------------------------------------------------------------------
 /// Distance from center of earth to stratopause above the target point.
 //-----------------------------------------------------------------------
 
-double RefractionMsp::r_stratopause(
-    [[maybe_unused]] const GroundCoordinate& Gc_target) const
+double RefractionMsp::r_stratopause(double Lat) const
 {
-  // We use these in a few places, so as an optimization calculate
-  // once and save
-  // double lat, lon, hrefsurf;
-  // Gc_target.lat_lon_height(lat, lon ,hrefsurf);
-
   double h2 = 50000;
-  return r_calc(lat, h2);
+  return r_calc(Lat, h2);
 }
 
 //-----------------------------------------------------------------------
 /// Distance from center of earth to ellipsoid.
 //-----------------------------------------------------------------------
 
-double RefractionMsp::r_ellipsoid(
-    [[maybe_unused]] const GroundCoordinate& Gc_target) const
+double RefractionMsp::r_ellipsoid(double Lat) const
 {
-  // We use these in a few places, so as an optimization calculate
-  // once and save
-  // double lat, lon, hrefsurf;
-  // Gc_target.lat_lon_height(lat, lon ,hrefsurf);
-
-  return r_calc(lat, 0);
+  return r_calc(Lat, 0);
 }
 
 //-----------------------------------------------------------------------
@@ -278,38 +261,38 @@ double RefractionMsp::d_scale_factor_stratopause(double r_a, double r_b,
 /// tropopause, and then hold the temperature constant.
 //-----------------------------------------------------------------------
 
-double RefractionMsp::temperature_r(double r) const
+double RefractionMsp::temperature_r(const Path& P, double r) const
 {
-  return t_rp + delta_temperature((r <= r1 ? r : r1), rp);
+  return P.t_rp + delta_temperature((r <= P.r1 ? r : P.r1), P.rp);
 }
 
 //-----------------------------------------------------------------------
 /// Density at radius r.
 //-----------------------------------------------------------------------
 
-double RefractionMsp::d_r(double r) const
+double RefractionMsp::d_r(const Path& P, double r) const
 {
-  if(r <= r1)
-    return d_rp * d_scale_factor_tropopause(r, rp, t_rp);
-  return d_r1 * d_scale_factor_stratopause(r, r1, t_r1);
+  if(r <= P.r1)
+    return P.d_rp * d_scale_factor_tropopause(r, P.rp, P.t_rp);
+  return P.d_r1 * d_scale_factor_stratopause(r, P.r1, P.t_r1);
 }
 
 //-----------------------------------------------------------------------
 /// Gladstone-Dale equation.
 //-----------------------------------------------------------------------
 
-double RefractionMsp::k_r(double r) const
+double RefractionMsp::k_r(const Path& P, double r) const
 {
   const double a0 = 2.2125e-02; // m^3/100kg
   const double a1 = 1.6764e-04; // um^2 m^3/100kg
-  return 1 + (a0 + a1 / sqr(wavelength_)) * d_r(r);
+  return 1 + (a0 + a1 / sqr(wavelength_)) * d_r(P, r);
 }
 
 //-----------------------------------------------------------------------
 /// Function we are integrating. Units 1/m^2
 //-----------------------------------------------------------------------
 
-double RefractionMsp::f_r(double r) const
+double RefractionMsp::f_r(const Path& P, double r) const
 {
-  return 1 / (r * sqrt(sqr(r) * sqr(k_r(r)) - sqr(s)));
+  return 1 / (r * sqrt(sqr(r) * sqr(k_r(P, r)) - sqr(P.s)));
 }

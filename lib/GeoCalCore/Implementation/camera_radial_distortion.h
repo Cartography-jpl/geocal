@@ -20,10 +20,8 @@ namespace GeoCal {
   We currently hardcode this to maximum 3rd order in k, we could easily
   generalize this if that ends up being useful.
 
-  Thread safety: not thread safe, even through the const functions: the
-  maximum distortion radius is recalculated on every call into mutable
-  members without a lock, so two threads sharing a camera can read a
-  half calculated value.
+  Thread safety: the const functions can be called from several
+  threads at once. Changing a parameter isn't thread safe.
 *******************************************************************/
 class CameraRadialDistortion : public QuaternionCamera {
 public:
@@ -104,10 +102,13 @@ private:
     throw Exception("Unsupported k_distort_ size");
   }
   double dr_over_r_calc_from_x_y(double x, double y) const;
-  mutable double max_rp2{};
-  mutable double max_r2{};
-  mutable double max_dr_over_r{};
-  void fill_in_max() const;
+  // The maximum distortion radius, see max_distortion.
+  struct MaxDistortion {
+    double rp2;       // Undistorted radius squared
+    double r2;        // Distorted radius squared
+    double dr_over_r; // Distortion there
+  };
+  MaxDistortion max_distortion() const;
   GEOCAL_SERIALIZABLE();
 };
 }

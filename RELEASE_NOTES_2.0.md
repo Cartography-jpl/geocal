@@ -950,6 +950,14 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
 - Bug fix: `SpiceHelper.geocal_to_et` (and so `Time.et`) checks for a
   SPICE error. The check was after the `return`, so a failed conversion
   silently returned garbage. `Time.time_acs` and `Time.acs` check too.
+- `CameraRadialDistortion`, `RefractionMsp` and `DemMapInfo.intersect`
+  no longer change the object while they run, so one object can be used
+  from several threads at once (for `DemMapInfo`, apart from the tile
+  caching of the underlying raster). They kept intermediate values in the
+  object, and `intersect` turned `outside_dem_is_error` off while it ran,
+  so another thread could get wrong results: a height outside the DEM
+  came back as 0 instead of an exception. `RefractionMsp::f_r` (C++ only,
+  a helper of the calculation) is no longer public.
 - Development environment pins SWIG to 4.4, matching the committed
   wrappers (it was pinned to `<4.4.0`, so regenerated wrappers used an
   older SWIG than the rest).

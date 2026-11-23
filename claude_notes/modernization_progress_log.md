@@ -3676,3 +3676,27 @@ straight to it); now checked, and the DES readers skip that field. 1.28 build an
   `tsan_check.sh` with eleven suites (now `spice_helper` and `tle_orbit`) clean, apart from clang-tidy findings in
   the new code (`SpiceKernelList` special members, `reserve`), fixed; then `make check`, `make lint` and
   `format-check` clean. No `geocal-spice` files left in `/tmp`.
+
+## Phase 8 step 8.5a: `PerThread<T>` (2026-11-22)
+
+`phase8_threading_plan.md` step 8.5a.
+
+* `lib/GeoCalCore/Support/per_thread.h` (header only): one `T` per thread, made on the first `get()` by a function
+  (default `T()`), called with no lock held. The fast path is a `thread_local` 8 entry list of (object id, value)
+  per `T`, with no lock; ids come from a process wide counter and are never reused, and `clear()` gives the
+  object a new id, so no cache can point at a deleted value. A miss looks in a map by `std::thread::id` under the
+  object's mutex. Each entry holds a `weak_ptr` to a `thread_local` token, so values of exited threads (pool
+  threads are new for each parallel call) are found and deleted on every insert. A copy is empty and keeps the
+  function. Cost from a shared library: about 0.5 ns per `get()`.
+* Tests: basic, copies, 20 objects in one thread, a new object at a reused address, a function using another
+  `PerThread`, 8 threads with two objects, 50 threads one after another. A mutant giving every thread the same
+  entry fails them. Added to `tsan_check.sh`.
+* a6's review: no correctness bug. Trim on every insert, 8 cache entries, comment rules (get once per block; a
+  pool worker's value lasts one call; values deleted by another thread; no recursive function; not during thread
+  exit), plan notes for 8.8 (measure whether per call threads matter) and the 8.10 fork list. All applied.
+* TSan in the full check found a race the targeted runs had missed: an exited thread's values were deleted after
+  `weak_ptr::expired()`, a relaxed load, so the exited thread's last writes weren't ordered before the delete.
+  Now a `thread_local` `ThreadAlive` sets an atomic flag false with a release store at thread exit, read with an
+  acquire load. 40 TSan runs clean; with both made relaxed, 33 of 40 fail.
+* Checks: `check_all` on the five builds, install, installcheck (2122 passed, 287 skipped), asan (216); after the
+  fix `make check` (216), format-check, clang-tidy on the files, and `tsan_check.sh` with twelve suites clean.

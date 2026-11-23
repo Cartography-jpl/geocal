@@ -1312,6 +1312,7 @@ am__geocal_test_all_SOURCES_DIST = @libgeocal@/test_all.cc \
 	@srcsupport@/geocal_linear_algebra_test.cc \
 	@srcsupport@/ellipsoid_intersect_test.cc \
 	@srcsupport@/geocal_thread_pool_test.cc \
+	@srcsupport@/per_thread_test.cc \
 	@srcsupport@/geocal_temp_file_test.cc \
 	@srcsupport@/auto_derivative_test.cc \
 	@srcsupport@/array_ad_test.cc @srcsupport@/observer_test.cc \
@@ -1535,6 +1536,7 @@ am_geocal_test_all_OBJECTS =  \
 	@srcsupport@/geocal_test_all-geocal_linear_algebra_test.$(OBJEXT) \
 	@srcsupport@/geocal_test_all-ellipsoid_intersect_test.$(OBJEXT) \
 	@srcsupport@/geocal_test_all-geocal_thread_pool_test.$(OBJEXT) \
+	@srcsupport@/geocal_test_all-per_thread_test.$(OBJEXT) \
 	@srcsupport@/geocal_test_all-geocal_temp_file_test.$(OBJEXT) \
 	@srcsupport@/geocal_test_all-auto_derivative_test.$(OBJEXT) \
 	@srcsupport@/geocal_test_all-array_ad_test.$(OBJEXT) \
@@ -2440,6 +2442,7 @@ am__depfiles_remade = ./$(DEPDIR)/_bindings_la-nb_docstrings.Plo \
 	@srcsupport@/$(DEPDIR)/geocal_test_all-memory_map_array_test.Po \
 	@srcsupport@/$(DEPDIR)/geocal_test_all-observer_test.Po \
 	@srcsupport@/$(DEPDIR)/geocal_test_all-ostream_pad_test.Po \
+	@srcsupport@/$(DEPDIR)/geocal_test_all-per_thread_test.Po \
 	@srcsupport@/$(DEPDIR)/geocal_test_all-printable_test.Po \
 	@srcsupport@/$(DEPDIR)/geocal_test_all-statistic_test.Po \
 	@srcsupport@/$(DEPDIR)/geocal_test_all-string_to_number_test.Po \
@@ -2561,8 +2564,8 @@ am__geocalinc_HEADERS_DIST =  \
 	@srcsupport@/geocal_config.h @srcsupport@/boost_pcall.h \
 	@srcsupport@/geocal_external_config.h \
 	@srcsupport@/geocal_serialize_support.h \
-	@srcsupport@/geocal_thread_pool.h @srcsupport@/constant.h \
-	@srcsupport@/generic_object.h \
+	@srcsupport@/geocal_thread_pool.h @srcsupport@/per_thread.h \
+	@srcsupport@/constant.h @srcsupport@/generic_object.h \
 	@srcsupport@/generic_object_map.h \
 	@srcsupport@/geocal_temp_file.h @srcsupport@/blitz_c_order.h \
 	@srcsupport@/blitz_shape_check.h \
@@ -4011,8 +4014,8 @@ geocalinc_HEADERS = @cxxpythonrules@/lib/serialize_function.h \
 	@srcsupport@/geocal_config.h @srcsupport@/boost_pcall.h \
 	@srcsupport@/geocal_external_config.h \
 	@srcsupport@/geocal_serialize_support.h \
-	@srcsupport@/geocal_thread_pool.h @srcsupport@/constant.h \
-	@srcsupport@/generic_object.h \
+	@srcsupport@/geocal_thread_pool.h @srcsupport@/per_thread.h \
+	@srcsupport@/constant.h @srcsupport@/generic_object.h \
 	@srcsupport@/generic_object_map.h \
 	@srcsupport@/geocal_temp_file.h @srcsupport@/blitz_c_order.h \
 	@srcsupport@/blitz_shape_check.h \
@@ -4211,6 +4214,7 @@ geocal_test_all_SOURCES = @libgeocal@/test_all.cc \
 	@srcsupport@/geocal_linear_algebra_test.cc \
 	@srcsupport@/ellipsoid_intersect_test.cc \
 	@srcsupport@/geocal_thread_pool_test.cc \
+	@srcsupport@/per_thread_test.cc \
 	@srcsupport@/geocal_temp_file_test.cc \
 	@srcsupport@/auto_derivative_test.cc \
 	@srcsupport@/array_ad_test.cc @srcsupport@/observer_test.cc \
@@ -4553,213 +4557,214 @@ GEOCAL_CXX_TESTS = \
 	cxx_test/locale_number.cxxtest \
 	cxx_test/igc_simulated.cxxtest \
 	cxx_test/igc_simulated_ray_caster.cxxtest \
-	cxx_test/golden_archive.cxxtest \
 	cxx_test/serialize_all.cxxtest \
-	cxx_test/dem_match.cxxtest \
-	cxx_test/rsm_polynomial.cxxtest \
+	cxx_test/golden_archive.cxxtest \
 	cxx_test/rsm_id.cxxtest \
-	cxx_test/glas_gfm_camera.cxxtest \
+	cxx_test/rsm_polynomial.cxxtest \
+	cxx_test/dem_match.cxxtest \
 	cxx_test/generic_object_map.cxxtest \
+	cxx_test/glas_gfm_camera.cxxtest \
 	cxx_test/usgs_dem.cxxtest \
 	cxx_test/geocal_time.cxxtest \
-	cxx_test/ogr_coordinate.cxxtest \
-	cxx_test/rpc.cxxtest \
 	cxx_test/rsm_rp_plus_grid.cxxtest \
-	cxx_test/cart_lab_multifile.cxxtest \
-	cxx_test/gdal_raster_image.cxxtest \
+	cxx_test/rpc.cxxtest \
+	cxx_test/ogr_coordinate.cxxtest \
 	cxx_test/argus_orbit.cxxtest \
+	cxx_test/cart_lab_multifile.cxxtest \
 	cxx_test/rsm.cxxtest \
+	cxx_test/gdal_raster_image.cxxtest \
 	cxx_test/quickbird_orbit.cxxtest \
 	cxx_test/rsm_adjustable_parameter_b.cxxtest \
 	cxx_test/rsm_adjustable_parameter_a.cxxtest \
 	cxx_test/vicar_raster_image.cxxtest \
 	cxx_test/igc_rolling_shutter.cxxtest \
 	cxx_test/orbit_des.cxxtest \
+	cxx_test/spice_helper.cxxtest \
+	cxx_test/dem_map_info.cxxtest \
 	cxx_test/doughnut_average.cxxtest \
 	cxx_test/rsm_rational_polynomial.cxxtest \
 	cxx_test/gdal_dem.cxxtest \
-	cxx_test/dem_map_info.cxxtest \
-	cxx_test/vicar_dem.cxxtest \
-	cxx_test/hdf_orbit.cxxtest \
-	cxx_test/srtm_90m_dem.cxxtest \
-	cxx_test/igc_map_projected.cxxtest \
-	cxx_test/orbit_offset_correction.cxxtest \
-	cxx_test/igc_map_projected_synthetic.cxxtest \
-	cxx_test/boost_pcall.cxxtest \
-	cxx_test/geocal_exception.cxxtest \
-	cxx_test/datum_geoid96.cxxtest \
-	cxx_test/vicar_ogr.cxxtest \
-	cxx_test/spice_helper.cxxtest \
-	cxx_test/hdf_file.cxxtest \
-	cxx_test/ray_caster_resampler.cxxtest \
-	cxx_test/ipi.cxxtest \
-	cxx_test/ground_coordinate.cxxtest \
-	cxx_test/spice_orbit.cxxtest \
-	cxx_test/rpc_image.cxxtest \
-	cxx_test/orbit_piecewise_correction.cxxtest \
-	cxx_test/orbit_time_shift.cxxtest \
 	cxx_test/rsm_grid.cxxtest \
+	cxx_test/vicar_dem.cxxtest \
+	cxx_test/orbit_offset_correction.cxxtest \
+	cxx_test/igc_map_projected.cxxtest \
+	cxx_test/hdf_orbit.cxxtest \
+	cxx_test/igc_map_projected_synthetic.cxxtest \
+	cxx_test/vicar_ogr.cxxtest \
+	cxx_test/srtm_90m_dem.cxxtest \
+	cxx_test/geocal_exception.cxxtest \
+	cxx_test/rpc_image.cxxtest \
+	cxx_test/ray_caster_resampler.cxxtest \
+	cxx_test/orbit_piecewise_correction.cxxtest \
+	cxx_test/ipi.cxxtest \
+	cxx_test/orbit_time_shift.cxxtest \
+	cxx_test/boost_pcall.cxxtest \
+	cxx_test/datum_geoid96.cxxtest \
+	cxx_test/vicar.cxxtest \
 	cxx_test/misc_array_function.cxxtest \
 	cxx_test/orbit_quaternion_list_offset.cxxtest \
-	cxx_test/material_detect.cxxtest \
 	cxx_test/geocal_gdal.cxxtest \
-	cxx_test/vicar.cxxtest \
 	cxx_test/camera_rational_polynomial.cxxtest \
-	cxx_test/mspi_camera.cxxtest \
-	cxx_test/pyramid_image_matcher.cxxtest \
-	cxx_test/geotiff_file.cxxtest \
-	cxx_test/landsat7_panchromatic.cxxtest \
-	cxx_test/igc_ray_caster.cxxtest \
-	cxx_test/ypr_orbit_data.cxxtest \
-	cxx_test/orbit_sc_coord_offset.cxxtest \
-	cxx_test/feature_detector.cxxtest \
-	cxx_test/srtm_dem.cxxtest \
-	cxx_test/orbit_data_image_ground_connection.cxxtest \
 	cxx_test/copernicus_dem.cxxtest \
+	cxx_test/pyramid_image_matcher.cxxtest \
+	cxx_test/material_detect.cxxtest \
+	cxx_test/igc_ray_caster.cxxtest \
+	cxx_test/srtm_dem.cxxtest \
+	cxx_test/mspi_camera.cxxtest \
+	cxx_test/orbit_sc_coord_offset.cxxtest \
+	cxx_test/geocal_thread_pool.cxxtest \
+	cxx_test/landsat7_panchromatic.cxxtest \
 	cxx_test/gdal_multi_band.cxxtest \
-	cxx_test/time_table.cxxtest \
-	cxx_test/trex_dem.cxxtest \
-	cxx_test/landsat7_global.cxxtest \
-	cxx_test/air_mspi_orbit.cxxtest \
-	cxx_test/vicar_lite.cxxtest \
-	cxx_test/surface_image_to_image_match.cxxtest \
-	cxx_test/frame_coordinate.cxxtest \
-	cxx_test/ipi_more.cxxtest \
-	cxx_test/gdal_datum.cxxtest \
-	cxx_test/dem_map_info_offset.cxxtest \
-	cxx_test/ipi_image_ground_connection.cxxtest \
 	cxx_test/orbit_array.cxxtest \
-	cxx_test/orbit.cxxtest \
-	cxx_test/image_ground_connection.cxxtest \
-	cxx_test/pos_export_orbit.cxxtest \
-	cxx_test/igc_multiple_pass_synthetic.cxxtest \
-	cxx_test/image_coordinate.cxxtest \
-	cxx_test/mars_coordinate.cxxtest \
+	cxx_test/geotiff_file.cxxtest \
+	cxx_test/orbit_data_image_ground_connection.cxxtest \
+	cxx_test/trex_dem.cxxtest \
+	cxx_test/surface_image_to_image_match.cxxtest \
+	cxx_test/vicar_lite.cxxtest \
 	cxx_test/galileo.cxxtest \
-	cxx_test/look_vector.cxxtest \
-	cxx_test/orbit_quaternion_list.cxxtest \
-	cxx_test/raster_averaged.cxxtest \
-	cxx_test/spot_orbit.cxxtest \
-	cxx_test/igc_collection.cxxtest \
-	cxx_test/tie_point.cxxtest \
-	cxx_test/spice_kepler_orbit.cxxtest \
-	cxx_test/sensrb_camera.cxxtest \
-	cxx_test/igc_collection_rolling_shutter.cxxtest \
-	cxx_test/spice_planet_orbit.cxxtest \
-	cxx_test/tle_orbit.cxxtest \
-	cxx_test/quaternion_camera.cxxtest \
-	cxx_test/ground_mspi_igc.cxxtest \
+	cxx_test/ipi_image_ground_connection.cxxtest \
+	cxx_test/feature_detector.cxxtest \
+	cxx_test/image_ground_connection.cxxtest \
 	cxx_test/scale_image.cxxtest \
-	cxx_test/refraction_msp.cxxtest \
-	cxx_test/magnify_bilinear.cxxtest \
-	cxx_test/argus_camera.cxxtest \
-	cxx_test/eci_tod.cxxtest \
-	cxx_test/refraction_sdp.cxxtest \
-	cxx_test/iterative_morphological_dilation.cxxtest \
-	cxx_test/igc_collection_orbit_data.cxxtest \
-	cxx_test/combine_orbit.cxxtest \
-	cxx_test/piecewise_linear.cxxtest \
-	cxx_test/velocity_aberration_exact.cxxtest \
+	cxx_test/ypr_orbit_data.cxxtest \
+	cxx_test/air_mspi_orbit.cxxtest \
+	cxx_test/tie_point.cxxtest \
+	cxx_test/time_table.cxxtest \
+	cxx_test/gdal_datum.cxxtest \
+	cxx_test/ipi_more.cxxtest \
 	cxx_test/orbit_list_cache.cxxtest \
-	cxx_test/ground_mspi_orbit.cxxtest \
+	cxx_test/spice_planet_orbit.cxxtest \
+	cxx_test/spice_kepler_orbit.cxxtest \
+	cxx_test/orbit.cxxtest \
+	cxx_test/dem_map_info_offset.cxxtest \
+	cxx_test/pos_export_orbit.cxxtest \
+	cxx_test/ground_mspi_igc.cxxtest \
+	cxx_test/velocity_aberration_exact.cxxtest \
+	cxx_test/igc_collection.cxxtest \
+	cxx_test/tle_orbit.cxxtest \
+	cxx_test/igc_multiple_pass_synthetic.cxxtest \
+	cxx_test/sensrb_camera.cxxtest \
 	cxx_test/eci_tod_burl.cxxtest \
+	cxx_test/spot_orbit.cxxtest \
+	cxx_test/iterative_morphological_dilation.cxxtest \
+	cxx_test/igc_collection_rolling_shutter.cxxtest \
+	cxx_test/ground_coordinate.cxxtest \
+	cxx_test/orbit_quaternion_list.cxxtest \
+	cxx_test/igc_collection_orbit_data.cxxtest \
+	cxx_test/pan_sharpen.cxxtest \
+	cxx_test/spice_orbit.cxxtest \
+	cxx_test/mars_coordinate.cxxtest \
+	cxx_test/magnify_bilinear.cxxtest \
+	cxx_test/refraction_sdp.cxxtest \
+	cxx_test/ground_mspi_orbit.cxxtest \
+	cxx_test/quaternion_camera.cxxtest \
+	cxx_test/combine_orbit.cxxtest \
+	cxx_test/phase_correlation_matcher.cxxtest \
+	cxx_test/hdf_file.cxxtest \
+	cxx_test/piecewise_linear.cxxtest \
+	cxx_test/raster_averaged.cxxtest \
+	cxx_test/rsm_image_ground_connection.cxxtest \
+	cxx_test/refraction_msp.cxxtest \
+	cxx_test/eci_tod.cxxtest \
+	cxx_test/look_vector.cxxtest \
+	cxx_test/quickbird_time_table.cxxtest \
 	cxx_test/orbit_sc_coord_offset_general.cxxtest \
 	cxx_test/ellipsoid_intersect_check.cxxtest \
-	cxx_test/quickbird_time_table.cxxtest \
-	cxx_test/rsm_image_ground_connection.cxxtest \
-	cxx_test/geocal_thread_pool.cxxtest \
-	cxx_test/geometric_model_image.cxxtest \
-	cxx_test/quick_mosaic.cxxtest \
-	cxx_test/pan_sharpen.cxxtest \
 	cxx_test/rsm_low_order_polynomial.cxxtest \
-	cxx_test/image_point_display.cxxtest \
-	cxx_test/igc_array.cxxtest \
-	cxx_test/simple_dem.cxxtest \
-	cxx_test/local_rectangular_coordinate.cxxtest \
-	cxx_test/igc_multiple_pass.cxxtest \
-	cxx_test/memory_raster_image_float.cxxtest \
-	cxx_test/igc_image_to_image_match.cxxtest \
-	cxx_test/weak_ptr_serialize_support.cxxtest \
-	cxx_test/tiled_file.cxxtest \
-	cxx_test/ibis.cxxtest \
-	cxx_test/geocal_quaternion.cxxtest \
-	cxx_test/location_to_file.cxxtest \
-	cxx_test/geocal_root.cxxtest \
-	cxx_test/memory_map_array.cxxtest \
-	cxx_test/geocal_fft.cxxtest \
-	cxx_test/raster_image.cxxtest \
-	cxx_test/blitz_array_serialize_support.cxxtest \
-	cxx_test/string_to_number.cxxtest \
-	cxx_test/sub_raster_image.cxxtest \
-	cxx_test/rsm_indirect_covariance_b.cxxtest \
-	cxx_test/spot_camera.cxxtest \
-	cxx_test/quadratic_geometric_model.cxxtest \
-	cxx_test/rsm_direct_covariance_a.cxxtest \
-	cxx_test/camera_radial_distortion.cxxtest \
-	cxx_test/constant_raster_image.cxxtest \
-	cxx_test/rsm_indirect_covariance.cxxtest \
-	cxx_test/lsm_matcher.cxxtest \
-	cxx_test/auto_derivative.cxxtest \
-	cxx_test/with_parameter.cxxtest \
-	cxx_test/image_mask_image.cxxtest \
-	cxx_test/mspi_paraxial_transform.cxxtest \
-	cxx_test/simple_camera.cxxtest \
-	cxx_test/ccorr_lsm_matcher.cxxtest \
-	cxx_test/raster_image_multi_band.cxxtest \
-	cxx_test/context_sqrt_decode_image.cxxtest \
-	cxx_test/array_ad.cxxtest \
-	cxx_test/ground_mask_image.cxxtest \
-	cxx_test/raster_multifile.cxxtest \
-	cxx_test/ifstream_cs.cxxtest \
-	cxx_test/mspi_config_file.cxxtest \
-	cxx_test/ccorr_matcher.cxxtest \
-	cxx_test/mspi_gimbal.cxxtest \
-	cxx_test/raster_subsample.cxxtest \
-	cxx_test/aircraft_orbit_data.cxxtest \
-	cxx_test/map_info.cxxtest \
-	cxx_test/camera_radial_distortion_and_transform.cxxtest \
-	cxx_test/observer.cxxtest \
-	cxx_test/geocal_static_sort.cxxtest \
-	cxx_test/tre_support.cxxtest \
-	cxx_test/phase_correlation_matcher.cxxtest \
-	cxx_test/air_mspi_l1b1.cxxtest \
-	cxx_test/vicar_tiled_file.cxxtest \
+	cxx_test/quick_mosaic.cxxtest \
 	cxx_test/quickbird_camera.cxxtest \
-	cxx_test/memory_dem.cxxtest \
-	cxx_test/geocal_linear_algebra.cxxtest \
-	cxx_test/map_info_image_ground_connection.cxxtest \
-	cxx_test/statistic.cxxtest \
-	cxx_test/tile.cxxtest \
-	cxx_test/ray_intersect.cxxtest \
-	cxx_test/smooth_image.cxxtest \
-	cxx_test/image_mask.cxxtest \
-	cxx_test/did_datum.cxxtest \
-	cxx_test/memory_raster.cxxtest \
-	cxx_test/air_mspi_igc_collection.cxxtest \
-	cxx_test/air_mspi_igc.cxxtest \
-	cxx_test/rsm_direct_covariance.cxxtest \
-	cxx_test/sdp_helper.cxxtest \
-	cxx_test/covariance.cxxtest \
-	cxx_test/magnify_replicate.cxxtest \
-	cxx_test/spice_dem.cxxtest \
-	cxx_test/rpc_image_ground_connection.cxxtest \
-	cxx_test/galileo_camera.cxxtest \
-	cxx_test/air_mspi_file.cxxtest \
-	cxx_test/ground_mask.cxxtest \
-	cxx_test/printable.cxxtest \
-	cxx_test/air_mspi_time_table.cxxtest \
+	cxx_test/auto_derivative.cxxtest \
+	cxx_test/blitz_array_serialize_support.cxxtest \
 	cxx_test/worldview2_cloudmask.cxxtest \
-	cxx_test/map_reprojected.cxxtest \
-	cxx_test/dem_to_raster.cxxtest \
+	cxx_test/memory_map_array.cxxtest \
+	cxx_test/local_rectangular_coordinate.cxxtest \
+	cxx_test/igc_array.cxxtest \
+	cxx_test/image_point_display.cxxtest \
+	cxx_test/geocal_temp_file.cxxtest \
+	cxx_test/spice_dem.cxxtest \
+	cxx_test/constant_raster_image.cxxtest \
+	cxx_test/with_parameter.cxxtest \
 	cxx_test/jia_sample.cxxtest \
-	cxx_test/mola_dem_file.cxxtest \
-	cxx_test/nitf_support.cxxtest \
-	cxx_test/ostream_pad.cxxtest \
-	cxx_test/geodetic_converter.cxxtest \
-	cxx_test/dir_change.cxxtest \
-	cxx_test/apply_mask.cxxtest \
+	cxx_test/aircraft_orbit_data.cxxtest \
+	cxx_test/ccorr_matcher.cxxtest \
+	cxx_test/landsat7_global.cxxtest \
+	cxx_test/raster_multifile.cxxtest \
+	cxx_test/per_thread.cxxtest \
+	cxx_test/camera_radial_distortion.cxxtest \
+	cxx_test/ibis.cxxtest \
+	cxx_test/tre_support.cxxtest \
+	cxx_test/mspi_paraxial_transform.cxxtest \
+	cxx_test/mspi_config_file.cxxtest \
+	cxx_test/vicar_tiled_file.cxxtest \
+	cxx_test/smooth_image.cxxtest \
+	cxx_test/igc_multiple_pass.cxxtest \
+	cxx_test/simple_dem.cxxtest \
+	cxx_test/spot_camera.cxxtest \
+	cxx_test/rsm_direct_covariance.cxxtest \
+	cxx_test/image_mask_image.cxxtest \
+	cxx_test/rsm_indirect_covariance_b.cxxtest \
+	cxx_test/image_mask.cxxtest \
+	cxx_test/argus_camera.cxxtest \
+	cxx_test/ifstream_cs.cxxtest \
+	cxx_test/magnify_replicate.cxxtest \
+	cxx_test/air_mspi_igc.cxxtest \
+	cxx_test/galileo_camera.cxxtest \
+	cxx_test/geocal_fft.cxxtest \
 	cxx_test/geocal_matrix.cxxtest \
-	cxx_test/geocal_temp_file.cxxtest
+	cxx_test/ray_intersect.cxxtest \
+	cxx_test/lsm_matcher.cxxtest \
+	cxx_test/location_to_file.cxxtest \
+	cxx_test/sub_raster_image.cxxtest \
+	cxx_test/air_mspi_time_table.cxxtest \
+	cxx_test/rsm_direct_covariance_a.cxxtest \
+	cxx_test/mspi_gimbal.cxxtest \
+	cxx_test/rsm_indirect_covariance.cxxtest \
+	cxx_test/camera_radial_distortion_and_transform.cxxtest \
+	cxx_test/context_sqrt_decode_image.cxxtest \
+	cxx_test/raster_image_multi_band.cxxtest \
+	cxx_test/geocal_quaternion.cxxtest \
+	cxx_test/raster_image.cxxtest \
+	cxx_test/air_mspi_file.cxxtest \
+	cxx_test/quadratic_geometric_model.cxxtest \
+	cxx_test/air_mspi_l1b1.cxxtest \
+	cxx_test/geocal_root.cxxtest \
+	cxx_test/map_info_image_ground_connection.cxxtest \
+	cxx_test/map_reprojected.cxxtest \
+	cxx_test/weak_ptr_serialize_support.cxxtest \
+	cxx_test/geometric_model_image.cxxtest \
+	cxx_test/tiled_file.cxxtest \
+	cxx_test/raster_subsample.cxxtest \
+	cxx_test/sdp_helper.cxxtest \
+	cxx_test/air_mspi_igc_collection.cxxtest \
+	cxx_test/map_info.cxxtest \
+	cxx_test/memory_raster.cxxtest \
+	cxx_test/ground_mask.cxxtest \
+	cxx_test/simple_camera.cxxtest \
+	cxx_test/rpc_image_ground_connection.cxxtest \
+	cxx_test/image_coordinate.cxxtest \
+	cxx_test/memory_dem.cxxtest \
+	cxx_test/ccorr_lsm_matcher.cxxtest \
+	cxx_test/observer.cxxtest \
+	cxx_test/mola_dem_file.cxxtest \
+	cxx_test/array_ad.cxxtest \
+	cxx_test/memory_raster_image_float.cxxtest \
+	cxx_test/geodetic_converter.cxxtest \
+	cxx_test/igc_image_to_image_match.cxxtest \
+	cxx_test/printable.cxxtest \
+	cxx_test/dem_to_raster.cxxtest \
+	cxx_test/ground_mask_image.cxxtest \
+	cxx_test/nitf_support.cxxtest \
+	cxx_test/apply_mask.cxxtest \
+	cxx_test/did_datum.cxxtest \
+	cxx_test/geocal_linear_algebra.cxxtest \
+	cxx_test/dir_change.cxxtest \
+	cxx_test/frame_coordinate.cxxtest \
+	cxx_test/covariance.cxxtest \
+	cxx_test/geocal_static_sort.cxxtest \
+	cxx_test/statistic.cxxtest \
+	cxx_test/string_to_number.cxxtest \
+	cxx_test/tile.cxxtest \
+	cxx_test/ostream_pad.cxxtest
 
 
 # Test units marked disabled(). Naming a suite in --run_test runs them
@@ -6520,6 +6525,9 @@ ecostress_archive_check$(EXEEXT): $(ecostress_archive_check_OBJECTS) $(ecostress
 @srcsupport@/geocal_test_all-geocal_thread_pool_test.$(OBJEXT):  \
 	@srcsupport@/$(am__dirstamp) \
 	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
+@srcsupport@/geocal_test_all-per_thread_test.$(OBJEXT):  \
+	@srcsupport@/$(am__dirstamp) \
+	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
 @srcsupport@/geocal_test_all-geocal_temp_file_test.$(OBJEXT):  \
 	@srcsupport@/$(am__dirstamp) \
 	@srcsupport@/$(DEPDIR)/$(am__dirstamp)
@@ -7920,6 +7928,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-memory_map_array_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-observer_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-ostream_pad_test.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-per_thread_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-printable_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-statistic_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcsupport@/$(DEPDIR)/geocal_test_all-string_to_number_test.Po@am__quote@ # am--include-marker
@@ -11274,6 +11283,20 @@ _bindings_la-nb_docstrings.lo: nb_docstrings.cc
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@srcsupport@/geocal_thread_pool_test.cc' object='@srcsupport@/geocal_test_all-geocal_thread_pool_test.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/geocal_test_all-geocal_thread_pool_test.obj `if test -f '@srcsupport@/geocal_thread_pool_test.cc'; then $(CYGPATH_W) '@srcsupport@/geocal_thread_pool_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcsupport@/geocal_thread_pool_test.cc'; fi`
+
+@srcsupport@/geocal_test_all-per_thread_test.o: @srcsupport@/per_thread_test.cc
+@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/geocal_test_all-per_thread_test.o -MD -MP -MF @srcsupport@/$(DEPDIR)/geocal_test_all-per_thread_test.Tpo -c -o @srcsupport@/geocal_test_all-per_thread_test.o `test -f '@srcsupport@/per_thread_test.cc' || echo '$(srcdir)/'`@srcsupport@/per_thread_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/geocal_test_all-per_thread_test.Tpo @srcsupport@/$(DEPDIR)/geocal_test_all-per_thread_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@srcsupport@/per_thread_test.cc' object='@srcsupport@/geocal_test_all-per_thread_test.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/geocal_test_all-per_thread_test.o `test -f '@srcsupport@/per_thread_test.cc' || echo '$(srcdir)/'`@srcsupport@/per_thread_test.cc
+
+@srcsupport@/geocal_test_all-per_thread_test.obj: @srcsupport@/per_thread_test.cc
+@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/geocal_test_all-per_thread_test.obj -MD -MP -MF @srcsupport@/$(DEPDIR)/geocal_test_all-per_thread_test.Tpo -c -o @srcsupport@/geocal_test_all-per_thread_test.obj `if test -f '@srcsupport@/per_thread_test.cc'; then $(CYGPATH_W) '@srcsupport@/per_thread_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcsupport@/per_thread_test.cc'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcsupport@/$(DEPDIR)/geocal_test_all-per_thread_test.Tpo @srcsupport@/$(DEPDIR)/geocal_test_all-per_thread_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@srcsupport@/per_thread_test.cc' object='@srcsupport@/geocal_test_all-per_thread_test.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -c -o @srcsupport@/geocal_test_all-per_thread_test.obj `if test -f '@srcsupport@/per_thread_test.cc'; then $(CYGPATH_W) '@srcsupport@/per_thread_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcsupport@/per_thread_test.cc'; fi`
 
 @srcsupport@/geocal_test_all-geocal_temp_file_test.o: @srcsupport@/geocal_temp_file_test.cc
 @am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -MT @srcsupport@/geocal_test_all-geocal_temp_file_test.o -MD -MP -MF @srcsupport@/$(DEPDIR)/geocal_test_all-geocal_temp_file_test.Tpo -c -o @srcsupport@/geocal_test_all-geocal_temp_file_test.o `test -f '@srcsupport@/geocal_temp_file_test.cc' || echo '$(srcdir)/'`@srcsupport@/geocal_temp_file_test.cc
@@ -15728,6 +15751,7 @@ distclean: distclean-am
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-memory_map_array_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-observer_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-ostream_pad_test.Po
+	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-per_thread_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-printable_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-statistic_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-string_to_number_test.Po
@@ -16455,6 +16479,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-memory_map_array_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-observer_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-ostream_pad_test.Po
+	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-per_thread_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-printable_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-statistic_test.Po
 	-rm -f @srcsupport@/$(DEPDIR)/geocal_test_all-string_to_number_test.Po

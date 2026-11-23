@@ -162,6 +162,10 @@ an API change that breaks ECOSTRESS's subclasses and python subclasses, so fix E
 branch in the same session and say it in the release notes.
 `DoughnutAverage::input_data` (from 8.3) goes with `data`. `VicarLiteFile`'s non mapped reads get a per file mutex. Benchmark the single thread hit path before and after;
 it must not get slower beyond noise. `TiledFile::read_ptr` (left by 7a.3) goes here if one buffer type helps.
+`ThreadPool` joins its threads after every call, so a worker's `PerThread` value (a tile front) lasts one
+parallel call (a6's 8.5a review). Measure whether that matters (e.g. python calling a parallel function once per
+image tile) before choosing; the alternative, a pool that keeps its threads, loses "no threads between calls"
+(fork safe) and needs an atfork reset. Fronts of a large T: the owner calls `trim()` or `clear()` when done.
 
 ### 8.9 Algorithms (1–3 days each)
 
@@ -177,7 +181,9 @@ HDF and JPL data under the threaded code); release notes. In the "not done, and 
 registry (`cxx_python_rules/nanobind/type_registry.h:72`) is written by each extension module's import, safe
 while workers don't convert to python and import holds the GIL, real only with free-threaded python; and the
 documented rule that python's `os.chdir` (`local_target.py:416,433`, `vicar_interface.py:180,225`,
-`tempdir.py:104,107`) changes the directory under any C++ running with the GIL released.
+`tempdir.py:104,107`) changes the directory under any C++ running with the GIL released. The fork list: a mutex
+held by another thread at a fork stays locked in the child (the pool's turn mutex, `PerThread`'s table lock, the
+other leaf mutexes; the SPICE lock is reset by its atfork handler).
 
 ## Left serial (documented in 8.1)
 

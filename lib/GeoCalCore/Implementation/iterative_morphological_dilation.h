@@ -2,6 +2,7 @@
 #include <blitz/array.h>
 #include "printable.h"
 #include <list>
+#include <atomic>
 #if __cplusplus >= 201103L
 #include <random>
 #else
@@ -16,9 +17,17 @@ namespace GeoCal {
   then fill in those pixels, and repeat the process iteratively. This
   is sometimes referred to as the "grass fire" algorithm.
 
+  RANDOM_ORDER uses a random generator per object, seeded when the
+  object is created from the seed set by set_random_seed (or set later
+  with random_seed), so the result depends only on the object, not on
+  what else the process did before. The generator isn't serialized
+  (a loaded object starts from the current default seed); a second
+  fill of the same object continues its stream.
+
   Thread safety: not thread safe, even through the const functions:
   frontier_pixel_find() keeps the list of pixels to fill in mutable
-  members without a lock.
+  members without a lock. Separate objects can be used in different
+  threads.
 *******************************************************************/
 class IterativeMorphologicalDilation
   : public Printable<IterativeMorphologicalDilation> {
@@ -105,8 +114,18 @@ public:
 
   std::vector<FrontierPixel> frontier_pixel_find(int num) const;
   virtual void print(std::ostream& Os) const;
-  static RandType rand_gen;
-  static void set_random_seed(unsigned int S) { rand_gen.seed(S); }
+  //-----------------------------------------------------------------------
+  /// Set the seed used by objects created after this call (default
+  /// RandType::default_seed). Safe to call from any thread.
+  //-----------------------------------------------------------------------
+
+  static void set_random_seed(unsigned int S) { default_seed_ = S; }
+
+  //-----------------------------------------------------------------------
+  /// Reseed this object's random generator.
+  //-----------------------------------------------------------------------
+
+  void random_seed(unsigned int S) { rand_gen_.seed(S); }
 private:
   bool fill_iteration_c_order(std::vector<FrontierPixel>& Fp);
   bool fill_iteration_most_neighbors_first(std::vector<FrontierPixel>& Fp);
@@ -120,6 +139,8 @@ private:
   PredictionType prediction_type_ = GAUSSIAN_WEIGHTED_AVERAGE;
   int iteration_count_{};
   double sigma_{};
+  RandType rand_gen_{default_seed_.load()};
+  inline static std::atomic<unsigned int> default_seed_{RandType::default_seed};
   IterativeMorphologicalDilation() : need_to_fill(true) {}
   GEOCAL_SERIALIZABLE();
 };

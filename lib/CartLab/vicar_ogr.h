@@ -40,9 +40,10 @@ namespace GeoCal {
   This is a bit awkward, but this is the best approach I could come up
   with to map VICAR and GDAL together. 
 
-  Thread safety: the conversion functions read a map that a missing key
-  inserts into (the global objects vogr and vlogr share it), so use from
-  one thread at a time.
+  Thread safety: the object itself is read only after construction
+  (the global objects vogr and vlogr are shared), but the conversion
+  functions use VicarFile, the VICAR RTL and GDAL, which aren't thread
+  safe: use from one thread at a time.
 *******************************************************************/
 
 class VicarOgr : public Printable<VicarOgr> {
@@ -56,6 +57,6 @@ public:
 private:
   template<class T> MapInfo from_vicar_template(const T& F);
   template<class T> void vicar_to_gtiff_template(const T& F, const char* Fname);
-  mutable std::map<int, std::string> tag_to_vicar_name;
+  const std::map<int, std::string> tag_to_vicar_name;
 };
 }

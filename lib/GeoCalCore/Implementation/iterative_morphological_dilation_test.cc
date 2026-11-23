@@ -1,5 +1,7 @@
 #include "iterative_morphological_dilation.h"
 #include "unit_test_support.h"
+#include <thread>
+#include <vector>
 #include "geocal_build_config.h"
 #include "geocal_exception.h"
 using namespace GeoCal;
@@ -219,7 +221,7 @@ BOOST_AUTO_TEST_CASE(random)
       data, mask, 3, -1,
       IterativeMorphologicalDilation::GAUSSIAN_WEIGHTED_AVERAGE,
       IterativeMorphologicalDilation::RANDOM_ORDER);
-  IterativeMorphologicalDilation::set_random_seed(100u);
+  m.random_seed(100u);
   m.fill_missing_data();
   int nmask = count(m.filled_mask() == true);
   BOOST_CHECK_EQUAL(nmask, 0);
@@ -228,6 +230,37 @@ BOOST_AUTO_TEST_CASE(random)
   // worth tracking down, we just want to make sure the results is "reasonable"
   BOOST_CHECK_CLOSE(m.filled_image()(10, 20), 2.988751, 5.0);
   BOOST_CHECK_EQUAL(m.iteration_count(), 3);
+}
+
+BOOST_AUTO_TEST_CASE(random_per_object)
+{
+  // Each object has its own generator, seeded from set_random_seed when
+  // it is created. So objects made with the same seed give the same
+  // answer, whatever else ran before, and separate objects can be
+  // filled in different threads (run under TSan by
+  // script/tsan_check.sh; the generator used to be one static).
+  IterativeMorphologicalDilation::set_random_seed(42u);
+  auto make = [this]() {
+    return std::make_shared<IterativeMorphologicalDilation>(
+        data, mask, 3, -1,
+        IterativeMorphologicalDilation::GAUSSIAN_WEIGHTED_AVERAGE,
+        IterativeMorphologicalDilation::RANDOM_ORDER);
+  };
+  auto expect = make();
+  expect->fill_missing_data();
+  std::vector<std::shared_ptr<IterativeMorphologicalDilation>> m;
+  m.reserve(4);
+  for(int i = 0; i < 4; ++i)
+    m.push_back(make());
+  IterativeMorphologicalDilation::set_random_seed(std::mt19937::default_seed);
+  std::vector<std::thread> threads;
+  threads.reserve(m.size());
+  for(auto& mi : m)
+    threads.emplace_back([mi]() { mi->fill_missing_data(); });
+  for(auto& th : threads)
+    th.join();
+  for(auto& mi : m)
+    BOOST_CHECK(all(mi->filled_image() == expect->filled_image()));
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

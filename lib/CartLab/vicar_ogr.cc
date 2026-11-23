@@ -15,13 +15,16 @@ using namespace GeoCal;
 //-----------------------------------------------------------------------
 
 VicarOgr::VicarOgr()
+  : tag_to_vicar_name([] {
+      std::map<int, std::string> res;
+      for(const auto* tags : {&GeotiffFile::geotiff_tag_ascii(),
+                              &GeotiffFile::geotiff_tag_double(),
+                              &GeotiffFile::geotiff_tag_short()})
+        for(GeotiffFile::geokey_t t : *tags)
+          res[static_cast<int>(t)] = GeotiffFile::key_name_uppercase(t);
+      return res;
+    }())
 {
-  for(GeotiffFile::geokey_t t : GeotiffFile::geotiff_tag_ascii())
-    tag_to_vicar_name[static_cast<int>(t)] = GeotiffFile::key_name_uppercase(t);
-  for(GeotiffFile::geokey_t t : GeotiffFile::geotiff_tag_double())
-    tag_to_vicar_name[static_cast<int>(t)] = GeotiffFile::key_name_uppercase(t);
-  for(GeotiffFile::geokey_t t : GeotiffFile::geotiff_tag_short())
-    tag_to_vicar_name[static_cast<int>(t)] = GeotiffFile::key_name_uppercase(t);
   // Make sure we have registered all the drivers, including geotiff.
   GdalRegister::gdal_register();
 }
@@ -39,29 +42,30 @@ void VicarOgr::vicar_to_gtiff_template(const T& F, const char* Fname)
   // temporary file.
   GeotiffFile g(Fname, "w");
   for(GeotiffFile::geokey_t t : GeotiffFile::geotiff_tag_short()) {
-    if(F.has_label("GEOTIFF " + tag_to_vicar_name[t])) {
-      std::string tv = F.label_string(tag_to_vicar_name[t], "GEOTIFF");
+    if(F.has_label("GEOTIFF " + tag_to_vicar_name.at(t))) {
+      std::string tv = F.label_string(tag_to_vicar_name.at(t), "GEOTIFF");
       GeotiffFile::geocode_t v =
           static_cast<GeotiffFile::geocode_t>(parse_int(tv.c_str()));
       // Special handling to override GTRASTERTYPEGEOKEY and force
       // pixel is area. This is a workaround for an error in SRTM
       // data, see VicarFile force_area_pixel description for details.
-      if(F.force_area_pixel() && tag_to_vicar_name[t] == "GTRASTERTYPEGEOKEY")
+      if(F.force_area_pixel() &&
+         tag_to_vicar_name.at(t) == "GTRASTERTYPEGEOKEY")
         v = 1; // Force RasterPixelIsArea, which is
                // code 1.
       g.set_key(t, v);
     }
   }
   for(GeotiffFile::geokey_t t : GeotiffFile::geotiff_tag_double()) {
-    if(F.has_label("GEOTIFF " + tag_to_vicar_name[t])) {
-      std::string tv = F.label_string(tag_to_vicar_name[t], "GEOTIFF");
+    if(F.has_label("GEOTIFF " + tag_to_vicar_name.at(t))) {
+      std::string tv = F.label_string(tag_to_vicar_name.at(t), "GEOTIFF");
       double v = parse_double(tv.c_str());
       g.set_key(t, v);
     }
   }
   for(GeotiffFile::geokey_t t : GeotiffFile::geotiff_tag_ascii()) {
-    if(F.has_label("GEOTIFF " + tag_to_vicar_name[t])) {
-      std::string v = F.label_string(tag_to_vicar_name[t], "GEOTIFF");
+    if(F.has_label("GEOTIFF " + tag_to_vicar_name.at(t))) {
+      std::string v = F.label_string(tag_to_vicar_name.at(t), "GEOTIFF");
       g.set_key(t, v);
     }
   }
@@ -227,20 +231,20 @@ void VicarOgr::to_vicar(const MapInfo& Mi, VicarFile& F)
       GeotiffFile::geocode_t v = g.get_key<GeotiffFile::geocode_t>(t);
       std::string s = std::to_string(v);
       s.append("(").append(GeotiffFile::value_name(t, v)).append(")");
-      F.label_set(tag_to_vicar_name[t], s, "GEOTIFF");
+      F.label_set(tag_to_vicar_name.at(t), s, "GEOTIFF");
     }
   }
   for(GeotiffFile::geokey_t t : GeotiffFile::geotiff_tag_double()) {
     if(g.has_key(t)) {
       double v = g.get_key<double>(t);
       std::string s = std::format("{:.12g}", v);
-      F.label_set(tag_to_vicar_name[t], s, "GEOTIFF");
+      F.label_set(tag_to_vicar_name.at(t), s, "GEOTIFF");
     }
   }
   for(GeotiffFile::geokey_t t : GeotiffFile::geotiff_tag_ascii()) {
     if(g.has_key(t)) {
       std::string v = g.get_key<std::string>(t);
-      F.label_set(tag_to_vicar_name[t], v, "GEOTIFF");
+      F.label_set(tag_to_vicar_name.at(t), v, "GEOTIFF");
     }
   }
 

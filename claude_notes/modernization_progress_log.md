@@ -3617,3 +3617,30 @@ straight to it); now checked, and the DES readers skip that field. 1.28 build an
   isn't thread safe): the tasks now record and the main thread checks.
 * Checks: `check_all` on the five builds clean apart from three clang-tidy findings in the new test (fixed; then
   `make lint` and `format-check` clean), install, installcheck (2122 passed), asan (215), `tsan_check.sh` clean.
+
+## Phase 8 step 8.3: process wide state (2026-11-22)
+
+`phase8_threading_plan.md` step 8.3, in two commits.
+
+* Part 1 (`893a74e90`): one time initialization by function local static initializers (`geotiff_file.cc`,
+  the RSM adjustable parameter and covariance classes, `serialize_all_instances.cc`, `gdal_register`). The
+  `OgrWrapper` planet tables have one leaf mutex (`naif_mutex`), held over all of `init` including
+  `OGRCreateCoordinateTransformation` (GDAL fills lazy state in `OGRSpatialReference` even on reads); lookups use
+  `find`. The test (`wrappers_in_threads`: readers wait for the adder, which keeps adding planets until they are
+  done) fails under TSan on the old code.
+* Part 2: `IterativeMorphologicalDilation` has a random generator per object (a process wide seed setting,
+  `set_random_seed`, and `random_seed` per object; not serialized), replacing a shared static; its threaded test
+  fails under TSan on the old library. Constant tables made `static const` (`TleOrbit` geophysical constants, with
+  a `const_cast` at the f2c `ev2lin_` call; `ContextSqrtDecodeImage`; `VicarOgr` tag names, built in the
+  constructor). `HdfFile` turns off HDF5 error printing once per thread (the thread safe HDF5 keeps it per thread,
+  checked with a scratch program). `VicarFile` unit numbers are atomic. `ArgusOrbitData` locks its shared GDAL
+  dataset (and is no longer copyable); `row_time_tolerance` is `constexpr`. `Resampler::max_step_ratio` is atomic.
+  The process wide settings (toolkit interfaces, `delta_ut1`, the RPC default converter) say to set them before
+  starting threads.
+* Found for later steps and added to the plan: `ev2lin_` keeps SAVEd state, so it goes under the SPICE lock (8.4;
+  a grep for `_c(` misses it); `DoughnutAverage::input_data` moves to 8.8; type registry and `os.chdir` rules (8.10).
+* a6 reviewed both parts; all points handled (the per thread HDF5 setting, the `ev2lin_` prototype, the
+  `OgrWrapper` comments, `ArgusOrbitData` copying).
+* Checks: `check_all` on the five builds, install, installcheck (2122 passed, 287 skipped), asan (215), and
+  `tsan_check.sh` with the nine suites (now including `ogr_coordinate` and `iterative_morphological_dilation`), all
+  clean.

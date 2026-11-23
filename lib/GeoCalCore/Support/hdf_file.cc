@@ -57,9 +57,14 @@ HdfFile::HdfFile(const std::string& Fname, Mode M) : fname(Fname)
   default:
     throw Exception("This shouldn't happen");
   }
-  H5::Exception::dontPrint(); // We'll report exceptions ourself,
-  // don't have HDF library print
-  // Warning messages.
+  // We'll report exceptions ourself, don't have the HDF library print
+  // warning messages. With a thread safe HDF5 build the setting is per
+  // thread (each thread's error stack starts with printing on), so set
+  // it once in each thread rather than on every open.
+  [[maybe_unused]] static thread_local const bool dont_print = [] {
+    H5::Exception::dontPrint();
+    return true;
+  }();
   try {
     h = std::make_shared<H5File>(Fname, flag);
   } catch(const H5::Exception& e) {

@@ -46,9 +46,6 @@ GEOCAL_SPLIT_IMPLEMENT(ArgusOrbit);
 GEOCAL_IMPLEMENT(ArgusOrbitData);
 #endif
 
-/// Tolerance in seconds for two orbit data records to be in the same "row"
-double ArgusOrbit::row_time_tolerance = 0.2;
-
 //-----------------------------------------------------------------------
 /// Add three color orthorectified image to an existing set of three
 /// images. We currently don't try to do any feathering, instead we
@@ -188,6 +185,7 @@ void ArgusOrbitData::save_to_file(const std::string& Fname,
 
 std::shared_ptr<GdalRasterImage> ArgusOrbitData::image(int band) const
 {
+  std::scoped_lock lock(gdal_data_mutex_);
   if(gdal_data_)
     return std::make_shared<GdalRasterImage>(gdal_data_, band);
   std::shared_ptr<GdalRasterImage> g =

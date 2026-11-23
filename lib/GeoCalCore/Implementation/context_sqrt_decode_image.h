@@ -31,7 +31,7 @@ protected:
 private:
   std::shared_ptr<RasterImage> raw_data_;
   GEOCAL_SERIALIZABLE();
-  static std::array<int, 256> data_value;
+  static const std::array<int, 256> data_value;
 };
 }
 GEOCAL_EXPORT_KEY(ContextSqrtDecodeImage);

@@ -21,10 +21,6 @@ void IterativeMorphologicalDilation::serialize(
 GEOCAL_IMPLEMENT(IterativeMorphologicalDilation);
 #endif
 
-// Default seed on purpose, so results are reproducible.
-IterativeMorphologicalDilation::RandType IterativeMorphologicalDilation::
-    rand_gen; // NOLINT(bugprone-random-generator-seed)
-
 //-----------------------------------------------------------------------
 /// Constructor.
 ///
@@ -205,7 +201,7 @@ bool IterativeMorphologicalDilation::fill_iteration_random(
     std::vector<FrontierPixel>& Fp)
 {
   bool any_change = false;
-  std::shuffle(Fp.begin(), Fp.end(), rand_gen);
+  std::shuffle(Fp.begin(), Fp.end(), rand_gen_);
   for(auto& p : Fp) {
     filled_image_(p.i, p.j) = predicted_value(p.i, p.j);
     to_fill.erase(p.it);

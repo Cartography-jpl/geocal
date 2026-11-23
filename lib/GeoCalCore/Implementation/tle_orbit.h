@@ -56,7 +56,7 @@ public:
 
   int revolution_number_at_epoch() const;
 private:
-  static std::array<double, 8> geophs;
+  static const std::array<double, 8> geophs;
   std::string tle_;
   mutable bool elem_filled_in;
   mutable std::array<double, 10> elems{};

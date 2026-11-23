@@ -289,6 +289,8 @@ public:
 
   //-----------------------------------------------------------------------
   /// Interface to use for converting to and from CartesianInertial
+  /// A process wide setting: set it before starting threads that use
+  /// geocal, not while they run (nothing locks it).
   //-----------------------------------------------------------------------
 
   static ToolkitCoordinateInterface* toolkit_coordinate_interface;

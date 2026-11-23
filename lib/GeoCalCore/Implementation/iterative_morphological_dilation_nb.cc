@@ -61,6 +61,8 @@ void init_iterative_morphological_dilation(nb::module_& m)
     c.def_static("set_random_seed",
                  &IterativeMorphologicalDilation::set_random_seed, "S"_a,
                  doc("set_random_seed"));
+    c.def("random_seed", &IterativeMorphologicalDilation::random_seed, "S"_a,
+          doc("random_seed"));
     c.def("fill_missing_data",
           &IterativeMorphologicalDilation::fill_missing_data,
           doc("fill_missing_data"));

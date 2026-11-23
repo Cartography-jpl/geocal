@@ -31,7 +31,7 @@ GEOCAL_IMPLEMENT(TleOrbit);
 // https://celestrak.com/NORAD/documentation/spacetrk.pdf.
 // This is J2, J3, J4, KE, QO, SO, ER, AE.
 
-std::array<double, 8> TleOrbit::geophs = {
+const std::array<double, 8> TleOrbit::geophs = {
     1.082616e-3, -2.53881e-6, -1.65597e-6, 7.43669161e-2,
     120.0,       78.0,        6378.135,    1.0};
 
@@ -93,7 +93,9 @@ std::shared_ptr<OrbitData> TleOrbit::orbit_data(Time T) const
   std::array<double, 6> state{};
 #ifdef HAVE_SPICE
   double et = T.et();
-  ev2lin_(&et, geophs.data(), elems.data(), state.data());
+  // ev2lin only reads geophs (it is an input), so the const_cast is
+  // safe.
+  ev2lin_(&et, const_cast<double*>(geophs.data()), elems.data(), state.data());
   SpiceHelper::spice_error_check();
 #else
   throw SpiceNotAvailableException();

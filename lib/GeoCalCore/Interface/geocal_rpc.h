@@ -200,6 +200,13 @@ public:
   //-----------------------------------------------------------------------
 
   std::shared_ptr<CoordinateConverter> coordinate_converter;
+
+  //-----------------------------------------------------------------------
+  /// The coordinate converter used when coordinate_converter is null.
+  /// A process wide setting: set it before starting threads that use
+  /// geocal, not while they run (nothing locks it).
+  //-----------------------------------------------------------------------
+
   static std::shared_ptr<CoordinateConverter> default_coordinate_converter;
 
   //-----------------------------------------------------------------------

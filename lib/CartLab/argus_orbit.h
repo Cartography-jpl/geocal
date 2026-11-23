@@ -4,6 +4,7 @@
 #include "geodetic.h"
 #include "gdal_raster_image.h"
 #include <map>
+#include <mutex>
 #include <memory>
 #include <utility>
 
@@ -19,9 +20,10 @@ namespace GeoCal {
   velocity. Rather than trying to do some clever estimate of the
   velocity, we just set it to 0. 
 
-  Thread safety: not thread safe, even through the const functions: the
-  image is opened the first time it's needed and kept in a mutable
-  member without a lock.
+  Thread safety: the OrbitData functions are like AircraftOrbitData's.
+  image() opens the file the first time it's needed and keeps it,
+  under a lock, but the images it returns share one GDAL dataset, so
+  use them from one thread at a time.
 *******************************************************************/
 
 class ArgusOrbitData : public AircraftOrbitData {
@@ -76,6 +78,7 @@ private:
   int camera_number_{};
   std::string file_name_;
   mutable std::shared_ptr<GDALDataset> gdal_data_;
+  mutable std::mutex gdal_data_mutex_;
   GEOCAL_SERIALIZABLE();
 };
 
@@ -111,7 +114,9 @@ protected:
 private:
   void init(const std::string& Fname);
   std::string fname;
-  static double row_time_tolerance;
+  /// Tolerance in seconds for two orbit data records to be in the same
+  /// "row"
+  static constexpr double row_time_tolerance = 0.2;
 
   /// Same data as in orbit_data_map, but arranged by "row, camera". Data
   /// for different cameras that are within row_time_tolerance are

@@ -65,6 +65,8 @@ public:
 
   //-----------------------------------------------------------------------
   /// delta_ut1 to use in time conversion.
+  /// A process wide setting: set it before starting threads that use
+  /// geocal, not while they run (nothing locks it).
   //-----------------------------------------------------------------------
 
   static double delta_ut1;

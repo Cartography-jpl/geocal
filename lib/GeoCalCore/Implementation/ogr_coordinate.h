@@ -44,9 +44,15 @@ class Planetocentric;
   Thread safety: not thread safe: GDAL's OGRCoordinateTransformation
   objects aren't, so don't use one OgrWrapper (or OgrCoordinate,
   OgrCoordinateConverter using it) from several threads at once.
-  Separate OgrWrapper objects can be created and used in different
-  threads, and add_spatial_reference called at any time: the shared
-  planet tables have a lock.
+  Separate OgrWrapper objects, made from separate OGRSpatialReference
+  objects (two wrappers made from one shared_ptr<OGRSpatialReference>
+  share it, and GDAL fills lazy state in it even on reads), can be
+  created and used in different threads, and add_spatial_reference
+  called at any time: the shared planet tables have a lock. Creating an
+  OgrWrapper holds that lock, so creation is serialized process wide:
+  create them before the parallel work, not per block.
+  add_spatial_reference with OGRSpatialReference objects keeps them in
+  the tables, so don't use those objects afterwards.
 *******************************************************************/
 
 class OgrWrapper : public Printable<OgrWrapper> {

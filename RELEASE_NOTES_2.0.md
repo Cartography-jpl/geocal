@@ -911,6 +911,17 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     while it runs, like the other pool users. Calling `add_task` or
     `wait_tasks_finish` directly (C++ only) from a second thread or a task
     still throws.
+- `IterativeMorphologicalDilation` with `RANDOM_ORDER`: each object has its
+  own random generator, seeded when the object is created from the seed
+  last given to `set_random_seed`. The generator was one static shared by
+  all objects, so a result depended on what the process had filled before,
+  and two threads raced on it. `set_random_seed` now affects only objects
+  created after the call; the new `random_seed(S)` reseeds an existing
+  object. `Resampler.set_max_step_ratio` is atomic. The other process wide
+  settings (`Time.toolkit_time_interface`,
+  `CartesianFixed.toolkit_coordinate_interface`,
+  `Rpc.default_coordinate_converter`, `EciTodBurl.set_delta_ut1`) are
+  documented as "set before starting threads".
 - Development environment pins SWIG to 4.4, matching the committed
   wrappers (it was pinned to `<4.4.0`, so regenerated wrappers used an
   older SWIG than the rest).

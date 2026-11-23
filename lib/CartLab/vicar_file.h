@@ -5,6 +5,7 @@
 #include "geocal_rpc.h"
 #include "rsm.h"
 #include <boost/utility.hpp>
+#include <atomic>
 #include <map>
 #include <set>
 #include <vector>
@@ -340,8 +341,9 @@ private:
   /// only have entries here for labels
   /// that are type string.
 
-  static int instance; ///< Instance number, which must be
-  /// unique for each file.
+  /// Instance number, which must be unique for each file. Atomic, but
+  /// the VICAR RTL itself is used from one thread at a time.
+  static std::atomic<int> instance;
   void open_unit();
   void set_type(const std::string& Type);
   void note_label_set(const std::string& F, const std::string& Property,

@@ -1,4 +1,5 @@
 #pragma once
+#include <atomic>
 #include "raster_image.h"
 #include "dem.h"
 #include <limits>
@@ -178,7 +179,10 @@ public:
   /// this to 0 to turn the check off.
   //-------------------------------------------------------------------------
 
-  static double max_step_ratio() { return max_step_ratio_; }
+  /// Atomic, so it can be set from any thread, but a change while a
+  /// resample runs may or may not apply to that run.
+
+  static double max_step_ratio() { return max_step_ratio_.load(); }
   static void set_max_step_ratio(double V) { max_step_ratio_ = V; }
 private:
   // The sum and count of the data landing in each output pixel, for
@@ -194,7 +198,7 @@ private:
     std::vector<long> first;
   };
   void check_data_size(int Number_line, int Number_sample) const;
-  inline static double max_step_ratio_ = 50;
+  inline static std::atomic<double> max_step_ratio_{50};
   static int default_number_task(long Size, int Number_task);
   static void range_in_mi(const blitz::Array<double, 2>& X_coor_interpolated,
                           const blitz::Array<double, 2>& Y_coor_interpolated,

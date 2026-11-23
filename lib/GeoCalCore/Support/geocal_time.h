@@ -251,6 +251,8 @@ public:
 
   //-----------------------------------------------------------------------
   /// Interface to use for converting times.
+  /// A process wide setting: set it before starting threads that use
+  /// geocal, not while they run (nothing locks it).
   //-----------------------------------------------------------------------
 
   static ToolkitTimeInterface* toolkit_time_interface;

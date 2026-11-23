@@ -58,7 +58,7 @@ void VicarFile::serialize(Archive& ar, const unsigned int version)
 GEOCAL_IMPLEMENT(VicarFile);
 #endif
 
-int VicarFile::instance = 1;
+std::atomic<int> VicarFile::instance{1};
 
 #ifdef HAVE_GDAL
 namespace {
@@ -106,9 +106,9 @@ int VicarFile::file_name_to_unit(const std::string& Fname)
 #ifdef HAVE_VICAR_RTL
   vicar_name_check(Fname);
   int res;
-  int status = zvunit(&res, const_cast<char*>("NONEGEOCAL"), instance,
-                      const_cast<char*>("U_NAME"), Fname.c_str(), NULL);
-  instance += 1;
+  int status =
+      zvunit(&res, const_cast<char*>("NONEGEOCAL"), instance.fetch_add(1),
+             const_cast<char*>("U_NAME"), Fname.c_str(), NULL);
   if(status != 1)
     throw VicarException(status, "Call to zvunit failed for file " + Fname);
   // Suppress copying of labels from primary input to the output file.

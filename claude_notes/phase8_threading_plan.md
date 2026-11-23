@@ -89,7 +89,7 @@ a6 §1.1, §1.3, §1.5, in two or three commits: the `filled_in` statics (`geoti
 `serialize_all_instances.cc`) as `static const` lambdas; `OgrWrapper::init_naif` and `GdalRegister::gdal_register`
 with `std::call_once`; `IterativeMorphologicalDilation::rand_gen` a member; `vogr`/`vlogr` a const map with
 `.at()`; `TleOrbit::geophs`, `ContextSqrtDecodeImage::data_value` const; `VicarFile::instance` under the VICAR
-rule; `H5::Exception::dontPrint()` once; `DoughnutAverage::input_data` a local; `ArgusOrbitData::gdal_data_`; the
+rule; `H5::Exception::dontPrint()` once; `DoughnutAverage::input_data` a local (moved to 8.8 on 2026-11-22: `cvdnorm`/`pandif` read it after `read_double` filled it through `calc`, the same per call pattern as `CalcRaster::data`); `ArgusOrbitData::gdal_data_`; the
 settings of a6 §1.2 documented as "set before threads". No SPICE here (those go in 8.4). A one time
 initialization races only once per process, so those rely on the pattern and review; hammer tests are for state
 used repeatedly (`rand_gen`, `vogr`).
@@ -98,7 +98,8 @@ used repeatedly (`rand_gen`, `vogr`).
 
 One recursive mutex in `SpiceHelper`, held around every `*_c` call with its `spice_setup()` and
 `spice_error_check()`; the calls outside the class (`geocal_time.cc`, `spice_kepler_orbit.cc`, `tle_orbit.cc`
-including `ev2lin_`) go through it. The kernel list, `short_path()` and `mkdtemp` under it; `add_kernel` gives
+including `ev2lin_`, which keeps SAVEd Fortran state and isn't a `*_c` call, so a grep for `_c(` misses it) go
+through it. The kernel list, `short_path()` and `mkdtemp` under it; `add_kernel` gives
 SPICE an absolute or short-link name instead of `DirChange` (then `dir_change.h` is test only).
 `PlanetConstant::h_map`, `SpicePlanetConstant` and `SpiceKernelList::loaded_` here too, with a hammer test over
 several NAIF codes. Keep the fork
@@ -137,7 +138,10 @@ made safe. The first real algorithm as the proof, on objects that need no tile w
 `CalcRaster`).** For `IgcMapProjected`, before it: `ic_line`/`ic_sample` (`igc_map_projected.h:45`, refilled per
 grid cell in `interpolate_ic`) become per task locals; the proof uses a `MemoryRasterImage` (a file image is a
 `TiledFile`, 8.8) and a `MemoryDem`/`SimpleDem`; a projected `MapInfo` needs 8.5's OGR item. Test: a python
-subclass given to it runs serially and gives the serial answer.
+subclass given to it runs serially and gives the serial answer. Creating an `OgrWrapper` holds the planet
+table lock (8.3), so make converters before the parallel region, not per block; two wrappers made from one
+`shared_ptr<OGRSpatialReference>` share it (GDAL fills lazy state on reads), so a per thread OGR clone must
+clone the spatial reference (check which constructors pass one on: `OgrCoordinateConverter`, `MapInfo`).
 
 ### 8.7 Archive paths per thread, then the clone helper (M–L)
 
@@ -156,7 +160,7 @@ between a wrapper and a side table keyed by dataset. `GDALGetThreadSafeDataset` 
 driver (the VICAR plugin is doubtful). `CalcRaster`'s protected `data` member, written by `calc`, becomes per task:
 an API change that breaks ECOSTRESS's subclasses and python subclasses, so fix ECOSTRESS on its `geocal_2.0`
 branch in the same session and say it in the release notes.
-`VicarLiteFile`'s non mapped reads get a per file mutex. Benchmark the single thread hit path before and after;
+`DoughnutAverage::input_data` (from 8.3) goes with `data`. `VicarLiteFile`'s non mapped reads get a per file mutex. Benchmark the single thread hit path before and after;
 it must not get slower beyond noise. `TiledFile::read_ptr` (left by 7a.3) goes here if one buffer type helps.
 
 ### 8.9 Algorithms (1–3 days each)
@@ -169,7 +173,11 @@ docs: what can now run in threads.
 ### 8.10 Close
 
 Rewrite the evaluation's §3.5 for nanobind; update the "Thread safety:" comments; a rifle run (MSP, AirMSPI,
-HDF and JPL data under the threaded code); release notes.
+HDF and JPL data under the threaded code); release notes. In the "not done, and why" list: the nanobind type
+registry (`cxx_python_rules/nanobind/type_registry.h:72`) is written by each extension module's import, safe
+while workers don't convert to python and import holds the GIL, real only with free-threaded python; and the
+documented rule that python's `os.chdir` (`local_target.py:416,433`, `vicar_interface.py:180,225`,
+`tempdir.py:104,107`) changes the directory under any C++ running with the GIL released.
 
 ## Left serial (documented in 8.1)
 

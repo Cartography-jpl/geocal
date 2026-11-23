@@ -63,7 +63,11 @@ inline blitz::Array<T, 1> cross2(const blitz::Array<T, 1>& x,
 
 void TleOrbit::fill_in_elems() const
 {
-  if(!elem_filled_in) {
+  if(elem_filled_in.load(std::memory_order_acquire))
+    return;
+  // Fill in under the SPICE lock, so only one thread does it.
+  auto lck = SpiceHelper::spice_lock();
+  if(!elem_filled_in.load(std::memory_order_relaxed)) {
     std::vector<std::string> svec;
     boost::split(svec, tle_, boost::is_any_of("\n"));
     int lineln =
@@ -81,7 +85,7 @@ void TleOrbit::fill_in_elems() const
 #else
     throw SpiceNotAvailableException();
 #endif
-    elem_filled_in = true;
+    elem_filled_in.store(true, std::memory_order_release);
   }
 }
 
@@ -93,8 +97,9 @@ std::shared_ptr<OrbitData> TleOrbit::orbit_data(Time T) const
   std::array<double, 6> state{};
 #ifdef HAVE_SPICE
   double et = T.et();
-  // ev2lin only reads geophs (it is an input), so the const_cast is
-  // safe.
+  // ev2lin_ keeps SAVEd state, so it needs the SPICE lock. It only
+  // reads geophs (an input), so the const_cast is safe.
+  auto lck = SpiceHelper::spice_lock();
   ev2lin_(&et, const_cast<double*>(geophs.data()), elems.data(), state.data());
   SpiceHelper::spice_error_check();
 #else

@@ -2,6 +2,7 @@
 #include "orbit.h"
 #include <utility>
 #include <array>
+#include <atomic>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -12,9 +13,10 @@ namespace GeoCal {
    You can get TLE for a particular satellite and time from 
    https://www.space-track.org.
 
-  Thread safety: not thread safe: this calls SPICE, which isn't (see
-  SpiceHelper), and the const functions read the elements the first time
-  they're needed and keep them in mutable members without a lock.
+  Thread safety: the const functions can be called from several threads.
+  The SPICE calls (including ev2lin_) are serialized by
+  SpiceHelper::spice_lock(), so they run one at a time, and the elements
+  are read once, under that lock, the first time they're needed.
 *******************************************************************/
 class TleOrbit : public Orbit {
 public:
@@ -24,10 +26,7 @@ public:
   /// https://en.wikipedia.org/wiki/Two-line_element_set).
   //-----------------------------------------------------------------------
 
-  explicit TleOrbit(std::string Tle)
-    : tle_(std::move(Tle)), elem_filled_in(false)
-  {
-  }
+  explicit TleOrbit(std::string Tle) : tle_(std::move(Tle)) {}
   std::shared_ptr<OrbitData> orbit_data(Time T) const override;
   std::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override
@@ -58,11 +57,11 @@ public:
 private:
   static const std::array<double, 8> geophs;
   std::string tle_;
-  mutable bool elem_filled_in;
+  mutable std::atomic<bool> elem_filled_in{false};
   mutable std::array<double, 10> elems{};
   mutable Time epoch_;
   void fill_in_elems() const;
-  TleOrbit() : elem_filled_in(false) {}
+  TleOrbit() = default;
   GEOCAL_SERIALIZABLE();
 };
 }

@@ -1,6 +1,9 @@
 #include "planet_coordinate.h"
 #include "ellipsoid_intersect.h"
 #include <memory>
+#include <map>
+#include <mutex>
+#include <shared_mutex>
 #include "geocal_serialize_support.h"
 using namespace GeoCal;
 
@@ -55,20 +58,29 @@ GEOCAL_IMPLEMENT(PlanetSimpleDem);
 #endif
 
 //-----------------------------------------------------------------------
-/// Map from NAIF code to planet constants
-//-----------------------------------------------------------------------
-
-std::map<int, SpicePlanetConstant> PlanetConstant::h_map;
-
-//-----------------------------------------------------------------------
 /// Get the planet constants for the given NAIF code.
+///
+/// The constants are kept in a map from NAIF code, read from SPICE the
+/// first time a code is used. A std::map never moves its elements, and
+/// we never remove one, so the reference we return stays valid after
+/// the lock is released. The SPICE reading is done without holding
+/// h_mutex (so we never hold it and the SPICE lock together); two
+/// threads may both read a new code, and the first one stored wins.
 //-----------------------------------------------------------------------
 
 const SpicePlanetConstant& PlanetConstant::h(int Naif_code)
 {
-  if(!h_map.contains(Naif_code))
-    h_map[Naif_code] = SpicePlanetConstant(Naif_code);
-  return h_map[Naif_code];
+  static std::map<int, SpicePlanetConstant> h_map;
+  static std::shared_mutex h_mutex;
+  {
+    std::shared_lock lck(h_mutex);
+    auto i = h_map.find(Naif_code);
+    if(i != h_map.end())
+      return i->second;
+  }
+  SpicePlanetConstant pc(Naif_code);
+  std::unique_lock lck(h_mutex);
+  return h_map.try_emplace(Naif_code, std::move(pc)).first->second;
 }
 
 //-----------------------------------------------------------------------

@@ -3644,3 +3644,35 @@ straight to it); now checked, and the DES readers skip that field. 1.28 build an
 * Checks: `check_all` on the five builds, install, installcheck (2122 passed, 287 skipped), asan (215), and
   `tsan_check.sh` with the nine suites (now including `ogr_coordinate` and `iterative_morphological_dilation`), all
   clean.
+
+## Phase 8 step 8.4: the SPICE lock (2026-11-22)
+
+`phase8_threading_plan.md` step 8.4.
+
+* `SpiceHelper::spice_lock()`: one process wide recursive mutex (allocated once, never destroyed), taken by every
+  function that calls SPICE (`spice_helper.cc`, `geocal_time.cc`, `spice_kepler_orbit.cc`, `TleOrbit`'s `ev2lin_`),
+  including the error check and `SpiceException`. Lock order: SPICE lock before `PlanetConstant`'s map lock only.
+  Nothing run under the lock may call python (GIL rule). `pthread_atfork` keeps a forked child usable: prepare locks,
+  the parent unlocks, the child makes a new mutex (unlocking there fails, the owner is the parent's thread).
+* Lazy state: `PlanetConstant::h` is a function local map with a `shared_mutex` (the SPICE read is done without the
+  map lock, in the `SpicePlanetConstant` constructor, which now reads everything up front). `TleOrbit` and
+  `SpiceKernelList` use an atomic flag checked again under the SPICE lock (`SpiceKernelList` copies by hand, so
+  `SpicePlanetOrbit` takes it by `const&`).
+* `add_kernel` no longer changes the working directory (it wasn't thread safe): a meta-kernel with relative names is
+  copied with them made absolute (short links when too long, `+=` handled) to a temporary file, removed right after
+  `furnsh_c` (SPICE reads text kernels whole). Behavior changes, in the release notes: `kernel_loaded` needs the
+  absolute name; a nested meta-kernel needs absolute names and a meta-kernel that doesn't parse is an error (both
+  throw). Bug fix found on the way: `geocal_to_et` returned before its error check, so a failure gave garbage;
+  `time_acs` and `acs` gained checks.
+* Tests: `spice_helper/threads` (8 threads, 17 planets read for the first time, time and frame conversions, SPICE
+  errors) and `tle_orbit/threads` both fail under TSan on the old code; `relative_meta_kernel`,
+  `nested_relative_meta_kernel`, `fork_child_uses_spice` (fork while another thread uses SPICE).
+* Cost: `Time::et()` about 2.0 µs per call before and after (noise).
+* a6's review: the atfork child handler hung the child (must fix; the fork test hangs with the old handler, passes
+  with the new one); the temporary directory per process left in `/tmp` (now removed after loading); nested
+  meta-kernel detection, parse failures, the 10 MB read limit, line splits after a blank, the `bodc2n` check, the
+  GIL rule and the release note wording. All handled.
+* Checks: `check_all` on the five builds, install, installcheck (2122 passed, 287 skipped), asan (215), and
+  `tsan_check.sh` with eleven suites (now `spice_helper` and `tle_orbit`) clean, apart from clang-tidy findings in
+  the new code (`SpiceKernelList` special members, `reserve`), fixed; then `make check`, `make lint` and
+  `format-check` clean. No `geocal-spice` files left in `/tmp`.

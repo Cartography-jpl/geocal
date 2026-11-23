@@ -15,8 +15,8 @@ class Planetocentric;
   Note that "Planet" also includes "Moon of planet", basically 
   anything with a NAIF_CODE
 
-  Thread safety: not thread safe yet: the constants of each body are
-  read from SPICE on first use into a static map without a lock.
+  Thread safety: thread safe. The constants of each body are read from
+  SPICE on first use into a static map, which a lock protects.
 *******************************************************************/
 class PlanetConstant {
 public:
@@ -49,7 +49,6 @@ public:
     return 1.0 / PlanetConstant::flattening(Naif_code);
   }
 private:
-  static std::map<int, SpicePlanetConstant> h_map;
   static const SpicePlanetConstant& h(int Naif_code);
 };
 

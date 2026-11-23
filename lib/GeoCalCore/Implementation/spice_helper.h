@@ -8,6 +8,7 @@
 #include <boost/math/quaternion.hpp>
 #include <sys/types.h>
 #include <filesystem>
+#include <mutex>
 
 namespace GeoCal {
 class Time; // Forward declaration.
@@ -56,14 +57,41 @@ public:
   $SPICEDATA/geocal.ker. This file in turn loads a number of other
   kernels, you can edit this file to change which kernels are used.
 
-  Thread safety: not thread safe. CSPICE isn't, and this class has no
-  lock, so nothing that calls it should run in several threads at once.
-  That includes Time's SCLK and SPICE toolkit conversions,
-  CartesianInertial to CartesianFixed conversions with the SPICE
-  toolkit, SpiceKernelList, SpiceOrbit, SpiceKeplerOrbit,
-  SpicePlanetOrbit, TleOrbit, SpiceDem, and the first use of each
-  planet's constants (SpicePlanetConstant, used by Planetocentric and
-  the other planet coordinates).
+  Thread safety: thread safe, by serializing. CSPICE isn't thread safe
+  (it keeps its state, the kernel pool and the error status, in
+  globals), so every CSPICE call goes through one process wide
+  recursive mutex, spice_lock(). Each function here holds it for its
+  CSPICE calls and the spice_error_check() after them, and code outside
+  this class that calls CSPICE (or the f2c'd SPICE routine ev2lin_,
+  which keeps SAVEd state) must do the same:
+
+  \code
+  auto lck = SpiceHelper::spice_lock();
+  SpiceHelper::spice_setup();
+  foo_c(...);
+  SpiceHelper::spice_error_check();
+  \endcode
+
+  The mutex is recursive, so a function holding it can call the others.
+  Code holding it must not wait for a lock whose holder may wait for
+  the SPICE lock (PlanetConstant reads SPICE without holding its own
+  lock for this reason). Nothing run under it may need the python GIL:
+  a python thread can wait for the SPICE lock while holding the GIL
+  (the SPICE bindings don't release it), so code holding the lock must
+  not call python (e.g., a python derived class). Time::et() goes
+  straight to SpiceHelper, not through Time::toolkit_time_interface,
+  for example. The SPICE calls of several threads run one at a time,
+  correct but not in parallel.
+
+  The lock also covers our own state: the kernels to reload after a
+  fork (see spice_setup), and the temporary directory and links for
+  long kernel paths. add_kernel doesn't change the current directory
+  (a process wide setting): a meta-kernel whose file names are relative
+  is loaded through a copy with absolute names.
+
+  A fork (e.g., python multiprocessing) while another thread holds the
+  lock waits for it to be released (a pthread_atfork handler), and the
+  child starts with a new, unlocked mutex.
 *******************************************************************/
 class SpiceHelper {
 public:
@@ -93,6 +121,7 @@ public:
   static void add_kernel(const std::string& Kernel, bool Skip_save = false);
   static bool kernel_loaded(const std::string& Kernel);
   static void spice_error_check();
+  static std::unique_lock<std::recursive_mutex> spice_lock();
   static boost::math::quaternion<double>
   conversion_quaternion(const std::string& From, const std::string& To,
                         const Time& T);
@@ -173,65 +202,40 @@ public:
   curently support triaxial models. We could extend the code for this if 
   needed.
 
-  Thread safety: not thread safe, even through the const functions: the
-  constants are read from SPICE the first time they're needed (see
-  SpiceHelper) and kept in mutable members without a lock.
+  The constants are read from SPICE by the constructor.
+
+  Thread safety: thread safe: it doesn't change after construction.
 *******************************************************************/
 
 class SpicePlanetConstant {
 public:
-  explicit SpicePlanetConstant(int Naif_code = -1) : naif_code(Naif_code) {}
+  explicit SpicePlanetConstant(int Naif_code);
 
   //-----------------------------------------------------------------------
   /// Planet equatorial radius, in meters
   //-----------------------------------------------------------------------
 
-  double planet_a() const
-  {
-    fill_in_data();
-    return a;
-  }
+  double planet_a() const { return a; }
 
   //-----------------------------------------------------------------------
   /// Planet polar radius, in meters
   //-----------------------------------------------------------------------
 
-  double planet_b() const
-  {
-    fill_in_data();
-    return b;
-  }
+  double planet_b() const { return b; }
 
   //-----------------------------------------------------------------------
   /// Planet eccentricity squared
   //-----------------------------------------------------------------------
 
-  double planet_esq() const
-  {
-    fill_in_data();
-    return esq;
-  }
+  double planet_esq() const { return esq; }
 
   //-----------------------------------------------------------------------
   /// Planet name.
   //-----------------------------------------------------------------------
-  std::string planet_name() const
-  {
-    fill_in_data();
-    return name;
-  }
+  std::string planet_name() const { return name; }
 private:
   int naif_code;
-  mutable bool filled_in{false};
-  mutable double a{0.0}, b{0.0}, esq{0.0};
-  mutable std::string name;
-  void fill_in_data() const
-  {
-    if(!filled_in) {
-      calc_data();
-      filled_in = true;
-    }
-  }
-  void calc_data() const;
+  double a{0.0}, b{0.0}, esq{0.0};
+  std::string name;
 };
 }

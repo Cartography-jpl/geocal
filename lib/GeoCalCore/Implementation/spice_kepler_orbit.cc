@@ -89,6 +89,7 @@ void SpiceKeplerOrbit::print(std::ostream& Os) const
 double SpiceKeplerOrbit::mu(const std::string& Body_name)
 {
 #ifdef HAVE_SPICE
+  auto lck = SpiceHelper::spice_lock();
   SpiceHelper::spice_setup();
   std::array<double, 1> res{};
   int dim;
@@ -105,6 +106,7 @@ SpiceKeplerOrbit::spice_conics(const blitz::Array<double, 1>& elements,
                                const Time& T)
 {
 #ifdef HAVE_SPICE
+  auto lck = SpiceHelper::spice_lock();
   SpiceHelper::spice_setup();
   blitz::Array<double, 1> res(6);
   conics_c(elements.data(), T.et(), res.data());
@@ -118,6 +120,7 @@ SpiceKeplerOrbit::spice_conics(const blitz::Array<double, 1>& elements,
 blitz::Array<double, 1> SpiceKeplerOrbit::spice_oscelt(const OrbitData& od)
 {
 #ifdef HAVE_SPICE
+  auto lck = SpiceHelper::spice_lock();
   SpiceHelper::spice_setup();
   // Constant for earth. Can read from spice kernel, but we don't
   // normally load that particular one (gm_de440.tpc)

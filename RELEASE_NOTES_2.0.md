@@ -922,6 +922,34 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   `CartesianFixed.toolkit_coordinate_interface`,
   `Rpc.default_coordinate_converter`, `EciTodBurl.set_delta_ut1`) are
   documented as "set before starting threads".
+- SPICE can be used from several threads: every CSPICE call (including
+  those in `Time`, `SpiceKeplerOrbit` and `TleOrbit`) goes through one
+  process wide lock, `SpiceHelper::spice_lock()` (C++), so the calls run
+  one at a time. C++ code calling CSPICE directly should hold it. The
+  planet constants (`PlanetConstant`, used by the planet coordinates),
+  `SpiceKernelList.load_kernel` and `TleOrbit` are safe to use from
+  several threads. A fork while another thread is in SPICE waits for it.
+  Code holding the lock must not call python.
+- `SpiceHelper.add_kernel` no longer changes the current directory while
+  loading a kernel (the current directory is process wide, so another
+  thread's relative file names broke meanwhile). A meta-kernel with
+  relative file names (in `KERNELS_TO_LOAD` or `PATH_VALUES`, relative to
+  the meta-kernel's directory as before) is loaded through a temporary
+  copy with absolute names, removed as soon as SPICE has read it. This
+  also covers `+=` assignments. A meta-kernel whose `KERNELS_TO_LOAD` or
+  `PATH_VALUES` can't be parsed is an error. Behavior change:
+  SPICE knows a kernel loaded by such a meta-kernel by its absolute name,
+  so `kernel_loaded` needs that name, not the relative one from the
+  meta-kernel. Behavior change: a meta-kernel loaded by another one must
+  use absolute names (its relative names used to be relative to the outer
+  meta-kernel's directory); add_kernel throws an exception if it doesn't.
+  This also avoids
+  a failure when SPICE reopens a binary kernel from such a meta-kernel by
+  name later (it keeps only some open): the relative name no longer
+  pointed at it once the directory was changed back.
+- Bug fix: `SpiceHelper.geocal_to_et` (and so `Time.et`) checks for a
+  SPICE error. The check was after the `return`, so a failed conversion
+  silently returned garbage. `Time.time_acs` and `Time.acs` check too.
 - Development environment pins SWIG to 4.4, matching the committed
   wrappers (it was pinned to `<4.4.0`, so regenerated wrappers used an
   older SWIG than the rest).

@@ -17,6 +17,11 @@ CSPICE limits file names to 255 characters (FORTRAN `CHARACTER*255` buffers). `f
 
 ## Why `SpiceHelper::add_kernel` passes the absolute path to `furnsh_c`
 
+(Phase 8 step 8.4, 2026-11-22: `add_kernel` no longer changes into the kernel's directory, since the current
+directory is process wide and other threads use it. A meta-kernel with relative names in `KERNELS_TO_LOAD` or
+`PATH_VALUES` is loaded through a copy with absolute names instead (`meta_kernel_copy` in `spice_helper.cc`), which
+also removes the reopen problem below for its binary kernels. The rest of this note is from before that.)
+
 `add_kernel` changes into the kernel's directory (`DirChange`) but still passes `furnsh_c` the absolute path. A
 relative name would avoid the limit, but SPICE keeps the name and uses it after `furnsh` returns, when the cwd may
 be different. Checked against the CSPICE source in `../spice-repo` (`cspice/src/cspice`):

@@ -195,6 +195,7 @@ Time Time::time_sclk([[maybe_unused]] const std::string& Sclk,
                      [[maybe_unused]] const std::string& Spacecraft_name)
 {
 #ifdef HAVE_SPICE
+  auto lck = SpiceHelper::spice_lock();
   SpiceHelper::spice_setup();
   double et;
   scs2e_c(SpiceHelper::name_to_body(Spacecraft_name), Sclk.c_str(), &et);
@@ -213,6 +214,7 @@ std::string
 Time::sclk([[maybe_unused]] const std::string& Spacecraft_name) const
 {
 #ifdef HAVE_SPICE
+  auto lck = SpiceHelper::spice_lock();
   SpiceHelper::spice_setup();
   std::array<char, 1000> buffer{};
   sce2s_c(SpiceHelper::name_to_body(Spacecraft_name), et(), 1000,
@@ -251,9 +253,11 @@ Time Time::time_et([[maybe_unused]] double et)
 Time Time::time_acs(double acs_time)
 {
 #ifdef HAVE_SPICE
+  auto lck = SpiceHelper::spice_lock();
   SpiceHelper::spice_setup();
   double delta;
   deltet_c(acs_time, "UTC", &delta);
+  SpiceHelper::spice_error_check();
   return Time::time_et(acs_time + delta);
 #else
   // Much slower implementation. We need to add acs_time to January 1,
@@ -275,10 +279,12 @@ Time Time::time_acs(double acs_time)
 double Time::acs() const
 {
 #ifdef HAVE_SPICE
+  auto lck = SpiceHelper::spice_lock();
   SpiceHelper::spice_setup();
   double t = et();
   double delta;
   deltet_c(t, "ET", &delta);
+  SpiceHelper::spice_error_check();
   return t - delta;
 #else
   // Much slower implementation. Take advantage of the fact that a

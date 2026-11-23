@@ -22,7 +22,7 @@ GEOCAL_IMPLEMENT(SpiceKernelList);
 
 void SpiceKernelList::load_kernel(bool Download_from_isis_web_if_needed) const
 {
-  if(loaded_)
+  if(loaded_.load(std::memory_order_acquire))
     // Skip if have already been loaded
     return;
   // Check to see if all the kernels are already on the system
@@ -47,13 +47,18 @@ void SpiceKernelList::load_kernel(bool Download_from_isis_web_if_needed) const
             "boost_spice_kernel_list",
             std::make_shared<SpiceKernelList>(*this));
     klist2->load_kernel(false);
-    loaded_ = true;
+    loaded_.store(true, std::memory_order_release);
     return;
   }
-  for(const auto& f : kernel_list_)
-    if(!SpiceHelper::kernel_loaded(f))
-      SpiceHelper::add_kernel(f);
-  loaded_ = true;
+  // Hold the lock for the check and the load, so two threads don't
+  // both load a kernel.
+  {
+    auto lck = SpiceHelper::spice_lock();
+    for(const auto& f : kernel_list_)
+      if(!SpiceHelper::kernel_loaded(f))
+        SpiceHelper::add_kernel(f);
+  }
+  loaded_.store(true, std::memory_order_release);
 }
 
 void SpiceKernelList::print(std::ostream& Os) const

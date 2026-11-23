@@ -1,6 +1,8 @@
 #pragma once
 #include "printable.h"
 #include <vector>
+#include <atomic>
+#include <string>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -19,20 +21,36 @@ namespace GeoCal {
   ISIS data server (see
   https://github.com/USGS-Astrogeology/ISIS3#isis-spice-web-service).
 
-  Thread safety: not thread safe: SPICE isn't (see SpiceHelper), and the
-  const load() sets a mutable flag without a lock.
+  Thread safety: load_kernel can be called from several threads: the
+  kernels are loaded under SpiceHelper::spice_lock(), and each one only
+  once. Changing the kernel list isn't thread safe.
 *******************************************************************/
 
 class SpiceKernelList : public Printable<SpiceKernelList> {
 public:
   explicit SpiceKernelList(const std::vector<std::string>& Kernel_list,
                            bool Skip_load = false)
-    : kernel_list_(Kernel_list), loaded_(false)
+    : kernel_list_(Kernel_list)
   {
     if(!Skip_load)
       load_kernel();
   }
-  SpiceKernelList() : loaded_(false) {}
+  SpiceKernelList() = default;
+  // Written out because std::atomic can't be copied or moved.
+  SpiceKernelList(const SpiceKernelList& K)
+    : GenericObject(K), Printable<SpiceKernelList>(K),
+      kernel_list_(K.kernel_list_), loaded_(K.loaded_.load())
+  {
+  }
+  SpiceKernelList& operator=(const SpiceKernelList& K)
+  {
+    if(this != &K) {
+      kernel_list_ = K.kernel_list_;
+      loaded_ = K.loaded_.load();
+    }
+    return *this;
+  }
+  ~SpiceKernelList() override = default;
   const std::vector<std::string>& kernel_list() const { return kernel_list_; }
   void load_kernel(bool Download_from_isis_web_if_needed = true) const;
   void kernel_list(const std::vector<std::string>& Klist)
@@ -42,7 +60,7 @@ public:
   void print(std::ostream& Os) const;
 private:
   std::vector<std::string> kernel_list_;
-  mutable bool loaded_;
+  mutable std::atomic<bool> loaded_{false};
   GEOCAL_SERIALIZABLE();
 };
 }

@@ -2,6 +2,8 @@
 #include "tle_orbit.h"
 #include "spice_helper.h"
 #include "geodetic.h"
+#include <thread>
+#include <vector>
 
 using namespace GeoCal;
 
@@ -72,6 +74,51 @@ BOOST_AUTO_TEST_CASE(serialization)
     std::cerr << d;
   std::shared_ptr<TleOrbit> orbr = serialize_read_string<TleOrbit>(d);
   BOOST_CHECK_EQUAL(orbr->tle(), test_tle);
+}
+
+BOOST_AUTO_TEST_CASE(threads)
+{
+  // Several threads sharing one TleOrbit: the elements are read the
+  // first time while they race, and ev2lin_ (which keeps SAVEd state)
+  // runs under the SPICE lock. The threads count what is wrong and we
+  // check here (Boost.Test isn't thread safe).
+  if(!SpiceHelper::spice_available()) {
+    BOOST_WARN_MESSAGE(
+        false, "Not configured to use SPICE library, so skipping Spice tests.");
+    return;
+  }
+  Time t0 = Time::parse_time("2015-10-27T00:05:10Z");
+  const int ntime = 50;
+  std::vector<std::shared_ptr<CartesianInertial>> expect;
+  {
+    TleOrbit orb(test_tle);
+    for(int i = 0; i < ntime; ++i)
+      expect.push_back(orb.position_ci(t0 + i * 10.0));
+  }
+  TleOrbit orb(test_tle);
+  const std::size_t nthread = 4;
+  std::vector<int> nbad(nthread, 0);
+  std::vector<std::thread> workers;
+  workers.reserve(nthread);
+  for(std::size_t i = 0; i < nthread; ++i)
+    workers.emplace_back([&, i] {
+      try {
+        for(int j = 0; j < ntime; ++j) {
+          int k = (j + static_cast<int>(i) * 7) % ntime;
+          auto p = orb.position_ci(t0 + k * 10.0);
+          const auto& pe = expect[static_cast<std::size_t>(k)]->position;
+          for(std::size_t m = 0; m < 3; ++m)
+            if(std::abs(p->position[m] - pe[m]) > 1e-6)
+              ++nbad[i];
+        }
+      } catch(...) {
+        nbad[i] += 1000;
+      }
+    });
+  for(auto& th : workers)
+    th.join();
+  for(std::size_t i = 0; i < nthread; ++i)
+    BOOST_CHECK_EQUAL(nbad[i], 0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -9,6 +9,14 @@
 #include <iostream>
 #include <fstream>
 #include <filesystem>
+#include <thread>
+#include <atomic>
+#include <csignal>
+#include <chrono>
+#include <sys/wait.h>
+#include <unistd.h>
+#include <vector>
+#include "planet_coordinate.h"
 
 using namespace GeoCal;
 
@@ -72,7 +80,8 @@ BOOST_AUTO_TEST_CASE(basic_test)
       "/";
   BOOST_CHECK(SpiceHelper::kernel_loaded(bname + "geocal.ker"));
   BOOST_CHECK(!SpiceHelper::kernel_loaded(bname + "geocal_fake.ker"));
-  BOOST_CHECK(SpiceHelper::kernel_loaded("fk/planets/eci_tod.tf"));
+  // A kernel loaded by a meta-kernel is known by its absolute name
+  BOOST_CHECK(SpiceHelper::kernel_loaded(bname + "fk/planets/eci_tod.tf"));
 }
 
 namespace {
@@ -424,6 +433,191 @@ BOOST_AUTO_TEST_CASE(long_path_test)
   BOOST_CHECK(SpiceHelper::kernel_loaded(meta));
   BOOST_CHECK_EQUAL(SpiceHelper::kernel_data_double("GEOCAL_LONG_PATH_TEST"),
                     43);
+}
+
+BOOST_AUTO_TEST_CASE(relative_meta_kernel)
+{
+  // Relative file names in a meta-kernel are relative to its own
+  // directory, not the current one, and add_kernel doesn't change the
+  // current directory (it gives SPICE a copy with absolute names).
+  if(!have_spice_or_warn())
+    return;
+  struct Reset {
+    Reset() = default;
+    Reset(const Reset&) = delete;
+    Reset& operator=(const Reset&) = delete;
+    ~Reset() { SpiceHelper::spice_setup("geocal.ker", true); }
+  } reset;
+  std::filesystem::path base =
+      std::filesystem::absolute("test_out/spice_relative");
+  std::filesystem::create_directories(base / "sub" / "deeper");
+  auto write_kernel = [](const std::filesystem::path& Fname,
+                         const std::string& Name, int Value) {
+    std::ofstream out(Fname);
+    out << "KPL/PCK\n\\begindata\n"
+        << Name << " = " << Value << "\n\\begintext\n";
+  };
+  write_kernel(base / "sub" / "a.tk", "GEOCAL_RELATIVE_A", 1);
+  write_kernel(base / "b.tk", "GEOCAL_RELATIVE_B", 2);
+  write_kernel(base / "sub" / "deeper" / "c.tk", "GEOCAL_RELATIVE_C", 3);
+  {
+    std::ofstream out(base / "test.ker");
+    out << "KPL/MK\n\\begindata\n"
+        << "PATH_VALUES = ( 'sub' )\n"
+        << "PATH_SYMBOLS = ( 'S' )\n"
+        << "KERNELS_TO_LOAD = ( 'sub/a.tk' )\n"
+        << "KERNELS_TO_LOAD += ( 'b.tk',\n"
+        << "                     '$S/deeper/c.tk' )\n"
+        << "\\begintext\n";
+  }
+  std::filesystem::path cwd = std::filesystem::current_path();
+  SpiceHelper::add_kernel("test_out/spice_relative/test.ker");
+  BOOST_CHECK(std::filesystem::current_path() == cwd);
+  BOOST_CHECK(SpiceHelper::kernel_loaded("test_out/spice_relative/test.ker"));
+  BOOST_CHECK_EQUAL(SpiceHelper::kernel_data_int("GEOCAL_RELATIVE_A"), 1);
+  BOOST_CHECK_EQUAL(SpiceHelper::kernel_data_int("GEOCAL_RELATIVE_B"), 2);
+  BOOST_CHECK_EQUAL(SpiceHelper::kernel_data_int("GEOCAL_RELATIVE_C"), 3);
+}
+
+BOOST_AUTO_TEST_CASE(fork_child_uses_spice)
+{
+  // A forked child can use SPICE: the fork handler gives it an unlocked
+  // SPICE lock, and spice_setup reloads the kernels. Fork while another
+  // thread is busy calling SPICE, so the lock is in use around the fork.
+  if(!have_spice_or_warn())
+    return;
+  Time t = Time::parse_time("2003-01-01T10:30:00Z");
+  double et_expect = t.et();
+  std::atomic<bool> done{false};
+  std::thread busy([&] {
+    while(!done)
+      (void)t.et();
+  });
+  pid_t pid = fork();
+  if(pid == 0) {
+    // Child: only async signal safe calls are strictly allowed after a
+    // fork in a threaded program, but that is what we are checking.
+    bool ok = false;
+    try {
+      ok = (std::abs(t.et() - et_expect) < 1e-6 &&
+            SpiceHelper::body_name(599) == "JUPITER");
+    } catch(...) {
+      ok = false;
+    }
+    _exit(ok ? 0 : 1);
+  }
+  done = true;
+  busy.join();
+  BOOST_REQUIRE(pid > 0);
+  // Wait at most 60 seconds, so a hang fails rather than blocking.
+  int status = 0;
+  pid_t r = 0;
+  for(int i = 0; i < 600 && r == 0; ++i) {
+    r = waitpid(pid, &status, WNOHANG);
+    if(r == 0)
+      std::this_thread::sleep_for(std::chrono::milliseconds(100));
+  }
+  if(r == 0) {
+    kill(pid, SIGKILL);
+    waitpid(pid, &status, 0);
+    BOOST_FAIL("Forked child hung using SPICE");
+  }
+  BOOST_CHECK(WIFEXITED(status) && WEXITSTATUS(status) == 0);
+}
+
+BOOST_AUTO_TEST_CASE(nested_relative_meta_kernel)
+{
+  // A meta-kernel loaded by another one needs absolute names; we detect
+  // it rather than leave SPICE to fail on the inner name. A meta-kernel
+  // we can't parse is an error too.
+  if(!have_spice_or_warn())
+    return;
+  struct Reset {
+    Reset() = default;
+    Reset(const Reset&) = delete;
+    Reset& operator=(const Reset&) = delete;
+    ~Reset() { SpiceHelper::spice_setup("geocal.ker", true); }
+  } reset;
+  std::filesystem::path base =
+      std::filesystem::absolute("test_out/spice_nested");
+  std::filesystem::create_directories(base);
+  {
+    std::ofstream out(base / "inner.ker");
+    out << "KPL/MK\n\\begindata\nKERNELS_TO_LOAD = ( 'a.tk' )\n\\begintext\n";
+  }
+  {
+    std::ofstream out(base / "outer.ker");
+    out << "KPL/MK\n\\begindata\nKERNELS_TO_LOAD = ( 'inner.ker' )\n"
+        << "\\begintext\n";
+  }
+  BOOST_CHECK_THROW(SpiceHelper::add_kernel((base / "outer.ker").string()),
+                    Exception);
+  {
+    std::ofstream out(base / "bad.ker");
+    out << "KPL/MK\n\\begindata\nKERNELS_TO_LOAD = 'a.tk\n\\begintext\n";
+  }
+  BOOST_CHECK_THROW(SpiceHelper::add_kernel((base / "bad.ker").string()),
+                    Exception);
+}
+
+BOOST_AUTO_TEST_CASE(threads)
+{
+  // Several threads using SPICE at once, through SpiceHelper::spice_lock:
+  // planet constants read the first time while the threads race (bodies
+  // no other test uses), time and frame conversions, and SPICE errors
+  // (whose error state is global). Boost.Test isn't thread safe, so the
+  // threads count what is wrong and we check here.
+  if(!have_spice_or_warn())
+    return;
+  const std::vector<int> codes = {199, 299, 401, 402, 501, 503, 504, 599, 601,
+                                  602, 603, 604, 605, 606, 699, 799, 899};
+  std::vector<double> a_expect;
+  a_expect.reserve(codes.size());
+  for(int c : codes)
+    a_expect.push_back(SpicePlanetConstant(c).planet_a());
+  Time t = Time::parse_time("2003-01-01T10:30:00Z");
+  const int nrep = 20;
+  std::vector<double> et_expect;
+  et_expect.reserve(nrep);
+  for(int i = 0; i < nrep; ++i)
+    et_expect.push_back((t + i).et());
+  Matrix<double, 3> m_expect =
+      SpiceHelper::conversion_matrix("J2000", "ITRF93", t);
+  const std::size_t nthread = 8;
+  std::vector<int> nbad(nthread, 0);
+  std::vector<std::thread> workers;
+  workers.reserve(nthread);
+  for(std::size_t i = 0; i < nthread; ++i)
+    workers.emplace_back([&, i] {
+      try {
+        for(int rep = 0; rep < nrep; ++rep) {
+          for(std::size_t j = 0; j < codes.size(); ++j) {
+            std::size_t k = (j + i) % codes.size();
+            if(PlanetConstant::a(codes[k]) != a_expect[k])
+              ++nbad[i];
+          }
+          if(std::abs((t + rep).et() -
+                      et_expect[static_cast<std::size_t>(rep)]) > 1e-6)
+            ++nbad[i];
+          if(SpiceHelper::conversion_matrix("J2000", "ITRF93", t) != m_expect)
+            ++nbad[i];
+          if(SpiceHelper::body_name(599) != "JUPITER")
+            ++nbad[i];
+          try {
+            SpiceHelper::conversion_matrix("NO_SUCH_FRAME", "J2000", t);
+            ++nbad[i];
+          } catch(const SpiceException&) {
+            // Expected
+          }
+        }
+      } catch(...) {
+        nbad[i] += 1000;
+      }
+    });
+  for(auto& th : workers)
+    th.join();
+  for(std::size_t i = 0; i < nthread; ++i)
+    BOOST_CHECK_EQUAL(nbad[i], 0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

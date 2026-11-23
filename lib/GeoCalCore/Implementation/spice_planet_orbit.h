@@ -50,7 +50,7 @@ public:
                    std::string Abcorr = "NONE");
   SpicePlanetOrbit(std::string Target_name,
                    std::string Spacecraft_reference_frame_name,
-                   SpiceKernelList Kernel_list, int Naif_id,
+                   const SpiceKernelList& Kernel_list, int Naif_id,
                    std::string Abcorr = "NONE");
   std::shared_ptr<OrbitData> orbit_data(Time T) const override;
   std::shared_ptr<OrbitData>

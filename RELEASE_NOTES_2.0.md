@@ -971,6 +971,16 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   `OrbitPiecewiseCorrection`, given an uncorrected orbit that can) can be
   used from several threads at once. Before, they computed a value the
   first time it was needed and kept it without a lock.
+- `Ipi` can be used from several threads at once (`IpiImageGroundConnection`
+  not yet). It starts each search near the time found by the previous call;
+  that previous time is now kept per thread and per `ThreadPool` task, so
+  each task of a parallel algorithm starts the same way whichever worker
+  runs it, and two runs with the same number of threads and tasks give
+  the same results. Results can differ from a
+  serial run, or with a different division into tasks, within the time
+  tolerance. A copy of an `Ipi` no longer carries the previous time. New
+  `ThreadPool::task_serial` (C++ only), a number for the task the thread
+  runs.
 - Development environment pins SWIG to 4.4, matching the committed
   wrappers (it was pinned to `<4.4.0`, so regenerated wrappers used an
   older SWIG than the rest).

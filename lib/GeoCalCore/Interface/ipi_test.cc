@@ -11,11 +11,35 @@
 #include "orbit_offset_correction.h"
 #include "simple_dem.h"
 #include "geocal_root.h"
+#include "geocal_thread_pool.h"
 #include <algorithm>
+#include <atomic>
+#include <vector>
 #include <cmath>
 #include <memory>
 using namespace GeoCal;
 using namespace blitz;
+
+namespace {
+//-----------------------------------------------------------------------
+/// Puts the ThreadPool's thread count back when it goes out of scope,
+/// even if a check throws.
+//-----------------------------------------------------------------------
+
+class RestoreNumberThread {
+public:
+  explicit RestoreNumberThread(ThreadPool& Tp)
+    : tp(Tp), nthread(Tp.number_thread())
+  {
+  }
+  RestoreNumberThread(const RestoreNumberThread&) = delete;
+  RestoreNumberThread& operator=(const RestoreNumberThread&) = delete;
+  ~RestoreNumberThread() { tp.number_thread(nthread); }
+private:
+  ThreadPool& tp;
+  int nthread;
+};
+} // namespace
 
 BOOST_FIXTURE_TEST_SUITE(ipi, GlobalFixture)
 
@@ -211,6 +235,132 @@ BOOST_AUTO_TEST_CASE(jac_test)
   BOOST_CHECK_MATRIX_CLOSE_TOL(jac_calc(2, Range::all()),
                                jac_fd(2, Range::all()), 80);
   BOOST_CHECK_MATRIX_CLOSE_TOL(jac_calc2, jac_fd2, 100);
+}
+
+BOOST_AUTO_TEST_CASE(threads)
+{
+  // A geometry with one solution in the whole time range (a pushbroom
+  // camera on a Kepler orbit, points inside the camera), so the
+  // previous time only moves the answer within the time tolerance.
+  Time tmin = Time::parse_time("2003-01-01T11:00:00Z");
+  const double line_time = 40.8e-3;
+  Time tmax = tmin + 2000 * line_time;
+  std::shared_ptr<Orbit> orb(new KeplerOrbit);
+  std::shared_ptr<Camera> cam(new SimpleCamera);
+  std::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
+  const int band = 0;
+  std::vector<std::shared_ptr<CartesianFixed>> pts;
+  for(int line = 50; line < 2000; line += 75)
+    for(double smp : {10.0, 500.0, 1000.0, 1490.0}) {
+      Time t = tmin + line * line_time;
+      CartesianInertialLookVector lv = orb->ci_look_vector(
+          t, cam->sc_look_vector(FrameCoordinate(0, smp), band));
+      pts.push_back(orb->position_ci(t)
+                        ->reference_surface_intersect_approximate(lv)
+                        ->convert_to_cf(t));
+    }
+  const int npt = static_cast<int>(pts.size());
+  auto idx = [](int I) { return static_cast<std::size_t>(I); };
+  // The serial answers.
+  Ipi ipi_serial(orb, cam, band, tmin, tmax, tt);
+  std::vector<ImageCoordinate> ic_serial(idx(npt));
+  for(int i = 0; i < npt; ++i) {
+    bool success;
+    ipi_serial.image_coordinate(*pts[idx(i)], ic_serial[idx(i)], success);
+    BOOST_REQUIRE(success);
+  }
+  // One Ipi shared by the ThreadPool workers, twice with the same
+  // division into tasks. Each run is the same, exactly (each task
+  // starts without a previous time, whichever worker runs it), and
+  // agrees with the serial answers to within the time tolerance (1e-6
+  // seconds, in lines; a sample is about as sensitive). The threads
+  // count what is wrong and we check here (Boost.Test isn't thread
+  // safe).
+  const double tol = 10 * 1e-6 / line_time;
+  Ipi ipi(orb, cam, band, tmin, tmax, tt);
+  ThreadPool& tp = ThreadPool::thread_pool();
+  const RestoreNumberThread restore(tp);
+  tp.number_thread(4);
+  std::vector<std::vector<ImageCoordinate>> ic_par(
+      2, std::vector<ImageCoordinate>(idx(npt)));
+  std::atomic<int> nbad{0};
+  for(auto& res : ic_par)
+    parallel_row_blocks(npt, 7, [&](int, int Start, int End) {
+      for(int i = Start; i < End; ++i) {
+        bool success;
+        ipi.image_coordinate(*pts[idx(i)], res[idx(i)], success);
+        if(!success ||
+           std::abs(res[idx(i)].line - ic_serial[idx(i)].line) > tol ||
+           std::abs(res[idx(i)].sample - ic_serial[idx(i)].sample) > tol)
+          ++nbad;
+      }
+    });
+  BOOST_CHECK_EQUAL(nbad.load(), 0);
+  for(int i = 0; i < npt; ++i) {
+    BOOST_CHECK_EQUAL(ic_par[0][idx(i)].line, ic_par[1][idx(i)].line);
+    BOOST_CHECK_EQUAL(ic_par[0][idx(i)].sample, ic_par[1][idx(i)].sample);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(task_starts_fresh)
+{
+  // One worker runs two tasks in turn. The second asks for a point
+  // close to the first one's, so with the first task's previous time it
+  // would search a different local window. It must give exactly the
+  // answer of a new Ipi, as if no task ran before it. (The threads
+  // test also catches this, but only when the workers happen to pair
+  // the tasks differently in its two runs.)
+  Time tmin = Time::parse_time("2003-01-01T11:00:00Z");
+  const double line_time = 40.8e-3;
+  Time tmax = tmin + 2000 * line_time;
+  std::shared_ptr<Orbit> orb(new KeplerOrbit);
+  std::shared_ptr<Camera> cam(new SimpleCamera);
+  std::shared_ptr<TimeTable> tt(new ConstantSpacingTimeTable(tmin, tmax));
+  const int band = 0;
+  auto point = [&](double Line) {
+    Time t = tmin + Line * line_time;
+    CartesianInertialLookVector lv = orb->ci_look_vector(
+        t, cam->sc_look_vector(FrameCoordinate(0, 500), band));
+    return orb->position_ci(t)
+        ->reference_surface_intersect_approximate(lv)
+        ->convert_to_cf(t);
+  };
+  // Points where starting from the first one's time changes the
+  // second answer's bits (by about 3e-5 lines), found by trying.
+  std::shared_ptr<CartesianFixed> pt_a = point(200);
+  std::shared_ptr<CartesianFixed> pt_b = point(203.3);
+  ImageCoordinate ic_fresh;
+  bool success;
+  Ipi(orb, cam, band, tmin, tmax, tt)
+      .image_coordinate(*pt_b, ic_fresh, success);
+  BOOST_REQUIRE(success);
+  // The answer with the first point's previous time is different, so
+  // the check below can tell.
+  Ipi ipi_serial(orb, cam, band, tmin, tmax, tt);
+  ImageCoordinate ic;
+  ipi_serial.image_coordinate(*pt_a, ic, success);
+  ipi_serial.image_coordinate(*pt_b, ic, success);
+  BOOST_REQUIRE(success);
+  BOOST_CHECK(ic.line != ic_fresh.line || ic.sample != ic_fresh.sample);
+
+  Ipi ipi(orb, cam, band, tmin, tmax, tt);
+  ThreadPool& tp = ThreadPool::thread_pool();
+  const RestoreNumberThread restore(tp);
+  tp.number_thread(1);
+  std::vector<ImageCoordinate> res(2);
+  std::vector<int> ok(2, 0);
+  auto task = [&](int I) {
+    const CartesianFixed& p = (I == 0 ? *pt_a : *pt_b);
+    bool s;
+    ipi.image_coordinate(p, res[static_cast<std::size_t>(I)], s);
+    ok[static_cast<std::size_t>(I)] = s ? 1 : 0;
+  };
+  tp.add_task(task, 0);
+  tp.add_task(task, 1);
+  tp.wait_tasks_finish();
+  BOOST_CHECK(ok[0] == 1 && ok[1] == 1);
+  BOOST_CHECK_EQUAL(res[1].line, ic_fresh.line);
+  BOOST_CHECK_EQUAL(res[1].sample, ic_fresh.sample);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

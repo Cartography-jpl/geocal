@@ -3736,7 +3736,8 @@ straight to it); now checked, and the DES readers skip that field. 1.28 build an
   depended on call order. The tests couldn't see it: the overlapping test orbits were identical KeplerOrbits.
   `orb_overlap2` now has a different semimajor axis; the boundary check at 200 expected `orb_overlap3` (the old
   "latest" behavior, contradicting the check at 175), now `orb_overlap2`, and a check at 250 gives
-  `orb_overlap3`.
+  `orb_overlap3`. The maintainer confirmed (2026-11-23) that the earliest `min_time` is the intended rule, although
+  it changes ECOSTRESS positions inside overlaps.
 * a6's review: `find_orbit` stopped at the first orbit ending at or before T, so a time in an orbit with a
   shorter one nested inside it, after the inner one ends, was "not found" (older than this change). Since
   `add_orbit` lets at most one orbit start inside another, the orbit containing T is one of the last two starting
@@ -3747,3 +3748,30 @@ straight to it); now checked, and the DES readers skip that field. 1.28 build an
   and `same_min_time`, each in both add orders.
 * Checks: `check_all` on the five builds (the ECOSTRESS archives unchanged), install, installcheck (2122 passed,
   287 skipped), asan (216), and `tsan_check.sh` with eighteen suites clean.
+
+## Phase 8 step 8.5, group 3: `Ipi` (2026-11-23)
+
+`phase8_threading_plan.md` step 8.5, group 3 (a6 §2.1).
+
+* `Ipi::last_time` (the start of the local search, written by every successful `time`/`time_with_derivative`)
+  became a `PerThread<IpiDetail::LastTime>`: the time and the `ThreadPool` task it was found in. A time from
+  another task counts as none (start at `min_time_`). Single thread behavior is unchanged (the task number is 0
+  outside a task); a copy of an `Ipi` starts without a previous time.
+* a6's design point: a hint per thread alone makes parallel results depend on which worker ran which task before,
+  so two identical parallel runs could differ (golden comparisons). Hence `ThreadPool::task_serial()`: a
+  `thread_local` set from a process wide atomic counter for each task, 0 outside one.
+* `LastTime` is outside `Ipi` (in `IpiDetail`): clang doesn't see a nested struct with default member
+  initializers as default constructible until the enclosing class is complete, so `PerThread`'s default
+  constructor was rejected (GCC accepted it).
+* Tests: `ipi/threads` (a geometry with one solution in the whole range; two `parallel_row_blocks` runs on one
+  shared `Ipi` exactly equal, and within the time tolerance of the serial answers; fails under TSan on the old
+  code), `geocal_thread_pool/task_serial`. `ipi` added to `tsan_check.sh`.
+* a6's review: with the task check removed (a plain per thread hint), `ipi/threads` still passed 2 runs in 10,
+  so it catches that only by luck (the workers must pair the tasks differently in its two runs). Added
+  `ipi/task_starts_fresh`: one worker runs two tasks in turn, the second for a point near the first one's; it
+  must equal a new `Ipi`'s answer exactly. It checks first that the previous time does change the answer's bits
+  for those points (for lines 1800 and 1810 it didn't; 200 and 203.3, found by trying, differ by 3e-5 lines). It
+  fails every time with the task check removed. The tests that change the thread count put it back through a
+  guard; `ThreadPool`'s comment says what `task_serial` is for.
+* Checks: `check_all` on the five builds (the ECOSTRESS archives unchanged), install, installcheck (2122 passed,
+  287 skipped), asan (216), and `tsan_check.sh` with nineteen suites clean.

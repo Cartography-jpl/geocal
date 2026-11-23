@@ -4,9 +4,32 @@
 #include <atomic>
 #include <thread>
 #include <vector>
+#include <algorithm>
+#include <cstdint>
 #include <array>
 
 using namespace GeoCal;
+
+namespace {
+//-----------------------------------------------------------------------
+/// Puts the ThreadPool's thread count back when it goes out of scope,
+/// even if a check throws.
+//-----------------------------------------------------------------------
+
+class RestoreNumberThread {
+public:
+  explicit RestoreNumberThread(ThreadPool& Tp)
+    : tp(Tp), nthread(Tp.number_thread())
+  {
+  }
+  RestoreNumberThread(const RestoreNumberThread&) = delete;
+  RestoreNumberThread& operator=(const RestoreNumberThread&) = delete;
+  ~RestoreNumberThread() { tp.number_thread(nthread); }
+private:
+  ThreadPool& tp;
+  int nthread;
+};
+} // namespace
 
 BOOST_FIXTURE_TEST_SUITE(geocal_thread_pool, GlobalFixture)
 
@@ -342,6 +365,28 @@ BOOST_AUTO_TEST_CASE(direct_tasks_then_parallel_row_blocks)
       res[static_cast<std::size_t>(i)] = i;
   });
   BOOST_CHECK_EQUAL(res[9], 9);
+}
+
+BOOST_AUTO_TEST_CASE(task_serial)
+{
+  // 0 outside a task; each task gets its own nonzero number, also
+  // across parallel_row_blocks calls.
+  BOOST_CHECK_EQUAL(ThreadPool::task_serial(), 0U);
+  ThreadPool& tpool = ThreadPool::thread_pool();
+  const RestoreNumberThread restore(tpool);
+  tpool.number_thread(4);
+  const int ntask = 20;
+  const auto ntask_s = static_cast<std::size_t>(ntask);
+  std::vector<std::uint64_t> serial(2 * ntask_s, 0);
+  for(int rep = 0; rep < 2; ++rep)
+    parallel_row_blocks(ntask, ntask, [&](int k, int, int) {
+      serial[(static_cast<std::size_t>(rep) * ntask_s) +
+             static_cast<std::size_t>(k)] = ThreadPool::task_serial();
+    });
+  BOOST_CHECK_EQUAL(ThreadPool::task_serial(), 0U);
+  BOOST_CHECK(std::ranges::find(serial, 0U) == serial.end());
+  std::ranges::sort(serial);
+  BOOST_CHECK(std::ranges::adjacent_find(serial) == serial.end());
 }
 
 BOOST_AUTO_TEST_SUITE_END()

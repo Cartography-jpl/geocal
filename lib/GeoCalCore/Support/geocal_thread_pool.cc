@@ -6,6 +6,8 @@ using namespace GeoCal;
 
 ThreadPool ThreadPool::the_thread_pool{};
 thread_local bool ThreadPool::in_task = false;
+thread_local std::uint64_t ThreadPool::current_task_serial = 0;
+std::atomic<std::uint64_t> ThreadPool::next_task_serial{0};
 
 //-----------------------------------------------------------------------
 /// Return the ThreadPool we are using.

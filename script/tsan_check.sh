@@ -12,7 +12,7 @@
 # check_all.sh. Logs are DIR/tsan_<suite>.log. Exits non-zero if a suite
 # fails.
 set -u
-SUITES="camera_radial_distortion combine_orbit dem_map_info geocal_fft geocal_thread_pool map_info misc_array_function ogr_coordinate orbit_offset_correction iterative_morphological_dilation per_thread phase_correlation_matcher refraction_msp resampler rsm_id spice_helper tle_orbit weak_ptr_serialize_support"
+SUITES="camera_radial_distortion combine_orbit dem_map_info geocal_fft geocal_thread_pool ipi map_info misc_array_function ogr_coordinate orbit_offset_correction iterative_morphological_dilation per_thread phase_correlation_matcher refraction_msp resampler rsm_id spice_helper tle_orbit weak_ptr_serialize_support"
 SRCDIR=$(cd "$(dirname "$0")/.." && pwd)
 JOBS=$(nproc)
 if [ "${1:-}" = "-j" ]; then

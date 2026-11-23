@@ -4,6 +4,7 @@
 #include <boost/asio/post.hpp>
 #include <memory>
 #include <atomic>
+#include <cstdint>
 #include <exception>
 #include <mutex>
 #include <thread>
@@ -55,6 +56,13 @@ namespace GeoCal {
     thread doesn't hold it. This also lets other python threads run
     while it waits.
 
+  Each task has its own number, task_serial() (0 outside a task).
+  Per thread state that should last only one task records it, so a
+  task's results don't depend on which tasks its worker ran before
+  (Ipi's previous time does this, so parallel runs are repeatable). A
+  parallel loop written with std::thread directly gets 0 in every
+  thread, so that state lasts for the thread's life there.
+
   See claude_notes/phase8_threading_plan.md.
 
   Thread safety: parallel_row_blocks can be called from several
@@ -93,16 +101,19 @@ public:
     check_caller();
     // The task runs after add_task returns, so we need to copy the
     // arguments into the task rather than refer to them.
-    boost::asio::post(pool(),
-                      [this, &ctx, targs = std::make_tuple(args...)]() mutable {
-                        in_task = true;
-                        try {
-                          std::apply(ctx, targs);
-                        } catch(...) {
-                          save_exception(std::current_exception());
-                        }
-                        in_task = false;
-                      });
+    boost::asio::post(
+        pool(), [this, &ctx, targs = std::make_tuple(args...)]() mutable {
+          in_task = true;
+          current_task_serial =
+              next_task_serial.fetch_add(1, std::memory_order_relaxed) + 1;
+          try {
+            std::apply(ctx, targs);
+          } catch(...) {
+            save_exception(std::current_exception());
+          }
+          current_task_serial = 0;
+          in_task = false;
+        });
   }
 
   void wait_tasks_finish();
@@ -112,6 +123,16 @@ public:
   //-----------------------------------------------------------------------
 
   static bool inside_task() { return in_task; }
+
+  //-----------------------------------------------------------------------
+  /// A number for the ThreadPool task this thread is running, different
+  /// for every task in the process, or 0 outside a task. Per thread
+  /// state that should last only for one task (so the results of a
+  /// task don't depend on which tasks the same worker ran before it)
+  /// can record it and ignore state set in another task.
+  //-----------------------------------------------------------------------
+
+  static std::uint64_t task_serial() { return current_task_serial; }
 
   //-----------------------------------------------------------------------
   /// Wait until no other thread is using the pool through
@@ -133,6 +154,8 @@ private:
   // True in the worker threads while they are running a task, used
   // to detect nested use of the pool.
   static thread_local bool in_task;
+  static thread_local std::uint64_t current_task_serial;
+  static std::atomic<std::uint64_t> next_task_serial;
   // Created when first needed, so we don't start threads unless we
   // use them (e.g., this matters if python later forks the process).
   // Don't fork while another thread is in parallel_row_blocks: the

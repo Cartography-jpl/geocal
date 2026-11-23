@@ -1,4 +1,5 @@
 #include "ipi.h"
+#include "geocal_thread_pool.h"
 #include "geocal_root.h"
 #include "ostream_pad.h"
 #include "geocal_serialize_support.h"
@@ -15,7 +16,6 @@ void Ipi::serialize(Archive& ar, const unsigned int version)
       GEOCAL_NVP_(min_time) & GEOCAL_NVP_(max_time) &
       GEOCAL_NVP_(local_time_window_size) & GEOCAL_NVP_(root_min_separation) &
       GEOCAL_NVP_(time_tolerance);
-  last_time = min_time_;
   // Older version didn't have max_frame_extend_. The default was to
   // not check this.
   if(version > 0)
@@ -47,15 +47,14 @@ GEOCAL_IMPLEMENT(Ipi);
 //-----------------------------------------------------------------------
 
 Ipi::Ipi(const std::shared_ptr<Orbit>& Orb, const std::shared_ptr<Camera>& Cam,
-         int Band, const Time& Tmin, Time Tmax,
-         const std::shared_ptr<TimeTable>& Tt,
+         int Band, Time Tmin, Time Tmax, const std::shared_ptr<TimeTable>& Tt,
          const std::shared_ptr<Refraction>& Ref,
          const std::shared_ptr<VelocityAberration>& Vabb,
          double Local_time_window_size, double Root_min_separation,
          double Time_tolerance, double Max_frame_extend)
   : orb(Orb), cam(Cam), band_(Band), tt(Tt), ref(Ref),
-    velocity_aberration_(Vabb), min_time_(Tmin), max_time_(std::move(Tmax)),
-    last_time(Tmin), local_time_window_size_(Local_time_window_size),
+    velocity_aberration_(Vabb), min_time_(std::move(Tmin)),
+    max_time_(std::move(Tmax)), local_time_window_size_(Local_time_window_size),
     root_min_separation_(Root_min_separation), time_tolerance_(Time_tolerance),
     max_frame_extend_(Max_frame_extend), time_acquisition_adjustment_(false)
 {
@@ -380,7 +379,7 @@ void Ipi::time(const GroundCoordinate& Gp, Time& Tres, FrameCoordinate& Fres,
   if(num_sol == 1) {
     Success = true;
     Tres = min_time_ + true_sol;
-    last_time = Tres;
+    last_time(Tres);
     Fres = fc_sol;
     if(time_acquisition_adjustment_) {
       Time t1, t2;
@@ -580,7 +579,7 @@ void Ipi::time_with_derivative(
   if(num_sol == 1) {
     Success = true;
     Tres = TimeWithDerivative(min_time_) + true_sol;
-    last_time = Tres.value();
+    last_time(Tres.value());
     Fres = eq.frame_coordinate(true_sol);
     if(time_acquisition_adjustment_) {
       Time t1, t2;
@@ -603,6 +602,30 @@ void Ipi::time_with_derivative(
   } else {
     Success = false;
   }
+}
+
+//-----------------------------------------------------------------------
+/// Time from the last point we did IPI for in this thread and
+/// ThreadPool task, or min_time_ if none.
+//-----------------------------------------------------------------------
+
+Time Ipi::last_time() const
+{
+  const IpiDetail::LastTime& lt = last_time_.get();
+  if(lt.time && lt.task_serial == ThreadPool::task_serial())
+    return *lt.time;
+  return min_time_;
+}
+
+//-----------------------------------------------------------------------
+/// Set the time from the last point we did IPI for, for this thread
+/// and ThreadPool task.
+//-----------------------------------------------------------------------
+
+void Ipi::last_time(const Time& T) const
+{
+  last_time_.get() =
+      IpiDetail::LastTime{.task_serial = ThreadPool::task_serial(), .time = T};
 }
 
 //-----------------------------------------------------------------------

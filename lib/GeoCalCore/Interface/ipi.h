@@ -7,9 +7,24 @@
 #include "time_table.h"
 #include "refraction.h"
 #include "velocity_aberration.h"
+#include "per_thread.h"
+#include <cstdint>
+#include <optional>
 #include <iostream>
 
 namespace GeoCal {
+namespace IpiDetail {
+//-----------------------------------------------------------------------
+/// The previous IPI time of a thread, and the ThreadPool task it was
+/// found in (outside Ipi, so PerThread sees it default constructible).
+//-----------------------------------------------------------------------
+
+struct LastTime {
+  std::uint64_t task_serial = 0;
+  std::optional<Time> time;
+};
+} // namespace IpiDetail
+
 /****************************************************************/ /**
   This performs an image point intersection (IPI), finding the time or
   image coordinates that a given ground point is seen by a camera.
@@ -65,17 +80,26 @@ namespace GeoCal {
   call. As a performance improvement, we remember the time results
   from the previous IPI calculation. We first look in a local time
   range around the previous time result. If no solution is found, we
-  then look over the entire time range.
+  then look over the entire time range. So the answer depends on the
+  earlier calls, within the time tolerance (and, if the whole range has
+  more than one solution, whether one is found).
 
-  Thread safety: not thread safe, even through the const functions: the
-  time from the previous IPI calculation is kept in a mutable member
-  without a lock.
+  The previous time is kept per thread, and per ThreadPool task: a
+  task starts without one, so the results of a parallel algorithm
+  don't depend on which worker ran which task. They can differ from
+  the serial results, and between different divisions into tasks,
+  within the time tolerance. A copy of an Ipi starts without a
+  previous time.
+
+  Thread safety: the const functions can be called from several threads
+  at once, if the orbit, camera, time table, refraction and velocity
+  aberration allow it.
 *******************************************************************/
 
 class Ipi : public Printable<Ipi> {
 public:
   Ipi(const std::shared_ptr<Orbit>& Orb, const std::shared_ptr<Camera>& Cam,
-      int Band, const Time& Tmin, Time Tmax,
+      int Band, Time Tmin, Time Tmax,
       const std::shared_ptr<TimeTable>& Tt = std::shared_ptr<TimeTable>(),
       const std::shared_ptr<Refraction>& Ref = std::shared_ptr<Refraction>(),
       const std::shared_ptr<VelocityAberration>& Vabb =
@@ -235,10 +259,11 @@ private:
   std::shared_ptr<TimeTable> tt;
   std::shared_ptr<Refraction> ref;
   std::shared_ptr<VelocityAberration> velocity_aberration_;
-  Time min_time_;                   ///< Minimum time we search around
-  Time max_time_;                   ///< Maximum time we search around
-  mutable Time last_time;           ///< Time from last point we did IPI
-                                    ///for.
+  Time min_time_; ///< Minimum time we search around
+  Time max_time_; ///< Maximum time we search around
+  /// Time from the last point we did IPI for in this thread, if any,
+  /// and the ThreadPool task it was found in.
+  PerThread<IpiDetail::LastTime> last_time_;
   double local_time_window_size_{}; ///< How large of a window to search
                                     ///around last solution, in seconds
   double root_min_separation_{};    ///< How far apart in seconds we look
@@ -249,13 +274,16 @@ private:
                                     // the camera that we consider 'ok'.
   bool time_acquisition_adjustment_;
 
+  Time last_time() const;
+  void last_time(const Time& T) const;
+
   //-----------------------------------------------------------------------
   /// Initial guess at minimum time, based on last_time.
   //-----------------------------------------------------------------------
 
   Time min_time_guess() const
   {
-    return std::max(min_time_, last_time - local_time_window_size_ / 2);
+    return std::max(min_time_, last_time() - local_time_window_size_ / 2);
   }
 
   //-----------------------------------------------------------------------
@@ -269,7 +297,7 @@ private:
     // a small amount from the end point so we don't run into any
     // problems with it.
     return std::min(max_time_ - time_tolerance_ / 2,
-                    last_time + local_time_window_size_ / 2);
+                    last_time() + local_time_window_size_ / 2);
   }
 
   Ipi() : max_frame_extend_(1e19), time_acquisition_adjustment_(false) {}

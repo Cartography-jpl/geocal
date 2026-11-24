@@ -7,7 +7,8 @@ namespace GeoCal {
 
   Thread safety: depends on the derived class and the
   ImageGroundConnections it holds. image_coordinate_jac_parm_fd changes
-  the parameters while it runs, so nothing else may use the object then.
+  the parameters while it runs (it isn't const), so nothing else may use
+  the object then.
 *******************************************************************/
 
 class IgcCollection : public Printable<IgcCollection>,
@@ -110,7 +111,7 @@ public:
 
   virtual blitz::Array<double, 2>
   image_coordinate_jac_parm_fd(int Image_index, const CartesianFixed& Gc,
-                               const blitz::Array<double, 1>& Pstep) const;
+                               const blitz::Array<double, 1>& Pstep);
 
   //-----------------------------------------------------------------------
   /// Return the Jacobian of the image coordinates with respect to the

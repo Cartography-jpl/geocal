@@ -61,9 +61,9 @@ public:
                                       image_coordinate_jac_parm, Image_index,
                                       Gc);
   }
-  blitz::Array<double, 2> image_coordinate_jac_parm_fd(
-      int Image_index, const CartesianFixed& Gc,
-      const blitz::Array<double, 1>& Pstep) const override
+  blitz::Array<double, 2>
+  image_coordinate_jac_parm_fd(int Image_index, const CartesianFixed& Gc,
+                               const blitz::Array<double, 1>& Pstep) override
   {
     CXX_PYTHON_RULES_NB_OVERRIDE_REFS("image_coordinate_jac_parm_fd",
                                       image_coordinate_jac_parm_fd, Image_index,
@@ -262,9 +262,9 @@ void init_igc_collection(nb::module_& m)
         "Image_index"_a, "Gc"_a, doc("image_coordinate_jac_parm"));
     c.def(
         "image_coordinate_jac_parm_fd",
-        [](const IgcCollection& self, int Image_index, const CartesianFixed& Gc,
+        [](IgcCollection& self, int Image_index, const CartesianFixed& Gc,
            const blitz::Array<double, 1>& Pstep) -> decltype(auto) {
-          if(dynamic_cast<const PyIgcCollection*>(&self))
+          if(dynamic_cast<PyIgcCollection*>(&self))
             return self.IgcCollection::image_coordinate_jac_parm_fd(Image_index,
                                                                     Gc, Pstep);
           return self.image_coordinate_jac_parm_fd(Image_index, Gc, Pstep);

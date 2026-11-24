@@ -65,8 +65,8 @@ public:
 
   Thread safety: depends on the derived class and the objects it uses
   (orbit, camera, DEM, image). image_coordinate_jac_parm_fd changes the
-  parameters while it runs, so nothing else may use the object then. A
-  python subclass is never thread safe.
+  parameters while it runs (it isn't const), so nothing else may use the
+  object then. A python subclass is never thread safe.
 *******************************************************************/
 
 class ImageGroundConnection : public Printable<ImageGroundConnection>,
@@ -364,7 +364,7 @@ public:
 
   virtual blitz::Array<double, 2>
   image_coordinate_jac_parm_fd(const GroundCoordinate& Gc,
-                               const blitz::Array<double, 1>& Eps) const;
+                               const blitz::Array<double, 1>& Eps);
 
   //-----------------------------------------------------------------------
   /// Return number of lines in underlying image.

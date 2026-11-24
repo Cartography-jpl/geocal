@@ -1014,6 +1014,15 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   later): changing that `OGRSpatialReference` after making the wrapper no
   longer changes the wrapper, and `ogr_ptr()` is no longer the pointer
   passed to the constructor.
+- `ImageGroundConnection::image_coordinate_jac_parm_fd` and
+  `IgcCollection::image_coordinate_jac_parm_fd` are no longer `const`
+  (C++ only; python is unchanged). They change the parameters while they
+  run and put them back after, so nothing else may use the object then;
+  a `const` function is now one that is safe to call from several
+  threads at once where the class says so. A C++ subclass that overrides
+  them needs the `const` removed too (mark it `override`, so the compiler
+  reports one left `const`; without `override` it silently stops being
+  called through the base class).
 - Development environment pins SWIG to 4.4, matching the committed
   wrappers (it was pinned to `<4.4.0`, so regenerated wrappers used an
   older SWIG than the rest).

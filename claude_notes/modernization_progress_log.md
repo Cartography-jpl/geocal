@@ -3928,3 +3928,22 @@ straight to it); now checked, and the DES readers skip that field. 1.28 build an
   `build-werror`: the local `threads` vector in the `threads` test shadowed the test case (`-Wshadow`); renamed.
   The targeted checks hadn't built `build-werror`, which they should.
 
+## Phase 8 step 8.5, group 8: the two `image_coordinate_jac_parm_fd` (2026-11-24)
+
+`phase8_threading_plan.md` step 8.5, group 8 (a6 §2.1).
+
+* `ImageGroundConnection::image_coordinate_jac_parm_fd` and `IgcCollection::image_coordinate_jac_parm_fd`
+  changed the parameters through `const_cast` and put them back. Of the plan's two choices, a copy of the
+  parameters can't work generically (the image coordinate comes from the object's own state; a copy of the
+  object needs 8.7's clone helper), and the exclusive rule was already in the class comments. So the functions
+  are no longer `const`: a `const` function stays one 8.6 can mark as shareable, and the `const_cast`s are gone.
+  The trampolines and the binding lambdas lose `const` too; python is unchanged. No C++ override outside
+  geocal (ECOSTRESS only calls the collection one, on a non-const object).
+* Nothing to test for threads: the change is the signature. The existing tests (C++ and python, including the
+  python subclass overrides) cover the calls.
+* a6's review: no findings (no overrides in geocal, ECOSTRESS or framework; all callers non-const; the binding
+  lambdas and the derived classes' member pointers are right). The release note now says to mark an override
+  `override`, so one left `const` fails to compile instead of no longer being called.
+* Checks: build, check, lint and format; `build-werror` build and check (216); install and installcheck. Committed
+  on these (agreed with a6); group 9's full check covers it.
+

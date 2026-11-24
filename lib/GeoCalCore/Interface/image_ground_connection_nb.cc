@@ -145,9 +145,9 @@ public:
     CXX_PYTHON_RULES_NB_OVERRIDE_REF("image_coordinate_jac_parm",
                                      image_coordinate_jac_parm, Gc);
   }
-  blitz::Array<double, 2> image_coordinate_jac_parm_fd(
-      const GroundCoordinate& Gc,
-      const blitz::Array<double, 1>& Eps) const override
+  blitz::Array<double, 2>
+  image_coordinate_jac_parm_fd(const GroundCoordinate& Gc,
+                               const blitz::Array<double, 1>& Eps) override
   {
     CXX_PYTHON_RULES_NB_OVERRIDE_REFS("image_coordinate_jac_parm_fd",
                                       image_coordinate_jac_parm_fd, Gc, Eps);
@@ -449,9 +449,9 @@ void init_image_ground_connection(nb::module_& m)
         "Gc"_a, doc("image_coordinate_jac_parm"));
     c.def(
         "image_coordinate_jac_parm_fd",
-        [](const ImageGroundConnection& self, const GroundCoordinate& Gc,
+        [](ImageGroundConnection& self, const GroundCoordinate& Gc,
            const blitz::Array<double, 1>& Eps) -> decltype(auto) {
-          if(dynamic_cast<const PyImageGroundConnection*>(&self))
+          if(dynamic_cast<PyImageGroundConnection*>(&self))
             return self.ImageGroundConnection::image_coordinate_jac_parm_fd(
                 Gc, Eps);
           return self.image_coordinate_jac_parm_fd(Gc, Eps);

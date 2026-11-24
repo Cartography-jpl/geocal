@@ -308,10 +308,13 @@ ImageGroundConnection::image_coordinate_jac_cf_fd(const CartesianFixed& Gc,
 /// Return the Jacobian of the image coordinates with respect to the
 /// parameter_subset. This is calculated by finite difference, using a step
 /// size given by Eps.
+///
+/// This changes the parameters while it runs, and puts them back before
+/// returning (or throwing), so nothing else may use this object then.
 //-----------------------------------------------------------------------
 
 blitz::Array<double, 2> ImageGroundConnection::image_coordinate_jac_parm_fd(
-    const GroundCoordinate& Gc, const blitz::Array<double, 1>& Eps) const
+    const GroundCoordinate& Gc, const blitz::Array<double, 1>& Eps)
 {
   Array<double, 1> p0(parameter_subset());
   Array<double, 2> jac_fd(2, p0.rows());
@@ -322,14 +325,11 @@ blitz::Array<double, 2> ImageGroundConnection::image_coordinate_jac_parm_fd(
     throw e;
   }
   ImageCoordinate ic0 = image_coordinate(Gc);
-  // We change the parameters, but put them back before returning (or
-  // throwing), so this function is still logically const.
-  auto& self = const_cast<ImageGroundConnection&>(*this);
   try {
     for(int i = 0; i < Eps.rows(); ++i) {
       Array<double, 1> p = p0.copy();
       p(i) += Eps(i);
-      self.parameter_subset(p);
+      parameter_subset(p);
       ImageCoordinate ic;
       bool success;
       image_coordinate_extended(Gc, ic, success);
@@ -339,10 +339,10 @@ blitz::Array<double, 2> ImageGroundConnection::image_coordinate_jac_parm_fd(
       jac_fd(1, i) = (ic.sample - ic0.sample) / Eps(i);
     }
   } catch(...) {
-    self.parameter_subset(p0);
+    parameter_subset(p0);
     throw;
   }
-  self.parameter_subset(p0);
+  parameter_subset(p0);
   return jac_fd;
 }
 

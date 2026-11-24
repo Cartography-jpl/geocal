@@ -11,7 +11,9 @@ void IpiImageGroundConnection::serialize(
 {
   ar& GEOCAL_BASE_OBJECT_NVP(ImageGroundConnection);
   ar& GEOCAL_NVP_(ipi) & GEOCAL_NVP(res) & GEOCAL_NVP(max_h);
-  ipi_->camera()->add_observer(*this);
+  // Only on load: saving must not change the camera.
+  if constexpr(Archive::is_loading::value)
+    ipi_->camera()->add_observer(*this);
 }
 
 GEOCAL_IMPLEMENT(IpiImageGroundConnection);
@@ -60,29 +62,45 @@ blitz::Array<double, 7> IpiImageGroundConnection::cf_look_vector_arr(
   blitz::Array<double, 7> result(nline, nsamp, nsubpixel_line, nsubpixel_sample,
                                  nintegration_step, 2, 3);
   // Much of the time, cf_look_vector_arr is called repeatedly with
-  // the same number of subpixels. We fill this in if we don't match.
-  // The cache is framelet line x sample x subpixel line x subpixel
-  // sample. (This compared extents 1 and 2 before, so it was rebuilt on
-  // almost every call.)
-  if(nsubpixel_line != sc_look_vector_cache.extent(2) ||
-     nsubpixel_sample != sc_look_vector_cache.extent(3)) {
-    sc_look_vector_cache.resize(nline_framelet,
-                                ipi_->camera()->number_sample(ipi_->band()),
-                                nsubpixel_line, nsubpixel_sample);
+  // the same number of subpixels, so the spacecraft look vectors are
+  // kept and made again only when the number changes. The cache is
+  // shared by all threads and never changed once stored: a thread
+  // that needs another number makes a new one without the lock and
+  // replaces it, and the shared_ptr keeps each alive while in use.
+  // (Two threads may both make one; either is fine, they are the
+  // same.)
+  std::shared_ptr<const IpiImageGroundConnectionDetail::ScLookVectorCache>
+      cache;
+  {
+    std::scoped_lock lck(sc_look_vector_cache_mutex);
+    cache = sc_look_vector_cache;
+  }
+  if(!cache || cache->nsubpixel_line != nsubpixel_line ||
+     cache->nsubpixel_sample != nsubpixel_sample) {
+    auto c =
+        std::make_shared<IpiImageGroundConnectionDetail::ScLookVectorCache>();
+    c->nsubpixel_line = nsubpixel_line;
+    c->nsubpixel_sample = nsubpixel_sample;
+    c->sc_look_vector.resize(nline_framelet, nsamp_camera, nsubpixel_line,
+                             nsubpixel_sample);
     double fline_space = 1.0 / nsubpixel_line;
     double fsamp_space = 1.0 / nsubpixel_sample;
     double fline_start = fline_space / 2.0 - 0.5;
     double fsamp_start = fsamp_space / 2.0 - 0.5;
-    for(int i = 0; i < sc_look_vector_cache.extent(0); ++i)
-      for(int j = 0; j < sc_look_vector_cache.extent(1); ++j)
-        for(int i2 = 0; i2 < sc_look_vector_cache.extent(2); ++i2)
-          for(int j2 = 0; j2 < sc_look_vector_cache.extent(3); ++j2) {
+    for(int i = 0; i < nline_framelet; ++i)
+      for(int j = 0; j < nsamp_camera; ++j)
+        for(int i2 = 0; i2 < nsubpixel_line; ++i2)
+          for(int j2 = 0; j2 < nsubpixel_sample; ++j2) {
             FrameCoordinate fc(i + fline_start + i2 * fline_space,
                                j + fsamp_start + j2 * fsamp_space);
-            sc_look_vector_cache(i, j, i2, j2) =
+            c->sc_look_vector(i, j, i2, j2) =
                 ipi_->camera()->sc_look_vector(fc, ipi_->band());
           }
+    cache = c;
+    std::scoped_lock lck(sc_look_vector_cache_mutex);
+    sc_look_vector_cache = cache;
   }
+  const blitz::Array<ScLookVector, 4>& slv_arr = cache->sc_look_vector;
 
   for(int i = 0; i < nline; ++i) {
     Time t;
@@ -102,8 +120,7 @@ blitz::Array<double, 7> IpiImageGroundConnection::cf_look_vector_arr(
     for(int j = 0; j < nsamp; ++j)
       for(int i2 = 0; i2 < nsubpixel_line; ++i2)
         for(int j2 = 0; j2 < nsubpixel_sample; ++j2) {
-          const ScLookVector& slv =
-              sc_look_vector_cache(i_ind, j + smp_start, i2, j2);
+          const ScLookVector& slv = slv_arr(i_ind, j + smp_start, i2, j2);
           for(int k = 0; k < nintegration_step; ++k) {
             lv = od[static_cast<std::size_t>(k)]->cf_look_vector(slv);
             for(int k2 = 0; k2 < 3; ++k2) {

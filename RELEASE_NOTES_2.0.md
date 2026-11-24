@@ -971,8 +971,7 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   `OrbitPiecewiseCorrection`, given an uncorrected orbit that can) can be
   used from several threads at once. Before, they computed a value the
   first time it was needed and kept it without a lock.
-- `Ipi` can be used from several threads at once (`IpiImageGroundConnection`
-  not yet). It starts each search near the time found by the previous call;
+- `Ipi` can be used from several threads at once. It starts each search near the time found by the previous call;
   that previous time is now kept per thread and per `ThreadPool` task, so
   each task of a parallel algorithm starts the same way whichever worker
   runs it, and two runs with the same number of threads and tasks give
@@ -989,6 +988,12 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   `OrbitQuaternionList` that fills in entries lazily must read an entry
   only after `check_lazy_evaluation`, and not change `orbit_data_map`
   after its constructor (the ECOSTRESS orbits already do this).
+- `IpiImageGroundConnection` can be used from several threads at once
+  (if its orbit, camera, time table, DEM and image can). Before,
+  `cf_look_vector_arr` kept its cache of look vectors in one array
+  without a lock, remade whenever the number of subpixels changed; now
+  the threads share one, replaced (not changed) when the number changes.
+  Saving one no longer adds it to the camera's observers again.
 - Development environment pins SWIG to 4.4, matching the committed
   wrappers (it was pinned to `<4.4.0`, so regenerated wrappers used an
   older SWIG than the rest).

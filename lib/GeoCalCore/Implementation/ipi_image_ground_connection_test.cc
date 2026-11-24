@@ -13,6 +13,10 @@
 #include <memory>
 #include <sstream>
 #include <array>
+#include <atomic>
+#include <latch>
+#include <thread>
+#include <vector>
 
 using namespace GeoCal;
 
@@ -175,6 +179,125 @@ BOOST_AUTO_TEST_CASE(cf_look_vector_arr)
     BOOST_CHECK_CLOSE(a3(0, 0, 0, 0, 0, 1, k),
                       lv.look_vector[static_cast<std::size_t>(k)], 1e-6);
   }
+}
+
+BOOST_AUTO_TEST_CASE(camera_change_clears_cache)
+{
+  // A camera change must clear the look vector cache, so the next
+  // cf_look_vector_arr uses the new camera.
+  IpiIgcSetup t;
+  const int lstart = 10, sstart = 20;
+  blitz::Array<double, 7> a =
+      t.igc->cf_look_vector_arr(lstart, sstart, 1, 1, 1, 1, 1);
+  t.cam->focal_length(t.cam->focal_length() * 1.1);
+  blitz::Array<double, 7> a2 =
+      t.igc->cf_look_vector_arr(lstart, sstart, 1, 1, 1, 1, 1);
+  CartesianFixedLookVector lv;
+  std::shared_ptr<CartesianFixed> p;
+  t.igc->cf_look_vector(ImageCoordinate(lstart, sstart), lv, p);
+  BOOST_CHECK(std::abs(a(0, 0, 0, 0, 0, 1, 0) - a2(0, 0, 0, 0, 0, 1, 0)) >
+              1e-6 * std::abs(a(0, 0, 0, 0, 0, 1, 0)));
+  for(int k = 0; k < 3; ++k)
+    BOOST_CHECK_CLOSE(a2(0, 0, 0, 0, 0, 1, k),
+                      lv.look_vector[static_cast<std::size_t>(k)], 1e-6);
+}
+
+BOOST_AUTO_TEST_CASE(threads)
+{
+  // Several threads sharing one IpiImageGroundConnection, calling
+  // cf_look_vector_arr with different subpixel counts at the same time
+  // (so the shared look vector cache is replaced while other threads
+  // use the one before), and
+  // ground_coordinate. The answers must equal those of a connection
+  // used by one thread, exactly. The threads count what is wrong and we
+  // check here (Boost.Test isn't thread safe).
+  IpiIgcSetup t, t_serial;
+  struct Case {
+    int lstart, sstart, nsl, nss;
+  };
+  const std::vector<Case> cases{
+      {.lstart = 10, .sstart = 20, .nsl = 1, .nss = 1},
+      {.lstart = 200, .sstart = 500, .nsl = 2, .nss = 3},
+      {.lstart = 50, .sstart = 900, .nsl = 3, .nss = 2},
+      {.lstart = 700, .sstart = 0, .nsl = 2, .nss = 2},
+      {.lstart = 400, .sstart = 300, .nsl = 1, .nss = 4}};
+  auto arr = [](const IpiImageGroundConnection& Igc, const Case& C) {
+    return Igc.cf_look_vector_arr(C.lstart, C.sstart, 3, 4, C.nsl, C.nss, 2);
+  };
+  auto gc = [](const IpiImageGroundConnection& Igc, const Case& C) {
+    return Igc.ground_coordinate(ImageCoordinate(C.lstart, C.sstart))
+        ->convert_to_cf()
+        ->position;
+  };
+  std::vector<blitz::Array<double, 7>> expect_arr;
+  std::vector<std::array<double, 3>> expect_gc;
+  expect_arr.reserve(cases.size());
+  expect_gc.reserve(cases.size());
+  for(const auto& c : cases) {
+    expect_arr.push_back(arr(*t_serial.igc, c));
+    expect_gc.push_back(gc(*t_serial.igc, c));
+  }
+  const std::size_t nthread = 4, niter = 20;
+  std::atomic<int> nbad{0};
+  // Start together, so the first calls overlap.
+  std::latch start(static_cast<std::ptrdiff_t>(nthread));
+  std::vector<std::thread> workers;
+  workers.reserve(nthread);
+  for(std::size_t th = 0; th < nthread; ++th)
+    workers.emplace_back([&, th] {
+      start.arrive_and_wait();
+      for(std::size_t i = 0; i < niter; ++i) {
+        // Each thread goes through the cases in a different order.
+        std::size_t ci = (i + th) % cases.size();
+        if(!blitz::all(arr(*t.igc, cases[ci]) == expect_arr[ci]))
+          ++nbad;
+        if(gc(*t.igc, cases[ci]) != expect_gc[ci])
+          ++nbad;
+      }
+    });
+  for(auto& w : workers)
+    w.join();
+  BOOST_CHECK_EQUAL(nbad.load(), 0);
+}
+
+namespace {
+// A SimpleCamera that counts its sc_look_vector calls.
+class CountingCamera : public SimpleCamera {
+public:
+  using SimpleCamera::sc_look_vector;
+  ScLookVector sc_look_vector(const FrameCoordinate& F, int Band) const override
+  {
+    ++count;
+    return SimpleCamera::sc_look_vector(F, Band);
+  }
+  mutable std::atomic<int> count{0};
+};
+}
+
+BOOST_AUTO_TEST_CASE(cache_shared_between_threads)
+{
+  // The look vector cache is made once and shared: a second thread asking
+  // for the same subpixel counts makes no new camera calls.
+  Time tmin = Time::parse_time("2003-01-01T11:00:00Z");
+  Time tmax = tmin + 1000 * 40.8e-3;
+  auto cam = std::make_shared<CountingCamera>();
+  auto tt = std::make_shared<ConstantSpacingTimeTable>(tmin, tmax);
+  auto ipi = std::make_shared<Ipi>(std::make_shared<KeplerOrbit>(), cam, 0,
+                                   tmin, tmax, tt);
+  IpiImageGroundConnection igc(
+      ipi, std::make_shared<SimpleDem>(),
+      std::make_shared<MemoryRasterImage>(100, cam->number_sample(0)));
+  const int count0 = cam->count.load();
+  blitz::Array<double, 7> a = igc.cf_look_vector_arr(10, 20, 2, 3, 2, 3, 1);
+  const int nmade = cam->count.load();
+  BOOST_CHECK_EQUAL(nmade - count0,
+                    cam->number_line(0) * cam->number_sample(0) * 2 * 3);
+  blitz::Array<double, 7> a2;
+  std::thread th(
+      [&] { a2.reference(igc.cf_look_vector_arr(10, 20, 2, 3, 2, 3, 1)); });
+  th.join();
+  BOOST_CHECK_EQUAL(cam->count.load(), nmade);
+  BOOST_CHECK(blitz::all(a == a2));
 }
 
 BOOST_AUTO_TEST_CASE(outside_time_range)

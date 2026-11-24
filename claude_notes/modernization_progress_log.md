@@ -3816,3 +3816,38 @@ straight to it); now checked, and the DES readers skip that field. 1.28 build an
   `boost::serialization::make_nvp` in `orbit.cc` (engine-names check; now `GEOCAL_NVP2`). Fixed, check rerun.
 * Checks (rerun): `check_all` on the five builds (the ECOSTRESS archives unchanged), install, installcheck (2122
   passed, 287 skipped), asan (216), and `tsan_check.sh` with twenty-one suites clean.
+
+## Phase 8 step 8.5, group 5: `IpiImageGroundConnection` (2026-11-23)
+
+`phase8_threading_plan.md` step 8.5, group 5 (a6 §2.1).
+
+* `sc_look_vector_cache` (the spacecraft look vectors `cf_look_vector_arr` reuses, framelet line x sample x
+  subpixel line x subpixel sample, made again when the subpixel counts change) is now one cache shared by all
+  threads and never changed once stored: `mutable std::shared_ptr<const ScLookVectorCache>` (the subpixel counts
+  and the array, in `IpiImageGroundConnectionDetail`) and a mutex. A call copies the pointer under the lock; if it
+  is null or for other counts it makes a new one without the lock and stores it. The pointer keeps the one a call
+  uses alive, so a thread replacing it for other counts doesn't disturb another still reading the old one. The
+  array is read only through the const object (a copy of the `blitz::Array` handle would change its reference
+  count, which isn't atomic). `notify_update` resets the pointer under the mutex. The validity check is on the
+  stored counts, not on the array's extents.
+* First written with `PerThread` (the plan's choice). a6's review: the cache can be large (a 256 x 5400 framelet
+  camera such as ECOSTRESS is about 33 MB per subpixel, hundreds of MB at the 4 x 4 subpixels `IgcRayCaster`
+  uses) and would be held per worker; and `ThreadPool` workers are new threads for each parallel call, so every
+  worker would make it again in every call, where the serial code made it once. The contents are the same for
+  every thread, so sharing costs nothing. Changed before committing.
+* Also from the review: `serialize` added the connection to the camera's observers on save as well as load (so
+  saving wrote to the camera); now only on load. The other const functions only read `ipi_`, `res` and `max_h`
+  and go through `Ipi` (thread safe since group 3), the orbit, camera, time table and DEM, so the class is thread
+  safe when they are. `IgcRollingShutter::cf_look_vector_arr` has no such cache. Class comment and release note
+  updated.
+* Tests: `ipi_image_ground_connection/threads` (4 threads share one connection, each going through five
+  `cf_look_vector_arr` cases with different subpixel counts in a different order, so the cache is replaced while
+  other threads use the one before, plus `ground_coordinate`; exact match with a connection used by one thread),
+  `cache_shared_between_threads` (a camera counting its `sc_look_vector` calls: a second thread with the same
+  counts makes none, the property `PerThread` would lose) and `camera_change_clears_cache` (no test covered
+  `notify_update` before). `ipi_image_ground_connection` added to `tsan_check.sh`. `threads` fails under TSan on
+  the old code (`blitz::Array::resize` of the shared cache in `cf_look_vector_arr`).
+* a6 reread the redesign: no findings. Its optional point (the old cache is freed inside the lock when replaced)
+  left as is; it only costs when threads alternate subpixel counts.
+* Checks: `check_all` on the five builds (the ECOSTRESS archives unchanged), install, installcheck (2122 passed,
+  287 skipped), asan (216), and `tsan_check.sh` with twenty-two suites clean.

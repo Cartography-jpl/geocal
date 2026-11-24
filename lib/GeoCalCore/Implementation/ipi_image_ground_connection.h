@@ -3,15 +3,37 @@
 #include "ipi.h"
 #include "ostream_pad.h"
 #include <blitz/array.h>
+#include <memory>
+#include <mutex>
 
 namespace GeoCal {
+namespace IpiImageGroundConnectionDetail {
+//-----------------------------------------------------------------------
+/// The spacecraft look vectors cf_look_vector_arr reuses, for one
+/// number of subpixels: framelet line x sample x subpixel line x
+/// subpixel sample. Read only once made. (Outside the class, like
+/// IpiDetail::LastTime.)
+//-----------------------------------------------------------------------
+
+struct ScLookVectorCache {
+  int nsubpixel_line = 0, nsubpixel_sample = 0;
+  blitz::Array<ScLookVector, 4> sc_look_vector;
+};
+} // namespace IpiImageGroundConnectionDetail
+
 /****************************************************************/ /**
   This is a ImageGroundConnection where the connection is made by a
   Ipi.
 
-  Thread safety: not thread safe, even through the const functions: look
-  vectors are cached in a mutable member without a lock, and Ipi isn't
-  thread safe either.
+  Thread safety: the const functions can be called from several threads
+  at once, if the Ipi (its orbit, camera, time table, refraction and
+  velocity aberration), the DEM and the image allow it.
+  cf_look_vector_arr shares one cache of spacecraft look vectors between
+  the threads: it is made once for a number of subpixels and not changed
+  after, and a call keeps the one it uses alive. initialize and loading
+  from an archive need exclusive use, as does
+  image_coordinate_jac_parm_fd (see ImageGroundConnection), and changing
+  the camera while another thread uses it (the camera's rule).
 *******************************************************************/
 
 class IpiImageGroundConnection : public virtual ImageGroundConnection,
@@ -39,7 +61,8 @@ public:
 
   void notify_update([[maybe_unused]] const Camera& Observed_object) override
   {
-    sc_look_vector_cache.free();
+    std::scoped_lock lck(sc_look_vector_cache_mutex);
+    sc_look_vector_cache.reset();
   }
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
                       std::shared_ptr<CartesianFixed>& P) const override
@@ -216,7 +239,14 @@ protected:
 private:
   std::shared_ptr<Ipi> ipi_;
   double res{}, max_h{};
-  mutable blitz::Array<ScLookVector, 4> sc_look_vector_cache;
+  // Look vectors for cf_look_vector_arr, replaced (never changed) under
+  // sc_look_vector_cache_mutex. Read the array only through the const
+  // object: copying the blitz::Array handle would change its reference
+  // count, which isn't atomic.
+  mutable std::shared_ptr<
+      const IpiImageGroundConnectionDetail::ScLookVectorCache>
+      sc_look_vector_cache;
+  mutable std::mutex sc_look_vector_cache_mutex;
   GEOCAL_SERIALIZABLE();
 };
 

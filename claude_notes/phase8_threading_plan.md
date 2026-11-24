@@ -109,7 +109,7 @@ on a `Time::et()` loop.
 ### 8.5a `PerThread<T>` (S)
 
 The per thread front the evaluation puts with the tile store (§3.7), alone with its test: a value per thread,
-made on first use from a prototype. 8.5 (OGR transformations, `IpiImageGroundConnection`'s cache) and 8.8 use it.
+made on first use from a prototype. 8.5 (`Ipi`'s hint, OGR transformations) and 8.8 use it (`IpiImageGroundConnection`'s cache was planned for it, but is shared: group 5).
 
 ### 8.5 Read only path caches (M–L, about a week)
 
@@ -120,7 +120,7 @@ a6 §2.1, one commit per group, in this order:
 3. `Ipi` (per call start guess, results checked within tolerance).
 4. `QuaternionOrbitData` (eager or `call_once`) with `OrbitQuaternionList` (per entry once), `OrbitArray` and
    `OrbitQuaternionListOffset` (they put the null entries in).
-5. `IpiImageGroundConnection` (`PerThread`).
+5. `IpiImageGroundConnection` (done as one shared cache, replaced not changed; `PerThread` would hold a large cache per worker and make it again in every parallel call, see the progress log).
 6. `GlasGfmCamera`; `MspiGimbal` and the AirMSPI classes (rifle). Maintainer (2026-11-23): write the AirMSPI
    part on frenchpeas without building it; one rifle run (`build-pixi` and `build-mspi-shared`) after all of 8.5 is
    committed checks it, with the other groups.

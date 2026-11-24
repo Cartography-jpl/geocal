@@ -5,6 +5,10 @@
 #include <iostream>
 #include <memory>
 #include <array>
+#include <atomic>
+#include <latch>
+#include <thread>
+#include <vector>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(glas_gfm_camera, GlobalFixture)
@@ -353,6 +357,78 @@ BOOST_AUTO_TEST_CASE(sensor_s_from_quaternion_camera_both_orientations)
     BOOST_CHECK_THROW(cam.compare_camera(qcam2, max_line_diff, max_sample_diff),
                       Exception);
   }
+}
+
+namespace {
+// Several threads share Cam right after a parameter change, so the field
+// angle map helper sets up its cache while they run. Each answer must
+// equal Serial's (the same camera used by one thread), exactly. Returns
+// the number wrong (Boost.Test isn't thread safe, so the threads only
+// count).
+int threads_wrong(GlasGfmCamera& Cam, GlasGfmCamera& Serial,
+                  const std::vector<FrameCoordinate>& Fc)
+{
+  blitz::Array<double, 1> p = Cam.parameter().copy();
+  p(0) += 1e-4;
+  Cam.parameter(p);
+  Serial.parameter(p);
+  struct Value {
+    std::array<double, 3> look;
+    double line, sample;
+    bool operator==(const Value&) const = default;
+  };
+  auto value = [](const GlasGfmCamera& C, const FrameCoordinate& F) {
+    ScLookVector lv = C.sc_look_vector(F, 0);
+    FrameCoordinate f2 = C.frame_coordinate(lv, 0);
+    return Value{.look = lv.look_vector, .line = f2.line, .sample = f2.sample};
+  };
+  std::vector<Value> expect;
+  expect.reserve(Fc.size());
+  for(const auto& f : Fc)
+    expect.push_back(value(Serial, f));
+  const std::size_t nthread = 4;
+  std::atomic<int> nbad{0};
+  // Start together, so the first calls overlap.
+  std::latch start(static_cast<std::ptrdiff_t>(nthread));
+  std::vector<std::thread> workers;
+  workers.reserve(nthread);
+  for(std::size_t th = 0; th < nthread; ++th)
+    workers.emplace_back([&] {
+      start.arrive_and_wait();
+      for(std::size_t i = 0; i < Fc.size(); ++i)
+        if(!(value(Cam, Fc[i]) == expect[i]))
+          ++nbad;
+    });
+  for(auto& w : workers)
+    w.join();
+  return nbad.load();
+}
+}
+
+BOOST_AUTO_TEST_CASE(threads)
+{
+  // The GLAS ("S", GlasFa) model.
+  QuaternionCamera qcam(boost::math::quaternion<double>(1, 0, 0, 0), 1, 256,
+                        0.01 / 128, 0.01 / 128, 1.2, FrameCoordinate(0, 128),
+                        QuaternionCamera::LINE_IS_Y);
+  GlasGfmCamera glas(qcam, 0, 16, "N", 1.45, 1.2);
+  GlasGfmCamera glas_serial(qcam, 0, 16, "N", 1.45, 1.2);
+  BOOST_REQUIRE_EQUAL(glas.sensor_type(), "S");
+  std::vector<FrameCoordinate> fc;
+  for(int smp = -10; smp < 270; smp += 7)
+    fc.emplace_back(0, smp);
+  BOOST_CHECK_EQUAL(threads_wrong(glas, glas_serial, fc), 0);
+  // The GFM ("F", GfmFa) model.
+  QuaternionCamera qcam2(boost::math::quaternion<double>(1, 0, 0, 0), 64, 64,
+                         0.01 / 32, 0.01 / 32, 1.2, FrameCoordinate(32, 32));
+  GlasGfmCamera gfm(qcam2, 0, 8, 8, "N", 1.45, 1.2);
+  GlasGfmCamera gfm_serial(qcam2, 0, 8, 8, "N", 1.45, 1.2);
+  BOOST_REQUIRE_EQUAL(gfm.sensor_type(), "F");
+  fc.clear();
+  for(int ln = 0; ln < 64; ln += 9)
+    for(int smp = 0; smp < 64; smp += 9)
+      fc.emplace_back(ln, smp);
+  BOOST_CHECK_EQUAL(threads_wrong(gfm, gfm_serial, fc), 0);
 }
 
 BOOST_AUTO_TEST_CASE(parameters)

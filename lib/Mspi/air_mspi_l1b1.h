@@ -1,6 +1,7 @@
 #pragma once
 #include "tiled_file.h"
 #include "raster_image_tiled_file.h"
+#include <mutex>
 
 namespace MSPI::Shared {
 class L1B1Reader; // Forward declaration.
@@ -18,9 +19,9 @@ namespace GeoCal {
   are consistent. AirMspiIgc handles this correctly, but if you are
   directly working with these classes you'll need to do that yourself.
 
-  Thread safety: not thread safe, even through the const functions: the
-  row numbers are read the first time they're needed, into a mutable
-  member without a lock.
+  Thread safety: not thread safe, because reading tiles isn't (see
+  TiledFile). The row numbers are read once (std::call_once), the first
+  time they're needed, so they are safe to use from several threads.
 *******************************************************************/
 class AirMspiL1b1File : public TiledFile<float, 2> {
 public:
@@ -99,7 +100,9 @@ protected:
   }
 private:
   int row_index_to_use_{};
+  // Read once, by fill_in_row_number.
   mutable std::vector<int> row_number_;
+  mutable std::once_flag row_number_once_;
   void fill_in_row_number() const;
   std::string fname;
   int min_l1b1_line{};

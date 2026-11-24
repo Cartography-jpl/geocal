@@ -3,6 +3,10 @@
 #include "eci.h"
 #include <iostream>
 #include <memory>
+#include <atomic>
+#include <latch>
+#include <thread>
+#include <vector>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -140,6 +144,58 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK(GeoCal::distance(*orb->position_cf(t1), *p1) < 5);
   BOOST_CHECK(GeoCal::distance(*orb->position_cf(t2), *p2) < 5);
   BOOST_CHECK(GeoCal::distance(*orb->position_cf(t3), *p3) < 5);
+}
+
+BOOST_AUTO_TEST_CASE(threads)
+{
+  // Several threads share one orbit, so the orbit data for each index is
+  // made (and the file read) while they run. Each answer must equal that
+  // of an orbit used by one thread, exactly. The threads count what is
+  // wrong and we check here (Boost.Test isn't thread safe).
+  if(!orb)
+    return;
+  auto orb_serial = std::make_shared<AirMspiOrbit>(
+      test_data_dir() + "airmspi_orbit_file_test.hdf",
+      std::make_shared<MspiGimbal>(0, 0, 0),
+      std::make_shared<SimpleDatum>(-26));
+  struct Value {
+    std::array<double, 3> pos, vel;
+    double gimbal_pos;
+    bool operator==(const Value&) const = default;
+  };
+  auto value = [&](const AirMspiOrbit& Orb, std::size_t I) {
+    Time t = epoch + 1.0 + 0.137 * static_cast<double>(I);
+    std::shared_ptr<OrbitData> od = Orb.orbit_data(t);
+    return Value{.pos = od->position_cf()->position,
+                 .vel = od->velocity_cf(),
+                 .gimbal_pos = Orb.nav_data(t).gimbal_pos};
+  };
+  const std::size_t npt = 100;
+  std::vector<Value> expect;
+  expect.reserve(npt);
+  for(std::size_t i = 0; i < npt; ++i)
+    expect.push_back(value(*orb_serial, i));
+  const std::size_t nthread = 4;
+  std::atomic<int> nbad{0};
+  // Start together, so the first calls overlap.
+  std::latch start(static_cast<std::ptrdiff_t>(nthread));
+  std::vector<std::thread> workers;
+  workers.reserve(nthread);
+  for(std::size_t th = 0; th < nthread; ++th)
+    workers.emplace_back([&, th] {
+      start.arrive_and_wait();
+      for(std::size_t k = 0; k < npt; ++k) {
+        // Each thread goes through the points in a different order.
+        std::size_t i = (k + th * 25) % npt;
+        if(!(value(*orb, i) == expect[i]))
+          ++nbad;
+      }
+      if(orb->flight_description() != "This is a dummy flight description")
+        ++nbad;
+    });
+  for(auto& w : workers)
+    w.join();
+  BOOST_CHECK_EQUAL(nbad.load(), 0);
 }
 
 BOOST_AUTO_TEST_CASE(derivative_ci)

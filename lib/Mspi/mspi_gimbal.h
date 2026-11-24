@@ -7,9 +7,10 @@ namespace GeoCal {
 /****************************************************************/ /**
   This handles the AirMSPI gimbal calculations.
 
-  Thread safety: not thread safe, even through the const functions: the
-  gimbal rotation is calculated the first time it's needed and kept in
-  mutable members without a lock.
+  Thread safety: the const functions can be called from several threads
+  at once. The constant part of the gimbal rotation is calculated when
+  the angles change (constructor, read_config_file, parameter change,
+  archive load), and those need exclusive use.
 *******************************************************************/
 
 class MspiGimbal : public Printable<MspiGimbal>,
@@ -21,10 +22,10 @@ public:
   //-----------------------------------------------------------------------
 
   MspiGimbal(double Epsilon, double Psi, double Theta)
-    : epsilon_(Epsilon), psi_(Psi), theta_(Theta), parameter_mask_(3),
-      cache_valid(false)
+    : epsilon_(Epsilon), psi_(Psi), theta_(Theta), parameter_mask_(3)
   {
     parameter_mask_ = true;
+    calc_rotation();
   }
 
   //-----------------------------------------------------------------------
@@ -34,7 +35,7 @@ public:
 
   explicit MspiGimbal(const std::string& File_name,
                       const std::string& Extra_config_file = "")
-    : parameter_mask_(3), cache_valid(false)
+    : parameter_mask_(3)
   {
     parameter_mask_ = true;
     read_config_file(File_name, Extra_config_file);
@@ -100,11 +101,12 @@ protected:
 private:
   AutoDerivative<double> epsilon_, psi_, theta_;
   blitz::Array<bool, 1> parameter_mask_;
-  mutable bool cache_valid;
-  mutable boost::math::quaternion<AutoDerivative<double>> m_with_der;
-  mutable boost::math::quaternion<double> m;
-  void fill_in_cache() const;
-  MspiGimbal() : cache_valid(false) {}
+  // The constant part of the rotation, from the angles; calc_rotation
+  // sets them whenever the angles change.
+  boost::math::quaternion<AutoDerivative<double>> m_with_der;
+  boost::math::quaternion<double> m;
+  void calc_rotation();
+  MspiGimbal() = default;
   GEOCAL_SERIALIZABLE();
 };
 }

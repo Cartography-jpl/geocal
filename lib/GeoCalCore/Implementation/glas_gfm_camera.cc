@@ -3,8 +3,10 @@
 #include "geocal_root.h"
 #include "ostream_pad.h"
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <memory>
+#include <mutex>
 #include <utility>
 
 using namespace GeoCal;
@@ -80,10 +82,35 @@ public:
                         FrameCoordinateWithDerivative& F) const = 0;
   void notify_update([[maybe_unused]] const Camera& Observed_object) override
   {
-    cache_stale = true;
+    cache_stale.store(true, std::memory_order_release);
   }
   const GlasGfmCamera& cam;
-  mutable bool cache_stale{true};
+protected:
+  //-----------------------------------------------------------------------
+  /// Set up the values the derived class caches, if the camera changed
+  /// since they were set up. Done once, under a lock, so several
+  /// threads can use the camera at once; a camera change (which needs
+  /// exclusive use) marks them stale.
+  //-----------------------------------------------------------------------
+
+  void fill_cache() const
+  {
+    if(!cache_stale.load(std::memory_order_acquire))
+      return;
+    std::scoped_lock lck(cache_mutex);
+    if(cache_stale.load(std::memory_order_relaxed)) {
+      do_fill_cache();
+      cache_stale.store(false, std::memory_order_release);
+    }
+  }
+  //-----------------------------------------------------------------------
+  /// Set up the cached values. Called by fill_cache, under its lock.
+  //-----------------------------------------------------------------------
+
+  virtual void do_fill_cache() const = 0;
+private:
+  mutable std::atomic<bool> cache_stale{true};
+  mutable std::mutex cache_mutex;
 };
 
 /// Implementation that use the field_alignment array.
@@ -204,10 +231,8 @@ public:
         return i;
     return fa.rows() - 1;
   }
-  void fill_cache() const
+  void do_fill_cache() const override
   {
-    if(!cache_stale)
-      return;
     nsamp = cam.number_sample(0);
     dsamp = cam.delta_sample_pair();
     fa.reference(cam.field_alignment());
@@ -249,7 +274,6 @@ public:
           throw e;
         }
       }
-    cache_stale = false;
   }
   mutable double x_0{}, x_end{}, p_space{}, y_0{}, y_end{};
   mutable bool line_is_y{};
@@ -369,10 +393,8 @@ public:
     F.line = AutoDerivative<double>(fc.line, l_grad);
     F.sample = AutoDerivative<double>(fc.sample, s_grad);
   }
-  void fill_cache() const
+  void do_fill_cache() const override
   {
-    if(!cache_stale)
-      return;
     blitz::Range ra = blitz::Range::all();
     if(cam.first_line_block().rows() != 1)
       throw Exception("Currently only support one block");
@@ -387,7 +409,6 @@ public:
     max_pitch = std::max(spitch, lpitch);
     // Want solution to 0.001 pixels.
     root_residual_needed = 1e-3 * max_pitch;
-    cache_stale = false;
   }
   mutable blitz::Array<double, 5> fa;
   mutable double max_pitch{};

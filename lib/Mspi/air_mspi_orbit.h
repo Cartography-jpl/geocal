@@ -6,6 +6,7 @@
 #include "aircraft_orbit_data.h"
 // Definition of VerticalDefinition.
 #include "air_mspi_file.h"
+#include <mutex>
 #include <utility>
 
 namespace GeoCal {
@@ -45,9 +46,12 @@ private:
   want to revisit this if we actually do develop that, since there 
   is no reason other than convenience to use GDAL here.
 
-  Thread safety: not thread safe, even through the const functions:
-  orbit_data() reads tiles of the orbit file into a mutable cache
-  without a lock.
+  Thread safety: the const functions can be called from several threads
+  at once. The orbit file (read through GDAL), the tiles read from it
+  and the orbit data made for each index are used under one lock; the
+  orbit data is made without it, and the first one stored for an index
+  is kept. A gimbal change (notify_update) and archive load need
+  exclusive use.
 *******************************************************************/
 
 class AirMspiOrbit : public Orbit, public Observer<MspiGimbal> {
@@ -64,6 +68,7 @@ public:
 
   std::string data_version() const
   {
+    std::scoped_lock lck(data_mutex);
     return data->metadata<std::string>("AIRMISR_NAVIGATION_DATA_VERSION");
   }
 
@@ -85,6 +90,7 @@ public:
 
   std::string flight_description() const
   {
+    std::scoped_lock lck(data_mutex);
     return data->metadata<std::string>("flight_description");
   }
 
@@ -134,6 +140,9 @@ private:
   blitz::Array<double, 1> raw_data(int Index) const;
   std::shared_ptr<GdalRasterImage> data;
   std::string file_name_;
+  // data (the GDAL dataset), cache_, data_cache_ and next_swap_ are used
+  // under data_mutex in the const functions.
+  mutable std::mutex data_mutex;
   mutable std::vector<std::shared_ptr<QuaternionOrbitData>> cache_;
   mutable std::vector<blitz::Array<double, 2>> data_cache_;
   mutable std::vector<blitz::Array<double, 2>>::iterator next_swap_;

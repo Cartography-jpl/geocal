@@ -994,6 +994,14 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   without a lock, remade whenever the number of subpixels changed; now
   the threads share one, replaced (not changed) when the number changes.
   Saving one no longer adds it to the camera's observers again.
+- `GlasGfmCamera`, `MspiGimbal` and `AirMspiOrbit` can be used from
+  several threads at once, and `AirMspiIgcCollection` can hand out its
+  image ground connections to several threads (the connections read
+  their images through `TiledFile`, which isn't thread safe yet). Before,
+  they filled in values the first time they were needed without a lock.
+  `AirMspiL1b1File` reads its row numbers once (`std::call_once`).
+  `MspiGimbal::read_config_file` now updates the rotation (before, a
+  rotation already calculated was kept) and notifies the observers.
 - Development environment pins SWIG to 4.4, matching the committed
   wrappers (it was pinned to `<4.4.0`, so regenerated wrappers used an
   older SWIG than the rest).

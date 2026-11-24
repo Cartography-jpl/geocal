@@ -42,6 +42,10 @@ orders them.
 
 ## Rules for the whole phase
 
+* The thread safety claims of classes that copy Blitz array handles (an `AutoDerivative` copy, `reference`)
+  assume a thread safe Blitz (`BZ_THREADSAFE`; the pixi env's is, and configure checks it, `ac_blitz_threadsafe.m4`,
+  but only warns). Say this once in the user doc at 8.10, not per class (a6's group 6 review).
+
 * Each step lands as its own commit(s) with tests, and a full `check_all` run plus the TSan run of step 8.1.
 * New thread tests share one object between N pool threads ("hammer" tests) and compare with a serial run; they
   run in the TSan build.
@@ -171,7 +175,8 @@ image tile) before choosing; the alternative, a pool that keeps its threads, los
 Also profile the per call locks 8.5 added on shared read paths: `OrbitQuaternionList::check_lazy_evaluation`
 takes one mutex per orbit twice per `orbit_data` (every `Ipi` root search evaluation, all workers); if it limits
 scaling, a `shared_mutex` or a count of null entries so filled lists skip it (a6's group 4 review). Same for
-`Ipi`'s three `PerThread` gets per call (group 3).
+`Ipi`'s three `PerThread` gets per call (group 3). And `AirMspiOrbit::orbit_data_index`, which takes its one mutex on every call, so a cache
+lookup can wait behind another thread's GDAL tile read (a6's group 6 review).
 
 ### 8.9 Algorithms (1–3 days each)
 

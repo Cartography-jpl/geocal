@@ -3851,3 +3851,40 @@ straight to it); now checked, and the DES readers skip that field. 1.28 build an
   left as is; it only costs when threads alternate subpixel counts.
 * Checks: `check_all` on the five builds (the ECOSTRESS archives unchanged), install, installcheck (2122 passed,
   287 skipped), asan (216), and `tsan_check.sh` with twenty-two suites clean.
+
+## Phase 8 step 8.5, group 6: `GlasGfmCamera`, `MspiGimbal` and the AirMSPI classes (2026-11-23)
+
+`phase8_threading_plan.md` step 8.5, group 6 (a6 §2.1 and §2.2).
+
+* `GlasGfmCamera`: the field angle map helpers (`GlasFa`, `GfmFa`) cache values from the camera, marked stale by
+  `notify_update`. The common base `GlasGfmCameraModelImp` now has `fill_cache()` with double-checked locking
+  (`std::atomic<bool> cache_stale`, acquire/release, and a mutex) calling a virtual `do_fill_cache()`, the old
+  bodies. Not filled eagerly in `notify_update`: a camera is often set field by field, and the set up throws
+  for a half-set one. The blitz handle copy in the set up (`fa.reference(...)`) is safe: the env's blitz is
+  built with `BZ_THREADSAFE` (a mutex per memory block).
+* `MspiGimbal`: the constant part of the rotation is now calculated whenever the angles change (constructors,
+  `read_config_file`, the parameter setter, archive load), so there's no mutable state. `read_config_file`
+  didn't mark the cached rotation stale before, so a rotation already calculated was kept; it now also notifies.
+* `AirMspiOrbit`: one mutex for the GDAL dataset (the tile reads and the two metadata accessors), the two tile
+  slots and the per index orbit data cache. `orbit_data_index` makes the orbit data without the lock (`nav_data`
+  takes it); the first one stored is kept. `raw_data` returns a slice of a tile, which keeps the tile's memory
+  alive if another thread replaces the slot.
+* `AirMspiIgcCollection`: the lazy `igc` fill under a mutex, the `AirMspiIgc` made without it (it reads files);
+  first stored kept. The `AirMspiIgc` objects still read images through `TiledFile` (8.8).
+* `AirMspiL1b1File`: `row_number_` read with `std::call_once` (never reset: the file name is fixed and a load
+  fills a new object). Not eagerly on load: without MSPI-Shared a load would then throw instead of the first use.
+  Its tile reads are `TiledFile`'s (8.8). Needs MSPI-Shared, so only the rifle run builds this path.
+* All of this compiles on frenchpeas (only the L1b1 row numbers and the AirMSPI data tests need MSPI-Shared or
+  rifle data), so the group was built and tested here; the rifle run after 8.5 checks the rest.
+* Tests: `glas_gfm_camera/threads` (both models, right after a parameter change, 4 threads, exact match with a
+  camera used by one thread), `mspi_gimbal/threads`, the `read_config_file` update and the rotation after load
+  in `mspi_gimbal`, `air_mspi_orbit/threads` (4 threads, the points in a different order each, exact match with an
+  orbit used by one thread). `glas_gfm_camera`, `mspi_gimbal` and `air_mspi_orbit` added to `tsan_check.sh`.
+  All three new threads tests fail under TSan on the old code (`GlasFa::fill_cache`'s stale flag; the gimbal's
+  lazy `m_with_der`; GDAL reads of the shared dataset in `AirMspiOrbit::raw_data`).
+* a6's review: no findings. It confirmed every const use of `AirMspiOrbit`'s guarded members takes the lock, and
+  that `call_once` is right for the row numbers (filling on load would throw in every build without MSPI-Shared).
+  It noted the thread safe Blitz assumption (now one rule in `phase8_threading_plan.md`) and `AirMspiOrbit`'s per
+  call lock for the 8.8 profiling list (added there).
+* Checks: `check_all` on the five builds (the ECOSTRESS archives unchanged), install, installcheck (2122 passed,
+  287 skipped), asan (216), and `tsan_check.sh` with twenty-five suites clean.

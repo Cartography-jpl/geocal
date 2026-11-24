@@ -23,9 +23,11 @@ class GlasGfmCameraModelImp;
   this, but at least for now this is really tied in with the NITF code
   in the python code in geocal_nitf_des.
 
-  Thread safety: not thread safe, even through the const functions: the
-  field angle map helpers cache their set up in mutable members without
-  a lock (refilled after a parameter change).
+  Thread safety: the const functions can be called from several threads
+  at once. The field angle map helpers set up their cached values once,
+  under a lock, and again after a change. The functions that change the
+  camera (the setters, parameter changes, archive load) need exclusive
+  use.
 *******************************************************************/
 class GlasGfmCamera : public Camera {
 public:

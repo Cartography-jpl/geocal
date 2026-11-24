@@ -6,6 +6,10 @@
 #include <fstream>
 #include <filesystem>
 #include <array>
+#include <atomic>
+#include <latch>
+#include <thread>
+#include <vector>
 
 using namespace GeoCal;
 
@@ -177,6 +181,23 @@ BOOST_AUTO_TEST_CASE(config_file_and_print)
   BOOST_CHECK(os.str().contains("MspiGimbal"));
   BOOST_CHECK(os.str().contains("Gimbal Epsilon: 2.5"));
   BOOST_CHECK_THROW(MspiGimbal("test_out/no_such_gimbal.config"), Exception);
+  // read_config_file on an existing gimbal updates the rotation (it kept
+  // the one already calculated before) and notifies the observers.
+  MspiGimbal g3(0, 0, 0);
+  GimbalObserver obs;
+  g3.add_observer(obs);
+  boost::math::quaternion<double> q0 = g3.station_to_sc(0.2);
+  g3.read_config_file("test_out/gimbal_extra.config");
+  BOOST_CHECK_EQUAL(obs.count, 1);
+  boost::math::quaternion<double> q3 = g3.station_to_sc(0.2);
+  boost::math::quaternion<double> qexp =
+      MspiGimbal(2.5, -1.5, 0.25).station_to_sc(0.2);
+  BOOST_CHECK(fabs(q0.R_component_2() - q3.R_component_2()) > 1e-6);
+  BOOST_CHECK_CLOSE(q3.R_component_1(), qexp.R_component_1(), 1e-8);
+  BOOST_CHECK_CLOSE(q3.R_component_2(), qexp.R_component_2(), 1e-8);
+  BOOST_CHECK_CLOSE(q3.R_component_3(), qexp.R_component_3(), 1e-8);
+  BOOST_CHECK_CLOSE(q3.R_component_4(), qexp.R_component_4(), 1e-8);
+  g3.remove_observer(obs);
 }
 
 BOOST_AUTO_TEST_CASE(serialization)
@@ -192,6 +213,57 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK_CLOSE(gimr->epsilon(), 1.250, 1e-8);
   BOOST_CHECK_CLOSE(gimr->psi(), 0.000, 1e-8);
   BOOST_CHECK_CLOSE(gimr->theta(), 0.059, 1e-8);
+  // The rotation is calculated on load.
+  boost::math::quaternion<double> q = gim->station_to_sc(0.3);
+  boost::math::quaternion<double> qr = gimr->station_to_sc(0.3);
+  BOOST_CHECK_CLOSE(qr.R_component_1(), q.R_component_1(), 1e-8);
+  BOOST_CHECK_CLOSE(qr.R_component_2(), q.R_component_2(), 1e-8);
+  BOOST_CHECK_CLOSE(qr.R_component_3(), q.R_component_3(), 1e-8);
+  BOOST_CHECK_CLOSE(qr.R_component_4(), q.R_component_4(), 1e-8);
+}
+
+BOOST_AUTO_TEST_CASE(threads)
+{
+  // Several threads share one gimbal; each answer equals the serial one
+  // exactly. The threads count what is wrong and we check here
+  // (Boost.Test isn't thread safe).
+  MspiGimbal gim(1.25, -0.4, 0.059);
+  const std::size_t npos = 50;
+  auto pos = [](std::size_t I) { return -1.0 + 0.04 * static_cast<double>(I); };
+  auto der_value = [&](const MspiGimbal& G, std::size_t I) {
+    return G.station_to_sc_with_derivative(AutoDerivative<double>(pos(I)))
+        .R_component_1()
+        .value();
+  };
+  std::vector<boost::math::quaternion<double>> expect;
+  std::vector<double> expect_der;
+  expect.reserve(npos);
+  expect_der.reserve(npos);
+  {
+    MspiGimbal gim_serial(1.25, -0.4, 0.059);
+    for(std::size_t i = 0; i < npos; ++i) {
+      expect.push_back(gim_serial.station_to_sc(pos(i)));
+      expect_der.push_back(der_value(gim_serial, i));
+    }
+  }
+  const std::size_t nthread = 4;
+  std::atomic<int> nbad{0};
+  std::latch start(static_cast<std::ptrdiff_t>(nthread));
+  std::vector<std::thread> workers;
+  workers.reserve(nthread);
+  for(std::size_t th = 0; th < nthread; ++th)
+    workers.emplace_back([&] {
+      start.arrive_and_wait();
+      for(std::size_t i = 0; i < npos; ++i) {
+        if(gim.station_to_sc(pos(i)) != expect[i])
+          ++nbad;
+        if(der_value(gim, i) != expect_der[i])
+          ++nbad;
+      }
+    });
+  for(auto& w : workers)
+    w.join();
+  BOOST_CHECK_EQUAL(nbad.load(), 0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

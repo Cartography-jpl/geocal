@@ -3,14 +3,18 @@
 #include "air_mspi_igc.h"
 #include "air_mspi_file.h"
 #include "mspi_config_file.h"
+#include <mutex>
 
 namespace GeoCal {
 /****************************************************************/ /**
   This is an IgcCollection for AirMspi.
 
-  Thread safety: not thread safe, even through the const functions: the
-  ImageGroundConnection for an image is created the first time it's
-  asked for and cached in a mutable member without a lock.
+  Thread safety: the ImageGroundConnection for an image is created the
+  first time it's asked for and kept, under a lock, so getting them from
+  several threads is safe. The AirMspiIgc objects themselves read their
+  images through TiledFile, which isn't thread safe. The functions that
+  change the collection (set_orbit and the like, parameter changes,
+  archive load) need exclusive use.
 *******************************************************************/
 
 class AirMspiIgcCollection : public virtual IgcCollection,
@@ -256,8 +260,9 @@ private:
   std::vector<int> min_l1b1_line_, max_l1b1_line_;
 
   // We do lazy evaluation, so allow this to be changed by
-  // image_ground_connection const function.
+  // image_ground_connection const function, under igc_mutex.
   mutable std::vector<std::shared_ptr<AirMspiIgc>> igc;
+  mutable std::mutex igc_mutex;
   std::shared_ptr<AirMspiIgc> air_mspi_igc(int Index) const;
 
   void calc_min_max_l1b1_line();

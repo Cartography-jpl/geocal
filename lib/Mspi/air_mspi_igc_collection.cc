@@ -261,20 +261,26 @@ std::shared_ptr<AirMspiIgc>
 AirMspiIgcCollection::air_mspi_igc(int Image_index) const
 {
   range_check(Image_index, 0, number_image());
-  // We create igc using lazy evaluation, so if this is empty go ahead
-  // and add enough space to hold all the data.
-  if(igc.empty()) {
-    std::shared_ptr<AirMspiIgc> null_ptr;
-    igc.insert(igc.end(), static_cast<std::size_t>(number_image()), null_ptr);
+  const auto ind = static_cast<std::size_t>(Image_index);
+  {
+    std::scoped_lock lck(igc_mutex);
+    // We create igc using lazy evaluation, so if this is empty go ahead
+    // and add enough space to hold all the data.
+    if(igc.empty())
+      igc.resize(static_cast<std::size_t>(number_image()));
+    if(igc[ind])
+      return igc[ind];
   }
-  if(!igc[static_cast<std::size_t>(Image_index)]) {
-    igc[static_cast<std::size_t>(Image_index)] = std::make_shared<AirMspiIgc>(
-        orbit_, camera_, gimbal_, dem, l1b1_file_name(Image_index),
-        min_l1b1_line(Image_index), max_l1b1_line(Image_index), swath_to_use,
-        "Image " + std::to_string(Image_index),
-        static_cast<int>(dem_resolution));
-  }
-  return igc[static_cast<std::size_t>(Image_index)];
+  // Made without the lock, since it reads files. Two threads may both
+  // make one; the first one stored is kept.
+  auto res = std::make_shared<AirMspiIgc>(
+      orbit_, camera_, gimbal_, dem, l1b1_file_name(Image_index),
+      min_l1b1_line(Image_index), max_l1b1_line(Image_index), swath_to_use,
+      "Image " + std::to_string(Image_index), static_cast<int>(dem_resolution));
+  std::scoped_lock lck(igc_mutex);
+  if(!igc[ind])
+    igc[ind] = std::move(res);
+  return igc[ind];
 }
 
 // see base class for description.

@@ -175,7 +175,8 @@ void AirMspiOrbit::empty_cache()
 }
 
 //-----------------------------------------------------------------------
-/// Get the raw data, updating our cache if needed.
+/// Get the raw data, updating our cache if needed. Called with
+/// data_mutex held.
 //-----------------------------------------------------------------------
 
 blitz::Array<double, 1> AirMspiOrbit::raw_data(int Index) const
@@ -203,6 +204,7 @@ blitz::Array<double, 1> AirMspiOrbit::raw_data(int Index) const
 AirMspiNavData AirMspiOrbit::nav_data(int Index) const
 {
   range_check(Index, 0, data->number_line());
+  std::scoped_lock lck(data_mutex);
   return AirMspiNavData(raw_data(Index), *datum_, old_format);
 }
 
@@ -252,27 +254,33 @@ std::shared_ptr<QuaternionOrbitData>
 AirMspiOrbit::orbit_data_index(int Index) const
 {
   range_check(Index, 0, data->number_line() - 1);
-  if(!cache_[static_cast<std::size_t>(Index)]) {
-    AirMspiNavData n1 = nav_data(Index);
-    AirMspiNavData n2 = nav_data(Index + 1);
-    // This goes from station to spacecraft
-    boost::math::quaternion<double> station_to_sc =
-        gimbal->station_to_sc(n1.gimbal_pos);
-    // boost::math::quaternion<double> station_to_sc =
-    //   gimbal->station_to_sc(n1.gimbal_pos);
-    // This goes from spacecraft to cf
-    AircraftOrbitData od(min_time() + Index * time_spacing(), n1.position,
-                         min_time() + (Index + 1) * time_spacing(), n2.position,
-                         n1.ypr[2] * Constant::rad_to_deg,
-                         n1.ypr[1] * Constant::rad_to_deg,
-                         n1.ypr[0] * Constant::rad_to_deg, vdef_);
-    // Tack these 2 transforms together
-    cache_[static_cast<std::size_t>(Index)] =
-        std::make_shared<QuaternionOrbitData>(od.time(), od.position_cf(),
-                                              od.velocity_cf(),
-                                              od.sc_to_cf() * station_to_sc);
+  const auto ind = static_cast<std::size_t>(Index);
+  {
+    std::scoped_lock lck(data_mutex);
+    if(cache_[ind])
+      return cache_[ind];
   }
-  return cache_[static_cast<std::size_t>(Index)];
+  // Made without the lock (nav_data takes it). Two threads may both make
+  // one; the first one stored is kept.
+  AirMspiNavData n1 = nav_data(Index);
+  AirMspiNavData n2 = nav_data(Index + 1);
+  // This goes from station to spacecraft
+  boost::math::quaternion<double> station_to_sc =
+      gimbal->station_to_sc(n1.gimbal_pos);
+  // This goes from spacecraft to cf
+  AircraftOrbitData od(min_time() + Index * time_spacing(), n1.position,
+                       min_time() + (Index + 1) * time_spacing(), n2.position,
+                       n1.ypr[2] * Constant::rad_to_deg,
+                       n1.ypr[1] * Constant::rad_to_deg,
+                       n1.ypr[0] * Constant::rad_to_deg, vdef_);
+  // Tack these 2 transforms together
+  auto q = std::make_shared<QuaternionOrbitData>(od.time(), od.position_cf(),
+                                                 od.velocity_cf(),
+                                                 od.sc_to_cf() * station_to_sc);
+  std::scoped_lock lck(data_mutex);
+  if(!cache_[ind])
+    cache_[ind] = std::move(q);
+  return cache_[ind];
 }
 
 std::shared_ptr<OrbitData> AirMspiOrbit::orbit_data(Time T) const

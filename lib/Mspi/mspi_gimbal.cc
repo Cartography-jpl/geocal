@@ -16,6 +16,8 @@ void MspiGimbal::serialize(Archive& ar,
   GEOCAL_BASE(MspiGimbal, WithParameter);
   ar& GEOCAL_NVP_(epsilon) & GEOCAL_NVP_(psi) & GEOCAL_NVP_(theta) &
       GEOCAL_NVP_(parameter_mask);
+  if constexpr(Archive::is_loading::value)
+    calc_rotation();
 }
 
 GEOCAL_IMPLEMENT(MspiGimbal);
@@ -40,6 +42,8 @@ void MspiGimbal::read_config_file(const std::string& File_name,
     psi_ = 0;
     theta_ = 0;
   }
+  calc_rotation();
+  notify_update();
 }
 
 //-----------------------------------------------------------------------
@@ -53,31 +57,30 @@ boost::math::quaternion<AutoDerivative<double>>
 MspiGimbal::station_to_sc_with_derivative(
     const AutoDerivative<double>& Gimbal_pos) const
 {
-  fill_in_cache();
   return m_with_der * quat_rot("y", Gimbal_pos);
 }
 
 boost::math::quaternion<double>
 MspiGimbal::station_to_sc(double Gimbal_pos) const
 {
-  fill_in_cache();
   return m * quat_rot("y", Gimbal_pos);
 }
 
-void MspiGimbal::fill_in_cache() const
+//-----------------------------------------------------------------------
+/// Calculate the portion of the quaternion that is constant, from the
+/// angles.
+//-----------------------------------------------------------------------
+
+void MspiGimbal::calc_rotation()
 {
-  if(!cache_valid) {
-    // Portion of quaternion that is constant.
-    // Negative sign is because these are passive rotations
-    // (the quaternion definition is active)
-    m_with_der =
-        quat_rot("zyx", -epsilon_ * Constant::deg_to_rad,
-                 -psi_ * Constant::deg_to_rad, -theta_ * Constant::deg_to_rad);
-    normalize(m_with_der);
-    m = value(m_with_der);
-    normalize(m);
-    cache_valid = true;
-  }
+  // Negative sign is because these are passive rotations
+  // (the quaternion definition is active)
+  m_with_der =
+      quat_rot("zyx", -epsilon_ * Constant::deg_to_rad,
+               -psi_ * Constant::deg_to_rad, -theta_ * Constant::deg_to_rad);
+  normalize(m_with_der);
+  m = value(m_with_der);
+  normalize(m);
 }
 
 // See base class for description
@@ -96,7 +99,7 @@ void MspiGimbal::parameter_with_derivative(const ArrayAd<double, 1>& Parm)
   epsilon_ = Parm(0);
   psi_ = Parm(1);
   theta_ = Parm(2);
-  cache_valid = false;
+  calc_rotation();
   notify_update();
 }
 

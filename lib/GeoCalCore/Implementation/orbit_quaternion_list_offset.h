@@ -23,8 +23,10 @@ namespace GeoCal {
   cached orbit_data_create rather than doing the correction every time
   we create a orbit data.
 
-  Thread safety: not thread safe, even through the const functions: the
-  orbit data is filled in lazily (see OrbitQuaternionList).
+  Thread safety: the const functions can be called from several
+  threads at once if they can be for the underlying orbit: the orbit
+  data is filled in lazily, once, under a lock (see
+  OrbitQuaternionList).
 *******************************************************************/
 
 class OrbitQuaternionListOffset : public OrbitQuaternionList {

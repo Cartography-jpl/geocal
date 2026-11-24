@@ -6,6 +6,10 @@
 #include "refraction_msp.h"
 #include "velocity_aberration_exact.h"
 #include "ecr.h"
+#include <atomic>
+#include <latch>
+#include <thread>
+#include <vector>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -605,6 +609,125 @@ BOOST_AUTO_TEST_CASE(kepler_orbit_physics)
   std::array<double, 3> vci = od->velocity_ci();
   for(std::size_t i = 0; i < 3; ++i)
     BOOST_CHECK_SMALL(pcid[i].gradient()(0) - vci[i], 1e-3);
+}
+
+BOOST_AUTO_TEST_CASE(quaternion_orbit_data_threads)
+{
+  // Several threads sharing QuaternionOrbitData made from CartesianFixed
+  // data, so the CartesianInertial values are filled in while they run.
+  // The threads count what is wrong and we check here (Boost.Test isn't
+  // thread safe).
+  Time t = Time::parse_time("1998-06-30T10:51:28.32Z");
+  KeplerOrbit orb(t, t + 100.0);
+  auto make = [&](std::size_t I) {
+    std::shared_ptr<QuaternionOrbitData> od =
+        std::dynamic_pointer_cast<QuaternionOrbitData>(
+            orb.orbit_data(t + static_cast<double>(I)));
+    return std::make_shared<QuaternionOrbitData>(
+        od->time(), od->position_cf(), od->velocity_cf(), od->sc_to_cf());
+  };
+  const std::size_t nod = 50;
+  std::vector<std::shared_ptr<QuaternionOrbitData>> shared, expect;
+  shared.reserve(nod);
+  expect.reserve(nod);
+  for(std::size_t i = 0; i < nod; ++i) {
+    shared.push_back(make(i));
+    expect.push_back(make(i));
+  }
+  BOOST_REQUIRE(shared[0]->from_cf());
+  const ScLookVector sl(0.01, -0.02, 1.0);
+  struct Value {
+    std::array<double, 3> pos_ci, vel_ci, look_ci, copy_vel_ci;
+    bool operator==(const Value&) const = default;
+  };
+  auto value = [&](const QuaternionOrbitData& Od) {
+    // A copy made while other threads may be filling in Od.
+    auto od2 = std::make_shared<QuaternionOrbitData>(Od);
+    return Value{.pos_ci = Od.position_ci()->position,
+                 .vel_ci = Od.velocity_ci(),
+                 .look_ci = Od.ci_look_vector(sl).look_vector,
+                 .copy_vel_ci = od2->velocity_ci()};
+  };
+  std::vector<Value> expect_value;
+  expect_value.reserve(nod);
+  for(const auto& od : expect)
+    expect_value.push_back(value(*od));
+  const std::size_t nthread = 4;
+  std::atomic<int> nbad{0};
+  // Start together, so the first calls overlap.
+  std::latch start(static_cast<std::ptrdiff_t>(nthread));
+  std::vector<std::thread> workers;
+  workers.reserve(nthread);
+  for(std::size_t th = 0; th < nthread; ++th)
+    workers.emplace_back([&] {
+      start.arrive_and_wait();
+      for(std::size_t i = 0; i < nod; ++i)
+        if(!(value(*shared[i]) == expect_value[i]))
+          ++nbad;
+    });
+  for(auto& w : workers)
+    w.join();
+  BOOST_CHECK_EQUAL(nbad.load(), 0);
+}
+
+BOOST_AUTO_TEST_CASE(quaternion_orbit_data_interpolate_threads)
+{
+  // Several threads interpolating between shared QuaternionOrbitData
+  // made from CartesianFixed data, where t1 has its CartesianInertial
+  // values and t2 doesn't: interpolate fills in t2's. The threads count
+  // what is wrong and we check here (Boost.Test isn't thread safe).
+  Time t = Time::parse_time("1998-06-30T10:51:28.32Z");
+  KeplerOrbit orb(t, t + 100.0);
+  auto make = [&](std::size_t I) {
+    std::shared_ptr<QuaternionOrbitData> od =
+        std::dynamic_pointer_cast<QuaternionOrbitData>(
+            orb.orbit_data(t + static_cast<double>(I)));
+    return std::make_shared<QuaternionOrbitData>(
+        od->time(), od->position_cf(), od->velocity_cf(), od->sc_to_cf());
+  };
+  const std::size_t nod = 50;
+  std::vector<std::shared_ptr<QuaternionOrbitData>> shared, expect;
+  shared.reserve(nod + 1);
+  expect.reserve(nod + 1);
+  for(std::size_t i = 0; i <= nod; ++i) {
+    shared.push_back(make(i));
+    expect.push_back(make(i));
+  }
+  // Only the first has its CartesianInertial values.
+  shared[0]->position_ci();
+  expect[0]->position_ci();
+  const ScLookVector sl(0.01, -0.02, 1.0);
+  struct Value {
+    std::array<double, 3> pos_ci, look_ci;
+    bool operator==(const Value&) const = default;
+  };
+  auto value = [&](const std::vector<std::shared_ptr<QuaternionOrbitData>>& Od,
+                   std::size_t I) {
+    std::shared_ptr<QuaternionOrbitData> q =
+        QuaternionOrbitData::interpolate(*Od[0], *Od[I], t + 0.5);
+    return Value{.pos_ci = q->position_ci()->position,
+                 .look_ci = q->ci_look_vector(sl).look_vector};
+  };
+  std::vector<Value> expect_value;
+  expect_value.reserve(nod);
+  for(std::size_t i = 1; i <= nod; ++i)
+    expect_value.push_back(value(expect, i));
+  const std::size_t nthread = 4;
+  std::atomic<int> nbad{0};
+  // Start together, so the first calls overlap.
+  std::latch start(static_cast<std::ptrdiff_t>(nthread));
+  std::vector<std::thread> workers;
+  workers.reserve(nthread);
+  for(std::size_t th = 0; th < nthread; ++th)
+    workers.emplace_back([&] {
+      start.arrive_and_wait();
+      for(std::size_t i = 1; i <= nod; ++i)
+        if(!(value(shared, i) == expect_value[i - 1]))
+          ++nbad;
+    });
+  for(auto& w : workers)
+    w.join();
+  BOOST_CHECK_EQUAL(nbad.load(), 0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

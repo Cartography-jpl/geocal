@@ -37,6 +37,7 @@ template<class Archive>
 void OrbitQuaternionList::serialize(Archive& ar,
                                     [[maybe_unused]] const unsigned int version)
 {
+  std::scoped_lock lck(lazy_mutex);
   ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(orbit_data_map);
 }
 
@@ -128,7 +129,8 @@ void OrbitQuaternionList::print(std::ostream& Os) const
 }
 
 //-----------------------------------------------------------------------
-/// Return the list of QuaternionOrbitData.
+/// Return the list of QuaternionOrbitData. An entry a derived class
+/// fills in lazily is null if it hasn't been used yet.
 //-----------------------------------------------------------------------
 
 std::vector<std::shared_ptr<QuaternionOrbitData>>
@@ -136,6 +138,7 @@ OrbitQuaternionList::quaternion_orbit_data() const
 {
   std::vector<std::shared_ptr<QuaternionOrbitData>> res;
   res.reserve(orbit_data_map.size());
+  std::scoped_lock lck(lazy_mutex);
   for(const time_map::value_type& i : orbit_data_map)
     res.push_back(i.second);
   return res;
@@ -173,6 +176,7 @@ void OrbitListCache::notify_update()
 {
   std::shared_ptr<QuaternionOrbitData> null;
   // Throw away all cached values if underlying orbit changes.
+  std::scoped_lock lck(lazy_mutex);
   for(time_map::value_type& i : orbit_data_map)
     i.second = null;
 }

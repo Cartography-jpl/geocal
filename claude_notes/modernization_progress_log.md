@@ -3775,3 +3775,44 @@ straight to it); now checked, and the DES readers skip that field. 1.28 build an
   guard; `ThreadPool`'s comment says what `task_serial` is for.
 * Checks: `check_all` on the five builds (the ECOSTRESS archives unchanged), install, installcheck (2122 passed,
   287 skipped), asan (216), and `tsan_check.sh` with nineteen suites clean.
+
+## Phase 8 step 8.5, group 4: `QuaternionOrbitData`, `OrbitQuaternionList`, `OrbitArray`, `OrbitQuaternionListOffset` (2026-11-23)
+
+`phase8_threading_plan.md` step 8.5, group 4 (a6 §2.1).
+
+* `QuaternionOrbitData`: the CartesianInertial values (`ci_to_cf`, CI position and velocity) are still filled in on
+  first use, now double-checked: `std::atomic<bool> have_ci_to_cf` (acquire load on the fast path, release store
+  after the fill) and a `std::mutex`. Not `call_once`: `initialize` resets the state, and a `once_flag` can't be
+  reset. The copy and perturbation constructors and `interpolate` read the source's flag with acquire before
+  copying its values; `serialize` holds the mutex and goes through a local `bool`, so the archive is unchanged.
+* `OrbitQuaternionList`: `check_lazy_evaluation` takes `lazy_mutex` to test an entry; a null one is made by
+  `orbit_data_create` without the lock and the first stored wins (it is deterministic). The map type is unchanged,
+  since the ECOSTRESS orbits use `check_lazy_evaluation(i); Q = i->second;`, which is race free: a set entry never
+  changes from a const path. `serialize`, `quaternion_orbit_data()` and `OrbitListCache::notify_update` lock too.
+  `OrbitArray` and `OrbitQuaternionListOffset` only put null entries in, and their `orbit_data_create` reads data
+  that doesn't change: comments only.
+* Tests: `orbit/quaternion_orbit_data_threads` (50 objects made from CF data, filled in while 4 threads use them,
+  including a copy during the fill), `orbit_list_cache/threads` (an `OrbitListCache` and an
+  `OrbitQuaternionListOffset` of it, threads starting at different times), all exactly equal to serial answers.
+  `orbit` and `orbit_list_cache` added to `tsan_check.sh`. Both fail under TSan on the old code (the
+  `fill_in_ci_to_cf` and `check_lazy_evaluation` races).
+* a6's review (no must-fix):
+  - Reproducibility, left to the maintainer: `interpolate` (and the perturbation constructors) use the inputs'
+    CI values if they have them, otherwise the result calculates its own at the new time; the two differ slightly,
+    and `interpolate` fills in t2 when t1 has them. For a list made from CF data where only some entries got CI
+    values, a parallel result can depend on timing. Lists made from CI data (`OrbitArray`, `OrbitListCache` of a
+    `KeplerOrbit`) always have them. Documented in both class comments; the alternative (choose by `from_cf_`)
+    changes serial results; the maintainer decided (2026-11-23) to document it for now.
+  - For the 8.8 profile: `check_lazy_evaluation` locks one mutex per orbit twice per `orbit_data`, shared by all
+    workers (inside `Ipi`, every root search evaluation). If it shows, a `shared_mutex`, or a count of null entries
+    so fully filled lists skip the lock.
+  - Comment: an entry set in the constructor can be read without `check_lazy_evaluation` (`PosExportOrbit`,
+    `ArgusOrbit`); loading from an archive needs exclusive use. Done.
+  - Test added: `orbit/quaternion_orbit_data_interpolate_threads` (t1 has CI values, the t2s don't, so
+    `interpolate` fills them in from several threads).
+    It fails under TSan on the old code too (`fill_in_ci_to_cf` from `interpolate`).
+* The first full check found `-Wsign-conversion` in the new tests (`int` vector indices; the default
+  `build-pixi` build doesn't warn, so the targeted checks missed it: they now also build `build-werror`) and
+  `boost::serialization::make_nvp` in `orbit.cc` (engine-names check; now `GEOCAL_NVP2`). Fixed, check rerun.
+* Checks (rerun): `check_all` on the five builds (the ECOSTRESS archives unchanged), install, installcheck (2122
+  passed, 287 skipped), asan (216), and `tsan_check.sh` with twenty-one suites clean.

@@ -4,6 +4,11 @@
 #include "aircraft_orbit_data.h"
 #include "time_table.h"
 #include "geodetic.h"
+#include "orbit_quaternion_list_offset.h"
+#include <atomic>
+#include <latch>
+#include <thread>
+#include <vector>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -447,6 +452,66 @@ BOOST_AUTO_TEST_CASE(accuracy_and_cache_reset)
   BOOST_CHECK(os.str().contains("OrbitListCache"));
   BOOST_CHECK(os.str().contains("Sample: 0"));
   BOOST_CHECK(os.str().contains("Underlying orbit"));
+}
+
+BOOST_AUTO_TEST_CASE(threads)
+{
+  // Several threads sharing an OrbitListCache, and an
+  // OrbitQuaternionListOffset of it, while their entries are filled in
+  // lazily. The threads count what is wrong and we check here
+  // (Boost.Test isn't thread safe).
+  Time t = Time::parse_time("1998-06-30T10:51:28.32Z");
+  std::shared_ptr<TimeTable> tt =
+      std::make_shared<ConstantSpacingTimeTable>(t, t + 100.0, 1.0);
+  std::shared_ptr<Orbit> korb =
+      std::make_shared<KeplerOrbit>(tt->min_time(), tt->max_time());
+  blitz::Array<double, 1> off(3);
+  off = 10, 20, 30;
+  auto shared = std::make_shared<OrbitListCache>(korb, tt);
+  const OrbitQuaternionListOffset shared_off(shared, off);
+  auto expect = std::make_shared<OrbitListCache>(korb, tt);
+  const OrbitQuaternionListOffset expect_off(expect, off);
+  const ScLookVector sl(0.01, -0.02, 1.0);
+  struct Value {
+    std::array<double, 3> pos_ci, look_ci, off_pos_cf, pos_cf;
+    bool operator==(const Value&) const = default;
+  };
+  auto value = [&](const OrbitQuaternionList& Orb,
+                   const OrbitQuaternionList& Orb_off, Time T) {
+    std::shared_ptr<OrbitData> od = Orb.orbit_data(T);
+    return Value{.pos_ci = od->position_ci()->position,
+                 .look_ci = od->ci_look_vector(sl).look_vector,
+                 .off_pos_cf = Orb_off.orbit_data(T)->position_cf()->position,
+                 .pos_cf = Orb.position_cf(T)->position};
+  };
+  const std::size_t npt = 197;
+  auto tpt = [&](std::size_t I) {
+    return t + 0.5 + static_cast<double>(I) * 0.5;
+  };
+  std::vector<Value> expect_value;
+  expect_value.reserve(npt);
+  for(std::size_t i = 0; i < npt; ++i)
+    expect_value.push_back(value(*expect, expect_off, tpt(i)));
+  const std::size_t nthread = 4;
+  std::atomic<int> nbad{0};
+  // Start together, so the first calls overlap.
+  std::latch start(static_cast<std::ptrdiff_t>(nthread));
+  std::vector<std::thread> workers;
+  workers.reserve(nthread);
+  for(std::size_t th = 0; th < nthread; ++th)
+    workers.emplace_back([&, th] {
+      start.arrive_and_wait();
+      // Each thread goes through the times from a different start, so
+      // they fill in different entries at once as well as the same ones.
+      for(std::size_t j = 0; j < npt; ++j) {
+        std::size_t i = (j + th * npt / nthread) % npt;
+        if(!(value(*shared, shared_off, tpt(i)) == expect_value[i]))
+          ++nbad;
+      }
+    });
+  for(auto& w : workers)
+    w.join();
+  BOOST_CHECK_EQUAL(nbad.load(), 0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

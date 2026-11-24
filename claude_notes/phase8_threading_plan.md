@@ -121,7 +121,9 @@ a6 §2.1, one commit per group, in this order:
 4. `QuaternionOrbitData` (eager or `call_once`) with `OrbitQuaternionList` (per entry once), `OrbitArray` and
    `OrbitQuaternionListOffset` (they put the null entries in).
 5. `IpiImageGroundConnection` (`PerThread`).
-6. `GlasGfmCamera`; `MspiGimbal` and the AirMSPI classes (rifle).
+6. `GlasGfmCamera`; `MspiGimbal` and the AirMSPI classes (rifle). Maintainer (2026-11-23): write the AirMSPI
+   part on frenchpeas without building it; one rifle run (`build-pixi` and `build-mspi-shared`) after all of 8.5 is
+   committed checks it, with the other groups.
 7. `OgrWrapper`'s transformations: a `PerThread` clone (a mutex would serialize every pixel of a projected map).
 8. The two `image_coordinate_jac_parm_fd`: work on a copy of the parameters, or documented as exclusive.
 9. `IgcCollectionOrbitData`, `IgcCollectionRollingShutter`: build `igc_cache` in the constructor or lock the fill
@@ -166,6 +168,10 @@ it must not get slower beyond noise. `TiledFile::read_ptr` (left by 7a.3) goes h
 parallel call (a6's 8.5a review). Measure whether that matters (e.g. python calling a parallel function once per
 image tile) before choosing; the alternative, a pool that keeps its threads, loses "no threads between calls"
 (fork safe) and needs an atfork reset. Fronts of a large T: the owner calls `trim()` or `clear()` when done.
+Also profile the per call locks 8.5 added on shared read paths: `OrbitQuaternionList::check_lazy_evaluation`
+takes one mutex per orbit twice per `orbit_data` (every `Ipi` root search evaluation, all workers); if it limits
+scaling, a `shared_mutex` or a count of null entries so filled lists skip it (a6's group 4 review). Same for
+`Ipi`'s three `PerThread` gets per call (group 3).
 
 ### 8.9 Algorithms (1–3 days each)
 

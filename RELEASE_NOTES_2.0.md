@@ -981,6 +981,14 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   tolerance. A copy of an `Ipi` no longer carries the previous time. New
   `ThreadPool::task_serial` (C++ only), a number for the task the thread
   runs.
+- `QuaternionOrbitData`, `OrbitQuaternionList`, `OrbitListCache`,
+  `OrbitArray` and `OrbitQuaternionListOffset` can be used from several
+  threads at once. Before, the CartesianInertial values of a
+  `QuaternionOrbitData`, and the orbit list entries filled in on first
+  use, were filled in without a lock. A C++ class derived from
+  `OrbitQuaternionList` that fills in entries lazily must read an entry
+  only after `check_lazy_evaluation`, and not change `orbit_data_map`
+  after its constructor (the ECOSTRESS orbits already do this).
 - Development environment pins SWIG to 4.4, matching the committed
   wrappers (it was pinned to `<4.4.0`, so regenerated wrappers used an
   older SWIG than the rest).

@@ -10,6 +10,8 @@
 #include "refraction.h"
 #include <boost/math/quaternion.hpp>
 #include <blitz/array.h>
+#include <atomic>
+#include <mutex>
 #include <utility>
 #include <vector>
 
@@ -275,9 +277,22 @@ private:
   but doesn't if it isn't. This means the AutoDerivative can be
   available, but if not needed we save time by not calculating these. 
 
-  Thread safety: not thread safe, even through the const functions: the
-  rotation between CartesianInertial and CartesianFixed is calculated
-  the first time it's needed and kept in mutable members without a lock.
+  Thread safety: the const functions can be called from several
+  threads at once. The rotation between CartesianInertial and
+  CartesianFixed (with the CartesianInertial position and velocity) is
+  calculated the first time it's needed, once, under a lock. The
+  functions that change the object (sc_to_cf, sc_to_ci, initialize,
+  and loading from an archive) can't be called while another thread
+  uses it.
+
+  interpolate, and the constructors that perturb an existing object,
+  use the CartesianInertial values of the objects they are given if
+  those have them, and otherwise leave the new object to calculate its
+  own. The two differ slightly. So if a shared object made from
+  CartesianFixed data gets its CartesianInertial values while other
+  threads use it, their results can depend on whether they came first.
+  (interpolate also fills in t2's values when t1 has them.) Objects made
+  from CartesianInertial data always have them.
 *******************************************************************/
 
 class QuaternionOrbitData : public OrbitData {
@@ -485,7 +500,7 @@ protected:
   /// finishing their constructor.
   //-----------------------------------------------------------------------
 
-  QuaternionOrbitData() : have_ci_to_cf(false) {}
+  QuaternionOrbitData() = default;
 
   void initialize(const Time& Tm, const std::shared_ptr<CartesianFixed>& pos_cf,
                   const std::array<double, 3>& vel_fixed,
@@ -543,7 +558,10 @@ private:
     return ci_to_cf_der_;
   }
   void fill_in_ci_to_cf() const;
-  mutable bool have_ci_to_cf;
+  // The values below are filled in once by fill_in_ci_to_cf, under
+  // ci_to_cf_mutex; have_ci_to_cf is set (a release store) after them.
+  mutable std::atomic<bool> have_ci_to_cf{false};
+  mutable std::mutex ci_to_cf_mutex;
   mutable boost::math::quaternion<double> ci_to_cf_;
   mutable boost::math::quaternion<AutoDerivative<double>> ci_to_cf_der_;
   mutable std::shared_ptr<CartesianInertial> pos_ci;

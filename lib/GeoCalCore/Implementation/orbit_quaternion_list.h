@@ -2,6 +2,7 @@
 #include "orbit.h"
 #include "time_table.h"
 #include <map>
+#include <mutex>
 
 namespace GeoCal {
 class OrbitQuaternionListOffset; // Forward Declaration.
@@ -42,10 +43,23 @@ class OrbitQuaternionListOffset; // Forward Declaration.
   this isn’t the same gradient you would have gotten from the
   underlying Orbit.
 
-  Thread safety: not thread safe, even through the const functions:
-  orbit_data() fills in the stored points it interpolates between when
-  they are first used (OrbitListCache), and those QuaternionOrbitData
-  cache their own values in mutable members, all without a lock.
+  Thread safety: the const functions can be called from several
+  threads at once (if orbit_data_create can be, as it can in the classes
+  here). A null entry is filled in once, by check_lazy_evaluation,
+  under a lock. A derived class must call check_lazy_evaluation on an
+  entry that may be null before reading it (an entry set in the
+  constructor can be read directly), and must not change
+  orbit_data_map after its constructor except through
+  check_lazy_evaluation. set_min_time, set_max_time,
+  OrbitListCache::notify_update and loading from an archive can't be
+  called while another thread uses the object.
+
+  For a list made from CartesianFixed data, orbit_data's results can
+  depend on which entries have their CartesianInertial values, and so
+  on what other threads did first, if some entries got them and others
+  didn't (see QuaternionOrbitData). Lists made from CartesianInertial
+  data (e.g., OrbitArray, or an OrbitListCache of a KeplerOrbit) don't
+  have this.
 *******************************************************************/
 
 class OrbitQuaternionList : public Orbit {
@@ -177,13 +191,32 @@ protected:
   mutable time_map orbit_data_map;
 
   //-----------------------------------------------------------------------
-  /// Check a iterator to see if we need to do a lazy evalutation
+  /// Fill in the entry i points to if it is null (lazy evaluation).
+  /// Call this before reading i->second: after it returns, the entry is
+  /// set and no other thread changes it.
   //-----------------------------------------------------------------------
+
   void check_lazy_evaluation(time_map::iterator i) const
   {
+    {
+      std::scoped_lock lck(lazy_mutex);
+      if(i->second)
+        return;
+    }
+    // Made without the lock, since orbit_data_create can be slow. Two
+    // threads may both make an entry; the first one stored is kept.
+    std::shared_ptr<QuaternionOrbitData> od = orbit_data_create(i->first);
+    std::scoped_lock lck(lazy_mutex);
     if(!i->second)
-      i->second = orbit_data_create(i->first);
+      i->second = std::move(od);
   }
+
+  //-----------------------------------------------------------------------
+  /// Guards the entries of orbit_data_map (not the map's structure,
+  /// which is fixed after the constructor).
+  //-----------------------------------------------------------------------
+
+  mutable std::mutex lazy_mutex;
 
   //-----------------------------------------------------------------------
   /// This version of initialize fills in orbit_data_map and then does
@@ -208,6 +241,9 @@ protected:
   Often it is perfectly fine to only calculate this at some fixed set
   of times and then interpolate, which can be significantly faster.
   This class supports this.
+
+  Thread safety: as OrbitQuaternionList, if the underlying orbit can be
+  used from several threads at once.
 *******************************************************************/
 
 class OrbitListCache : public OrbitQuaternionList, public Observer<Orbit> {

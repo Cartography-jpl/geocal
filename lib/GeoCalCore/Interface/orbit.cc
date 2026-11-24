@@ -43,13 +43,18 @@ void QuaternionOrbitData::serialize(Archive& ar,
 {
   GEOCAL_GENERIC_BASE(OrbitData);
   GEOCAL_BASE(QuaternionOrbitData, OrbitData);
+  // The lock keeps another thread's fill_in_ci_to_cf from changing the
+  // values while we save them.
+  std::scoped_lock lck(ci_to_cf_mutex);
+  bool have = have_ci_to_cf.load(std::memory_order_relaxed);
   ar& GEOCAL_NVP(tm) & GEOCAL_NVP(pos) & GEOCAL_NVP(pos_with_der) &
       GEOCAL_NVP(vel_cf) & GEOCAL_NVP(vel_cf_with_der) & GEOCAL_NVP_(sc_to_cf) &
       GEOCAL_NVP(sc_to_cf_with_der) & GEOCAL_NVP_(from_cf) &
-      GEOCAL_NVP(have_ci_to_cf) & GEOCAL_NVP_(ci_to_cf) &
+      GEOCAL_NVP2("have_ci_to_cf", have) & GEOCAL_NVP_(ci_to_cf) &
       GEOCAL_NVP_(ci_to_cf_der) & GEOCAL_NVP(pos_ci) &
       GEOCAL_NVP(pos_ci_with_der) & GEOCAL_NVP(vel_ci) &
       GEOCAL_NVP(vel_ci_with_der);
+  have_ci_to_cf.store(have, std::memory_order_release);
 }
 
 GEOCAL_IMPLEMENT(OrbitData);
@@ -510,8 +515,8 @@ QuaternionOrbitData::QuaternionOrbitData(
   normalize(sc_to_cf_with_der);
   sc_to_cf_ = value(sc_to_cf_with_der);
   from_cf_ = Start.from_cf_;
-  have_ci_to_cf = Start.have_ci_to_cf;
-  if(Start.have_ci_to_cf) {
+  have_ci_to_cf = Start.have_ci_to_cf.load(std::memory_order_acquire);
+  if(have_ci_to_cf) {
     ci_to_cf_ = Start.ci_to_cf_;
     ci_to_cf_der_ = Start.ci_to_cf_der_;
     pos_ci = Start.pos_ci->create(Start.pos_ci->position);
@@ -567,8 +572,8 @@ QuaternionOrbitData::QuaternionOrbitData(const QuaternionOrbitData& V)
   sc_to_cf_with_der = V.sc_to_cf_with_der;
   sc_to_cf_ = value(sc_to_cf_with_der);
   from_cf_ = V.from_cf_;
-  have_ci_to_cf = V.have_ci_to_cf;
-  if(V.have_ci_to_cf) {
+  have_ci_to_cf = V.have_ci_to_cf.load(std::memory_order_acquire);
+  if(have_ci_to_cf) {
     ci_to_cf_ = V.ci_to_cf_;
     ci_to_cf_der_ = V.ci_to_cf_der_;
     pos_ci = V.pos_ci->create(V.pos_ci->position);
@@ -604,7 +609,7 @@ QuaternionOrbitData::QuaternionOrbitData(
   normalize(sc_to_cf_);
   sc_to_cf_with_der = sc_to_cf_;
   from_cf_ = Start.from_cf_;
-  have_ci_to_cf = Start.have_ci_to_cf;
+  have_ci_to_cf = Start.have_ci_to_cf.load(std::memory_order_acquire);
   if(have_ci_to_cf) {
     ci_to_cf_ = Start.ci_to_cf_;
     ci_to_cf_der_ = ci_to_cf_;
@@ -652,8 +657,7 @@ QuaternionOrbitData::QuaternionOrbitData(
                                       pos_cf->position[1], pos_cf->position[2]),
     vel_cf(0, vel_fixed[0], vel_fixed[1], vel_fixed[2]),
     vel_cf_with_der(0, vel_fixed[0], vel_fixed[1], vel_fixed[2]),
-    sc_to_cf_(sc_to_cf_q), sc_to_cf_with_der(sc_to_cf_q), from_cf_(true),
-    have_ci_to_cf(false)
+    sc_to_cf_(sc_to_cf_q), sc_to_cf_with_der(sc_to_cf_q), from_cf_(true)
 {
   normalize(sc_to_cf_);
   normalize(sc_to_cf_with_der);
@@ -673,8 +677,7 @@ QuaternionOrbitData::QuaternionOrbitData(
     pos_with_der(0, pos_cf_with_der[0], pos_cf_with_der[1], pos_cf_with_der[2]),
     vel_cf(0, vel_fixed[0].value(), vel_fixed[1].value(), vel_fixed[2].value()),
     vel_cf_with_der(0, vel_fixed[0], vel_fixed[1], vel_fixed[2]),
-    sc_to_cf_(value(sc_to_cf_q)), sc_to_cf_with_der(sc_to_cf_q), from_cf_(true),
-    have_ci_to_cf(false)
+    sc_to_cf_(value(sc_to_cf_q)), sc_to_cf_with_der(sc_to_cf_q), from_cf_(true)
 {
   normalize(sc_to_cf_);
   normalize(sc_to_cf_with_der);
@@ -740,7 +743,6 @@ QuaternionOrbitData::QuaternionOrbitData(
     const Time& Tm, const std::shared_ptr<CartesianInertial>& Pos_ci,
     const std::array<double, 3>& vel_inertial,
     const boost::math::quaternion<double>& sc_to_ci_q)
-  : have_ci_to_cf(false)
 {
   initialize(Tm, Pos_ci, vel_inertial, sc_to_ci_q);
 }
@@ -756,7 +758,6 @@ QuaternionOrbitData::QuaternionOrbitData(
     const std::array<AutoDerivative<double>, 3>& Pos_ci_with_der,
     const std::array<AutoDerivative<double>, 3>& vel_inertial,
     const boost::math::quaternion<AutoDerivative<double>>& sc_to_ci_q)
-  : have_ci_to_cf(false)
 {
   initialize(Tm, Pos_ci, Pos_ci_with_der, vel_inertial, sc_to_ci_q);
 }
@@ -1267,7 +1268,10 @@ QuaternionOrbitData::velocity_cf_with_derivative() const
 
 void QuaternionOrbitData::fill_in_ci_to_cf() const
 {
-  if(!have_ci_to_cf) {
+  if(have_ci_to_cf.load(std::memory_order_acquire))
+    return;
+  std::scoped_lock lck(ci_to_cf_mutex);
+  if(!have_ci_to_cf.load(std::memory_order_relaxed)) {
     std::array<AutoDerivative<double>, 3> vci, cider;
     boost::math::quaternion<AutoDerivative<double>> cf_to_ci_der;
     std::array<AutoDerivative<double>, 3> pder = {
@@ -1285,7 +1289,7 @@ void QuaternionOrbitData::fill_in_ci_to_cf() const
     vel_ci_with_der = boost::math::quaternion<AutoDerivative<double>>(
         0, vci[0], vci[1], vci[2]);
     vel_ci = value(vel_ci_with_der);
-    have_ci_to_cf = true;
+    have_ci_to_cf.store(true, std::memory_order_release);
   }
 }
 
@@ -1327,7 +1331,7 @@ std::shared_ptr<QuaternionOrbitData> QuaternionOrbitData::interpolate(
   std::shared_ptr<QuaternionOrbitData> res(new QuaternionOrbitData(
       tm, t1.pos->create(p), pos_cf, vel_cf, sc_to_cf_));
   res->from_cf_ = t1.from_cf_;
-  if(t1.have_ci_to_cf) {
+  if(t1.have_ci_to_cf.load(std::memory_order_acquire)) {
     t2.fill_in_ci_to_cf();
     res->have_ci_to_cf = true;
     res->ci_to_cf_der_ = interpolate_quaternion_rotation(
@@ -1398,7 +1402,7 @@ QuaternionOrbitData::interpolate(const QuaternionOrbitData& t1,
   std::shared_ptr<QuaternionOrbitData> res(
       new QuaternionOrbitData(tm, t1.pos->create(pos_cf), vel_cf, sc_to_cf_));
   res->from_cf_ = t1.from_cf_;
-  if(t1.have_ci_to_cf) {
+  if(t1.have_ci_to_cf.load(std::memory_order_acquire)) {
     t2.fill_in_ci_to_cf();
     res->have_ci_to_cf = true;
     res->ci_to_cf_der_ = interpolate_quaternion_rotation(

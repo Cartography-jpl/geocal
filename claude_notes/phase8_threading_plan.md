@@ -50,6 +50,9 @@ orders them.
   optionally a configure warning like the Blitz one (a6's group 7 review).
 
 * Each step lands as its own commit(s) with tests, and a full `check_all` run plus the TSan run of step 8.1.
+  From 2026-11-24 (maintainer): that run is incremental (`check_all.sh` without `--clean`) for each group, and
+  `--clean` only after a change to `.am`, `configure.ac`, m4 or the scripts, at the end of a step, and before a
+  rifle run. The clean rebuilds of the five builds were about 105 of the run's roughly 150 minutes.
 * New thread tests share one object between N pool threads ("hammer" tests) and compare with a serial run; they
   run in the TSan build.
 * Nothing is marked thread safe (step 8.6) until its tests pass under TSan.
@@ -151,6 +154,12 @@ subclass given to it runs serially and gives the serial answer. Creating an `Ogr
 table lock (8.3), so make converters before the parallel region, not per block. (8.5 group 7: each wrapper
 keeps its own copy of the spatial reference, marked thread safe in GDAL, and clones its transformations per
 thread, so wrappers and the converters sharing one are safe.)
+Before marking a class, check that none of its const functions constructs an observer of a shared object
+(`add_observer` is an unlocked `push_back` on the observed object's list): 8.5 group 9 found this in the IGC
+collections' lazy fill, fixed by filling eagerly (a6's group 9 review). This includes const factories that make
+new objects on the same orbit or camera: every `IgcCollection::subset` (the two from group 9 are documented as
+needing exclusive use; check `IgcArray`, `IgcMultiplePass`, `AirMspiIgcCollection` and ECOSTRESS's) and any const
+clone or scale of an IGC. A grep for `add_observer` reached from const functions lists them.
 
 ### 8.7 Archive paths per thread, then the clone helper (M–L)
 

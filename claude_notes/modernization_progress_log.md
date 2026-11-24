@@ -3947,3 +3947,51 @@ straight to it); now checked, and the DES readers skip that field. 1.28 build an
 * Checks: build, check, lint and format; `build-werror` build and check (216); install and installcheck. Committed
   on these (agreed with a6); group 9's full check covers it.
 
+## Phase 8 step 8.5, group 9: `IgcCollectionOrbitData`, `IgcCollectionRollingShutter` (2026-11-24)
+
+`phase8_threading_plan.md` step 8.5, group 9, the last group.
+
+* `image_ground_connection(i)` made the connection for image `i` on first use and kept it in a `mutable`
+  vector without a lock (two threads could resize it, or each make its own). First fix: a mutex per collection
+  around the fill. a6's review found that this isn't enough: making the connection registers it with the orbit
+  (`add_observer`, an unlocked `push_back`), and collections sharing an orbit (`subset()` makes exactly that)
+  each have their own mutex. So the plan's other choice, an eager fill: the connections are made in the
+  constructor, `add_image`, the `orbit`/`camera` setters and on load (`fill_cache`); `image_ground_connection`
+  only reads. No mutex, no `mutable`, and a const call changes nothing, the orbit included. Nothing depended
+  on the laziness (the python extension only calls `image_ground_connection`).
+* a6's second look: making a connection evaluates the orbit (`orbit_data` at the image time; the rolling
+  shutter one at the time table's ends), so it throws for a time outside the orbit, and a lazy orbit (HDF,
+  SPICE) reads its data. So: `add_image` and the `orbit`/`camera` setters make the new connections first
+  (`make_cache` into a local, then swap), so a throw changes nothing. On load, the maintainer chose (2026-11-24,
+  over failing the load or going back to lazy) to keep loading: `fill_cache_on_load` leaves a failed image's
+  entry null with the error text, which `image_ground_connection` throws; setting a covering orbit repairs it.
+  The load also checks the three lists' lengths (an archive from before the constructor check). A failed
+  `IgcRollingShutter` leaves a dead weak pointer in the orbit's observer list (cleaned on its next notify).
+* a6's third look: `subset()` is const but makes a collection on the same orbit, whose connections register
+  with it, so it is documented (class comments, release note, the 8.6 note) as needing exclusive use like the
+  constructors; a lock in `Observable` would be the only real fix. `make_igc` throws for a null orbit or camera
+  (before, a crash on use; with the eager fill it would have been a crash at construction). After a load with a
+  failed image, the camera setter also throws until the orbit is repaired: the comment says set the orbit
+  first.
+* `IgcCollectionOrbitData`'s constructor now also checks the time list's length (a6's point 3: `number_image()`
+  is the time list's size, so a longer time list read the image and title lists out of bounds; the eager fill
+  would have hit it at once). The rolling shutter one already checked all three.
+* Tests: `errors` (add_image and the orbit setter throw and change nothing; an archive edited so the orbit
+  ends at image 5's time loads, the images after it throw, the orbit setter repairs it; null orbit and camera
+  throw), and `threads` (4 threads, two on the
+  collection and two on a `subset()` of all its images, the same orbit, from different starting images, check
+  the ground coordinate exactly against a serial fixture, and each gets its collection's connection for each
+  image). Both suites added to `script/tsan_check.sh`
+  (27 suites).
+* TSan: against the old `.h` and `.cc` (the first version of the test, one collection), a data race in each
+  suite at the `igc_cache` fill; against the mutex version with this test, a race in each suite at
+  `add_observer` (`observer.h:166`, from the connection's constructor); the eager version is clean.
+* Checks: build, the two suites, lint and format; `build-werror` build and check (216); TSan on both suites;
+  then the full check (`check_p85g9.sh`, clean, also covering group 8): `check_all.sh --clean` over the five
+  builds all ok, install and installcheck (2122 passed, 287 skipped), ASan (216 of 216), TSan (27 suites) ok.
+* a6's three reviews: no objection to the final version; nothing further on 8.5.
+* For 8.6 marking: look for other const functions that construct an observer of a shared object (a6).
+* Checking from here on (maintainer, 2026-11-24): the full check after each group runs `check_all.sh` without
+  `--clean` (incremental builds; the clean rebuilds were about 105 of its roughly 150 minutes). `--clean` only for
+  changes to `.am`, `configure.ac`, m4 or the scripts, at the end of a phase step, and before a rifle run. This
+  check (the end of 8.5) is clean. ASan and TSan stay separate builds: the compilers refuse both at once.

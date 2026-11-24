@@ -1014,6 +1014,32 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   later): changing that `OGRSpatialReference` after making the wrapper no
   longer changes the wrapper, and `ogr_ptr()` is no longer the pointer
   passed to the constructor.
+- `IgcCollectionOrbitData` and `IgcCollectionRollingShutter` can be used
+  from several threads at once (if the orbit, camera, DEM and images
+  can). The image ground connection for each image is now made when the
+  image is added (and remade when the orbit or camera changes, or the
+  collection is loaded), not the first time it is asked for. Before,
+  that first call changed the collection without a lock (two threads
+  could crash it) and registered the new connection with the orbit,
+  which collections sharing an orbit (such as `subset()`) did
+  unprotected. `subset()` still makes a collection whose connections
+  register with the same orbit, so like the constructors it needs the
+  orbit to itself. What this changes:
+  - Making a connection evaluates the orbit at the image's time, so the
+    constructor, `add_image` and setting `orbit` or `camera` now throw
+    if that fails for any image (a time outside the orbit, say), and
+    change nothing; before, only using that image failed. They also
+    cost one orbit evaluation per image.
+  - Loading (unpickling) a collection evaluates the orbit too, so a
+    file based or SPICE orbit needs its data then. It doesn't throw if
+    an image fails: that image's `image_ground_connection` throws the
+    error, and setting an orbit that covers all the images repairs it
+    (set the orbit before the camera).
+  - A null orbit or camera throws as soon as a connection is made for
+    it (before, it crashed when used).
+  - `IgcCollectionOrbitData` checks that its time list is as long as
+    its image list (before, a longer one read past the end of the
+    others), and both check their lists' lengths when loaded.
 - `ImageGroundConnection::image_coordinate_jac_parm_fd` and
   `IgcCollection::image_coordinate_jac_parm_fd` are no longer `const`
   (C++ only; python is unchanged). They change the parameters while they

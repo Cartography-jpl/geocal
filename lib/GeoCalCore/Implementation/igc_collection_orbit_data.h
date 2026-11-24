@@ -7,10 +7,27 @@ namespace GeoCal {
   This is a IgcCollection that is a collection of
   OrbitDataImageGroundConnection. These all share the same Orbit and Camera.
 
-  Thread safety: not thread safe, even through the const functions:
-  image_ground_connection() creates the ImageGroundConnection for an
-  image the first time it's asked for and caches it in a mutable member
-  without a lock.
+  Thread safety: the const functions (except subset()) can be called
+  from several threads at once, if the orbit, camera, DEM, images (and time tables) can. The
+  ImageGroundConnection for each image is made when the image is added
+  (and remade when the orbit or camera changes or the collection is
+  loaded), not on first use, so image_ground_connection() and the
+  other const functions change nothing, including the observer list of
+  the shared orbit. The exception is subset(): it makes a new
+  collection on the same orbit, whose connections register with it.
+  So subset() and the non-const functions (constructors, add_image,
+  orbit, camera, the parameter setters) need exclusive use, of the
+  orbit too.
+
+  Making a connection evaluates the orbit at the image's time, so the
+  constructor, add_image, orbit and camera throw if it can't be made
+  for an image (a time outside the orbit, say), and then change
+  nothing. Loading a collection doesn't throw for this: the image's
+  connection is left out and image_ground_connection() for it throws
+  the error, so a collection can still be loaded, and repaired by
+  setting an orbit that covers all its images (set the orbit before
+  the camera: until then setting the camera throws too). A null orbit
+  or camera throws.
 *******************************************************************/
 
 class IgcCollectionOrbitData : public virtual IgcCollection,
@@ -27,8 +44,11 @@ public:
   {
     add_object(Orb);
     add_object(Cam);
-    if(img_list.size() != title_list.size())
+    if(img_list.size() != tm_list.size() ||
+       img_list.size() != title_list.size())
       throw Exception("All the lists need to be the same size.");
+    igc_cache = make_cache(orb, cam);
+    igc_error.assign(igc_cache.size(), std::string());
   }
   IgcCollectionOrbitData(const std::shared_ptr<Orbit>& Orb,
                          const std::shared_ptr<Camera>& Cam,
@@ -54,9 +74,14 @@ public:
   void add_image(const std::shared_ptr<RasterImage>& Img, const Time& Tm,
                  const std::string& Title)
   {
+    // Made first, so nothing changes if it throws.
+    std::shared_ptr<ImageGroundConnection> igc =
+        make_igc(orb, cam, Img, Tm, Title);
     img_list.push_back(Img);
     tm_list.push_back(Tm);
     title_list.push_back(Title);
+    igc_cache.push_back(igc);
+    igc_error.emplace_back();
   }
 
   //-----------------------------------------------------------------------
@@ -66,11 +91,15 @@ public:
   std::shared_ptr<Orbit> orbit() const { return orb; }
   void orbit(const std::shared_ptr<Orbit>& Orb)
   {
+    // Made first, so nothing changes if it throws.
+    std::vector<std::shared_ptr<ImageGroundConnection>> c =
+        make_cache(Orb, cam);
     clear_object();
-    clear_cache();
     orb = Orb;
     add_object(orb);
     add_object(cam);
+    igc_cache.swap(c);
+    igc_error.assign(igc_cache.size(), std::string());
   }
 
   //-----------------------------------------------------------------------
@@ -79,11 +108,15 @@ public:
   std::shared_ptr<Camera> camera() const { return cam; }
   void camera(const std::shared_ptr<Camera>& Cam)
   {
+    // Made first, so nothing changes if it throws.
+    std::vector<std::shared_ptr<ImageGroundConnection>> c =
+        make_cache(orb, Cam);
     clear_object();
-    clear_cache();
     cam = Cam;
     add_object(orb);
     add_object(cam);
+    igc_cache.swap(c);
+    igc_error.assign(igc_cache.size(), std::string());
   }
 
   blitz::Array<double, 1> parameter() const override
@@ -111,8 +144,18 @@ private:
   std::vector<std::shared_ptr<RasterImage>> img_list;
   std::vector<Time> tm_list;
   std::vector<std::string> title_list;
-  mutable std::vector<std::shared_ptr<ImageGroundConnection>> igc_cache;
-  void clear_cache() const { igc_cache.resize(0); }
+  // One per image. An entry is null only after a load that couldn't
+  // make it; igc_error then has the reason.
+  std::vector<std::shared_ptr<ImageGroundConnection>> igc_cache;
+  std::vector<std::string> igc_error;
+  std::shared_ptr<ImageGroundConnection>
+  make_igc(const std::shared_ptr<Orbit>& O, const std::shared_ptr<Camera>& C,
+           const std::shared_ptr<RasterImage>& Img, const Time& Tm,
+           const std::string& Title) const;
+  std::vector<std::shared_ptr<ImageGroundConnection>>
+  make_cache(const std::shared_ptr<Orbit>& O,
+             const std::shared_ptr<Camera>& C) const;
+  void fill_cache_on_load();
 
   GEOCAL_SERIALIZABLE();
 };

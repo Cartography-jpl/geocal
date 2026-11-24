@@ -2,7 +2,11 @@
 #include "igc_collection_orbit_data.h"
 #include "simple_dem.h"
 #include "quaternion_camera.h"
+#include <atomic>
+#include <latch>
 #include <memory>
+#include <thread>
+#include <vector>
 #include <sstream>
 using namespace GeoCal;
 
@@ -103,6 +107,113 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK(igccolr->image_coordinate(0, *igccol->ground_coordinate(0, ic)) ==
               ic);
   BOOST_CHECK_MATRIX_CLOSE(igccol->parameter(), igccolr->parameter());
+}
+
+BOOST_AUTO_TEST_CASE(threads)
+{
+  // A collection and a subset of it (which shares its orbit) used by
+  // several threads at once. A const call must not change the shared
+  // orbit (before, the first call for an image made its
+  // ImageGroundConnection, which registers with the orbit, and two
+  // collections did that without a common lock). Each thread must get
+  // its collection's connection for each image, and the same answers
+  // as a collection used by one thread.
+  IgcCollectionOrbitDataFixture serial_fixture;
+  auto& serial = *serial_fixture.igccol;
+  const int nimg = igccol->number_image();
+  ImageCoordinate ic(100, 200);
+  std::vector<std::shared_ptr<GroundCoordinate>> expect;
+  expect.reserve(static_cast<std::size_t>(nimg));
+  for(int i = 0; i < nimg; ++i)
+    expect.push_back(serial.ground_coordinate(i, ic));
+  std::vector<int> all_index;
+  all_index.reserve(static_cast<std::size_t>(nimg));
+  for(int i = 0; i < nimg; ++i)
+    all_index.push_back(i);
+  const std::vector<std::shared_ptr<IgcCollection>> col = {
+      igccol, igccol->subset(all_index)};
+  const int nthread = 4;
+  std::atomic<int> bad(0);
+  std::vector<std::vector<ImageGroundConnection*>> got(
+      nthread, std::vector<ImageGroundConnection*>(
+                   static_cast<std::size_t>(nimg), nullptr));
+  std::latch start(nthread);
+  std::vector<std::thread> workers;
+  workers.reserve(nthread);
+  for(int th = 0; th < nthread; ++th)
+    workers.emplace_back([&, th]() {
+      start.arrive_and_wait();
+      for(int j = 0; j < nimg; ++j) {
+        int i = (j + (th * 3)) % nimg;
+        const auto& c = *col[static_cast<std::size_t>(th % 2)];
+        auto& g = got[static_cast<std::size_t>(th)];
+        g[static_cast<std::size_t>(i)] = c.image_ground_connection(i).get();
+        std::shared_ptr<GroundCoordinate> gc = c.ground_coordinate(i, ic);
+        const auto& e = *expect[static_cast<std::size_t>(i)];
+        if(gc->latitude() != e.latitude() || gc->longitude() != e.longitude())
+          ++bad;
+      }
+    });
+  for(auto& w : workers)
+    w.join();
+  BOOST_CHECK_EQUAL(bad.load(), 0);
+  for(int th = 2; th < nthread; ++th)
+    BOOST_CHECK(got[static_cast<std::size_t>(th)] ==
+                got[static_cast<std::size_t>(th % 2)]);
+  for(int i = 0; i < nimg; ++i)
+    BOOST_CHECK(got[0][static_cast<std::size_t>(i)] ==
+                col[0]->image_ground_connection(i).get());
+}
+
+BOOST_AUTO_TEST_CASE(errors)
+{
+  // A connection that can't be made (here an image time outside the
+  // orbit) makes add_image and the orbit setter throw and change
+  // nothing; a load keeps the collection, and only that image throws.
+  Time tmin = igccol->orbit()->min_time();
+  std::vector<ImageGroundConnection*> before;
+  before.reserve(10);
+  for(int i = 0; i < igccol->number_image(); ++i)
+    before.push_back(igccol->image_ground_connection(i).get());
+  auto unchanged = [&]() {
+    BOOST_CHECK_EQUAL(igccol->number_image(), 10);
+    for(int i = 0; i < igccol->number_image(); ++i)
+      BOOST_CHECK(igccol->image_ground_connection(i).get() ==
+                  before[static_cast<std::size_t>(i)]);
+  };
+  std::shared_ptr<RasterImage> img;
+  BOOST_CHECK_THROW(igccol->add_image(img, tmin + 2000, "Bad"), Exception);
+  unchanged();
+  std::shared_ptr<Orbit> orb = igccol->orbit();
+  auto short_orb = std::make_shared<KeplerOrbit>(tmin, tmin + 100);
+  BOOST_CHECK_THROW(igccol->orbit(short_orb), Exception);
+  BOOST_CHECK(igccol->orbit() == orb);
+  unchanged();
+  BOOST_CHECK_THROW(igccol->orbit(nullptr), Exception);
+  BOOST_CHECK_THROW(igccol->camera(nullptr), Exception);
+  unchanged();
+  if(!have_serialize_supported())
+    return;
+  // An archive whose orbit ends at tmin + 100: images 6 to 9 are
+  // outside it (image 5 is at its end time, which is in it). Edit the orbit's max_tm (the first in the archive).
+  auto max_pgs = [](const std::string& S) {
+    std::size_t b = S.find("<time_pgs>", S.find("<max_tm")) + 10;
+    return std::make_pair(b, S.find("</time_pgs>", b) - b);
+  };
+  std::string d = serialize_write_string(igccol);
+  std::string ds = serialize_write_string(short_orb);
+  auto [db, dn] = max_pgs(d);
+  auto [sb, sn] = max_pgs(ds);
+  d.replace(db, dn, ds.substr(sb, sn));
+  auto col = serialize_read_string<IgcCollectionOrbitData>(d);
+  BOOST_CHECK_EQUAL(col->number_image(), 10);
+  BOOST_CHECK(col->image_ground_connection(5));
+  BOOST_CHECK_THROW(col->image_ground_connection(6), Exception);
+  BOOST_CHECK_THROW(col->ground_coordinate(9, ImageCoordinate(100, 200)),
+                    Exception);
+  // Repaired by setting an orbit that covers all the images.
+  col->orbit(orb);
+  BOOST_CHECK(col->image_ground_connection(9));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

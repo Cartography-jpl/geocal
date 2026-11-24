@@ -319,11 +319,8 @@ Resampler::create_from_lat_lon(const blitz::Array<double, 2>& Latitude,
     // is the same as OgrWrapper::lat_lon_coordinate_convert.
     blitz::Array<double, 2> xc(x.copy()), yc(y.copy());
     std::vector<int> success(x.size(), 0);
-    // Note that operation Transform really is const, this just doesn't
-    // have the right signature in GDAL.
-    const_cast<OGRCoordinateTransformation*>(oc->ogr().inverse_transform())
-        ->Transform(x.size(), xc.dataFirst(), yc.dataFirst(), nullptr,
-                    success.data());
+    oc->ogr().inverse_transform()->Transform(
+        x.size(), xc.dataFirst(), yc.dataFirst(), nullptr, success.data());
     int k = 0;
     for(int i = 0; i < nline; ++i)
       for(int j = 0; j < nsamp; ++j, ++k) {

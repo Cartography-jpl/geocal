@@ -3,7 +3,9 @@
 #include "ecr.h"
 #include "planet_coordinate.h"
 #include <memory>
+#include <array>
 #include <atomic>
+#include <latch>
 #include <thread>
 #include <vector>
 
@@ -422,6 +424,163 @@ BOOST_AUTO_TEST_CASE(wrappers_in_threads)
   for(auto& th : threads)
     th.join();
   BOOST_CHECK_EQUAL(bad.load(), 0);
+}
+
+BOOST_AUTO_TEST_CASE(threads)
+{
+  // One OgrWrapper used by several threads at once, through
+  // OgrCoordinate, OgrCoordinateConverter and the bulk conversion. Each
+  // thread must get the same answers as a wrapper used by one thread.
+  // TSan can't see inside GDAL (not built for it), so also check that
+  // each thread gets its own transformations.
+  std::shared_ptr<OgrWrapper> w = OgrWrapper::from_epsg(32612);
+  std::shared_ptr<OgrWrapper> ws = OgrWrapper::from_epsg(32612);
+  OgrCoordinateConverter cv(w);
+  struct Value {
+    double x, y, z, lat, lon, h, cfx, cfy, cfz, x2, y2, z2;
+    int zone;
+    bool operator==(const Value&) const = default;
+  };
+  auto calc = [](const std::shared_ptr<OgrWrapper>& W,
+                 const CoordinateConverter& Cv, const Geodetic& G) {
+    Value v{};
+    OgrCoordinate c(W, G);
+    v.x = c.x;
+    v.y = c.y;
+    v.z = c.z;
+    c.lat_lon_height(v.lat, v.lon, v.h);
+    std::shared_ptr<CartesianFixed> cf = c.convert_to_cf();
+    v.cfx = cf->position[0];
+    v.cfy = cf->position[1];
+    v.cfz = cf->position[2];
+    // Through the cartesian fixed transformation.
+    Cv.convert_to_coordinate(static_cast<const GroundCoordinate&>(*cf), v.x2,
+                             v.y2, v.z2);
+    v.zone = c.utm_zone();
+    return v;
+  };
+  const int npt = 100;
+  std::vector<Geodetic> pts;
+  pts.reserve(npt);
+  blitz::Array<double, 1> lat(npt), lon(npt);
+  for(int i = 0; i < npt; ++i) {
+    pts.emplace_back(30.0 + (0.1 * i), -114.0 + (0.04 * i), 10.0 * i);
+    lat(i) = pts.back().latitude();
+    lon(i) = pts.back().longitude();
+  }
+  OgrCoordinateConverter cvs(ws);
+  std::vector<Value> expect;
+  expect.reserve(pts.size());
+  for(const auto& g : pts)
+    expect.push_back(calc(ws, cvs, g));
+  blitz::Array<double, 2> bulk_expect =
+      ws->lat_lon_coordinate_convert(lat, lon);
+  const std::string wkt_expect = ws->wkt();
+  const int nthread = 4;
+  std::atomic<int> bad(0);
+  std::vector<const OGRCoordinateTransformation*> tr(nthread, nullptr);
+  std::latch recorded(nthread);
+  std::latch inserted(1);
+  std::latch done(nthread);
+  std::vector<std::thread> workers;
+  workers.reserve(nthread);
+  for(int th = 0; th < nthread; ++th)
+    workers.emplace_back([&, th]() {
+      tr[static_cast<std::size_t>(th)] = w->inverse_transform();
+      recorded.count_down();
+      inserted.wait();
+      for(int k = 0; k < 3; ++k)
+        for(int j = 0; j < npt; ++j) {
+          int i = (j + (th * 25)) % npt;
+          if(!(calc(w, cv, pts[static_cast<std::size_t>(i)]) ==
+               expect[static_cast<std::size_t>(i)]))
+            ++bad;
+        }
+      if(blitz::any(w->lat_lon_coordinate_convert(lat, lon) != bulk_expect))
+        ++bad;
+      if(w->wkt() != wkt_expect)
+        ++bad;
+      // Still the same copy, after another thread added its own (which
+      // deletes the copies of threads that have exited).
+      if(w->inverse_transform() != tr[static_cast<std::size_t>(th)])
+        ++bad;
+      // Wait until all are done, so no thread's copy is deleted (and its
+      // address reused) before the check below.
+      done.arrive_and_wait();
+    });
+  // Another thread adds its copy, and exits, while the others hold theirs.
+  std::thread extra([&]() {
+    recorded.wait();
+    if(!w->inverse_transform())
+      ++bad;
+  });
+  extra.join();
+  inserted.count_down();
+  for(auto& th : workers)
+    th.join();
+  BOOST_CHECK_EQUAL(bad.load(), 0);
+  for(int i = 0; i < nthread; ++i)
+    for(int j = i + 1; j < nthread; ++j)
+      BOOST_CHECK(tr[static_cast<std::size_t>(i)] !=
+                  tr[static_cast<std::size_t>(j)]);
+  // The wrapper's copy of the spatial reference keeps the axis order.
+  BOOST_CHECK(!OgrWrapper::from_epsg(4326, false)->use_traditional_gis_order());
+  BOOST_CHECK(OgrWrapper::from_epsg(4326, true)->use_traditional_gis_order());
+}
+
+BOOST_AUTO_TEST_CASE(thread_exit)
+{
+  // Each thread's copy of the transformations is made with that
+  // thread's PROJ context, and can be deleted by another thread after
+  // it exits, or when the wrapper is deleted. Run under valgrind to
+  // check GDAL handles that (TSan and ASan don't see inside GDAL and
+  // PROJ): make geocal-check run_test=ogr_coordinate/thread_exit
+  // valgrind=t
+  std::string mars_wkt = "PROJCS[\"SINUSOIDAL MARS\",\
+    GEOGCS[\"GCS_MARS\",\
+        DATUM[\"D_MARS\",\
+            SPHEROID[\"MARS\",3396190,0]],\
+        PRIMEM[\"Reference_Meridian\",0],\
+        UNIT[\"degree\",0.0174532925199433]],\
+    PROJECTION[\"Sinusoidal\"],\
+    PARAMETER[\"longitude_of_center\",339.97692848049],\
+    PARAMETER[\"false_easting\",0],\
+    PARAMETER[\"false_northing\",0],\
+    UNIT[\"metre\",1,\
+        AUTHORITY[\"EPSG\",\"9001\"]]]";
+  // Uses all the transformations the wrapper has: Earth has the
+  // geodetic and cartesian fixed ones, Mars only the planetocentric.
+  auto use = [](const std::shared_ptr<OgrWrapper>& W,
+                const GroundCoordinate& G) {
+    OgrCoordinate c(W, G);
+    std::shared_ptr<CartesianFixed> cf = c.convert_to_cf();
+    OgrCoordinate c2(W, *cf);
+    return std::array<double, 4>{c.latitude(), c2.x, c2.y, c2.z};
+  };
+  std::shared_ptr<OgrWrapper> earth = OgrWrapper::from_epsg(32612);
+  std::shared_ptr<OgrWrapper> mars = std::make_shared<OgrWrapper>(mars_wkt);
+  Geodetic ge(34.0, -111.0, 10.0);
+  Planetocentric gm(22.0, -19.9, 100, PlanetConstant::MARS_NAIF_CODE);
+  const std::array<double, 4> earth_expect = use(earth, ge);
+  const std::array<double, 4> mars_expect = use(mars, gm);
+  std::array<std::array<double, 4>, 4> res{};
+  // The second thread's first use deletes the first thread's copy,
+  // after it exited.
+  for(std::size_t i = 0; i < 2; ++i) {
+    std::thread t([&, i]() {
+      res[2 * i] = use(earth, ge);
+      res[(2 * i) + 1] = use(mars, gm);
+    });
+    t.join();
+  }
+  for(std::size_t i = 0; i < 2; ++i) {
+    BOOST_CHECK(res[2 * i] == earth_expect);
+    BOOST_CHECK(res[(2 * i) + 1] == mars_expect);
+  }
+  // Deleting the wrappers deletes the second thread's copies (it has
+  // exited) and this thread's (it hasn't).
+  earth.reset();
+  mars.reset();
 }
 
 BOOST_AUTO_TEST_SUITE_END()

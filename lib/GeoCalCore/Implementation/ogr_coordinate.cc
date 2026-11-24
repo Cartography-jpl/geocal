@@ -7,6 +7,7 @@
 #include <boost/algorithm/string.hpp>
 #include <memory>
 #include <cpl_string.h>
+#include <gdal_version.h>
 #include <mutex>
 using namespace GeoCal;
 
@@ -270,8 +271,8 @@ blitz::Array<double, 2> OgrWrapper::lat_lon_coordinate_convert(
     throw Exception("latitude and longitude need to be the same size");
   blitz::Array<double, 1> x = longitude.copy();
   blitz::Array<double, 1> y = latitude.copy();
-  const_cast<OGRCoordinateTransformation*>(inverse_transform())
-      ->Transform(static_cast<std::size_t>(latitude.rows()), &x(0), &y(0));
+  inverse_transform()->Transform(static_cast<std::size_t>(latitude.rows()),
+                                 &x(0), &y(0));
   blitz::Array<double, 2> res(x.rows(), 2);
   res(ra, 0) = x;
   res(ra, 1) = y;
@@ -284,20 +285,31 @@ blitz::Array<double, 2> OgrWrapper::lat_lon_coordinate_convert(
 
 void OgrWrapper::init(const std::shared_ptr<OGRSpatialReference>& Ogr)
 {
-  ogr_ = Ogr;
+  // Our own copy, which GDAL locks for its const functions (they can
+  // fill lazy state), so several threads can read it.
+  auto ogr_copy = std::make_shared<OGRSpatialReference>();
+#if GDAL_VERSION_NUM >= GDAL_COMPUTE_VERSION(3, 10, 0)
+  ogr_copy->AssignAndSetThreadSafe(*Ogr);
+#else
+  *ogr_copy = *Ogr;
+#endif
+  // The members are only set at the end, so if this throws (a load
+  // from an archive calls init on an existing object) the object is
+  // left as it was.
   // Held to the end: the transforms below read the shared reference
   // OGRSpatialReference objects in the tables.
   std::scoped_lock lock(naif_mutex);
   init_naif();
-  std::string gname = geogcs_name();
-  if(gname.empty())
-    gname = geoccs_name();
+  const char* gn = ogr_copy->GetAttrValue("GEOGCS");
+  if(!gn)
+    gn = ogr_copy->GetAttrValue("GEOCCS");
+  std::string gname = gn ? gn : "";
   boost::algorithm::to_lower(gname);
-  naif_code_ = Ecr::EARTH_NAIF_CODE; // Default, if we don't find a
-                                     // planet reference
+  // Default, if we don't find a planet reference
+  int naif_code = Ecr::EARTH_NAIF_CODE;
   for(const auto& i : name_to_naif)
     if(gname.contains(i.first)) {
-      naif_code_ = i.second;
+      naif_code = i.second;
       break;
     }
   // A planet name with no table entry (can't happen, every name is
@@ -306,48 +318,66 @@ void OgrWrapper::init(const std::shared_ptr<OGRSpatialReference>& Ogr)
     auto i = Table.find(Code);
     return i == Table.end() ? nullptr : i->second.get();
   };
-  OGRSpatialReference* og = lookup(naif_to_g_or_pc, naif_code_);
-  OGRSpatialReference* og_cf = lookup(naif_to_cf, naif_code_);
+  OGRSpatialReference* og = lookup(naif_to_g_or_pc, naif_code);
+  OGRSpatialReference* og_cf = lookup(naif_to_cf, naif_code);
   // Create and stash the converts to and from the
   // geodetic/planetocentric and cartesian fixed coordinates. We use
   // this to convert between other coordinate systems.
-  // Any we already have (init is also called when an object is loaded
-  // from an archive).
-  clear_transform();
-
+  auto proto = std::make_shared<Prototype>();
+  Transforms& t = proto->t;
+  auto create = [](OGRSpatialReference* From, OGRSpatialReference* To,
+                   const char* Msg) {
+    CtPtr res(OGRCreateCoordinateTransformation(From, To));
+    if(!res)
+      throw Exception(Msg);
+    return res;
+  };
   if(og) {
-    ogr_transform_.reset(OGRCreateCoordinateTransformation(ogr_.get(), og));
-    if(!ogr_transform_) {
-      clear_transform();
-      throw Exception(
-          "Couldn't create transformation to geodetic coordinate system");
-    }
-    ogr_inverse_transform_.reset(
-        OGRCreateCoordinateTransformation(og, ogr_.get()));
-    if(!ogr_inverse_transform_) {
-      clear_transform();
-      throw Exception(
-          "Couldn't create transformation from geodetic coordinate system");
-    }
+    t.transform =
+        create(ogr_copy.get(), og,
+               "Couldn't create transformation to geodetic coordinate system");
+    t.inverse_transform = create(
+        og, ogr_copy.get(),
+        "Couldn't create transformation from geodetic coordinate system");
   }
   if(og_cf) {
-    ogr_cf_transform_.reset(
-        OGRCreateCoordinateTransformation(ogr_.get(), og_cf));
-    if(!ogr_cf_transform_) {
-      clear_transform();
-      throw Exception("Couldn't create transformation to cartesian fixed "
-                      "coordinate system");
-    }
-    ogr_cf_inverse_transform_.reset(
-        OGRCreateCoordinateTransformation(og_cf, ogr_.get()));
-    if(!ogr_cf_inverse_transform_) {
-      clear_transform();
-      throw Exception("Couldn't create transformation to cartesian fixed "
-                      "coordinate system");
-    }
+    t.cf_transform = create(ogr_copy.get(), og_cf,
+                            "Couldn't create transformation to cartesian "
+                            "fixed coordinate system");
+    t.cf_inverse_transform = create(og_cf, ogr_copy.get(),
+                                    "Couldn't create transformation from "
+                                    "cartesian fixed coordinate system");
   }
+  ogr_ = ogr_copy;
+  naif_code_ = naif_code;
+  prototype_ = proto;
+  per_thread_transforms_ =
+      PerThread<Transforms>([proto] { return clone_transforms(proto); });
 }
 
+//-----------------------------------------------------------------------
+/// A thread's copy of the prototype transformations.
+//-----------------------------------------------------------------------
+
+std::unique_ptr<OgrWrapper::Transforms>
+OgrWrapper::clone_transforms(const std::shared_ptr<Prototype>& P)
+{
+  auto res = std::make_unique<Transforms>();
+  auto clone = [](const CtPtr& T) {
+    if(!T)
+      return CtPtr();
+    CtPtr c(T->Clone());
+    if(!c)
+      throw Exception("Couldn't clone an OGR coordinate transformation");
+    return c;
+  };
+  std::scoped_lock lock(P->clone_mutex);
+  res->transform = clone(P->t.transform);
+  res->inverse_transform = clone(P->t.inverse_transform);
+  res->cf_transform = clone(P->t.cf_transform);
+  res->cf_inverse_transform = clone(P->t.cf_inverse_transform);
+  return res;
+}
 //-----------------------------------------------------------------------
 /// Convert from Geodetic to the coordinate system given by Ogr.
 //-----------------------------------------------------------------------
@@ -361,12 +391,8 @@ OgrCoordinate::OgrCoordinate(const std::shared_ptr<OgrWrapper>& Ogr,
   x = G.longitude();
   y = G.latitude();
   z = G.height_reference_surface();
-  // Note that operation Transform really is const, this just doesn't
-  // have the right signature in GDAL.
   if(ogr_->inverse_transform()) {
-    int status =
-        const_cast<OGRCoordinateTransformation&>(*ogr_->inverse_transform())
-            .Transform(1, &x, &y, &z);
+    int status = ogr_->inverse_transform()->Transform(1, &x, &y, &z);
     if(!status)
       throw Exception("Call to OGR Transform failed");
     return;
@@ -387,12 +413,8 @@ OgrCoordinate::OgrCoordinate(const std::shared_ptr<OgrWrapper>& Ogr,
   x = G.longitude();
   y = G.latitude();
   z = G.height_reference_surface();
-  // Note that operation Transform really is const, this just doesn't
-  // have the right signature in GDAL.
   if(ogr_->inverse_transform()) {
-    int status =
-        const_cast<OGRCoordinateTransformation&>(*ogr_->inverse_transform())
-            .Transform(1, &x, &y, &z);
+    int status = ogr_->inverse_transform()->Transform(1, &x, &y, &z);
     if(!status)
       throw Exception("Call to OGR Transform failed");
     return;
@@ -420,18 +442,14 @@ OgrCoordinate::OgrCoordinate(const std::shared_ptr<OgrWrapper>& Ogr,
     x = cf->position[0];
     y = cf->position[1];
     z = cf->position[2];
-    int status =
-        const_cast<OGRCoordinateTransformation&>(*ogr_->cf_inverse_transform())
-            .Transform(1, &x, &y, &z);
+    int status = ogr_->cf_inverse_transform()->Transform(1, &x, &y, &z);
     if(!status)
       throw Exception("Call to OGR Transform failed");
     return;
   }
   // y really is first, latitude is y
   G.lat_lon_height(y, x, z);
-  int status =
-      const_cast<OGRCoordinateTransformation&>(*ogr_->inverse_transform())
-          .Transform(1, &x, &y, &z);
+  int status = ogr_->inverse_transform()->Transform(1, &x, &y, &z);
   if(!status)
     throw Exception("Call to OGR Transform failed");
 }
@@ -513,24 +531,7 @@ bool OgrWrapper::use_traditional_gis_order() const
 /// Destructor.
 //-----------------------------------------------------------------------
 
-OgrWrapper::~OgrWrapper()
-{
-  clear_transform();
-}
-
-//-----------------------------------------------------------------------
-/// Delete the coordinate transformations, leaving the pointers null
-/// (so a failure part way through init, which calls this and throws,
-/// doesn't leave pointers for the destructor to delete a second time).
-//-----------------------------------------------------------------------
-
-void OgrWrapper::clear_transform()
-{
-  ogr_transform_.reset();
-  ogr_inverse_transform_.reset();
-  ogr_cf_transform_.reset();
-  ogr_cf_inverse_transform_.reset();
-}
+OgrWrapper::~OgrWrapper() = default;
 
 //-----------------------------------------------------------------------
 /// Write out a prettified version of the WKT for ogr_.
@@ -638,11 +639,8 @@ std::string OgrWrapper::geoccs_name() const
 double OgrCoordinate::latitude() const
 {
   double xr = x, yr = y, zr = z;
-  // Note that operation Transform really is const, this just doesn't
-  // have the right signature in GDAL.
   if(ogr_->transform()) {
-    int status = const_cast<OGRCoordinateTransformation&>(*ogr_->transform())
-                     .Transform(1, &xr, &yr, &zr);
+    int status = ogr_->transform()->Transform(1, &xr, &yr, &zr);
     if(!status)
       throw Exception("Call to OGR Transform failed");
     return yr;
@@ -660,11 +658,8 @@ double OgrCoordinate::latitude() const
 double OgrCoordinate::longitude() const
 {
   double xr = x, yr = y, zr = z;
-  // Note that operation Transform really is const, this just doesn't
-  // have the right signature in GDAL.
   if(ogr_->transform()) {
-    int status = const_cast<OGRCoordinateTransformation&>(*ogr_->transform())
-                     .Transform(1, &xr, &yr, &zr);
+    int status = ogr_->transform()->Transform(1, &xr, &yr, &zr);
     if(!status)
       throw Exception("Call to OGR Transform failed");
     return xr;
@@ -682,11 +677,8 @@ double OgrCoordinate::longitude() const
 double OgrCoordinate::height_reference_surface() const
 {
   double xr = x, yr = y, zr = z;
-  // Note that operation Transform really is const, this just doesn't
-  // have the right signature in GDAL.
   if(ogr_->transform()) {
-    int status = const_cast<OGRCoordinateTransformation&>(*ogr_->transform())
-                     .Transform(1, &xr, &yr, &zr);
+    int status = ogr_->transform()->Transform(1, &xr, &yr, &zr);
     if(!status)
       throw Exception("Call to OGR Transform failed");
     return zr;
@@ -701,11 +693,8 @@ void OgrCoordinate::lat_lon_height(double& Latitude, double& Longitude,
                                    double& Height_reference_surface) const
 {
   double xr = x, yr = y, zr = z;
-  // Note that operation Transform really is const, this just doesn't
-  // have the right signature in GDAL.
   if(ogr_->transform()) {
-    int status = const_cast<OGRCoordinateTransformation&>(*ogr_->transform())
-                     .Transform(1, &xr, &yr, &zr);
+    int status = ogr_->transform()->Transform(1, &xr, &yr, &zr);
     if(!status)
       throw Exception("Call to OGR Transform failed");
     Latitude = yr;
@@ -729,10 +718,7 @@ std::shared_ptr<CartesianFixed> OgrCoordinate::convert_to_cf() const
 {
   double xr = x, yr = y, zr = z;
   if(ogr_->cf_transform()) {
-    // Note that operation Transform really is const, this just doesn't
-    // have the right signature in GDAL.
-    int status = const_cast<OGRCoordinateTransformation&>(*ogr_->cf_transform())
-                     .Transform(1, &xr, &yr, &zr);
+    int status = ogr_->cf_transform()->Transform(1, &xr, &yr, &zr);
     if(!status)
       throw Exception("Call to OGR Transform failed");
     if(naif_code() == Ecr::EARTH_NAIF_CODE)

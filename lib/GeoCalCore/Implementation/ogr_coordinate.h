@@ -2,8 +2,10 @@
 #include "ground_coordinate.h"
 #include "coordinate_converter.h"
 #include "geodetic.h"
+#include "per_thread.h"
 #include <ogr_spatialref.h>
 #include <memory>
+#include <mutex>
 #include <boost/utility.hpp>
 
 namespace GeoCal {
@@ -41,16 +43,22 @@ class Planetocentric;
   just need to think through how to save that. For now, I don't see
   much of a need for that.
 
-  Thread safety: not thread safe: GDAL's OGRCoordinateTransformation
-  objects aren't, so don't use one OgrWrapper (or OgrCoordinate,
-  OgrCoordinateConverter using it) from several threads at once.
-  Separate OgrWrapper objects, made from separate OGRSpatialReference
-  objects (two wrappers made from one shared_ptr<OGRSpatialReference>
-  share it, and GDAL fills lazy state in it even on reads), can be
-  created and used in different threads, and add_spatial_reference
-  called at any time: the shared planet tables have a lock. Creating an
-  OgrWrapper holds that lock, so creation is serialized process wide:
-  create them before the parallel work, not per block.
+  Thread safety: the const functions can be called from several
+  threads at once (and so OgrCoordinate and OgrCoordinateConverter
+  using one OgrWrapper). GDAL's OGRCoordinateTransformation objects
+  aren't thread safe, so each thread gets its own copy of the four
+  transformations (cloned from ones made in the constructor, the
+  first time the thread uses them); the transform functions return
+  the calling thread's. The OGRSpatialReference is our own copy of the
+  one given to the constructor (so ogr_ptr() isn't that pointer, and
+  changing that one afterwards doesn't change the wrapper), which GDAL
+  locks for its const functions (GDAL 3.10 and later; before, a plain
+  copy, so don't call the const functions from several threads).
+  add_spatial_reference can be called at any time: the shared planet
+  tables have a lock. Creating an OgrWrapper holds that lock, so
+  creation is serialized process wide: create them before the parallel
+  work, not per block. A thread's first use clones the
+  transformations, so a new thread pays that once per OgrWrapper.
   add_spatial_reference with OGRSpatialReference objects keeps them in
   the tables, so don't use those objects afterwards.
 *******************************************************************/
@@ -85,11 +93,15 @@ public:
   //-----------------------------------------------------------------------
   /// Return transformation that takes us from our coordinate system to
   /// Geodetic/Planetocentric.
+  ///
+  /// The transformations returned are the calling thread's own copy:
+  /// use them only in that thread, while this object exists. (They
+  /// aren't const, since GDAL's Transform isn't.)
   //-----------------------------------------------------------------------
 
-  const OGRCoordinateTransformation* transform() const
+  OGRCoordinateTransformation* transform() const
   {
-    return ogr_transform_.get();
+    return transforms().transform.get();
   }
 
   //-----------------------------------------------------------------------
@@ -97,9 +109,9 @@ public:
   /// Geodetic/Planetocentric to our coordinate system.
   //-----------------------------------------------------------------------
 
-  const OGRCoordinateTransformation* inverse_transform() const
+  OGRCoordinateTransformation* inverse_transform() const
   {
-    return ogr_inverse_transform_.get();
+    return transforms().inverse_transform.get();
   }
 
   //-----------------------------------------------------------------------
@@ -107,9 +119,9 @@ public:
   /// CartesianFixed. Is null for other planets.
   //-----------------------------------------------------------------------
 
-  const OGRCoordinateTransformation* cf_transform() const
+  OGRCoordinateTransformation* cf_transform() const
   {
-    return ogr_cf_transform_.get();
+    return transforms().cf_transform.get();
   }
 
   //-----------------------------------------------------------------------
@@ -117,9 +129,9 @@ public:
   /// coordinate system. Is null for other planets
   //-----------------------------------------------------------------------
 
-  const OGRCoordinateTransformation* cf_inverse_transform() const
+  OGRCoordinateTransformation* cf_inverse_transform() const
   {
-    return ogr_cf_inverse_transform_.get();
+    return transforms().cf_inverse_transform.get();
   }
 
   std::string pretty_wkt() const;
@@ -144,7 +156,6 @@ protected:
   OgrWrapper() = default;
 private:
   void init(const std::shared_ptr<OGRSpatialReference>& Ogr);
-  void clear_transform();
   void init(const std::string& Wkt, bool use_traditional_gis_order);
   static void handle_gis_order(OGRSpatialReference& Ogr,
                                bool Use_traditional_gis_order);
@@ -157,10 +168,24 @@ private:
     }
   };
   using CtPtr = std::unique_ptr<OGRCoordinateTransformation, DestroyCt>;
-  CtPtr ogr_transform_;
-  CtPtr ogr_inverse_transform_;
-  CtPtr ogr_cf_transform_;
-  CtPtr ogr_cf_inverse_transform_;
+  struct Transforms {
+    CtPtr transform;
+    CtPtr inverse_transform;
+    CtPtr cf_transform;
+    CtPtr cf_inverse_transform;
+  };
+  // The transformations made by init, only used to clone each
+  // thread's copy. The mutex makes the clones one at a time, since a
+  // clone reads the prototype.
+  struct Prototype {
+    Transforms t;
+    std::mutex clone_mutex;
+  };
+  static std::unique_ptr<Transforms>
+  clone_transforms(const std::shared_ptr<Prototype>& P);
+  std::shared_ptr<Prototype> prototype_;
+  PerThread<Transforms> per_thread_transforms_;
+  const Transforms& transforms() const { return per_thread_transforms_.get(); }
   int naif_code_{};
   static void init_naif();
   static void add_spatial_reference_locked(

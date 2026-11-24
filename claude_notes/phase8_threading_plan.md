@@ -45,6 +45,9 @@ orders them.
 * The thread safety claims of classes that copy Blitz array handles (an `AutoDerivative` copy, `reference`)
   assume a thread safe Blitz (`BZ_THREADSAFE`; the pixi env's is, and configure checks it, `ac_blitz_threadsafe.m4`,
   but only warns). Say this once in the user doc at 8.10, not per class (a6's group 6 review).
+* Likewise `OgrWrapper`'s const functions from several threads need GDAL 3.10 or later (its own spatial reference
+  copy is locked by GDAL with `AssignAndSetThreadSafe`; before 3.10 it is a plain copy). Say it in the same user doc;
+  optionally a configure warning like the Blitz one (a6's group 7 review).
 
 * Each step lands as its own commit(s) with tests, and a full `check_all` run plus the TSan run of step 8.1.
 * New thread tests share one object between N pool threads ("hammer" tests) and compare with a serial run; they
@@ -145,9 +148,9 @@ made safe. The first real algorithm as the proof, on objects that need no tile w
 grid cell in `interpolate_ic`) become per task locals; the proof uses a `MemoryRasterImage` (a file image is a
 `TiledFile`, 8.8) and a `MemoryDem`/`SimpleDem`; a projected `MapInfo` needs 8.5's OGR item. Test: a python
 subclass given to it runs serially and gives the serial answer. Creating an `OgrWrapper` holds the planet
-table lock (8.3), so make converters before the parallel region, not per block; two wrappers made from one
-`shared_ptr<OGRSpatialReference>` share it (GDAL fills lazy state on reads), so a per thread OGR clone must
-clone the spatial reference (check which constructors pass one on: `OgrCoordinateConverter`, `MapInfo`).
+table lock (8.3), so make converters before the parallel region, not per block. (8.5 group 7: each wrapper
+keeps its own copy of the spatial reference, marked thread safe in GDAL, and clones its transformations per
+thread, so wrappers and the converters sharing one are safe.)
 
 ### 8.7 Archive paths per thread, then the clone helper (M–L)
 
@@ -176,7 +179,10 @@ Also profile the per call locks 8.5 added on shared read paths: `OrbitQuaternion
 takes one mutex per orbit twice per `orbit_data` (every `Ipi` root search evaluation, all workers); if it limits
 scaling, a `shared_mutex` or a count of null entries so filled lists skip it (a6's group 4 review). Same for
 `Ipi`'s three `PerThread` gets per call (group 3). And `AirMspiOrbit::orbit_data_index`, which takes its one mutex on every call, so a cache
-lookup can wait behind another thread's GDAL tile read (a6's group 6 review).
+lookup can wait behind another thread's GDAL tile read (a6's group 6 review). And `OgrWrapper`'s per thread clones: pool
+workers are new per parallel call, so each worker clones all four transformations of each wrapper it uses in every
+call, one at a time under the prototype's mutex; cloning each transformation on first use would cut that if the
+profile shows it (a6's group 7 review).
 
 ### 8.9 Algorithms (1–3 days each)
 

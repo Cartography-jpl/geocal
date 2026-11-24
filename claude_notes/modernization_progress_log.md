@@ -3888,3 +3888,43 @@ straight to it); now checked, and the DES readers skip that field. 1.28 build an
   call lock for the 8.8 profiling list (added there).
 * Checks: `check_all` on the five builds (the ECOSTRESS archives unchanged), install, installcheck (2122 passed,
   287 skipped), asan (216), and `tsan_check.sh` with twenty-five suites clean.
+
+## Phase 8 step 8.5, group 7: `OgrWrapper` (2026-11-24)
+
+`phase8_threading_plan.md` step 8.5, group 7 (a6 §2.1).
+
+* The four GDAL `OGRCoordinateTransformation`s were used from const functions through `const_cast`, shared by
+  every thread using the wrapper (every `OgrCoordinate`, `OgrCoordinateConverter` and projected `MapInfo`).
+  GDAL's transformations aren't thread safe. `init` now makes them once as a prototype; a
+  `PerThread<Transforms>` clones them (`OGRCoordinateTransformation::Clone`, one clone at a time under the
+  prototype's mutex) the first time a thread uses the wrapper. The accessors return the calling thread's copy,
+  non-const, so the `const_cast`s are gone (`ogr_coordinate.cc`, `resampler.cc`; ECOSTRESS's
+  `coordinate_convert.cc` still has one, which compiles unchanged). `clear_transform` is gone: the
+  transformations are built into a local and only stored when all succeed.
+* The wrapper keeps its own copy of the `OGRSpatialReference` (`AssignAndSetThreadSafe`, GDAL 3.10 and later;
+  a plain copy before), so its const functions can be called from several threads, and two wrappers made from
+  one spatial reference no longer share it. `ogr_ptr()` is no longer the pointer given to the constructor
+  (nothing used that).
+* Test: `ogr_coordinate/threads`, one wrapper used by 4 threads (Geodetic to UTM and back, the cartesian
+  fixed transformation both ways, `utm_zone`, the bulk `lat_lon_coordinate_convert`, `wkt`), exact match with a
+  wrapper used by one thread; and each thread's `inverse_transform()` is a different object. TSan can't see
+  inside GDAL (not built for it), so on the old code only the last check fails: the answers matched in this
+  test (GDAL's sharing didn't show up as wrong numbers here). `ogr_coordinate`, `resampler` and `map_info` pass
+  under TSan.
+* a6's review: no must-fix. It asked for proof that a thread's copy deleted by another thread after it exited is
+  safe in GDAL/PROJ (the copy's PROJ objects were made with the exited thread's context; TSan and ASan don't see
+  inside GDAL): new test `ogr_coordinate/thread_exit` (Earth UTM, with the geodetic and cartesian fixed
+  transformations, and Mars sinusoidal; two threads one after the other, the second one's insert deleting the
+  first one's copy; then the wrappers deleted from the main thread while it still holds its own copies) runs
+  clean under valgrind (`make geocal-check run_test=ogr_coordinate/thread_exit valgrind=t`: 0 errors, nothing
+  lost), and so does `ogr_coordinate/threads`. Also from the review: `init` now builds everything into locals
+  and sets the members at the end, so a failed load leaves the object as it was (before, `ogr_` was already
+  replaced); the `threads` test checks that a thread keeps the same copy while another thread adds its own and
+  exits; the release note says that changing the given `OGRSpatialReference` afterwards no longer changes the
+  wrapper. Its point that the class became copyable doesn't apply (the copy operations were and are deleted).
+  The GDAL 3.10 requirement and the per call clone cost are in `phase8_threading_plan.md` (rules, 8.8).
+* Checks: `check_all` on the five builds (the ECOSTRESS archives unchanged), install, installcheck (2122 passed,
+  287 skipped), asan (216), and `tsan_check.sh` with twenty-five suites clean. The first full check failed
+  `build-werror`: the local `threads` vector in the `threads` test shadowed the test case (`-Wshadow`); renamed.
+  The targeted checks hadn't built `build-werror`, which they should.
+

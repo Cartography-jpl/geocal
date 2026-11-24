@@ -1002,6 +1002,18 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   `AirMspiL1b1File` reads its row numbers once (`std::call_once`).
   `MspiGimbal::read_config_file` now updates the rotation (before, a
   rotation already calculated was kept) and notifies the observers.
+- `OgrWrapper` (and so `OgrCoordinate`, `OgrCoordinateConverter` and a
+  projected `MapInfo`) can be used from several threads at once. GDAL's
+  coordinate transformations aren't thread safe, so each thread now gets
+  its own copy, cloned the first time it uses the wrapper. C++ only:
+  `transform()`, `inverse_transform()`, `cf_transform()` and
+  `cf_inverse_transform()` return the calling thread's copy, and are no
+  longer `const` (GDAL's `Transform` isn't), so callers need no
+  `const_cast`. The wrapper keeps its own copy of the
+  `OGRSpatialReference` it is given, marked thread safe in GDAL (3.10 and
+  later): changing that `OGRSpatialReference` after making the wrapper no
+  longer changes the wrapper, and `ogr_ptr()` is no longer the pointer
+  passed to the constructor.
 - Development environment pins SWIG to 4.4, matching the committed
   wrappers (it was pinned to `<4.4.0`, so regenerated wrappers used an
   older SWIG than the rest).

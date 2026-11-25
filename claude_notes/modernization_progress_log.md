@@ -4060,3 +4060,20 @@ classes. Test pitfall: `MemoryRasterImage(src)` with a `MemoryRasterImage` sourc
 drops the RPC/RSM the source's virtual functions return.
 * Full incremental check: clean on pixi, gcc14, clang, werror and noser, ECOSTRESS 9 ok, installcheck 2128
   passed, ASan 218 passed, TSan (29 suites) clean.
+
+## Phase 8 step 8.6, group 4: parallel `IgcMapProjected`, Blitz check (2026-11-25); step 8.6 done
+
+`439ef4277`. `IgcMapProjected` lost its `mutable` scratch arrays (`ic_line`/`ic_sample` are locals of
+`calc_grid`), and gained `read_double_parallel`, which splits rows over the thread pool through
+`parallel_row_blocks_if_safe` (IGC and map info), running serially and counting it when either isn't THREAD_SAFE;
+the binding releases the GIL. The answers are identical to the serial read for grid spacings 1, 3, 7 and any task
+count. Found and fixed a pre-existing bug: the multiband grid fallback looped over the wrong extents.
+`GenericObject::thread_safety()` returns NOT_THREAD_SAFE when Blitz++ lacks `BZ_THREADSAFE` (a6's group 3 review),
+and the hammer test now also reads blocks of images (a6). `igc_map_projected_synthetic` is in the TSan list (30
+suites). Python tests: the parallel read, and a python IGC subclass running serially with the same answer.
+* The build was first run as `make -j all geocal_test_all` in one command: ranlib "file truncated" and a stale test
+  binary crashing `igc_map_projected/full_res` (the 2026-11-20 race again; now a memory). Build the two targets one
+  after the other.
+* Full incremental check: clean on pixi, gcc14, clang, werror and noser, ECOSTRESS 9 ok, installcheck 2129 passed,
+  ASan 218 passed, TSan (30 suites) clean.
+* This finishes step 8.6 (groups 0 to 4). Next: 8.7.

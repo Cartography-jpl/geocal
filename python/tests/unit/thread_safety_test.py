@@ -176,3 +176,62 @@ def test_unmarked_class():
 
 def test_serial_run_count():
     assert ThreadPool.serial_run_count() >= 0
+
+
+class _DelegatingIgc(geocal.ImageGroundConnection):
+    """A python subclass that does what a C++ IGC does, so a threaded
+    algorithm given it should run serially and give the same answer."""
+
+    def __init__(self, igc: geocal.ImageGroundConnection) -> None:
+        super().__init__(igc.dem, igc.image, None, "python")
+        self.igc = igc
+
+    def image_coordinate(self, gc: geocal.GroundCoordinate) -> geocal.ImageCoordinate:
+        return self.igc.image_coordinate(gc)
+
+    def image_coordinate_with_status(
+        self, gc: geocal.GroundCoordinate
+    ) -> tuple[geocal.ImageCoordinate, bool]:
+        return self.igc.image_coordinate_with_status(gc)
+
+    def ground_coordinate_dem(
+        self, ic: geocal.ImageCoordinate, dem: geocal.Dem
+    ) -> geocal.GroundCoordinate:
+        return self.igc.ground_coordinate_dem(ic, dem)
+
+
+def test_igc_map_projected_parallel():
+    # The 8.6 proof: read_double_parallel uses threads for a C++ graph of
+    # marked classes, and runs serially (same answer) for a python IGC.
+    n = 100
+    t0 = Time.time_pgs(173357492.32)
+    korb = KeplerOrbit(t0, t0 + 100)
+    img = geocal.MemoryRasterImage(n, n)
+    for i in range(n):
+        for j in range(n):
+            img.write(i, j, 3 * i + 2 * j)
+    cam = geocal.SimpleCamera(0, 0, 0, 123.8e-3, 18e-6, 18e-6, n, n)
+    igc = geocal.OrbitDataImageGroundConnection(
+        korb.orbit_data(t0 + 10), cam, geocal.SimpleDem(), img
+    )
+    c = geocal.Geodetic(igc.ground_coordinate(geocal.ImageCoordinate(n / 2, n / 2)))
+    deg = igc.resolution_meter(geocal.ImageCoordinate(n / 2, n / 2)) / 111e3
+    nmap = 120
+    mi = geocal.MapInfo(
+        geocal.GeodeticConverter(),
+        c.longitude - nmap / 2 * deg,
+        c.latitude + nmap / 2 * deg,
+        c.longitude + nmap / 2 * deg,
+        c.latitude - nmap / 2 * deg,
+        nmap,
+        nmap,
+    )
+    mp = geocal.IgcMapProjected(mi, igc, 3, 1)
+    d = mp.read_double(0, 0, nmap, nmap)
+    nserial = ThreadPool.serial_run_count()
+    assert np.array_equal(mp.read_double_parallel(0, 0, nmap, nmap), d)
+    assert ThreadPool.serial_run_count() == nserial
+    mp_py = geocal.IgcMapProjected(mi, _DelegatingIgc(igc), 3, 1)
+    assert np.array_equal(mp_py.read_double_parallel(0, 0, nmap, nmap), d)
+    if ThreadPool.thread_pool().number_thread > 1:
+        assert ThreadPool.serial_run_count() == nserial + 1

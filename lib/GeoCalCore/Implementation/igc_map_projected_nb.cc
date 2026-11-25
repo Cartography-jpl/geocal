@@ -28,6 +28,13 @@ void init_igc_map_projected(nb::module_& m)
         "igc_original",
         nb::overload_cast<>(&IgcMapProjected::igc_original, nb::const_),
         doc("igc_original"));
+    // Runs on the ThreadPool, so it releases the GIL. When it runs
+    // serially because a python subclass is used, the trampoline takes
+    // the GIL back.
+    c.def("read_double_parallel", &IgcMapProjected::read_double_parallel,
+          "Lstart"_a, "Sstart"_a, "Number_line"_a, "Number_sample"_a,
+          "Number_task"_a = -1, nb::call_guard<nb::gil_scoped_release>(),
+          doc("read_double_parallel"));
     c.def_prop_ro("avg_factor",
                   nb::overload_cast<>(&IgcMapProjected::avg_factor, nb::const_),
                   doc("avg_factor"));

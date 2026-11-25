@@ -10,6 +10,8 @@
 #include "simple_dem.h"
 #include "geodetic.h"
 #include "coordinate_converter.h"
+#include "geocal_thread_pool.h"
+#include "raster_image_multi_band_variable.h"
 #include <memory>
 #include <sstream>
 #ifdef HAVE_VICAR_RTL
@@ -201,6 +203,44 @@ public:
   int nmap;
 };
 
+namespace {
+// An IGC that reports failure for ground points that map above line
+// Line_fail, so the grid falls back to doing each pixel near it.
+class FailingIgc : public ImageGroundConnectionCopy {
+public:
+  FailingIgc(const std::shared_ptr<ImageGroundConnection>& Igc,
+             double Line_fail)
+    : ImageGroundConnectionCopy(Igc), line_fail(Line_fail)
+  {
+  }
+  void image_coordinate_with_status(const GroundCoordinate& Gc,
+                                    ImageCoordinate& Res,
+                                    bool& Success) const override
+  {
+    ImageGroundConnectionCopy::image_coordinate_with_status(Gc, Res, Success);
+    if(Success && Res.line < line_fail)
+      Success = false;
+  }
+private:
+  double line_fail;
+};
+
+// A subclass of a marked class isn't marked, so this is a DEM that
+// isn't thread safe.
+class UnmarkedDem : public SimpleDem {};
+
+// Restores the ThreadPool after a test that changes it.
+struct RestoreThreadPool {
+  RestoreThreadPool() = default;
+  RestoreThreadPool(const RestoreThreadPool&) = delete;
+  RestoreThreadPool& operator=(const RestoreThreadPool&) = delete;
+  ~RestoreThreadPool()
+  {
+    ThreadPool::thread_pool().number_thread(ThreadPool::default_number_thread);
+  }
+};
+}
+
 BOOST_FIXTURE_TEST_SUITE(igc_map_projected_synthetic,
                          IgcMapProjectedSyntheticFixture)
 
@@ -346,6 +386,69 @@ BOOST_AUTO_TEST_CASE(multi_band)
       if(interior)
         BOOST_CHECK_SMALL(dg(1, i, j) - d(1, i, j), 0.5);
     }
+}
+
+// The grid's fallback, where a corner of a grid cell fails. The multiband
+// version used to loop over the bands there instead of the lines and
+// samples, so it filled only the first two lines of each cell.
+BOOST_AUTO_TEST_CASE(grid_fallback)
+{
+  std::shared_ptr<RasterImageMultiBandVariable> mb =
+      std::make_shared<RasterImageMultiBandVariable>();
+  mb->add_raster_image(img);
+  mb->add_raster_image(img);
+  auto igc_fail = std::make_shared<FailingIgc>(igc, nimg / 2.0);
+  auto igc_mb_fail =
+      std::make_shared<FailingIgc>(multi_band_igc(mb), nimg / 2.0);
+  for(int grid_spacing : {1, 7}) {
+    IgcMapProjected mp(*mi, igc_fail, grid_spacing, 1, true, -1, -1, -5.0);
+    IgcMapProjectedMultiBand mpm(*mi, igc_mb_fail, grid_spacing, 1, true, -1,
+                                 -1, -5.0);
+    blitz::Array<double, 2> d = mp.read_double(0, 0, nmap, nmap);
+    blitz::Array<double, 3> dm = mpm.read_double(0, 0, nmap, nmap);
+    BOOST_CHECK_MATRIX_CLOSE(dm(0, blitz::Range::all(), blitz::Range::all()),
+                             d);
+    BOOST_CHECK_MATRIX_CLOSE(dm(1, blitz::Range::all(), blitz::Range::all()),
+                             d);
+    // Some of the map is filled because of the failures, some not.
+    BOOST_CHECK(blitz::count(d == -5.0) > nmap);
+    BOOST_CHECK(blitz::count(d != -5.0) > nmap);
+  }
+}
+
+// The parallel calculation gives exactly the serial answer, for any
+// number of blocks, with and without the grid; and runs serially when
+// something isn't thread safe.
+BOOST_AUTO_TEST_CASE(read_double_parallel)
+{
+  RestoreThreadPool restore;
+  ThreadPool::thread_pool().number_thread(4);
+  for(int grid_spacing : {1, 3, 7}) {
+    IgcMapProjected mp(*mi, igc, grid_spacing, 1, true, -1, -1, -999.0);
+    blitz::Array<double, 2> d = mp.read_double(0, 0, nmap, nmap);
+    auto nserial = ThreadPool::serial_run_count();
+    for(int ntask : {-1, 1, 5, 13}) {
+      blitz::Array<double, 2> dp =
+          mp.read_double_parallel(0, 0, nmap, nmap, ntask);
+      BOOST_CHECK(blitz::all(dp == d));
+    }
+    BOOST_CHECK_EQUAL(ThreadPool::serial_run_count(), nserial);
+    blitz::Array<double, 2> sub = mp.read_double_parallel(31, 17, 40, 50, 6);
+    BOOST_CHECK(
+        blitz::all(sub == d(blitz::Range(31, 70), blitz::Range(17, 66))));
+  }
+  IgcMapProjected mp(*mi, igc, 3, 1, true, -1, -1, -999.0);
+  BOOST_CHECK_THROW(mp.read_double_parallel(nmap - 5, 0, 10, 10), Exception);
+  BOOST_CHECK_EQUAL(mp.read_double_parallel(0, 0, 0, 10).size(), 0);
+  // With a DEM that isn't thread safe, it runs serially (counted), and
+  // gives the same answer (the DEM has the same height).
+  auto igc_unsafe = std::make_shared<ImageGroundConnectionCopy>(igc);
+  igc_unsafe->dem(std::make_shared<UnmarkedDem>());
+  IgcMapProjected mpu(*mi, igc_unsafe, 3, 1, true, -1, -1, -999.0);
+  auto nserial = ThreadPool::serial_run_count();
+  blitz::Array<double, 2> du = mpu.read_double_parallel(0, 0, nmap, nmap);
+  BOOST_CHECK_EQUAL(ThreadPool::serial_run_count(), nserial + 1);
+  BOOST_CHECK(blitz::all(du == mp.read_double(0, 0, nmap, nmap)));
 }
 
 BOOST_AUTO_TEST_CASE(failure_paths)

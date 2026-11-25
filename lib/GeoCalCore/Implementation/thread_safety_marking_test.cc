@@ -472,7 +472,8 @@ BOOST_AUTO_TEST_CASE(orbit_data_igc_and_copy)
 
 // The group 3 classes used from several threads at once, each result
 // compared with the one calculated serially first. TSan reports a race
-// in any of them.
+// in any of them (the image block reads cover Blitz's shared reference
+// counts).
 BOOST_AUTO_TEST_CASE(hammer)
 {
   auto igc = full_od_igc();
@@ -485,6 +486,15 @@ BOOST_AUTO_TEST_CASE(hammer)
       boost::math::quaternion<double>(1, 0, 0, 0), 100, 200, 7e-3, 8e-3, 123.8,
       FrameCoordinate(50, 100));
   GeodeticConverter conv;
+  Geodetic360Converter conv360;
+  SimpleDatum datum(5);
+  // A multiband image of the IGC's image, and a block of each read
+  // serially (block reads slice the image's array, which changes the
+  // shared reference count).
+  auto mb = std::make_shared<RasterImageMultiBandVariable>();
+  mb->add_raster_image(cp->image());
+  Array<double, 2> block_expect = cp->image()->read_double(10, 20, 30, 40);
+  Array<int, 2> iblock_expect = cp->image()->read(10, 20, 30, 40);
   const int n = 40;
   std::vector<ImageCoordinate> ic_expect;
   std::vector<double> lat_expect, x_expect, pix_expect;
@@ -530,6 +540,15 @@ BOOST_AUTO_TEST_CASE(hammer)
               qcam->sc_look_vector(FrameCoordinate(i, 2 * i), 0), 0);
           ok = ok && std::abs(fc2.line - i) < 1e-6 &&
                std::abs(fc2.sample - 2 * i) < 1e-6;
+          ok = ok && std::abs(datum.undulation(*gc) - 5) < 1e-10;
+          conv360.convert_to_coordinate(*gc, x, y, z);
+          ok = ok && std::abs(y - lat_expect[u]) < 1e-10;
+          ok = ok && blitz::all(cp->image()->read_double(10, 20, 30, 40) ==
+                                block_expect);
+          ok = ok &&
+               blitz::all(cp->image()->read(10, 20, 30, 40) == iblock_expect);
+          ok = ok && blitz::all(mb->raster_image(0).read_double(
+                                    10, 20, 30, 40) == block_expect);
           if(!ok)
             ++bad;
         }

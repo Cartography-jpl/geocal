@@ -290,6 +290,26 @@ clone or scale of an IGC. A grep for `add_observer` reached from const functions
    Test serial against parallel, under TSan. A python subclass IGC (trampoline) runs serially and gives the
    serial answer.
 
+   Done so far (2026-11-25):
+   * `IgcMapProjected::read_double_parallel(Lstart, Sstart, Nline, Nsamp, Number_task = -1)`: blocks of rows with
+     `parallel_row_blocks_if_safe({igc_.get(), &mi}, ...)`, each task writing its rows of the returned array
+     through `calc_region` (the old `calc`, now writing into the array it is given). The grid's
+     `ic_line`/`ic_sample` are locals of `calc_grid`, passed to `interpolate_ic`; the members are gone (the archive
+     never saved them). The pixel loops use `mi.ground_coordinate` (the same as `RasterImage::ground_coordinate`
+     with the `CalcRaster`'s own copy of the map). The GIL is released; a python IGC's trampoline takes it back
+     when the call runs serially. The `AveragedImageGroundConnection` (`Avg_fact > 1`) is made in the constructor,
+     not in a task, and isn't marked, so that case runs serially.
+   * Tests (`igc_map_projected_synthetic`, now in the TSan list): exactly the serial answer for grid spacings 1, 3,
+     7 and 1, 5, 13 or the default number of tasks, and for a subset; an unsafe DEM runs serially (counted) with the
+     same answer; python: a python IGC runs serially with the same answer.
+   * Found on the way: `IgcMapProjectedMultiBand::calc_grid`'s fallback (a grid corner without an image coordinate)
+     looped `data.rows()`/`data.cols()`, which are bands and lines in its band x line x sample array. Fixed, with a
+     test (`grid_fallback`, an IGC that fails above a line).
+   * From a6's group 3 review: `thread_safety()` is `NOT_THREAD_SAFE` (with a reason) unless Blitz defines
+     `BZ_THREADSAFE`, since group 4 turns threads on from a `THREAD_SAFE` answer and configure only warns; the
+     group 3 hammer also reads blocks of the image (Blitz's shared reference count), a multiband image, the datum
+     and a second converter.
+
 ### 8.7 Archive paths per thread, then the clone helper (M–L)
 
 About 25 classes that open a file named in an archive call `resolve_archive_path` (a6 §4.2 lists them); then the

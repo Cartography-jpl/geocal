@@ -1,6 +1,7 @@
 #include "generic_object.h"
 #include "geocal_serialize_support.h"
 #include "geocal_build_config.h"
+#include <blitz/blitz.h>
 #include <boost/core/demangle.hpp>
 #include <unordered_map>
 
@@ -85,6 +86,16 @@ std::string type_name(const GenericObject& Obj)
 {
   return boost::core::demangle(typeid(Obj).name());
 }
+
+// Blitz arrays share memory blocks with a reference count, which is
+// only safe to change from several threads at once when Blitz was built
+// thread safe (configure only warns). The marked classes copy and slice
+// arrays in their const functions, so without it nothing is safe.
+#ifdef BZ_THREADSAFE
+constexpr bool blitz_thread_safe = true;
+#else
+constexpr bool blitz_thread_safe = false;
+#endif
 }
 
 //-----------------------------------------------------------------------
@@ -98,6 +109,7 @@ std::string type_name(const GenericObject& Obj)
 /// exact class (see the GenericObject comment), else NOT_THREAD_SAFE.
 /// Threaded algorithms run serially for an object that isn't
 /// (parallel_row_blocks_if_safe). thread_unsafe_reason says why.
+/// Always NOT_THREAD_SAFE if Blitz++ wasn't built thread safe.
 ///
 /// This can be called while other threads use the object's const
 /// functions.
@@ -105,6 +117,8 @@ std::string type_name(const GenericObject& Obj)
 
 ThreadSafety GenericObject::thread_safety() const
 {
+  if(!blitz_thread_safe)
+    return ThreadSafety::NOT_THREAD_SAFE;
   std::unordered_map<const GenericObject*, const GenericObject*> parent;
   return thread_safety_walk(*this, true, parent) ? ThreadSafety::NOT_THREAD_SAFE
                                                  : ThreadSafety::THREAD_SAFE;
@@ -118,6 +132,9 @@ ThreadSafety GenericObject::thread_safety() const
 
 std::string GenericObject::thread_unsafe_reason() const
 {
+  if(!blitz_thread_safe)
+    return "Blitz++ was built without thread safety (--enable-threadsafe), so "
+           "nothing is thread safe";
   std::unordered_map<const GenericObject*, const GenericObject*> parent;
   const GenericObject* obj = thread_safety_walk(*this, true, parent);
   if(!obj)

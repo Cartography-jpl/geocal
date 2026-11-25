@@ -1077,6 +1077,20 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   derives from `OrbitCorrection`, `ImageGroundConnection` or
   `RasterImageVariable` and holds geocal objects of its own should override
   `thread_safety_members` (calling the base's) if it is ever marked.
+  Everything reports `NOT_THREAD_SAFE` if Blitz++ wasn't built thread safe
+  (`configure` warns about that).
+- `IgcMapProjected.read_double_parallel(Lstart, Sstart, Number_line,
+  Number_sample, Number_task=-1)` calculates an area of the map projected
+  image in parallel with the `ThreadPool` (blocks of rows), when the
+  `ImageGroundConnection` and `MapInfo` are thread safe; otherwise
+  serially, with the same answer. The first threaded algorithm that uses
+  the marking. `IgcMapProjected` no longer keeps the grid's image
+  coordinates in member arrays.
+- Bug fix: `IgcMapProjectedMultiBand` with a grid spacing above 1 filled
+  only the first lines of a grid cell (one per band) where a corner of the
+  cell had no image coordinate (the fallback to calculating each pixel
+  looped over the bands instead of the lines and samples). The rest of the
+  cell was left with whatever the array held.
 - `OrbitCorrection::orb_uncorr` is private (C++ only; it was never in
   python). Read it with `orbit_uncorrected()`. Assigning it bypassed the
   value the class works out from it once.

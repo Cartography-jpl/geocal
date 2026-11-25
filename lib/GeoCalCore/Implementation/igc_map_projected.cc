@@ -5,6 +5,7 @@
 #include "memory_multi_band.h"
 #include "ostream_pad.h"
 #include "geocal_serialize_support.h"
+#include "geocal_thread_pool.h"
 #include <array>
 
 using namespace GeoCal;
@@ -23,8 +24,7 @@ template<class Archive>
 void IgcMapProjectedBase::load([[maybe_unused]] Archive& ar,
                                [[maybe_unused]] const unsigned int version)
 {
-  ic_line.resize(grid_spacing_, grid_spacing_);
-  ic_sample.resize(grid_spacing_, grid_spacing_);
+  // Nothing more to do
 }
 
 template<class Archive>
@@ -66,9 +66,7 @@ IgcMapProjectedBase::IgcMapProjectedBase(
     const MapInfo& Mi, const std::shared_ptr<ImageGroundConnection>& Igc,
     int Grid_spacing, int Avg_fact, bool Read_into_memory, double Fill_value)
   : igc_original_(Igc), avg_factor_(Avg_fact), grid_spacing_(Grid_spacing),
-    fill_value_(Fill_value), mi(Mi), read_into_memory_(Read_into_memory),
-    ic_line(grid_spacing_, grid_spacing_),
-    ic_sample(grid_spacing_, grid_spacing_)
+    fill_value_(Fill_value), mi(Mi), read_into_memory_(Read_into_memory)
 {
   range_min_check(grid_spacing_, 1);
   if(avg_factor_ < 0)
@@ -94,22 +92,25 @@ IgcMapProjectedBase::IgcMapProjectedBase(
 }
 
 //-----------------------------------------------------------------------
-/// This sets up ic_line and ic_sample to interpolate. This will cover
-/// The given start line and start sample.
+/// This sets up Ic_line and Ic_sample (grid_spacing x grid_spacing,
+/// reindexed here) to interpolate. This will cover the given start line
+/// and start sample.
 ///
 /// This might fail, if the underlying ImageGroundConnection can't
 /// convert the needed points to image_coordinate. If so, we return
 /// false. Otherwise we return true.
 //-----------------------------------------------------------------------
 
-bool IgcMapProjectedBase::interpolate_ic(int Start_line, int Start_sample) const
+bool IgcMapProjectedBase::interpolate_ic(
+    int Start_line, int Start_sample, blitz::Array<double, 2>& Ic_line,
+    blitz::Array<double, 2>& Ic_sample) const
 {
   int sl = Start_line - (Start_line % grid_spacing_);
   int ss = Start_sample - (Start_sample % grid_spacing_);
   int el = std::min(sl + grid_spacing_ - 1, mi.number_y_pixel() - 1);
   int es = std::min(ss + grid_spacing_ - 1, mi.number_x_pixel() - 1);
-  ic_line.reindexSelf(TinyVector<int, 2>(sl, ss));
-  ic_sample.reindexSelf(TinyVector<int, 2>(sl, ss));
+  Ic_line.reindexSelf(TinyVector<int, 2>(sl, ss));
+  Ic_sample.reindexSelf(TinyVector<int, 2>(sl, ss));
   std::array<std::array<double, 2>, 2> line{};
   std::array<std::array<double, 2>, 2> sample{};
   std::shared_ptr<GroundCoordinate> gc;
@@ -145,11 +146,11 @@ bool IgcMapProjectedBase::interpolate_ic(int Start_line, int Start_sample) const
     for(int j = 0; j < nsamp; ++j) {
       double lfrac = (nline > 1 ? i / (nline - 1.0) : 0.0);
       double sfrac = (nsamp > 1 ? j / (nsamp - 1.0) : 0.0);
-      ic_line(sl + i, ss + j) =
+      Ic_line(sl + i, ss + j) =
           (1.0 - lfrac - sfrac + lfrac * sfrac) * line[0][0] +
           (sfrac - lfrac * sfrac) * line[0][1] +
           (lfrac - lfrac * sfrac) * line[1][0] + (lfrac * sfrac) * line[1][1];
-      ic_sample(sl + i, ss + j) =
+      Ic_sample(sl + i, ss + j) =
           (1.0 - lfrac - sfrac + lfrac * sfrac) * sample[0][0] +
           (sfrac - lfrac * sfrac) * sample[0][1] +
           (lfrac - lfrac * sfrac) * sample[1][0] +
@@ -258,10 +259,68 @@ void IgcMapProjectedMultiBand::print(std::ostream& Os) const
 // See base class for description
 void IgcMapProjected::calc(int Lstart, int Sstart) const
 {
+  calc_region(data, Lstart, Sstart);
+}
+
+//-----------------------------------------------------------------------
+/// Calculate the map projected data for the area starting at Lstart,
+/// Sstart, the size of Res, into Res. This changes nothing in this
+/// object, so threads can call it at once for different areas.
+//-----------------------------------------------------------------------
+
+void IgcMapProjected::calc_region(blitz::Array<double, 2>& Res, int Lstart,
+                                  int Sstart) const
+{
   if(grid_spacing_ == 1)
-    calc_no_grid(Lstart, Sstart);
+    calc_no_grid(Res, Lstart, Sstart);
   else
-    calc_grid(Lstart, Sstart);
+    calc_grid(Res, Lstart, Sstart);
+}
+
+//-----------------------------------------------------------------------
+/// Calculate the given area, like read_double, but split into blocks of
+/// rows that are calculated in parallel with the ThreadPool. The result
+/// is written to the returned array rather than the cached tiles, so
+/// reading this object the normal way (read_double, read) still uses
+/// one thread.
+///
+/// This runs serially, in this thread, unless the
+/// ImageGroundConnection (with everything it holds: Dem, image, masks,
+/// orbit, camera, ...) and the MapInfo are all thread safe (see
+/// GenericObject::thread_safety; ThreadPool::serial_run_count counts
+/// the calls that ran serially). A python subclass is never thread
+/// safe. With Avg_fact > 1, the ImageGroundConnection is an
+/// AveragedImageGroundConnection, which isn't marked yet, so that runs
+/// serially too. The result is the same either way.
+///
+/// Number_task is the number of blocks; the default (-1) is 4 per
+/// ThreadPool thread. Don't change the ImageGroundConnection or the
+/// objects it holds while this runs.
+//-----------------------------------------------------------------------
+
+blitz::Array<double, 2>
+IgcMapProjected::read_double_parallel(int Lstart, int Sstart, int Number_line,
+                                      int Number_sample, int Number_task) const
+{
+  RasterImage::check_read_size(Number_line, Number_sample);
+  range_check(Lstart, 0, number_line() - Number_line + 1);
+  range_check(Sstart, 0, number_sample() - Number_sample + 1);
+  Array<double, 2> res(Number_line, Number_sample);
+  if(Number_line == 0 || Number_sample == 0)
+    return res;
+  int ntask =
+      (Number_task >= 0 ? std::max(Number_task, 1)
+                        : 4 * ThreadPool::thread_pool().number_thread());
+  // The tasks use igc_ (and through it the Dem, the image, the masks and
+  // the rest of what it holds) and mi, through const functions only.
+  // The other members they read (grid_spacing_, fill_value_) are plain
+  // values. Each task writes its own rows of res.
+  parallel_row_blocks_if_safe(
+      {igc_.get(), &mi}, Number_line, ntask, [&](int, int istart, int iend) {
+        Array<double, 2> sub = res(Range(istart, iend - 1), Range::all());
+        calc_region(sub, Lstart + istart, Sstart);
+      });
+  return res;
 }
 
 // See base class for description
@@ -278,30 +337,31 @@ void IgcMapProjectedMultiBand::calc(int Lstart, int Sstart) const
 /// interpolation.
 //-----------------------------------------------------------------------
 
-void IgcMapProjected::calc_no_grid(int Lstart, int Sstart) const
+void IgcMapProjected::calc_no_grid(blitz::Array<double, 2>& Res, int Lstart,
+                                   int Sstart) const
 {
   ImageCoordinate ic;
   bool status;
-  for(int i = 0; i < data.rows(); ++i)
-    for(int j = 0; j < data.cols(); ++j) {
-      std::shared_ptr<GroundCoordinate> gc = ground_coordinate(
-          ImageCoordinate(Lstart + i, Sstart + j), igc_->dem());
+  for(int i = 0; i < Res.rows(); ++i)
+    for(int j = 0; j < Res.cols(); ++j) {
+      std::shared_ptr<GroundCoordinate> gc =
+          mi.ground_coordinate(Sstart + j, Lstart + i, igc_->dem());
       if(igc_->ground_mask()->mask(*gc))
-        data(i, j) = fill_value_;
+        Res(i, j) = fill_value_;
       else {
         igc_->image_coordinate_with_status(*gc, ic, status);
         if(!status || ic.line < 0 || ic.line >= igc_->number_line() - 1 ||
            ic.sample < 0 || ic.sample >= igc_->number_sample() - 1 ||
            igc_->image_mask()->mask_ic(ic))
-          data(i, j) = fill_value_; // Data outside of image, so fill_value.
+          Res(i, j) = fill_value_; // Data outside of image, so fill_value.
         else
-          data(i, j) = igc_->image()->unchecked_interpolate(ic.line, ic.sample);
+          Res(i, j) = igc_->image()->unchecked_interpolate(ic.line, ic.sample);
       }
     }
 }
 
 //-----------------------------------------------------------------------
-/// Calculation of map projected data when we don't do any grid
+/// Calculation of map projected Res when we don't do any grid
 /// interpolation.
 //-----------------------------------------------------------------------
 
@@ -334,29 +394,31 @@ void IgcMapProjectedMultiBand::calc_no_grid(int Lstart, int Sstart) const
 /// Calculation when we do have grid interpolation.
 //-----------------------------------------------------------------------
 
-void IgcMapProjected::calc_grid(int Lstart, int Sstart) const
+void IgcMapProjected::calc_grid(blitz::Array<double, 2>& Res, int Lstart,
+                                int Sstart) const
 {
-  for(int i = -(Lstart % grid_spacing_); i < data.rows(); i += grid_spacing_)
-    for(int j = -(Sstart % grid_spacing_); j < data.cols();
-        j += grid_spacing_) {
-      if(interpolate_ic(Lstart + i, Sstart + j)) {
+  Array<double, 2> ic_line(grid_spacing_, grid_spacing_);
+  Array<double, 2> ic_sample(grid_spacing_, grid_spacing_);
+  for(int i = -(Lstart % grid_spacing_); i < Res.rows(); i += grid_spacing_)
+    for(int j = -(Sstart % grid_spacing_); j < Res.cols(); j += grid_spacing_) {
+      if(interpolate_ic(Lstart + i, Sstart + j, ic_line, ic_sample)) {
         for(int ii = std::max(i, 0);
-            ii < std::min(i + grid_spacing_, data.rows()); ++ii)
+            ii < std::min(i + grid_spacing_, Res.rows()); ++ii)
           for(int jj = std::max(j, 0);
-              jj < std::min(j + grid_spacing_, data.cols()); ++jj) {
-            std::shared_ptr<GroundCoordinate> gc = ground_coordinate(
-                ImageCoordinate(Lstart + ii, Sstart + jj), igc_->dem());
+              jj < std::min(j + grid_spacing_, Res.cols()); ++jj) {
+            std::shared_ptr<GroundCoordinate> gc =
+                mi.ground_coordinate(Sstart + jj, Lstart + ii, igc_->dem());
             if(igc_->ground_mask()->mask(*gc)) {
-              data(ii, jj) = fill_value_;
+              Res(ii, jj) = fill_value_;
             } else {
               double ln = ic_line(ii + Lstart, jj + Sstart);
               double smp = ic_sample(ii + Lstart, jj + Sstart);
               if(ln < 0 || ln >= igc_->number_line() - 1 || smp < 0 ||
                  smp >= igc_->number_sample() - 1 ||
                  igc_->image_mask()->mask_ic(ImageCoordinate(ln, smp)))
-                data(ii, jj) = fill_value_;
+                Res(ii, jj) = fill_value_;
               else
-                data(ii, jj) = igc_->image()->unchecked_interpolate(ln, smp);
+                Res(ii, jj) = igc_->image()->unchecked_interpolate(ln, smp);
             }
           }
       } else {
@@ -366,21 +428,21 @@ void IgcMapProjected::calc_grid(int Lstart, int Sstart) const
         ImageCoordinate ic;
         bool status;
         for(int ii = std::max(i, 0);
-            ii < std::min(i + grid_spacing_, data.rows()); ++ii)
+            ii < std::min(i + grid_spacing_, Res.rows()); ++ii)
           for(int jj = std::max(j, 0);
-              jj < std::min(j + grid_spacing_, data.cols()); ++jj) {
+              jj < std::min(j + grid_spacing_, Res.cols()); ++jj) {
             std::shared_ptr<GroundCoordinate> gc =
                 mi.ground_coordinate(Sstart + jj, Lstart + ii, igc_->dem());
             igc_->image_coordinate_with_status(*gc, ic, status);
             if(igc_->ground_mask()->mask(*gc)) {
-              data(ii, jj) = fill_value_;
+              Res(ii, jj) = fill_value_;
             } else {
               if(!status || ic.line < 0 || ic.line >= igc_->number_line() - 1 ||
                  ic.sample < 0 || ic.sample >= igc_->number_sample() - 1 ||
                  igc_->image_mask()->mask_ic(ic))
-                data(ii, jj) = fill_value_;
+                Res(ii, jj) = fill_value_;
               else
-                data(ii, jj) =
+                Res(ii, jj) =
                     igc_->image()->unchecked_interpolate(ic.line, ic.sample);
             }
           }
@@ -393,10 +455,12 @@ void IgcMapProjected::calc_grid(int Lstart, int Sstart) const
 
 void IgcMapProjectedMultiBand::calc_grid(int Lstart, int Sstart) const
 {
+  Array<double, 2> ic_line(grid_spacing_, grid_spacing_);
+  Array<double, 2> ic_sample(grid_spacing_, grid_spacing_);
   for(int i = -(Lstart % grid_spacing_); i < data.cols(); i += grid_spacing_)
     for(int j = -(Sstart % grid_spacing_); j < data.depth();
         j += grid_spacing_) {
-      if(interpolate_ic(Lstart + i, Sstart + j)) {
+      if(interpolate_ic(Lstart + i, Sstart + j, ic_line, ic_sample)) {
         for(int ii = std::max(i, 0);
             ii < std::min(i + grid_spacing_, data.cols()); ++ii)
           for(int jj = std::max(j, 0);
@@ -427,9 +491,9 @@ void IgcMapProjectedMultiBand::calc_grid(int Lstart, int Sstart) const
         ImageCoordinate ic;
         bool status;
         for(int ii = std::max(i, 0);
-            ii < std::min(i + grid_spacing_, data.rows()); ++ii)
+            ii < std::min(i + grid_spacing_, data.cols()); ++ii)
           for(int jj = std::max(j, 0);
-              jj < std::min(j + grid_spacing_, data.cols()); ++jj) {
+              jj < std::min(j + grid_spacing_, data.depth()); ++jj) {
             std::shared_ptr<GroundCoordinate> gc =
                 mi.ground_coordinate(Sstart + jj, Lstart + ii, igc_->dem());
             igc_->image_coordinate_with_status(*gc, ic, status);

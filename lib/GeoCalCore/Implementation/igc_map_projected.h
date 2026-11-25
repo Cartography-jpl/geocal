@@ -9,9 +9,10 @@ namespace GeoCal {
   The functionality that is common between IgcMapProjected and
   IgcMapProjectedMultiBand
 
-  Thread safety: not thread safe, even through the const functions: the
-  image coordinates are interpolated into mutable member arrays without
-  a lock (and IgcMapProjected is a CalcRaster, which caches tiles).
+  Thread safety: not thread safe, even through the const functions
+  (IgcMapProjected is a CalcRaster, which caches tiles without a lock).
+  IgcMapProjected::read_double_parallel uses threads itself, when the
+  ImageGroundConnection and MapInfo are thread safe.
 *******************************************************************/
 
 class IgcMapProjectedBase : public Printable<IgcMapProjectedBase> {
@@ -42,8 +43,9 @@ protected:
   double fill_value_{};
   MapInfo mi;
   bool read_into_memory_{};
-  mutable blitz::Array<double, 2> ic_line, ic_sample;
-  bool interpolate_ic(int Start_line, int Start_sample) const;
+  bool interpolate_ic(int Start_line, int Start_sample,
+                      blitz::Array<double, 2>& Ic_line,
+                      blitz::Array<double, 2>& Ic_sample) const;
   IgcMapProjectedBase() = default;
   GEOCAL_SERIALIZABLE_WITH_SPLIT();
 };
@@ -85,13 +87,18 @@ public:
                   int Grid_spacing = 1, int Avg_fact = -1,
                   bool Read_into_memory = true, int Number_tile_line = -1,
                   int Number_tile_sample = -1, double Fill_value = 0.0);
+  blitz::Array<double, 2> read_double_parallel(int Lstart, int Sstart,
+                                               int Number_line,
+                                               int Number_sample,
+                                               int Number_task = -1) const;
   void print(std::ostream& Os) const override;
 protected:
   void calc(int Lstart, int Sstart) const override;
   IgcMapProjected() = default;
 private:
-  void calc_no_grid(int Lstart, int Sstart) const;
-  void calc_grid(int Lstart, int Sstart) const;
+  void calc_region(blitz::Array<double, 2>& Res, int Lstart, int Sstart) const;
+  void calc_no_grid(blitz::Array<double, 2>& Res, int Lstart, int Sstart) const;
+  void calc_grid(blitz::Array<double, 2>& Res, int Lstart, int Sstart) const;
   GEOCAL_SERIALIZABLE();
 };
 

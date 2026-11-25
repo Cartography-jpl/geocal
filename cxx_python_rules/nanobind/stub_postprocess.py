@@ -36,6 +36,7 @@ python code calls are in the stub too.
 
 from __future__ import annotations
 
+import enum
 import importlib
 import inspect
 import re
@@ -189,7 +190,9 @@ def _members_in(body: str) -> set[str]:
 def add_python_members(stub: str, mod: types.ModuleType, package: str) -> str:
     """Add the python added members of each class in mod to the stub."""
     for name, cls in vars(mod).items():
-        if not isinstance(cls, type):
+        # nanobind's enums are python enum classes, with the enum module's
+        # functions in their dictionary; those aren't added by our python.
+        if not isinstance(cls, type) or issubclass(cls, enum.Enum):
             continue
         members = python_members(cls, package)
         if not members:

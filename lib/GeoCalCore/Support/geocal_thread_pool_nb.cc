@@ -16,6 +16,8 @@ void init_geocal_thread_pool(nb::module_& m)
     // The singleton: a reference, not a copy.
     c.def_static("thread_pool", &ThreadPool::thread_pool,
                  nb::rv_policy::reference, doc("thread_pool"));
+    c.def_static("serial_run_count", &ThreadPool::serial_run_count,
+                 doc("serial_run_count"));
     c.def("wait_tasks_finish", &ThreadPool::wait_tasks_finish,
           doc("wait_tasks_finish"));
     c.def_prop_rw(

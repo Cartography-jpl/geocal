@@ -51,7 +51,12 @@
 
 #define GEOCAL_BASE(NAME, BASE)                                                \
   boost::serialization::void_cast_register<GeoCal::NAME, GeoCal::BASE>();
-#define GEOCAL_GENERIC_BASE(NAME) GEOCAL_BASE(NAME, GenericObject);
+// In the serialize function of a class: registers NAME as derived from
+// GenericObject, and records the object for SerializeObjectRecord (a
+// unit test check, see generic_object.h).
+#define GEOCAL_GENERIC_BASE(NAME)                                              \
+  GEOCAL_BASE(NAME, GenericObject);                                            \
+  ::GeoCal::SerializeObjectRecord::record(this);
 
 #endif
 

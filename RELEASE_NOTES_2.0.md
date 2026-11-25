@@ -1049,6 +1049,20 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   them needs the `const` removed too (mark it `override`, so the compiler
   reports one left `const`; without `override` it silently stops being
   called through the base class).
+- Thread safety is marked per class, opt-in (Phase 8 step 8.6). New:
+  `ThreadSafety` (`NOT_THREAD_SAFE`, `THREAD_SAFE`), and
+  `thread_safety(obj)` and `thread_unsafe_reason(obj)`, which say whether
+  an object (with everything it holds) can be used from several threads
+  at once, and if not, which part isn't marked. Threaded algorithms run
+  serially when given an object that isn't. `ThreadPool.serial_run_count()`
+  counts the calls that did. A python subclass of a geocal class is never
+  thread safe, so a threaded algorithm given one runs it in the calling
+  thread only. In C++: `GenericObject::thread_safety_self` and
+  `thread_safety_members`, the `GEOCAL_THREAD_SAFE(Class)` mark (it
+  applies only to that exact class: a subclass, in geocal or downstream,
+  must be marked itself), and `parallel_row_blocks_if_safe`. No class is
+  marked yet; the classes Phase 8 made safe are marked as their tests
+  allow.
 - `OrbitCorrection::orb_uncorr` is private (C++ only; it was never in
   python). Read it with `orbit_uncorrected()`. Assigning it bypassed the
   value the class works out from it once.

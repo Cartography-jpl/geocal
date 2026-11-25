@@ -217,6 +217,16 @@ clone or scale of an IGC. A grep for `add_observer` reached from const functions
        bound with a trampoline is always made as the trampoline type, so a class that later gains a
        trampoline goes visibly serial.
      * A count of calls that ran serially, readable from python, so a user can tell without timing it.
+   * From a6's review of group 1:
+     * `check_thread_safety_members` proves the listing only for the instance it is given: a null member is
+       neither saved nor reached. So in groups 2 to 4, the instance given to it has every optional member set
+       (refraction, velocity aberration and the like).
+     * Group 2 adds a hammer test for `OrbitQuaternionList`: one thread walks (`thread_safety`) in a loop while
+       others call `orbit_data` on unfilled entries. TSan catches a class that lists a lazily filled member,
+       which the check can't.
+     * ECOSTRESS has its own `ECOSTRESS_GENERIC_BASE` (`ecostress_serialize_support.h:17`) without the record
+       call. If ECOSTRESS classes are ever marked, it needs the same line, or the check passes for them whatever
+       they list.
 2. Mark what 8.5 made safe, each with its `thread_safety_members` and the observer check: the orbit classes
    (`OrbitQuaternionList`, `OrbitArray`, `OrbitQuaternionListOffset`, `OrbitOffsetCorrection`,
    `OrbitPiecewiseCorrection`, `CombineOrbit`, `TleOrbit`), `Ipi`, `IpiImageGroundConnection`,
@@ -265,7 +275,10 @@ workers are new per parallel call, so each worker clones all four transformation
 call, one at a time under the prototype's mutex; cloning each transformation on first use would cut that if the
 profile shows it (a6's group 7 review). And 8.6's thread safety walk, done on every `parallel_row_blocks_if_safe`
 call and not cacheable (the graph changes): a few thousand virtual calls and a hash set per call on a 1000 IGC
-graph, which matters only if python calls a parallel function once per tile (a6's 8.6 plan review).
+graph, which matters only if python calls a parallel function once per tile (a6's 8.6 plan review). It walks each
+object passed separately, so shared parts are walked once per root; one walk over all roots with a shared
+visited map fixes that. Optional: keep the last serial run's reason (`ThreadPool::last_serial_reason()`), so a
+user sees why without knowing which objects the algorithm passed (a6's group 1 review).
 
 ### 8.9 Algorithms (1–3 days each)
 

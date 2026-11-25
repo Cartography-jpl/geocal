@@ -70,7 +70,7 @@ MOSTLYCLEANFILES += nb_docstrings.cc nb_docstrings.stamp
 # NB_STUB_PYTHON_MODULES to the python modules that add them (imported
 # with NB_STUB_PYTHONPATH added to PYTHONPATH), and NB_STUB_DEPENDS to their
 # files, so the stub is remade when they change.
-nb_pyi/_bindings.pyi: _bindings.la $(NB_STUB_DEPENDS)
+nb_pyi/_bindings.pyi: _bindings.la $(NB_STUB_DEPENDS) $(srcdir)/@cxxpythonrules@/nanobind/stub_postprocess.py
 	rm -rf nb_pyi && mkdir -p nb_pyi/$(notdir $(pkgpythoncxxdir))
 	cp $(srcdir)/@cxxpythonrules@/__init__.py $(srcdir)/@cxxpythonrules@/_nanobind_support.py nb_pyi/$(notdir $(pkgpythoncxxdir))/
 	cp .libs/_bindings$(PYTHON_EXT_SUFFIX_SO) nb_pyi/$(notdir $(pkgpythoncxxdir))/ 2>/dev/null || cp .libs/_bindings.so nb_pyi/$(notdir $(pkgpythoncxxdir))/

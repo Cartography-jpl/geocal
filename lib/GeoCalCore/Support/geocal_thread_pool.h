@@ -6,6 +6,7 @@
 #include <atomic>
 #include <cstdint>
 #include <exception>
+#include <initializer_list>
 #include <mutex>
 #include <thread>
 #include <tuple>
@@ -145,6 +146,21 @@ public:
   {
     return std::unique_lock<std::mutex>(turn_mutex);
   }
+
+  //-----------------------------------------------------------------------
+  /// The number of parallel_row_blocks_if_safe calls that ran serially
+  /// because an object wasn't thread safe, since the program started.
+  /// Lets you see that a call you expected to use threads didn't
+  /// (thread_unsafe_reason on the objects you passed says why).
+  //-----------------------------------------------------------------------
+
+  static std::uint64_t serial_run_count() { return serial_run_count_; }
+
+  //-----------------------------------------------------------------------
+  /// Add one to serial_run_count, used by parallel_row_blocks_if_safe.
+  //-----------------------------------------------------------------------
+
+  static void count_serial_run() { ++serial_run_count_; }
 private:
   explicit ThreadPool(int Number_thread = default_number_thread);
   boost::asio::thread_pool& pool();
@@ -156,6 +172,7 @@ private:
   static thread_local bool in_task;
   static thread_local std::uint64_t current_task_serial;
   static std::atomic<std::uint64_t> next_task_serial;
+  static std::atomic<std::uint64_t> serial_run_count_;
   // Created when first needed, so we don't start threads unless we
   // use them (e.g., this matters if python later forks the process).
   // Don't fork while another thread is in parallel_row_blocks: the
@@ -253,5 +270,41 @@ template<class F> void parallel_row_blocks(int Number_row, int Number_task, F f)
   }
   guard.active = false;
   tpool.wait_tasks_finish();
+}
+
+//-----------------------------------------------------------------------
+/// Like parallel_row_blocks, but with one task (so serially, in this
+/// thread) unless every object in Objs is THREAD_SAFE (see
+/// GenericObject::thread_safety; a null pointer counts as safe). A
+/// call that runs serially for that reason is counted,
+/// ThreadPool::serial_run_count. The objects are checked before
+/// waiting for the pool, and only if the call would use it.
+///
+/// The caller promises that:
+/// - Objs lists every geocal object F uses (directly; what those
+///   objects hold is checked through them);
+/// - F calls only their const functions, apart from any their class
+///   documents as needing exclusive use;
+/// - nothing changes them until we return.
+/// F writes its results to its own storage (an array per task, or
+/// separate parts of one array), not to a geocal object.
+//-----------------------------------------------------------------------
+
+template<class F>
+void parallel_row_blocks_if_safe(
+    std::initializer_list<const GenericObject*> Objs, int Number_row,
+    int Number_task, F f)
+{
+  if(Number_task > 1 && Number_row > 1 &&
+     ThreadPool::thread_pool().number_thread() > 1 &&
+     !ThreadPool::inside_task()) {
+    for(const GenericObject* obj : Objs)
+      if(obj && obj->thread_safety() != ThreadSafety::THREAD_SAFE) {
+        ThreadPool::count_serial_run();
+        Number_task = 1;
+        break;
+      }
+  }
+  parallel_row_blocks(Number_row, Number_task, f);
 }
 }

@@ -2,6 +2,8 @@
 #include "geocal_external_config.h"
 #include <memory>
 #include <string>
+#include <typeinfo>
+#include <vector>
 
 namespace boost::serialization {
 class access;
@@ -73,6 +75,19 @@ class access;
 namespace GeoCal {
 std::string geocal_version();
 
+//-----------------------------------------------------------------------
+/// Whether an object can be used from several threads at once, see
+/// GenericObject::thread_safety.
+//-----------------------------------------------------------------------
+
+enum class ThreadSafety {
+  /// Only one thread may use the object at a time.
+  NOT_THREAD_SAFE,
+  /// The const functions can be called from several threads at once
+  /// (apart from any the class documents as needing exclusive use).
+  THREAD_SAFE
+};
+
 /****************************************************************/ /**
   A base class that everything exposed to python can be cast to.
 
@@ -89,7 +104,36 @@ std::string geocal_version();
 
   Thread safety: as for a standard library type: const member functions
   can be called from several threads at once; anything else needs
-  exclusive access.
+  exclusive access. That is the rule for geocal's own classes, but a
+  threaded algorithm only relies on it for objects that say so, see
+  thread_safety.
+
+  Marking a class thread safe (opt-in, by exact class):
+
+  - GEOCAL_THREAD_SAFE(Class) in the public part of the class makes
+    thread_safety_self() THREAD_SAFE for objects whose dynamic type is
+    exactly Class. A subclass (C++, or a python subclass, whose C++
+    type is the nanobind trampoline) isn't marked until it says so
+    itself, since nobody has checked it. A class with two marked bases
+    must say which it is (the compiler reports no unique final
+    overrider).
+  - A class that holds other geocal objects overrides
+    thread_safety_members to list them: it calls its base classes'
+    version, then appends its own members (shared_ptr members with
+    thread_safety_add, by-value members such as a MapInfo by address,
+    and the elements of containers of them). Adding a member to a
+    marked class means adding it there: one left out is never checked,
+    so the object could be used in threads when it isn't safe. The
+    unit tests check this against what serialization saves
+    (check_thread_safety_members in unit_test_support.h).
+  - Not listed: anything that isn't a GenericObject (a GDAL dataset,
+    an HDF or VICAR file, the OGR objects); the class's own mark stands
+    for those, so a class isn't safe just because its members are.
+    Also not listed: weak_ptr and raw pointers and observer lists,
+    unless const functions use them, and members that const functions
+    fill in lazily (the walk reads the members while other threads may
+    be using the object, so it only reads what const functions never
+    change; the class's mark stands for those too).
 *******************************************************************/
 // Copy without move on purpose (see the protected members).
 // NOLINTNEXTLINE(cppcoreguidelines-special-member-functions)
@@ -99,6 +143,30 @@ public:
   // Have a virtual member function, which forces RTTI information to
   // be available.
   virtual ~GenericObject() = default;
+
+  //-----------------------------------------------------------------------
+  /// This object's own thread safety, not counting the objects it holds.
+  /// NOT_THREAD_SAFE unless the class is marked with
+  /// GEOCAL_THREAD_SAFE.
+  //-----------------------------------------------------------------------
+
+  virtual ThreadSafety thread_safety_self() const
+  {
+    return ThreadSafety::NOT_THREAD_SAFE;
+  }
+
+  //-----------------------------------------------------------------------
+  /// Append the geocal objects this object holds to Res (see the class
+  /// comment for what to list). The default lists nothing.
+  //-----------------------------------------------------------------------
+
+  virtual void
+  thread_safety_members(std::vector<const GenericObject*>& /* Res */) const
+  {
+  }
+
+  ThreadSafety thread_safety() const;
+  std::string thread_unsafe_reason() const;
 protected:
   // Copying only as part of a derived class, so a derived object can't
   // be sliced through a GenericObject& (C++ Core Guidelines C.67).
@@ -112,6 +180,64 @@ private:
   GEOCAL_SERIALIZABLE();
 };
 
+//-----------------------------------------------------------------------
+/// Append P to Res if it isn't null, for thread_safety_members.
+//-----------------------------------------------------------------------
+
+template<class T>
+inline void thread_safety_add(std::vector<const GenericObject*>& Res,
+                              const std::shared_ptr<T>& P)
+{
+  if(P)
+    Res.push_back(P.get());
 }
+
+std::vector<const GenericObject*>
+thread_safety_reachable(const GenericObject& Obj);
+
+/****************************************************************/ /**
+  While one of these exists, GEOCAL_GENERIC_BASE records each object
+  serialized in this thread, with its class (found then, so the record
+  never needs the object again: one serialization made and destroyed
+  is recorded correctly too). Only for the unit test that a marked
+  class lists all its members (check_thread_safety_members in
+  unit_test_support.h); this records nothing otherwise.
+*******************************************************************/
+
+class SerializeObjectRecord {
+public:
+  struct Entry {
+    const GenericObject* obj;
+    const std::type_info* type;
+  };
+  SerializeObjectRecord();
+  ~SerializeObjectRecord();
+  SerializeObjectRecord(const SerializeObjectRecord&) = delete;
+  SerializeObjectRecord& operator=(const SerializeObjectRecord&) = delete;
+  const std::vector<Entry>& objects() const { return objs; }
+  static void record(const GenericObject* Obj)
+  {
+    if(current)
+      current->objs.push_back(Entry{.obj = Obj, .type = &typeid(*Obj)});
+  }
+private:
+  std::vector<Entry> objs;
+  SerializeObjectRecord* prev;
+  static thread_local SerializeObjectRecord* current;
+};
+}
+
+//-----------------------------------------------------------------------
+/// Mark class C as thread safe (see GenericObject), in the public part
+/// of its declaration.
+//-----------------------------------------------------------------------
+
+#define GEOCAL_THREAD_SAFE(C)                                                  \
+  ::GeoCal::ThreadSafety thread_safety_self() const override                   \
+  {                                                                            \
+    return typeid(*this) == typeid(C)                                          \
+               ? ::GeoCal::ThreadSafety::THREAD_SAFE                           \
+               : ::GeoCal::ThreadSafety::NOT_THREAD_SAFE;                      \
+  }
 
 GEOCAL_EXPORT_KEY(GenericObject);

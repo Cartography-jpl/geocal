@@ -16,6 +16,14 @@ namespace GeoCal {
 
 class CombineOrbit : public GeoCal::Orbit {
 public:
+  GEOCAL_THREAD_SAFE(CombineOrbit)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    Orbit::thread_safety_members(Res);
+    for(const auto& o : orb_list_)
+      thread_safety_add(Res, o);
+  }
   //-------------------------------------------------------------------------
   /// Constructor.
   //-------------------------------------------------------------------------

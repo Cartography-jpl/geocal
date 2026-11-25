@@ -19,6 +19,15 @@ namespace GeoCal {
 *******************************************************************/
 class OrbitPiecewiseCorrection : public OrbitCorrection {
 public:
+  GEOCAL_THREAD_SAFE(OrbitPiecewiseCorrection)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    OrbitCorrection::thread_safety_members(Res);
+    thread_safety_add(Res, e_corr_);
+    thread_safety_add(Res, n_corr_);
+    thread_safety_add(Res, u_corr_);
+  }
   OrbitPiecewiseCorrection(const std::shared_ptr<Orbit>& Orb_uncorr,
                            const std::shared_ptr<PiecewiseLinear>& E_corr,
                            const std::shared_ptr<PiecewiseLinear>& N_corr,

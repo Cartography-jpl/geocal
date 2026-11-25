@@ -234,6 +234,36 @@ clone or scale of an IGC. A grep for `add_observer` reached from const functions
    * the two IGC collections, because `subset()` needs exclusive use; 8.9's collection loops decide;
    * the AirMSPI classes, until rifle runs their tests under TSan;
    * `DemMapInfo`, which is documented not safe.
+
+   Done so far (2026-11-25):
+   * Also marked: `PiecewiseLinear` (`OrbitPiecewiseCorrection` holds three; its const functions only read), and
+     the value classes serialization saves with the marked ones: `Time`, `TimeWithDerivative`, `AutoDerivative`,
+     `FrameCoordinate`, `FrameCoordinateWithDerivative`, `Eci`, `Ecr` (their conversions go through the 8.4 SPICE
+     lock, and the 8.5 orbits already call them from const functions).
+   * Unmarked bases list their members for their marked subclasses: `OrbitCorrection` (`orb_uncorr`),
+     `ImageGroundConnection` (DEM, image, multiband image, masks).
+   * **Group 1's check, revisited (a6's group 2 review):** serialization also saves by-value members (`Time`,
+     `AutoDerivative`), so the check reported thousands. A first fix exempted any unlisted object that was thread
+     safe itself; a6 showed that defeats the check: the listing has to hold for whatever a member points to in use,
+     and the tests use marked members almost everywhere (drop `cam` from `Ipi`'s list and the test still passed;
+     in use `cam` can be a python subclass). So the exemption is by kind of object: a fixed list of value classes
+     whose type the declaration fixes (`Time`, `TimeWithDerivative`, `AutoDerivative`, `FrameCoordinate`,
+     `FrameCoordinateWithDerivative`), and `Not_listed`, per call, for lazily filled internals and what hangs under
+     them (the orbit data, with its `Eci`/`Ecr`). Names match whole classes (`thread_safety_name_is`): a substring
+     `"OrbitData"` also matched `OrbitDataImageGroundConnection`. Anything held through a pointer is checked,
+     safe or not. Proven by removing a `thread_safety_add` line and seeing the test fail.
+   * `WithParameterNested`/`WithParameterShare` don't override `thread_safety_members` (a6 suggested listing
+     `obj_list` there): `RsmImageGroundConnection`, `IgcRollingShutter`, `AirMspiIgc` and downstream classes also
+     derive from `ImageGroundConnection`, which does, so each would need its own override ("no unique final
+     overrider"), marked or not. They give a non-virtual `thread_safety_add_objects(Res)` that a marked subclass
+     calls instead.
+   * For group 3: `ImageGroundConnection::image_mb_` has no setter in `IpiImageGroundConnection`, so the check
+     hasn't seen it non-null; check it in the test of a concrete IGC that takes a `RasterImageMultiBand`
+     (`OrbitDataImageGroundConnection` or `ImageGroundConnectionCopy`). `ipi_marking`'s check that the reason names
+     `ConstantSpacingTimeTable` or `VelocityAberrationExact` fails when group 3 marks both: change it then.
+   * The tests are in one suite, `thread_safety_marking` (`Implementation/thread_safety_marking_test.cc`), which
+     also has the `OrbitQuaternionList` walk-while-filling hammer, and is in the TSan list. The python test
+     constructs each marked class and checks `THREAD_SAFE`.
 3. Mark the simple classes the proof's object graph needs, each read for `mutable`, statics and observers, and
    covered by a hammer test: `KeplerOrbit`, `SimpleCamera`/`QuaternionCamera`, `SimpleDem`, `MemoryRasterImage`,
    `OrbitDataImageGroundConnection`, `ImageGroundConnectionCopy`, the default refraction, masks, datum and

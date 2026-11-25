@@ -39,6 +39,13 @@ struct ScLookVectorCache {
 class IpiImageGroundConnection : public virtual ImageGroundConnection,
                                  public Observer<Camera> {
 public:
+  GEOCAL_THREAD_SAFE(IpiImageGroundConnection)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    ImageGroundConnection::thread_safety_members(Res);
+    thread_safety_add(Res, ipi_);
+  }
   //-----------------------------------------------------------------------
   // Constructor.
   //-----------------------------------------------------------------------

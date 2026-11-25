@@ -64,6 +64,8 @@ class OrbitQuaternionListOffset; // Forward Declaration.
 
 class OrbitQuaternionList : public Orbit {
 public:
+  GEOCAL_THREAD_SAFE(OrbitQuaternionList)
+  // orbit_data_map isn't listed: const functions fill it lazily.
   //-----------------------------------------------------------------------
   /// Constructor that takes a list of QuaternionOrbitData values. Note
   /// that the data doesn't need to be sorted, we handle sorting as we

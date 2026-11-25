@@ -98,6 +98,16 @@ struct LastTime {
 
 class Ipi : public Printable<Ipi> {
 public:
+  GEOCAL_THREAD_SAFE(Ipi)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    thread_safety_add(Res, orb);
+    thread_safety_add(Res, cam);
+    thread_safety_add(Res, tt);
+    thread_safety_add(Res, ref);
+    thread_safety_add(Res, velocity_aberration_);
+  }
   Ipi(const std::shared_ptr<Orbit>& Orb, const std::shared_ptr<Camera>& Cam,
       int Band, Time Tmin, Time Tmax,
       const std::shared_ptr<TimeTable>& Tt = std::shared_ptr<TimeTable>(),

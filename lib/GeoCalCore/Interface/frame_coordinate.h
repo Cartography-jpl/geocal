@@ -14,6 +14,7 @@ namespace GeoCal {
 
 class FrameCoordinate : public Printable<FrameCoordinate> {
 public:
+  GEOCAL_THREAD_SAFE(FrameCoordinate)
   //-----------------------------------------------------------------------
   /// Default constructor.
   //-----------------------------------------------------------------------
@@ -39,6 +40,7 @@ private:
 class FrameCoordinateWithDerivative
   : public Printable<FrameCoordinateWithDerivative> {
 public:
+  GEOCAL_THREAD_SAFE(FrameCoordinateWithDerivative)
   //-----------------------------------------------------------------------
   /// Default constructor.
   //-----------------------------------------------------------------------

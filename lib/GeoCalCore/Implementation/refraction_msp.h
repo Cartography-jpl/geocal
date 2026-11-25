@@ -12,6 +12,7 @@ namespace GeoCal {
 *******************************************************************/
 class RefractionMsp : public Refraction {
 public:
+  GEOCAL_THREAD_SAFE(RefractionMsp)
   explicit RefractionMsp(double Wavelength_micrometer = 0.6,
                          double Temperature_kelvin = -1,
                          double Pressure_millibar = -1);

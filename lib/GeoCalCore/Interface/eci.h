@@ -10,6 +10,7 @@ namespace GeoCal {
 
 class Eci : public CartesianInertial {
 public:
+  GEOCAL_THREAD_SAFE(Eci)
   enum { EARTH_NAIF_CODE = 399 };
 
   //-----------------------------------------------------------------------

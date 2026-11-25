@@ -72,6 +72,15 @@ public:
 class ImageGroundConnection : public Printable<ImageGroundConnection>,
                               public virtual WithParameter {
 public:
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    thread_safety_add(Res, dem_);
+    thread_safety_add(Res, image_);
+    thread_safety_add(Res, image_mb_);
+    thread_safety_add(Res, image_mask_);
+    thread_safety_add(Res, ground_mask_);
+  }
   MapInfo cover(const MapInfo& Mi, int boundary = 0) const;
 
   //-----------------------------------------------------------------------

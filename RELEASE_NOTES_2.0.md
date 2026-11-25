@@ -1060,9 +1060,17 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   thread only. In C++: `GenericObject::thread_safety_self` and
   `thread_safety_members`, the `GEOCAL_THREAD_SAFE(Class)` mark (it
   applies only to that exact class: a subclass, in geocal or downstream,
-  must be marked itself), and `parallel_row_blocks_if_safe`. No class is
-  marked yet; the classes Phase 8 made safe are marked as their tests
-  allow.
+  must be marked itself), and `parallel_row_blocks_if_safe`. Marked so far:
+  `OrbitQuaternionList`, `OrbitArray`, `OrbitQuaternionListOffset`,
+  `OrbitOffsetCorrection`, `OrbitPiecewiseCorrection`, `PiecewiseLinear`,
+  `CombineOrbit`, `TleOrbit`, `Ipi`, `IpiImageGroundConnection`,
+  `CameraRadialDistortion`, `GlasGfmCamera`, `RefractionMsp`, `MapInfo`,
+  `OgrWrapper`, `OgrCoordinateConverter`, and the values `Time`,
+  `TimeWithDerivative`, `AutoDerivative`, `FrameCoordinate`,
+  `FrameCoordinateWithDerivative`, `Eci`, `Ecr`. A downstream class that
+  derives from `OrbitCorrection` or `ImageGroundConnection` and holds
+  geocal objects of its own should override `thread_safety_members` (calling
+  the base's) if it is ever marked.
 - `OrbitCorrection::orb_uncorr` is private (C++ only; it was never in
   python). Read it with `orbit_uncorrected()`. Assigning it bypassed the
   value the class works out from it once.

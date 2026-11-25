@@ -43,6 +43,7 @@ namespace GeoCal {
 *******************************************************************/
 class OrbitOffsetCorrection : public OrbitCorrection {
 public:
+  GEOCAL_THREAD_SAFE(OrbitOffsetCorrection)
   explicit OrbitOffsetCorrection(
       const std::shared_ptr<Orbit>& Orb_uncorr, bool Outside_is_error = false,
       bool Use_local_north_coordinate = false, bool Fit_position_x = true,

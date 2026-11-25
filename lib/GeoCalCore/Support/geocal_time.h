@@ -115,6 +115,7 @@ class Time : public TimeBase<double>,
              private boost::subtractable<Time, double>,
              private boost::less_than_comparable<Time> {
 public:
+  GEOCAL_THREAD_SAFE(Time)
   //-----------------------------------------------------------------------
   /// Give GPS week number. Note that older GPS units roll over at 1024
   /// (happened in 1999, will again in 2019). The number returned here
@@ -284,6 +285,7 @@ class TimeWithDerivative
     private boost::subtractable<TimeWithDerivative, AutoDerivative<double>>,
     private boost::less_than_comparable<TimeWithDerivative> {
 public:
+  GEOCAL_THREAD_SAFE(TimeWithDerivative)
   // NOLINTNEXTLINE(google-explicit-constructor): a Time converts to a constant TimeWithDerivative
   TimeWithDerivative(const Time& T) { time_pgs_ = T.pgs(); }
   TimeWithDerivative() = default;

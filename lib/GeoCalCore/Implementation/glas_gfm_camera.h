@@ -31,6 +31,8 @@ class GlasGfmCameraModelImp;
 *******************************************************************/
 class GlasGfmCamera : public Camera {
 public:
+  GEOCAL_THREAD_SAFE(GlasGfmCamera)
+  // model_ isn't a GenericObject.
   // Not clear what if any arguments we want to constructor. So for
   // now, just leave most everything off.
   explicit GlasGfmCamera(int Number_line = 1, int Number_sample = 256);

@@ -49,6 +49,12 @@ namespace GeoCal {
 
 class MapInfo : public Printable<MapInfo> {
 public:
+  GEOCAL_THREAD_SAFE(MapInfo)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    thread_safety_add(Res, conv_);
+  }
   //-----------------------------------------------------------------------
   /// Default constructor.
   //-----------------------------------------------------------------------

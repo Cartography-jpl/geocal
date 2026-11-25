@@ -10,6 +10,7 @@ class Geodetic; // Forward declaration
 
 class Ecr : public CartesianFixed {
 public:
+  GEOCAL_THREAD_SAFE(Ecr)
   enum { EARTH_NAIF_CODE = 399, MOON_NAIF_CODE = 301, SUN_NAIF_CODE = 10 };
 
   explicit Ecr(const GroundCoordinate& Gc);

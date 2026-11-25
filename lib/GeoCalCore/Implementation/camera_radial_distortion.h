@@ -25,6 +25,7 @@ namespace GeoCal {
 *******************************************************************/
 class CameraRadialDistortion : public QuaternionCamera {
 public:
+  GEOCAL_THREAD_SAFE(CameraRadialDistortion)
   //-----------------------------------------------------------------------
   /// Create a QuaternionCamera with a radial distortion model given
   /// by kdistort. We currently limit kdistort.rows() <= 4, although we

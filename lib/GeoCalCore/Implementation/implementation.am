@@ -458,6 +458,7 @@ geocal_test_all_SOURCES+= @srcimplementation@/orbit_offset_correction_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/orbit_piecewise_correction_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/orbit_time_shift_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/tle_orbit_test.cc
+geocal_test_all_SOURCES+= @srcimplementation@/thread_safety_marking_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/spice_orbit_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/spice_kepler_orbit_test.cc
 geocal_test_all_SOURCES+= @srcimplementation@/orbit_array_test.cc

@@ -119,6 +119,21 @@ public:
   void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override;
   std::vector<std::string> parameter_name() const override;
   blitz::Array<bool, 1> parameter_mask() const override;
+protected:
+  //-----------------------------------------------------------------------
+  /// Append the objects added with add_object, for the
+  /// thread_safety_members of a subclass marked thread safe (see
+  /// GenericObject). This class doesn't override thread_safety_members
+  /// itself: a class that also derives from another base that does (an
+  /// ImageGroundConnection) would then have to override it, marked or
+  /// not.
+  //-----------------------------------------------------------------------
+
+  void thread_safety_add_objects(std::vector<const GenericObject*>& Res) const
+  {
+    for(const auto& o : obj_list)
+      thread_safety_add(Res, o);
+  }
 private:
   std::vector<std::shared_ptr<WithParameter>> obj_list;
   int total_size() const;
@@ -145,6 +160,21 @@ public:
   std::vector<std::string> parameter_name() const override;
   blitz::Array<bool, 1> parameter_mask() const override;
   virtual void parameter_mask(const blitz::Array<bool, 1>& M);
+protected:
+  //-----------------------------------------------------------------------
+  /// Append the objects added with add_object, for the
+  /// thread_safety_members of a subclass marked thread safe (see
+  /// GenericObject). This class doesn't override thread_safety_members
+  /// itself: a class that also derives from another base that does (an
+  /// ImageGroundConnection) would then have to override it, marked or
+  /// not.
+  //-----------------------------------------------------------------------
+
+  void thread_safety_add_objects(std::vector<const GenericObject*>& Res) const
+  {
+    for(const auto& o : obj_list)
+      thread_safety_add(Res, o);
+  }
 private:
   std::vector<std::shared_ptr<WithParameter>> obj_list;
   blitz::Array<bool, 1> parameter_mask_;

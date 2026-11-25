@@ -45,6 +45,7 @@ namespace GeoCal {
 template<class PositionType, class TimeCreatorType>
 class OrbitArray : public OrbitQuaternionList {
 public:
+  GEOCAL_THREAD_SAFE(OrbitArray)
   OrbitArray(const blitz::Array<double, 1>& Eph_time,
              const blitz::Array<double, 2>& Eph_pos,
              const blitz::Array<double, 2>& Eph_vel,

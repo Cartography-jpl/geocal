@@ -65,6 +65,7 @@ class Planetocentric;
 
 class OgrWrapper : public Printable<OgrWrapper> {
 public:
+  GEOCAL_THREAD_SAFE(OgrWrapper)
   explicit OgrWrapper(const std::string& Wkt,
                       bool Use_traditional_gis_order = true);
   explicit OgrWrapper(const std::shared_ptr<OGRSpatialReference>& Ogr);
@@ -298,6 +299,12 @@ private:
 
 class OgrCoordinateConverter : public CoordinateConverter {
 public:
+  GEOCAL_THREAD_SAFE(OgrCoordinateConverter)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    thread_safety_add(Res, ogr_);
+  }
   //-----------------------------------------------------------------------
   /// Constructor.
   //-----------------------------------------------------------------------

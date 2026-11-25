@@ -17,6 +17,12 @@ namespace GeoCal {
 *******************************************************************/
 class OrbitCorrection : public Orbit {
 public:
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    Orbit::thread_safety_members(Res);
+    thread_safety_add(Res, orb_uncorr);
+  }
   //-----------------------------------------------------------------------
   /// The uncorrected orbit.
   //-----------------------------------------------------------------------

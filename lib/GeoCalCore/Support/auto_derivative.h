@@ -204,6 +204,7 @@ class AutoDerivative : public Printable<AutoDerivative<T>>,
                        boost::totally_ordered<class AutoDerivative<T>>,
                        boost::totally_ordered<class AutoDerivative<T>, T> {
 public:
+  GEOCAL_THREAD_SAFE(AutoDerivative)
   using value_type = T;
 
   //-----------------------------------------------------------------------

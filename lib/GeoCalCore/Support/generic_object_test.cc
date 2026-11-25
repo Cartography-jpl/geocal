@@ -183,7 +183,8 @@ BOOST_AUTO_TEST_CASE(check_members)
   h->b = inner;
   check_thread_safety_members(h);
   // Leave b out, the mistake the check is for. Then serialization saves
-  // inner and its leaf, which the walk doesn't reach.
+  // inner and its leaf, which the walk doesn't reach. They are thread
+  // safe in this test, but the listing has to hold for any member.
   h->list_b = false;
   std::vector<SerializeObjectRecord::Entry> saved;
   {
@@ -201,8 +202,25 @@ BOOST_AUTO_TEST_CASE(check_members)
   BOOST_REQUIRE(rec_find(inner.get()) != saved.end());
   BOOST_CHECK(*rec_find(inner.get())->type == typeid(TsHolderSub));
   BOOST_CHECK(rec_find(inner->a.get()) != saved.end());
+  // The check reports them although they are thread safe: in use, b
+  // could hold anything.
+  std::vector<std::string> unlisted = thread_safety_unlisted(h);
+  BOOST_CHECK_EQUAL(unlisted.size(), 2U);
+  BOOST_CHECK(std::ranges::find(unlisted, "GeoCal::TsHolderSub") !=
+              unlisted.end());
+  BOOST_CHECK(std::ranges::find(unlisted, "GeoCal::TsLeaf") != unlisted.end());
   // Allowed when the class says it doesn't list them.
   check_thread_safety_members(h, {"TsHolderSub", "TsLeaf"});
+  // Not_listed names whole classes.
+  BOOST_CHECK(thread_safety_name_is("GeoCal::TsHolder", "TsHolder"));
+  BOOST_CHECK(thread_safety_name_is("GeoCal::TsHolder", "GeoCal::TsHolder"));
+  BOOST_CHECK(!thread_safety_name_is("GeoCal::TsHolderSub", "TsHolder"));
+  BOOST_CHECK(!thread_safety_name_is("GeoCal::OrbitDataImageGroundConnection",
+                                     "OrbitData"));
+  BOOST_CHECK(thread_safety_name_is("GeoCal::AutoDerivative<double>",
+                                    "AutoDerivative"));
+  BOOST_CHECK(!thread_safety_name_is("GeoCal::AutoDerivativeRef<double>",
+                                     "AutoDerivative"));
   // Recording is off outside a SerializeObjectRecord.
   SerializeObjectRecord rec;
   BOOST_CHECK(rec.objects().empty());

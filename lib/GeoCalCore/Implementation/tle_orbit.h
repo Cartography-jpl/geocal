@@ -20,6 +20,7 @@ namespace GeoCal {
 *******************************************************************/
 class TleOrbit : public Orbit {
 public:
+  GEOCAL_THREAD_SAFE(TleOrbit)
   //-----------------------------------------------------------------------
   /// Constructor. The TLE should be in the standard two-line element
   /// set format (see

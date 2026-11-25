@@ -3995,3 +3995,24 @@ straight to it); now checked, and the DES readers skip that field. 1.28 build an
   `--clean` (incremental builds; the clean rebuilds were about 105 of its roughly 150 minutes). `--clean` only for
   changes to `.am`, `configure.ac`, m4 or the scripts, at the end of a phase step, and before a rifle run. This
   check (the end of 8.5) is clean. ASan and TSan stay separate builds: the compilers refuse both at once.
+
+## The rifle run after Phase 8 step 8.5 (2026-11-24)
+
+`phase8_rifle_results.md` (merged as `c419e594f`), at `0731fe297`, ECOSTRESS `722edbd`. Clean, no code changes:
+* build-pixi: C++ 216/216, ECOSTRESS 9 ok, lint clean; pytest 2205 passed, 201 skipped; nothing "Unexpected,
+  bad". The 3 "Unexpected, other" are new tests that skip on rifle (two `bug_hunt_fix1` DEM tests, the de_DE
+  locale test). `make mypy` clean.
+* build-mspi-shared: **the AirMSPI code of 8.5 group 6 compiled the first time with no change**; C++ ok; pytest
+  2217 passed with the 3 known preload failures.
+* No SPICE meta-kernel failed to load. No new errors from the MSP, SBA, JPL-data or IGC collection tests.
+* The downstream search (maia-misc-tools, oco3-level1, use-geocal-skeleton) found nothing.
+* Not done: the optional TSan build on rifle (so the MSP and AirMSPI paths haven't run under TSan; the AirMSPI
+  classes stay unmarked in 8.6 until they do), and `maintain_1.28` batch 7.
+
+## Phase 8 step 8.6, group 0: clean up before marking (2026-11-24)
+
+`fb5491831`, started while the rifle run was pending. `SensrbCamera`'s dead lazy `max_*` cache removed;
+`OrbitCorrection::orb_uncorr` private (release note). Also the 8.6 group plan in `phase8_threading_plan.md`, with
+geocal-repo-a6's review (main point: listing members fails open, so group 1 checks the list against what
+serialization saves). Checks: affected suites, lint, format, build-werror 216/216.
+

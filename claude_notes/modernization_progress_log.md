@@ -4031,3 +4031,19 @@ skips enum classes, the stub depends on the script (§12).
   serialization. My targeted lint hadn't used check_all's `--warnings-as-errors='*'`. Fixed; lesson in §11.1.
 * The second: clean on pixi, gcc14, clang, werror and noser, ECOSTRESS 9 ok, installcheck 2126 passed, ASan and
   TSan (28 suites) clean.
+
+## Phase 8 step 8.6, group 2: the orbit, Ipi and IGC classes (2026-11-25)
+
+`d73617468`. Marked OrbitQuaternionList, OrbitArray, OrbitQuaternionListOffset, OrbitOffsetCorrection,
+OrbitPiecewiseCorrection, CombineOrbit, TleOrbit, Ipi, IpiImageGroundConnection, CameraRadialDistortion,
+GlasGfmCamera, RefractionMsp, MapInfo, the OGR classes, PiecewiseLinear and the value classes (Time,
+TimeWithDerivative, AutoDerivative, the frame coordinates, Eci, Ecr). The unmarked bases OrbitCorrection and
+ImageGroundConnection list their members; WithParameterNested/Share give a non-virtual helper, since an override
+would be ambiguous with ImageGroundConnection's (no unique final overrider in the IGCs that derive from both).
+New suite `thread_safety_marking` (in the TSan list).
+* geocal-repo-a6's review: the member check exempted members by the test instance's safety, so a forgotten but
+  safe member passed. Now exemption is by kind only (fixed value classes, per-call names matched whole), and the
+  mechanism test proves a forgotten safe member is reported. Serialization saves everything twice (the
+  mark_pointer pass), so the check deduplicates.
+* Full `--clean` check: clean on pixi, gcc14, clang, werror and noser, ECOSTRESS 9 ok, installcheck 2128 passed,
+  ASan 218 passed, TSan (29 suites) clean.

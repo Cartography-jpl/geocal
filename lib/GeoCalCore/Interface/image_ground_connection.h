@@ -710,6 +710,13 @@ private:
 
 class ImageGroundConnectionCopy : public virtual ImageGroundConnection {
 public:
+  GEOCAL_THREAD_SAFE(ImageGroundConnectionCopy)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    ImageGroundConnection::thread_safety_members(Res);
+    thread_safety_add(Res, igc);
+  }
   explicit ImageGroundConnectionCopy(
       const std::shared_ptr<ImageGroundConnection>& Igc)
     : igc(Igc)

@@ -30,8 +30,9 @@ namespace GeoCal {
   Thread safety: depends on the derived class. GeodeticConverter,
   Geodetic360Converter, GeodeticRadianConverter and
   GeodeticRadian2piConverter have no state, so they can be used from
-  several threads at once. OgrCoordinateConverter can't (GDAL's
-  OGRCoordinateTransformation isn't thread safe).
+  several threads at once. So can OgrCoordinateConverter: GDAL's
+  OGRCoordinateTransformation isn't thread safe, so each thread uses
+  its own copy (see OgrWrapper).
 *******************************************************************/
 
 class CoordinateConverter : public Printable<CoordinateConverter> {
@@ -103,6 +104,7 @@ private:
 
 class GeodeticConverter : public CoordinateConverter {
 public:
+  GEOCAL_THREAD_SAFE(GeodeticConverter)
   //-----------------------------------------------------------------------
   /// Convert to geodetic. X and Y are longitude and latitude in
   /// degrees, and Z is height is in meters.
@@ -163,6 +165,7 @@ private:
 
 class Geodetic360Converter : public CoordinateConverter {
 public:
+  GEOCAL_THREAD_SAFE(Geodetic360Converter)
   //-----------------------------------------------------------------------
   /// Convert to geodetic360. X and Y are longitude and latitude in
   /// degrees, and Z is height is in meters.
@@ -226,6 +229,7 @@ private:
 
 class GeodeticRadianConverter : public CoordinateConverter {
 public:
+  GEOCAL_THREAD_SAFE(GeodeticRadianConverter)
   //-----------------------------------------------------------------------
   /// Convert to geodetic. X and Y are longitude and latitude in
   /// degrees, and Z is height is in meters.
@@ -289,6 +293,7 @@ private:
 
 class GeodeticRadian2piConverter : public CoordinateConverter {
 public:
+  GEOCAL_THREAD_SAFE(GeodeticRadian2piConverter)
   //-----------------------------------------------------------------------
   /// Convert to geodetic. X and Y are longitude and latitude in
   /// degrees, and Z is height is in meters.

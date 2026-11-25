@@ -1,8 +1,12 @@
 #include "unit_test_support.h"
 #include "geocal_build_config.h"
 #include "aircraft_orbit_data.h"
+#include "camera.h"
 #include "camera_radial_distortion.h"
+#include "coordinate_converter.h"
 #include "combine_orbit.h"
+#include "geocal_datum.h"
+#include "geocal_rpc.h"
 #include "geodetic.h"
 #include "glas_gfm_camera.h"
 #include "ground_mask.h"
@@ -13,12 +17,17 @@
 #include "memory_raster_image.h"
 #include "ogr_coordinate.h"
 #include "orbit_array.h"
+#include "orbit_data_image_ground_connection.h"
 #include "orbit_offset_correction.h"
 #include "orbit_piecewise_correction.h"
 #include "orbit_quaternion_list.h"
 #include "orbit_quaternion_list_offset.h"
 #include "piecewise_linear.h"
+#include "quaternion_camera.h"
+#include "raster_image_multi_band_variable.h"
 #include "refraction_msp.h"
+#include "rsm.h"
+#include "rsm_rational_polynomial.h"
 #include "simple_dem.h"
 #include "time_table.h"
 #include "tle_orbit.h"
@@ -33,11 +42,13 @@
 using namespace GeoCal;
 using namespace blitz;
 
-// The classes marked thread safe in Phase 8 step 8.6 group 2 (the ones
-// 8.3 to 8.5 made safe): each is THREAD_SAFE when everything it holds
-// is, names the first member that isn't otherwise, and lists every
+// The classes marked thread safe in Phase 8 step 8.6: group 2 (the ones
+// 8.3 to 8.5 made safe) and group 3 (the simple classes the
+// IgcMapProjected proof uses). Each is THREAD_SAFE when everything it
+// holds is, names the first member that isn't otherwise, and lists every
 // member serialization saves (check_thread_safety_members, with every
-// optional member set).
+// optional member set). The group 3 classes also get a hammer test, run
+// under TSan.
 
 namespace {
 const std::string test_tle =
@@ -104,8 +115,9 @@ bool reason_has(const GenericObject& Obj, const std::string& S)
 // An orbit list that fills its orbit data on demand, as HdfOrbit does.
 class LazyOrbitList : public OrbitQuaternionList {
 public:
-  LazyOrbitList()
-    : korb(Time::time_pgs(173357492.32), Time::time_pgs(173357492.32) + 1000)
+  explicit LazyOrbitList(double Toff = 0)
+    : korb(Time::time_pgs(173357492.32 + Toff),
+           Time::time_pgs(173357492.32 + Toff) + 1000)
   {
     for(int i = 0; i <= 1000; ++i)
       orbit_data_map[korb.min_time() + 1.0 * i] =
@@ -120,6 +132,53 @@ public:
 private:
   KeplerOrbit korb;
 };
+
+// A subclass of a marked class isn't marked, so this is a DEM that
+// isn't thread safe.
+class UnmarkedDem : public SimpleDem {};
+
+// An image that has a map, an RPC and an RSM, as the source for a
+// MemoryRasterImage that copies all three.
+class ImageWithEverything : public MemoryRasterImage {
+public:
+  explicit ImageWithEverything(const MapInfo& Mi) : MemoryRasterImage(Mi) {}
+  bool has_rpc() const override { return true; }
+  Rpc rpc() const override { return Rpc(); }
+  bool has_rsm() const override { return true; }
+  std::shared_ptr<Rsm> rsm() const override
+  {
+    return std::make_shared<Rsm>(
+        std::make_shared<RsmRationalPolynomial>(1, 1, 1, 1, 1, 1, 1, 1),
+        std::make_shared<GeodeticRadianConverter>());
+  }
+};
+
+std::shared_ptr<MapInfo> geodetic_map_info()
+{
+  return std::make_shared<MapInfo>(std::make_shared<GeodeticConverter>(), 50,
+                                   60, 51, 59, 100, 100);
+}
+
+const Time kepler_t0 = Time::time_pgs(173357492.32);
+
+// OrbitDataImageGroundConnection with every optional member set.
+std::shared_ptr<OrbitDataImageGroundConnection> full_od_igc()
+{
+  auto korb = std::make_shared<KeplerOrbit>(kepler_t0, kepler_t0 + 100);
+  auto img = std::make_shared<MemoryRasterImage>(100, 100);
+  for(int i = 0; i < 100; ++i)
+    for(int j = 0; j < 100; ++j)
+      img->write(i, j, i * 100 + j);
+  auto igc = std::make_shared<OrbitDataImageGroundConnection>(
+      korb, kepler_t0 + 10,
+      std::make_shared<SimpleCamera>(0, 0, 0, 123.8e-3, 18e-6, 18e-6, 100, 100),
+      std::make_shared<SimpleDem>(100), img, "test",
+      std::make_shared<RefractionMsp>(),
+      std::make_shared<VelocityAberrationExact>());
+  igc->image_mask(std::make_shared<CombinedImageMask>());
+  igc->ground_mask(std::make_shared<CombinedGroundMask>());
+  return igc;
+}
 }
 
 BOOST_FIXTURE_TEST_SUITE(thread_safety_marking, GlobalFixture)
@@ -188,9 +247,9 @@ BOOST_AUTO_TEST_CASE(orbit_offset_correction)
   orb->insert_attitude_time_point(orb->min_time() + 10);
   BOOST_CHECK(orb->thread_safety() == ThreadSafety::THREAD_SAFE);
   check_thread_safety_members(orb, orbit_data_classes);
-  auto orb2 =
-      std::make_shared<OrbitOffsetCorrection>(std::make_shared<KeplerOrbit>());
-  BOOST_CHECK(reason_has(*orb2, "KeplerOrbit"));
+  auto orb2 = std::make_shared<OrbitOffsetCorrection>(
+      std::make_shared<LazyOrbitList>());
+  BOOST_CHECK(reason_has(*orb2, "LazyOrbitList"));
 }
 
 BOOST_AUTO_TEST_CASE(orbit_piecewise_correction)
@@ -213,9 +272,8 @@ BOOST_AUTO_TEST_CASE(combine_orbit)
   orb->add_orbit(safe_orbit(200));
   BOOST_CHECK(orb->thread_safety() == ThreadSafety::THREAD_SAFE);
   check_thread_safety_members(orb, orbit_data_classes);
-  orb->add_orbit(std::make_shared<KeplerOrbit>(
-      Time::time_pgs(173357492.32 + 400), Time::time_pgs(173357492.32 + 500)));
-  BOOST_CHECK(reason_has(*orb, "KeplerOrbit"));
+  orb->add_orbit(std::make_shared<LazyOrbitList>(400));
+  BOOST_CHECK(reason_has(*orb, "LazyOrbitList"));
 }
 
 BOOST_AUTO_TEST_CASE(tle_orbit)
@@ -229,10 +287,7 @@ BOOST_AUTO_TEST_CASE(ipi_marking)
 {
   auto ipi_full = full_ipi();
   check_thread_safety_members(ipi_full, orbit_data_classes);
-  // Not marked yet. When group 3 marks both, this fails: change it
-  // to check THREAD_SAFE then.
-  BOOST_CHECK(reason_has(*ipi_full, "ConstantSpacingTimeTable") ||
-              reason_has(*ipi_full, "VelocityAberrationExact"));
+  BOOST_CHECK(ipi_full->thread_safety() == ThreadSafety::THREAD_SAFE);
   // Null members count as safe.
   auto orb = safe_orbit();
   auto ipi2 = std::make_shared<Ipi>(orb, safe_camera(), 0, orb->min_time(),
@@ -249,8 +304,9 @@ BOOST_AUTO_TEST_CASE(ipi_image_ground_connection)
   igc->image_mask(std::make_shared<CombinedImageMask>());
   igc->ground_mask(std::make_shared<CombinedGroundMask>());
   check_thread_safety_members(igc, orbit_data_classes);
-  BOOST_CHECK(igc->thread_safety() == ThreadSafety::NOT_THREAD_SAFE);
-  BOOST_CHECK(igc->thread_safety_self() == ThreadSafety::THREAD_SAFE);
+  BOOST_CHECK(igc->thread_safety() == ThreadSafety::THREAD_SAFE);
+  igc->dem(std::make_shared<UnmarkedDem>());
+  BOOST_CHECK(reason_has(*igc, "UnmarkedDem"));
 }
 
 BOOST_AUTO_TEST_CASE(cameras_and_refraction)
@@ -280,7 +336,8 @@ BOOST_AUTO_TEST_CASE(map_info_and_ogr)
   check_thread_safety_members(mi);
   auto mi2 = std::make_shared<MapInfo>(std::make_shared<GeodeticConverter>(),
                                        50, 60, 51, 59, 100, 100);
-  BOOST_CHECK(reason_has(*mi2, "GeodeticConverter"));
+  BOOST_CHECK(mi2->thread_safety() == ThreadSafety::THREAD_SAFE);
+  check_thread_safety_members(mi2);
 }
 
 // One thread walks while others fill an orbit list's data lazily. TSan
@@ -308,6 +365,178 @@ BOOST_AUTO_TEST_CASE(walk_while_filling)
   done = true;
   walker.join();
   BOOST_CHECK(reason_has(*orb, "LazyOrbitList"));
+}
+
+BOOST_AUTO_TEST_CASE(kepler_orbit_and_orbit_data)
+{
+  auto korb = std::make_shared<KeplerOrbit>();
+  BOOST_CHECK(korb->thread_safety() == ThreadSafety::THREAD_SAFE);
+  check_thread_safety_members(korb);
+  auto od = std::dynamic_pointer_cast<QuaternionOrbitData>(
+      korb->orbit_data(kepler_t0));
+  BOOST_CHECK(od->thread_safety() == ThreadSafety::THREAD_SAFE);
+  // pos_ci is filled lazily (when made from CartesianFixed data), so
+  // it isn't listed.
+  check_thread_safety_members(od, {"Eci"});
+}
+
+BOOST_AUTO_TEST_CASE(simple_cameras)
+{
+  auto cam = std::make_shared<SimpleCamera>();
+  BOOST_CHECK(cam->thread_safety() == ThreadSafety::THREAD_SAFE);
+  check_thread_safety_members(cam);
+  auto qcam = std::make_shared<QuaternionCamera>(
+      boost::math::quaternion<double>(1, 0, 0, 0), 100, 200, 7e-3, 8e-3, 123.8,
+      FrameCoordinate(50, 100));
+  BOOST_CHECK(qcam->thread_safety() == ThreadSafety::THREAD_SAFE);
+  check_thread_safety_members(qcam);
+}
+
+BOOST_AUTO_TEST_CASE(dem_datum_time_table_aberration)
+{
+  std::vector<std::shared_ptr<GenericObject>> objs = {
+      std::make_shared<SimpleDem>(10),
+      std::make_shared<SimpleDatum>(5),
+      std::make_shared<ConstantSpacingTimeTable>(kepler_t0, kepler_t0 + 10),
+      std::make_shared<VelocityAberrationExact>(),
+      std::make_shared<GeodeticConverter>(),
+      std::make_shared<Geodetic360Converter>(),
+      std::make_shared<GeodeticRadianConverter>(),
+      std::make_shared<GeodeticRadian2piConverter>()};
+  for(const auto& obj : objs) {
+    BOOST_CHECK_MESSAGE(obj->thread_safety() == ThreadSafety::THREAD_SAFE,
+                        obj->thread_unsafe_reason());
+    check_thread_safety_members(obj);
+  }
+  BOOST_CHECK(std::make_shared<UnmarkedDem>()->thread_safety() ==
+              ThreadSafety::NOT_THREAD_SAFE);
+}
+
+BOOST_AUTO_TEST_CASE(memory_images_and_masks)
+{
+  auto mi = geodetic_map_info();
+  auto img = std::make_shared<MemoryRasterImage>(*mi);
+  BOOST_CHECK(img->thread_safety() == ThreadSafety::THREAD_SAFE);
+  check_thread_safety_members(img);
+  // With an RPC and an RSM, which aren't marked (the reason names the
+  // first one the walk reaches).
+  // As a RasterImage, so this isn't the copy constructor.
+  ImageWithEverything src(*mi);
+  auto img2 =
+      std::make_shared<MemoryRasterImage>(static_cast<const RasterImage&>(src));
+  BOOST_CHECK(img2->has_rpc() && img2->has_rsm());
+  // Rsm isn't marked, and doesn't list its own members (it will when
+  // marked), so what it saves isn't checked here. Its converter is a
+  // different class from the map's, so this doesn't skip that one.
+  check_thread_safety_members(img2,
+                              {"RsmId", "RsmRationalPolynomial",
+                               "RsmPolynomial", "GeodeticRadianConverter"});
+  BOOST_CHECK(img2->thread_safety() == ThreadSafety::NOT_THREAD_SAFE);
+  BOOST_CHECK(reason_has(*img2, "Rpc") || reason_has(*img2, "Rsm"));
+  auto mb = std::make_shared<RasterImageMultiBandVariable>();
+  mb->add_raster_image(img);
+  mb->add_raster_image(std::make_shared<MemoryRasterImage>(10, 10));
+  BOOST_CHECK(mb->thread_safety() == ThreadSafety::THREAD_SAFE);
+  check_thread_safety_members(mb);
+  mb->add_raster_image(img2);
+  BOOST_CHECK(reason_has(*mb, "Rpc") || reason_has(*mb, "Rsm"));
+  auto imask = std::make_shared<CombinedImageMask>(
+      std::vector<std::shared_ptr<ImageMask>>{
+          std::make_shared<CombinedImageMask>()});
+  BOOST_CHECK(imask->thread_safety() == ThreadSafety::THREAD_SAFE);
+  check_thread_safety_members(imask);
+  auto gmask = std::make_shared<CombinedGroundMask>(
+      std::vector<std::shared_ptr<GroundMask>>{
+          std::make_shared<CombinedGroundMask>()});
+  BOOST_CHECK(gmask->thread_safety() == ThreadSafety::THREAD_SAFE);
+  check_thread_safety_members(gmask);
+}
+
+BOOST_AUTO_TEST_CASE(orbit_data_igc_and_copy)
+{
+  auto igc = full_od_igc();
+  BOOST_CHECK(igc->thread_safety() == ThreadSafety::THREAD_SAFE);
+  check_thread_safety_members(igc, {"Eci"});
+  // The copy, with a multiband image (which the other IGCs here don't
+  // have).
+  auto mb = std::make_shared<RasterImageMultiBandVariable>();
+  mb->add_raster_image(igc->image());
+  auto cp = std::make_shared<ImageGroundConnectionCopy>(
+      igc, igc->dem_ptr(), igc->image(), mb, "copy", igc->image_mask(),
+      igc->ground_mask());
+  BOOST_CHECK(cp->thread_safety() == ThreadSafety::THREAD_SAFE);
+  check_thread_safety_members(cp, {"Eci"});
+  cp->dem(std::make_shared<UnmarkedDem>());
+  BOOST_CHECK(reason_has(*cp, "UnmarkedDem"));
+}
+
+// The group 3 classes used from several threads at once, each result
+// compared with the one calculated serially first. TSan reports a race
+// in any of them.
+BOOST_AUTO_TEST_CASE(hammer)
+{
+  auto igc = full_od_igc();
+  auto cp = std::make_shared<ImageGroundConnectionCopy>(igc);
+  auto korb =
+      std::dynamic_pointer_cast<OrbitDataImageGroundConnection>(igc)->orbit();
+  auto tt = std::make_shared<ConstantSpacingTimeTable>(kepler_t0,
+                                                       kepler_t0 + 10, 0.1);
+  auto qcam = std::make_shared<QuaternionCamera>(
+      boost::math::quaternion<double>(1, 0, 0, 0), 100, 200, 7e-3, 8e-3, 123.8,
+      FrameCoordinate(50, 100));
+  GeodeticConverter conv;
+  const int n = 40;
+  std::vector<ImageCoordinate> ic_expect;
+  std::vector<double> lat_expect, x_expect, pix_expect;
+  std::vector<std::shared_ptr<GroundCoordinate>> gcs;
+  for(int i = 0; i < n; ++i) {
+    ImageCoordinate ic(2.0 * i + 0.5, 99 - 2.0 * i - 0.5);
+    auto gc = cp->ground_coordinate(ic);
+    gcs.push_back(gc);
+    ic_expect.push_back(cp->image_coordinate(*gc));
+    lat_expect.push_back(gc->latitude());
+    x_expect.push_back(korb->position_cf(kepler_t0 + i)->position[0]);
+    pix_expect.push_back(cp->image()->interpolate(ic.line, ic.sample));
+  }
+  std::atomic<int> bad{0};
+  std::vector<std::thread> threads;
+  threads.reserve(4);
+  for(int t = 0; t < 4; ++t)
+    threads.emplace_back([&, t] {
+      for(int rep = 0; rep < 5; ++rep)
+        for(int k = 0; k < n; ++k) {
+          int i = (k + t * 7) % n;
+          auto u = static_cast<std::size_t>(i);
+          ImageCoordinate ic(2.0 * i + 0.5, 99 - 2.0 * i - 0.5);
+          auto gc = cp->ground_coordinate(ic);
+          ImageCoordinate ic2 = cp->image_coordinate(*gcs[u]);
+          bool ok = std::abs(gc->latitude() - lat_expect[u]) < 1e-10 &&
+                    std::abs(ic2.line - ic_expect[u].line) < 1e-6 &&
+                    std::abs(ic2.sample - ic_expect[u].sample) < 1e-6;
+          ok = ok && std::abs(korb->position_cf(kepler_t0 + i)->position[0] -
+                              x_expect[u]) < 1e-6;
+          ok = ok &&
+               cp->image()->interpolate(ic.line, ic.sample) == pix_expect[u];
+          ok = ok && !cp->image_mask()->mask(i, i) &&
+               !cp->ground_mask()->mask(*gc);
+          double x, y, z;
+          conv.convert_to_coordinate(*gc, x, y, z);
+          ok = ok && std::abs(y - lat_expect[u]) < 1e-10;
+          Time tm;
+          FrameCoordinate fc;
+          tt->time(ImageCoordinate(i, 5), tm, fc);
+          ok = ok && std::abs(tm - (kepler_t0 + 0.1 * i)) < 1e-6;
+          FrameCoordinate fc2 = qcam->frame_coordinate(
+              qcam->sc_look_vector(FrameCoordinate(i, 2 * i), 0), 0);
+          ok = ok && std::abs(fc2.line - i) < 1e-6 &&
+               std::abs(fc2.sample - 2 * i) < 1e-6;
+          if(!ok)
+            ++bad;
+        }
+    });
+  for(auto& th : threads)
+    th.join();
+  BOOST_CHECK_EQUAL(bad.load(), 0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -18,6 +18,7 @@ namespace GeoCal {
 
 class MemoryRasterImage : public RasterImageVariable {
 public:
+  GEOCAL_THREAD_SAFE(MemoryRasterImage)
   //-----------------------------------------------------------------------
   /// Construct a MemoryRasterImage of the given size, filled with 0.
   //-----------------------------------------------------------------------

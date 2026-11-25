@@ -48,6 +48,7 @@ namespace GeoCal {
 *******************************************************************/
 class QuaternionCamera : public Camera {
 public:
+  GEOCAL_THREAD_SAFE(QuaternionCamera)
   enum FrameConvention { LINE_IS_X, LINE_IS_Y };
   enum FrameDirection { INCREASE_IS_POSITIVE, INCREASE_IS_NEGATIVE };
 

@@ -46,6 +46,7 @@ private:
 
 class SimpleDatum : public Datum {
 public:
+  GEOCAL_THREAD_SAFE(SimpleDatum)
   //-----------------------------------------------------------------------
   /// Constructor
   //-----------------------------------------------------------------------

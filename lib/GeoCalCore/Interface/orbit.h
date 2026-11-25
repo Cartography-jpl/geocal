@@ -297,6 +297,13 @@ private:
 
 class QuaternionOrbitData : public OrbitData {
 public:
+  GEOCAL_THREAD_SAFE(QuaternionOrbitData)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    // pos_ci isn't listed: fill_in_ci_to_cf may set it while we walk.
+    thread_safety_add(Res, pos);
+  }
   QuaternionOrbitData(
       const QuaternionOrbitData& Start,
       const std::array<AutoDerivative<double>, 3>& Pos_off,
@@ -947,6 +954,7 @@ private:
 
 class KeplerOrbit : public Orbit {
 public:
+  GEOCAL_THREAD_SAFE(KeplerOrbit)
   explicit KeplerOrbit(
       Time Min_time = Time::min_valid_time,
       Time Max_time = Time::max_valid_time,

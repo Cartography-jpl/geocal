@@ -15,6 +15,19 @@ namespace GeoCal {
 class OrbitDataImageGroundConnection : public virtual ImageGroundConnection,
                                        public Observer<Orbit> {
 public:
+  GEOCAL_THREAD_SAFE(OrbitDataImageGroundConnection)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    ImageGroundConnection::thread_safety_members(Res);
+    // The const functions don't use orb (only notify_update does, to
+    // remake od), but it is listed so the rule stays simple.
+    thread_safety_add(Res, orb);
+    thread_safety_add(Res, od);
+    thread_safety_add(Res, cam);
+    thread_safety_add(Res, refraction_);
+    thread_safety_add(Res, velocity_aberration_);
+  }
   //-----------------------------------------------------------------------
   /// Constructor. You can optionally include a approximate refraction
   /// correction, the default is not to.

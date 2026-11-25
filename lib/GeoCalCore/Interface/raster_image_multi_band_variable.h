@@ -10,6 +10,13 @@ namespace GeoCal {
 
 class RasterImageMultiBandVariable : public RasterImageMultiBand {
 public:
+  GEOCAL_THREAD_SAFE(RasterImageMultiBandVariable)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    for(const auto& r : raster_image_)
+      thread_safety_add(Res, r);
+  }
   RasterImageMultiBandVariable() = default;
   explicit RasterImageMultiBandVariable(
       const std::vector<std::shared_ptr<RasterImage>>& Raster_image)

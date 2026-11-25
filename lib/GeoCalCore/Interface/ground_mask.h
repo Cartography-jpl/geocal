@@ -85,6 +85,13 @@ private:
 
 class CombinedGroundMask : public GroundMask {
 public:
+  GEOCAL_THREAD_SAFE(CombinedGroundMask)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    for(const auto& m : mask_list)
+      thread_safety_add(Res, m);
+  }
   //-----------------------------------------------------------------------
   /// Create a empty CombinedGroundMask.
   //-----------------------------------------------------------------------

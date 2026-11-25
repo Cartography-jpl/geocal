@@ -80,6 +80,20 @@ def _marked_objects() -> list[geocal.GenericObject]:
     ipi.refraction = geocal.RefractionMsp()
     ogr = geocal.OgrWrapper.from_epsg(32612)
     conv = geocal.OgrCoordinateConverter(ogr)
+    t0 = Time.time_pgs(173357492.32)
+    korb = KeplerOrbit(t0, t0 + 100)
+    img = geocal.MemoryRasterImage(10, 10)
+    mb = geocal.RasterImageMultiBandVariable()
+    mb.add_raster_image(img)
+    od_igc = geocal.OrbitDataImageGroundConnection(
+        korb.orbit_data(t0 + 10),
+        geocal.SimpleCamera(),
+        geocal.SimpleDem(),
+        img,
+        "test",
+        geocal.RefractionMsp(),
+        geocal.VelocityAberrationExact(),
+    )
     return [
         orb,
         geocal.OrbitQuaternionListOffset(orb, np.array([1.0, 2.0, 3.0])),
@@ -98,6 +112,34 @@ def _marked_objects() -> list[geocal.GenericObject]:
         ogr,
         conv,
         geocal.MapInfo(conv, 500000, 4000000, 501000, 3999000, 100, 100),
+        # Group 3
+        korb,
+        korb.orbit_data(t0),
+        geocal.SimpleCamera(),
+        geocal.QuaternionCamera(
+            geocal.Quaternion_double(1, 0, 0, 0),
+            100,
+            200,
+            7e-3,
+            8e-3,
+            123.8,
+            geocal.FrameCoordinate(50, 100),
+        ),
+        geocal.SimpleDem(),
+        geocal.SimpleDatum(),
+        img,
+        mb,
+        geocal.CombinedImageMask(),
+        geocal.CombinedGroundMask(),
+        geocal.GeodeticConverter(),
+        geocal.Geodetic360Converter(),
+        geocal.GeodeticRadianConverter(),
+        geocal.GeodeticRadian2piConverter(),
+        geocal.ConstantSpacingTimeTable(t0, t0 + 10),
+        geocal.VelocityAberrationExact(),
+        od_igc,
+        geocal.ImageGroundConnectionCopy(od_igc),
+        geocal.IpiImageGroundConnection(ipi, geocal.SimpleDem(), img),
     ]
 
 
@@ -111,23 +153,24 @@ def test_marked_classes():
         assert thread_unsafe_reason(obj) == ""
 
 
+class _PythonIgc(geocal.ImageGroundConnection):
+    """A python subclass, which is never thread safe."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            geocal.SimpleDem(), geocal.MemoryRasterImage(10, 10), None, "t"
+        )
+
+
 def test_unmarked_member():
-    orb = _safe_orbit()
-    ipi = geocal.Ipi(orb, _safe_camera(), 0, orb.min_time, orb.max_time)
-    igc = geocal.IpiImageGroundConnection(ipi, geocal.SimpleDem(), None)
+    igc = geocal.ImageGroundConnectionCopy(_PythonIgc())
     assert thread_safety(igc) == ThreadSafety.NOT_THREAD_SAFE
-    # Its DEM and its default (empty) ground mask aren't marked yet.
     reason = thread_unsafe_reason(igc)
-    assert "reached through GeoCal::IpiImageGroundConnection ->" in reason
-    assert "SimpleDem" in reason or "CombinedGroundMask" in reason
+    assert "reached through GeoCal::ImageGroundConnectionCopy ->" in reason
 
 
 def test_unmarked_class():
-    # Nothing is marked yet in 8.6 group 1. When KeplerOrbit is marked
-    # (group 3) this becomes the check that it is.
-    orb = KeplerOrbit()
-    assert thread_safety(orb) == ThreadSafety.NOT_THREAD_SAFE
-    assert "KeplerOrbit" in thread_unsafe_reason(orb)
+    assert thread_safety(_PythonIgc()) == ThreadSafety.NOT_THREAD_SAFE
     assert thread_safety(GenericObject()) == ThreadSafety.NOT_THREAD_SAFE
 
 

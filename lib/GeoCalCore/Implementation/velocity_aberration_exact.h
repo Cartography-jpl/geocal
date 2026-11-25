@@ -9,6 +9,7 @@ namespace GeoCal {
 *******************************************************************/
 class VelocityAberrationExact : public VelocityAberration {
 public:
+  GEOCAL_THREAD_SAFE(VelocityAberrationExact)
   VelocityAberrationExact() = default;
 
   CartesianFixedLookVector

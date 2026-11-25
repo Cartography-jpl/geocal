@@ -1065,12 +1065,18 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   `OrbitOffsetCorrection`, `OrbitPiecewiseCorrection`, `PiecewiseLinear`,
   `CombineOrbit`, `TleOrbit`, `Ipi`, `IpiImageGroundConnection`,
   `CameraRadialDistortion`, `GlasGfmCamera`, `RefractionMsp`, `MapInfo`,
-  `OgrWrapper`, `OgrCoordinateConverter`, and the values `Time`,
+  `OgrWrapper`, `OgrCoordinateConverter`, `KeplerOrbit`,
+  `QuaternionOrbitData`, `SimpleCamera`, `QuaternionCamera`, `SimpleDem`,
+  `SimpleDatum`, `MemoryRasterImage`, `RasterImageMultiBandVariable`,
+  `CombinedImageMask`, `CombinedGroundMask`, `GeodeticConverter` (and the
+  360 and radian variants), `ConstantSpacingTimeTable`,
+  `VelocityAberrationExact`, `OrbitDataImageGroundConnection`,
+  `ImageGroundConnectionCopy`, and the values `Time`,
   `TimeWithDerivative`, `AutoDerivative`, `FrameCoordinate`,
   `FrameCoordinateWithDerivative`, `Eci`, `Ecr`. A downstream class that
-  derives from `OrbitCorrection` or `ImageGroundConnection` and holds
-  geocal objects of its own should override `thread_safety_members` (calling
-  the base's) if it is ever marked.
+  derives from `OrbitCorrection`, `ImageGroundConnection` or
+  `RasterImageVariable` and holds geocal objects of its own should override
+  `thread_safety_members` (calling the base's) if it is ever marked.
 - `OrbitCorrection::orb_uncorr` is private (C++ only; it was never in
   python). Read it with `orbit_uncorrected()`. Assigning it bypassed the
   value the class works out from it once.

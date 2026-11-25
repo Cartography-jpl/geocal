@@ -268,6 +268,23 @@ clone or scale of an IGC. A grep for `add_observer` reached from const functions
    covered by a hammer test: `KeplerOrbit`, `SimpleCamera`/`QuaternionCamera`, `SimpleDem`, `MemoryRasterImage`,
    `OrbitDataImageGroundConnection`, `ImageGroundConnectionCopy`, the default refraction, masks, datum and
    converters. The exact list is whatever group 4's graph reaches.
+
+   Done so far (2026-11-25), from `IgcMapProjected`'s synthetic test graph (`IgcMapProjectedSyntheticFixture`):
+   * Marked: `KeplerOrbit`, `QuaternionOrbitData` (lists `pos`; `pos_ci` is filled lazily under the lock, so not
+     listed), `SimpleCamera`, `QuaternionCamera`, `SimpleDemT`, `SimpleDatum`, `MemoryRasterImage`,
+     `RasterImageMultiBandVariable`, `CombinedImageMask`, `CombinedGroundMask`, the four stateless geodetic
+     converters, `ConstantSpacingTimeTable`, `VelocityAberrationExact`, `OrbitDataImageGroundConnection` (lists
+     `orb` too, though only `notify_update` uses it), `ImageGroundConnectionCopy`. The unmarked base
+     `RasterImageVariable` lists its map, RPC and RSM. None has mutable or static state; Blitz is built
+     `BZ_THREADSAFE`, so copying arrays in const functions is fine.
+   * `ImageGroundConnection::image_mb_` is now checked (the `ImageGroundConnectionCopy` test sets it).
+   * Not marked: `Rpc`, `Rsm` (a `MemoryRasterImage` copied from an image with them names `Rpc`), and
+     `AveragedImageGroundConnection` (`IgcMapProjected` makes one when `Avg_fact > 1`; group 4 decides).
+   * The unsafe examples in the tests are now subclasses of marked classes (`UnmarkedDem`, `LazyOrbitList`) and,
+     in python, a python IGC subclass, so marking more classes doesn't break them.
+   * The hammer test: 4 threads use an `ImageGroundConnectionCopy` of an `OrbitDataImageGroundConnection` (with
+     refraction and velocity aberration), its image and masks, the `KeplerOrbit`, a converter, a time table and a
+     `QuaternionCamera` at once, each result compared with the serial one.
 4. `IgcMapProjected` (the proof): `ic_line`/`ic_sample` become per call locals; a whole-region compute that
    splits rows with `parallel_row_blocks_if_safe` and writes into the caller's array rather than the tile cache.
    Test serial against parallel, under TSan. A python subclass IGC (trampoline) runs serially and gives the

@@ -238,6 +238,7 @@ private:
 
 class SimpleCamera : public Camera {
 public:
+  GEOCAL_THREAD_SAFE(SimpleCamera)
   explicit SimpleCamera(double Beta = 58 * Constant::deg_to_rad,
                         double Delta = -2.7 * Constant::deg_to_rad,
                         double Epsilon = 0, double Focal = 123.8e-3,

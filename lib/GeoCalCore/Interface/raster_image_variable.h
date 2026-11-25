@@ -11,6 +11,13 @@ namespace GeoCal {
 *******************************************************************/
 class RasterImageVariable : public RasterImage {
 public:
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    thread_safety_add(Res, map_info_);
+    thread_safety_add(Res, rpc_);
+    thread_safety_add(Res, rsm_);
+  }
   int number_line() const override { return number_line_; }
   int number_sample() const override { return number_sample_; }
   int number_tile_line() const override { return number_tile_line_; }

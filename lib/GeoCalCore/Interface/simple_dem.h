@@ -11,6 +11,7 @@ namespace GeoCal {
 
 template<class G> class SimpleDemT : public Dem {
 public:
+  GEOCAL_THREAD_SAFE(SimpleDemT)
   //-----------------------------------------------------------------------
   /// Default constructor.
   //-----------------------------------------------------------------------

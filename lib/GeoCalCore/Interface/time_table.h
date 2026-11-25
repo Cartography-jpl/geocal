@@ -111,6 +111,7 @@ private:
 
 class ConstantSpacingTimeTable : public TimeTable {
 public:
+  GEOCAL_THREAD_SAFE(ConstantSpacingTimeTable)
   ConstantSpacingTimeTable(const Time& Time_min_line, const Time& Time_max_line,
                            double Time_space = 40.8e-3);
   ImageCoordinate image_coordinate(Time T,

@@ -4016,3 +4016,18 @@ straight to it); now checked, and the DES readers skip that field. 1.28 build an
 geocal-repo-a6's review (main point: listing members fails open, so group 1 checks the list against what
 serialization saves). Checks: affected suites, lint, format, build-werror 216/216.
 
+
+## Phase 8 step 8.6, group 1: the marking mechanism (2026-11-24)
+
+`0f7d76010`. `ThreadSafety`, `GEOCAL_THREAD_SAFE(C)` (exact dynamic type), `thread_safety_members` and one walk
+outside the classes (`thread_safety`, `thread_unsafe_reason` with the path), `parallel_row_blocks_if_safe` with
+`ThreadPool::serial_run_count`, and `check_thread_safety_members` (the walk against what serialization saves,
+recorded by `GEOCAL_GENERIC_BASE`). No class marked yet. Python: module functions, since a virtual base isn't a
+python base. geocal-repo-a6 reviewed it; its point 1 (the helper dereferenced saved pointers after the save, a
+possible use after free) is fixed by recording the type when the object is saved. Upstream: `stub_postprocess.py`
+skips enum classes, the stub depends on the script (§12).
+* The first full `--clean` check failed: 5 clang-tidy errors (most in `generic_object.h`, through every file
+  including it), one clang-only `-Wpotentially-evaluated-expression`, and the new test not compiling without
+  serialization. My targeted lint hadn't used check_all's `--warnings-as-errors='*'`. Fixed; lesson in §11.1.
+* The second: clean on pixi, gcc14, clang, werror and noser, ECOSTRESS 9 ok, installcheck 2126 passed, ASan and
+  TSan (28 suites) clean.

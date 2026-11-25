@@ -4077,3 +4077,16 @@ suites). Python tests: the parallel read, and a python IGC subclass running seri
 * Full incremental check: clean on pixi, gcc14, clang, werror and noser, ECOSTRESS 9 ok, installcheck 2129 passed,
   ASan 218 passed, TSan (30 suites) clean.
 * This finishes step 8.6 (groups 0 to 4). Next: 8.7.
+
+## Phase 8 step 8.6: a6's group 4 review, the step-end clean check (2026-11-25)
+
+`f85dd82ea`. a6 found no correctness problem in group 4. Done from its points: `read_double_parallel` splits in
+whole rows of grid cells (40 line blocks at grid spacing 100 computed each cell's corners about four times), with a
+test counting the IGC calls; `RestoreThreadPool` restores the count it found; the python test sets 4 threads; the
+Blitz configure warning says the THREAD_SAFE tests fail without `BZ_THREADSAFE` (shared m4, §12).
+* Full `--clean` check: clean on pixi, gcc14, clang, werror and noser, ECOSTRESS 9 ok, installcheck 2129 passed,
+  ASan 218 passed, TSan (30 suites) clean. Step 8.6 is closed.
+* Also `47d2990ff` (and `67f3277c4` on `maintain_1.28`): comments for GDAL 3.13's MiraMonRaster driver, which
+  makes update opens of ENVI `*.img` files fail (found in emit; documented, not worked around).
+* 8.7's design is decided (maintainer): a loaded object keeps both the file name as written and the resolved path;
+  see the plan.

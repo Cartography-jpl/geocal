@@ -74,7 +74,7 @@ public:
                        Frame_convention, Line_direction, Sample_direction),
       calibration_date_(std::move(Calibration_date)),
       detection_type_(std::move(Detection_type)), p_distort_(7),
-      radial_distort_limit_(Radial_distort_limit), max_r2_filled_in(false)
+      radial_distort_limit_(Radial_distort_limit)
   {
     p_distort_ = K1, K2, K3, P1, P2, B1, B2;
   }
@@ -176,11 +176,7 @@ private:
   std::string calibration_date_, detection_type_;
   blitz::Array<double, 1> p_distort_;
   double radial_distort_limit_{};
-  mutable bool max_r2_filled_in;
-  mutable double max_rp2{};
-  mutable double max_r2{};
-  void fill_in_max() const;
-  SensrbCamera() : p_distort_(7), max_r2_filled_in(false) {}
+  SensrbCamera() : p_distort_(7) {}
   GEOCAL_SERIALIZABLE();
 };
 }

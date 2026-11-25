@@ -1049,6 +1049,9 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   them needs the `const` removed too (mark it `override`, so the compiler
   reports one left `const`; without `override` it silently stops being
   called through the base class).
+- `OrbitCorrection::orb_uncorr` is private (C++ only; it was never in
+  python). Read it with `orbit_uncorrected()`. Assigning it bypassed the
+  value the class works out from it once.
 - Development environment pins SWIG to 4.4, matching the committed
   wrappers (it was pinned to `<4.4.0`, so regenerated wrappers used an
   older SWIG than the rest).

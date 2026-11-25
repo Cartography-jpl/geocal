@@ -12,8 +12,8 @@ namespace GeoCal {
   Thread safety: the const functions can be called from several threads
   at once if the uncorrected orbit and the derived class allow it.
   (Whether the uncorrected orbit uses CartesianFixed is found the first
-  time it's needed and kept in an atomic.) Changing the parameters or
-  orb_uncorr isn't thread safe.
+  time it's needed and kept in an atomic.) Changing the parameters
+  isn't thread safe.
 *******************************************************************/
 class OrbitCorrection : public Orbit {
 public:
@@ -37,7 +37,6 @@ public:
   {
   }
   OrbitCorrection() = default;
-  std::shared_ptr<Orbit> orb_uncorr;
   virtual std::array<AutoDerivative<double>, 3>
   pcorr_with_derivative(const TimeWithDerivative& Tm,
                         const CartesianFixed& Pos_uncorr) const = 0;
@@ -48,6 +47,7 @@ public:
   virtual boost::math::quaternion<double> acorr(const Time& T) const = 0;
   bool pos_corr_is_cf() const;
 private:
+  std::shared_ptr<Orbit> orb_uncorr;
   // pos_corr_is_cf(), found on first use: -1 until then, else 0 or 1.
   // Threads finding it at once all get the same value, so relaxed
   // atomics are enough.

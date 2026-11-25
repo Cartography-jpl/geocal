@@ -45,37 +45,36 @@ void SensrbCamera::print(std::ostream& Os) const
   opad.strict_sync();
 }
 
-//-----------------------------------------------------------------------
-/// Determine the maximum radius that covers the actual camera, we
-/// truncate this as the maximum distortion we apply, so values well
-/// outside of the camera don't have extremely large distortions
-/// (the polynomial extrapolates really pretty badly).
-//-----------------------------------------------------------------------
-
-void SensrbCamera::fill_in_max() const
-{
-  // if(max_r2_filled_in)
-  //   return;
-  // double xfp_max = 0, yfp_max = 0;
-  // max_rp2 = 0;
-  // for(int ln_i = 0; ln_i < 2; ++ln_i)
-  //   for(int smp_i = 0; smp_i < 2; ++smp_i) {
-  //     FrameCoordinate fc(ln_i * number_line(0),
-  // 			 smp_i * number_sample(0));
-  //     double xfp, yfp;
-  //     fc_to_focal_plane(fc, 0, xfp, yfp);
-  //     double rp2 = xfp*xfp + yfp*yfp;
-  //     if(rp2 > max_rp2) {
-  // 	max_rp2 = rp2;
-  // 	xfp_max = xfp;
-  // 	yfp_max	= yfp;
-  //     }
-  //   }
-  // max_dr_over_r = dr_over_r_calc(max_rp2);
-  // double x = xfp_max * (1 - max_dr_over_r);
-  // double y = yfp_max * (1 - max_dr_over_r);
-  // max_r2 = x*x + y*y;
-}
+// Distortion isn't supported yet (the functions below throw for a
+// nonzero p_distort). The commented out code kept in them needs the
+// maximum radius that covers the camera: it is truncated to that, so
+// values well outside of the camera don't get extremely large
+// distortions (the polynomial extrapolates badly). If distortion is
+// added, compute it in the constructor and load (it was a lazy
+// mutable cache filled in const functions, which isn't thread safe):
+//
+// fill_in_max:
+// if(max_r2_filled_in)
+//   return;
+// double xfp_max = 0, yfp_max = 0;
+// max_rp2 = 0;
+// for(int ln_i = 0; ln_i < 2; ++ln_i)
+//   for(int smp_i = 0; smp_i < 2; ++smp_i) {
+//     FrameCoordinate fc(ln_i * number_line(0),
+// 			 smp_i * number_sample(0));
+//     double xfp, yfp;
+//     fc_to_focal_plane(fc, 0, xfp, yfp);
+//     double rp2 = xfp*xfp + yfp*yfp;
+//     if(rp2 > max_rp2) {
+// 	max_rp2 = rp2;
+// 	xfp_max = xfp;
+// 	yfp_max	= yfp;
+//     }
+//   }
+// max_dr_over_r = dr_over_r_calc(max_rp2);
+// double x = xfp_max * (1 - max_dr_over_r);
+// double y = yfp_max * (1 - max_dr_over_r);
+// max_r2 = x*x + y*y;
 
 void SensrbCamera::dcs_to_focal_plane(
     [[maybe_unused]] int Band, const boost::math::quaternion<double>& Dcs,
@@ -120,11 +119,6 @@ void SensrbCamera::dcs_to_focal_plane(
   Yfp = focal_length_with_derivative() *
         (Dcs.R_component_3() / Dcs.R_component_4());
 
-  // Suppress warning about variables not being used. We aren't, but I
-  // want to leave them in place for now and just not get a warning.
-  (void)max_r2_filled_in;
-  (void)max_rp2;
-  (void)max_r2;
   // fill_in_max();
   // AutoDerivative<double> x, y;
   // QuaternionCamera::dcs_to_focal_plane(Band, Dcs, x, y);

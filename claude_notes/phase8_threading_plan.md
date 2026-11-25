@@ -161,6 +161,78 @@ new objects on the same orbit or camera: every `IgcCollection::subset` (the two 
 needing exclusive use; check `IgcArray`, `IgcMultiplePass`, `AirMspiIgcCollection` and ECOSTRESS's) and any const
 clone or scale of an IGC. A grep for `add_observer` reached from const functions lists them.
 
+**Groups (geocal-repo-8a, 2026-11-24, started while the rifle run after 8.5 is pending):**
+0. Clean up before marking (from 8.10's list): `SensrbCamera`'s dead `mutable max_*` and `fill_in_max`;
+   `OrbitCorrection::orb_uncorr` made private (`orbit_uncorrected()` reads it; nothing outside the class uses
+   it, ECOSTRESS included).
+1. The mechanism, with no class marked yet:
+   * `enum class ThreadSafety { NOT_THREAD_SAFE, THREAD_SAFE }` in `generic_object.h`. `COPYABLE` waits for
+     8.7, when `per_thread_copy` exists; adding an enum value then breaks nothing.
+   * In `GenericObject`: `virtual ThreadSafety thread_safety_self() const` (default `NOT_THREAD_SAFE`), and
+     `virtual void thread_safety_members(std::vector<const GenericObject*>& Res) const` (default appends nothing).
+     A composite appends its polymorphic members after calling its base's. This lists members, rather than the
+     evaluation's `thread_safety_children()` returning a combined level. One walk, outside the classes, then
+     visits each object once: shared objects such as one orbit under 1000 IGCs are visited once, a cycle can't
+     loop, and the walk can name the first object that isn't safe.
+   * Non-virtual `ThreadSafety thread_safety() const` (the walk), and `std::string thread_unsafe_reason() const`
+     (empty, or the demangled type of the first unsafe object and the path to it), so a user can see why a run
+     was serial.
+   * `GEOCAL_THREAD_SAFE(C)` in the class, which overrides `thread_safety_self` with the `typeid(*this) ==
+     typeid(C)` test. A class with two marked bases gets "no unique final overrider" from the compiler and
+     must say what it is.
+   * `parallel_row_blocks_if_safe({objects...}, Number_row, Number_task, F)`, which uses one task unless every
+     object is `THREAD_SAFE`.
+   * Python: the enum, `GenericObject.thread_safety` and `thread_unsafe_reason` (read only). The trampolines
+     don't override `thread_safety_self`, so a python subclass is a trampoline type and never safe.
+   * Tests: a marked class is safe; a C++ subclass of it isn't; a composite with an unsafe member (null counts
+     as safe); a marked class whose *base* holds the unsafe member; a shared member and a cycle; the helper
+     runs serially when something isn't safe. In python: a python subclass of `Orbit` and of `Camera` reports
+     `NOT_THREAD_SAFE`.
+   * From a6's review of this plan:
+     * **Listing fails open.** Marking is opt-in, but a member left out of `thread_safety_members` is never
+       visited, and the run goes parallel. So group 1 adds a check: a test helper that compares the walk with
+       what serialization saves (every `GenericObject` the archive saves by pointer must be reached by the
+       walk, apart from listed exceptions). Every class marked in groups 2 to 4 runs it in its test. The
+       `generic_object.h` comment says that adding a member to a marked class means adding it to
+       `thread_safety_members`.
+     * **What counts as a member:**
+       * By-value `GenericObject` members, such as `MapInfo`, which lists its `CoordinateConverter`.
+       * Containers of `shared_ptr`.
+       * Members of bases, through calling the base's function.
+
+       Not members:
+       * Things that aren't `GenericObject`: GDAL datasets, VICAR and HDF handles, the OGR objects. The class's
+         own mark stands for these, so a class is never marked just because all its members are.
+       * `weak_ptr`, raw pointers and observer lists, unless const code dereferences them.
+       * Internals that const functions fill lazily (`OrbitQuaternionList`'s map): reading them in the walk
+         would race with a task filling them. The rule: `thread_safety_members` reads only members that const
+         functions never change.
+     * The helper walks before it waits for its turn on the pool, and its contract is stated: the tasks call
+       only const functions of the listed objects (apart from documented exceptions), nobody changes those
+       objects during the call, and the caller lists every object the tasks touch. In group 4, put the list
+       next to the lambda and say why each captured thing is or isn't in it.
+     * A mark covers the const functions, with documented exceptions allowed and listed in the class comment.
+       This matters for the collections' `subset()` in 8.9.
+     * Each marked class gets a python test that constructs it from python and checks `THREAD_SAFE`. A class
+       bound with a trampoline is always made as the trampoline type, so a class that later gains a
+       trampoline goes visibly serial.
+     * A count of calls that ran serially, readable from python, so a user can tell without timing it.
+2. Mark what 8.5 made safe, each with its `thread_safety_members` and the observer check: the orbit classes
+   (`OrbitQuaternionList`, `OrbitArray`, `OrbitQuaternionListOffset`, `OrbitOffsetCorrection`,
+   `OrbitPiecewiseCorrection`, `CombineOrbit`, `TleOrbit`), `Ipi`, `IpiImageGroundConnection`,
+   `CameraRadialDistortion`, `GlasGfmCamera`, `RefractionMsp`, `MapInfo` and the OGR converters. Not marked yet:
+   * the two IGC collections, because `subset()` needs exclusive use; 8.9's collection loops decide;
+   * the AirMSPI classes, until rifle runs their tests under TSan;
+   * `DemMapInfo`, which is documented not safe.
+3. Mark the simple classes the proof's object graph needs, each read for `mutable`, statics and observers, and
+   covered by a hammer test: `KeplerOrbit`, `SimpleCamera`/`QuaternionCamera`, `SimpleDem`, `MemoryRasterImage`,
+   `OrbitDataImageGroundConnection`, `ImageGroundConnectionCopy`, the default refraction, masks, datum and
+   converters. The exact list is whatever group 4's graph reaches.
+4. `IgcMapProjected` (the proof): `ic_line`/`ic_sample` become per call locals; a whole-region compute that
+   splits rows with `parallel_row_blocks_if_safe` and writes into the caller's array rather than the tile cache.
+   Test serial against parallel, under TSan. A python subclass IGC (trampoline) runs serially and gives the
+   serial answer.
+
 ### 8.7 Archive paths per thread, then the clone helper (M–L)
 
 About 25 classes that open a file named in an archive call `resolve_archive_path` (a6 §4.2 lists them); then the
@@ -191,7 +263,9 @@ scaling, a `shared_mutex` or a count of null entries so filled lists skip it (a6
 lookup can wait behind another thread's GDAL tile read (a6's group 6 review). And `OgrWrapper`'s per thread clones: pool
 workers are new per parallel call, so each worker clones all four transformations of each wrapper it uses in every
 call, one at a time under the prototype's mutex; cloning each transformation on first use would cut that if the
-profile shows it (a6's group 7 review).
+profile shows it (a6's group 7 review). And 8.6's thread safety walk, done on every `parallel_row_blocks_if_safe`
+call and not cacheable (the graph changes): a few thousand virtual calls and a hash set per call on a 1000 IGC
+graph, which matters only if python calls a parallel function once per tile (a6's 8.6 plan review).
 
 ### 8.9 Algorithms (1–3 days each)
 

@@ -277,6 +277,13 @@ void GdalRegister::gdal_register()
 /// Can optionally supply a list of drivers, open options, and
 /// sibling files (see GDALOpenEx for details of this). These are
 /// passed as single strings, with different values seperated by " ".
+///
+/// With Update and no Allowed_drivers, a `*.img` file can fail to
+/// open with GDAL 3.13 and later: GDAL's MiraMonRaster driver, tried
+/// before ENVI, claims `.img` names and refuses update access, and GDAL
+/// doesn't go on to ENVI. This is a GDAL problem; we don't work around
+/// it here. Pass the driver (e.g. Allowed_drivers "ENVI"), or set
+/// GDAL_SKIP=MiraMonRaster. See claude_notes/gdal_miramon_img_update.md.
 //-----------------------------------------------------------------------
 
 std::shared_ptr<GDALDataset> GeoCal::gdal_openex(
@@ -347,6 +354,8 @@ std::shared_ptr<GDALDataset> GeoCal::gdal_openex(
           (opt1.size() > 1 ? opt1.data() : nullptr),
           (opt2.size() > 1 ? opt2.data() : nullptr),
           (opt3.size() > 1 ? opt3.data() : nullptr))));
+  // With Update and no Allowed_drivers, a `*.img` file can fail here
+  // because of GDAL's MiraMonRaster driver (see the comment above).
   if(!data_set)
     throw Exception("Trouble opening file " + Fname);
   return data_set;

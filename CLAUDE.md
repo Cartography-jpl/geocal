@@ -238,6 +238,12 @@ To create a new project that extends GeoCal (e.g., adding instrument-specific ca
    another prefix, such as the coverage build, did the same: `pip --force-reinstall` uninstalled the env's
    `geocal` first. `python.am` now uses `--ignore-installed` for other prefixes.)
 
+10. **"Trouble opening file" on a `*.img` opened for update**: GDAL 3.13's MiraMonRaster driver claims `.img`
+    names before ENVI does and refuses update access, and GDAL doesn't then try ENVI. It is a GDAL problem, not
+    geocal's; read-only opens are fine. Don't fix it in geocal: name the driver
+    (`GdalRasterImage(fname, band, "ENVI", "", "", number_tile, True)`), or set `GDAL_SKIP=MiraMonRaster`. See
+    `claude_notes/gdal_miramon_img_update.md` (found in emit, 2026-11-25).
+
 ## Machine-Specific Notes
 
 Check `hostname` to see which machine you are on. Most work happens on JPL machines; the notes above assume those.

@@ -519,6 +519,15 @@ void GdalRasterImage::set_rpc(const Rpc& R)
 
 //-----------------------------------------------------------------------
 /// Constructor to read and/or update an existing file.
+///
+/// Opening a `*.img` file for update can fail ("Trouble opening file")
+/// with GDAL 3.13 and later even when the file is fine: GDAL's
+/// MiraMonRaster driver, tried before ENVI, claims `.img` names and
+/// refuses update access, and GDAL doesn't go on to ENVI. This is a
+/// GDAL problem. Use the constructor that takes Allowed_drivers and
+/// name the driver, e.g. GdalRasterImage(Fname, Band_id, "ENVI", "", "",
+/// Number_tile, true), or set GDAL_SKIP=MiraMonRaster. See
+/// claude_notes/gdal_miramon_img_update.md.
 //-----------------------------------------------------------------------
 
 GdalRasterImage::GdalRasterImage(const std::string& Fname, int Band_id,
@@ -562,7 +571,12 @@ GdalRasterImage::GdalRasterImage(const std::string& Fname, int Band_id,
 //-----------------------------------------------------------------------
 /// Variation of Constructor to read and/or update an existing file
 /// that uses more options to open the file, using GDALOpenEx instead
-/// of GDALOpen
+/// of GDALOpen.
+///
+/// Naming the driver in Allowed_drivers (e.g. "ENVI") is also the way
+/// to open a `*.img` file for update with GDAL 3.13 and later, whose
+/// MiraMonRaster driver otherwise claims it and refuses update access
+/// (see the constructor without Allowed_drivers).
 //-----------------------------------------------------------------------
 
 GdalRasterImage::GdalRasterImage(const std::string& Fname, int Band_id,

@@ -3881,6 +3881,10 @@ other repositories.
     that gets these variables fails ("unrecognized command-line option
     '-R'"); `-Wl,-rpath,` works with libtool, gcc and clang, and gives the
     same RPATH (checked with `readelf -d libgeocal.so`).
+  * `ac_blitz_threadsafe.m4` (new in geocal, Phase 0 step 9; from the skeleton's
+    `SKELETON_BLITZ_THREADSAFE`): its warning says that geocal's `thread_safety()` is then `NOT_THREAD_SAFE`
+    for every object and the tests expecting `THREAD_SAFE` fail (2026-11-25, Phase 8.6, a6's group 4 review).
+    That sentence is geocal's: drop it, or make it generic, for the other repositories.
   * Push with `git subtree push --prefix config/m4 autoconf-repo master`,
     then `git subtree pull` in each repository that has the subtree: on
     frenchpeas `cxx-python-skeleton` (and `maintain_1.28`, if the fixes

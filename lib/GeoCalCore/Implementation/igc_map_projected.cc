@@ -315,10 +315,20 @@ IgcMapProjected::read_double_parallel(int Lstart, int Sstart, int Number_line,
   // the rest of what it holds) and mi, through const functions only.
   // The other members they read (grid_spacing_, fill_value_) are plain
   // values. Each task writes its own rows of res.
+  //
+  // The work is split in whole rows of grid cells, so a cell's corners
+  // (the image_coordinate calls, the expensive part) are computed by one
+  // task only, as in the serial read. With grid_spacing_ 1 a unit is a line.
+  int lend = Lstart + Number_line;
+  int gfirst = Lstart / grid_spacing_;
+  int nunit = (lend - 1) / grid_spacing_ - gfirst + 1;
   parallel_row_blocks_if_safe(
-      {igc_.get(), &mi}, Number_line, ntask, [&](int, int istart, int iend) {
-        Array<double, 2> sub = res(Range(istart, iend - 1), Range::all());
-        calc_region(sub, Lstart + istart, Sstart);
+      {igc_.get(), &mi}, nunit, ntask, [&](int, int ustart, int uend) {
+        int l0 = std::max(Lstart, (gfirst + ustart) * grid_spacing_);
+        int l1 = std::min(lend, (gfirst + uend) * grid_spacing_);
+        Array<double, 2> sub =
+            res(Range(l0 - Lstart, l1 - Lstart - 1), Range::all());
+        calc_region(sub, l0, Sstart);
       });
   return res;
 }

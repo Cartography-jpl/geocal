@@ -228,10 +228,16 @@ def test_igc_map_projected_parallel():
     )
     mp = geocal.IgcMapProjected(mi, igc, 3, 1)
     d = mp.read_double(0, 0, nmap, nmap)
-    nserial = ThreadPool.serial_run_count()
-    assert np.array_equal(mp.read_double_parallel(0, 0, nmap, nmap), d)
-    assert ThreadPool.serial_run_count() == nserial
-    mp_py = geocal.IgcMapProjected(mi, _DelegatingIgc(igc), 3, 1)
-    assert np.array_equal(mp_py.read_double_parallel(0, 0, nmap, nmap), d)
-    if ThreadPool.thread_pool().number_thread > 1:
+    # Four threads, so the serial run count shows which read used them.
+    tp = ThreadPool.thread_pool()
+    nthread = tp.number_thread
+    tp.number_thread = 4
+    try:
+        nserial = ThreadPool.serial_run_count()
+        assert np.array_equal(mp.read_double_parallel(0, 0, nmap, nmap), d)
+        assert ThreadPool.serial_run_count() == nserial
+        mp_py = geocal.IgcMapProjected(mi, _DelegatingIgc(igc), 3, 1)
+        assert np.array_equal(mp_py.read_double_parallel(0, 0, nmap, nmap), d)
         assert ThreadPool.serial_run_count() == nserial + 1
+    finally:
+        tp.number_thread = nthread

@@ -23,6 +23,6 @@ AC_MSG_RESULT([$geocal_blitz_threadsafe])
 CPPFLAGS="$geocal_save_CPPFLAGS"
 AC_LANG_POP([C++])
 if test "$geocal_blitz_threadsafe" != yes; then
-  AC_MSG_WARN([Blitz isn't thread safe (BZ_THREADSAFE not defined): classes that copy Blitz arrays can't be used from several threads at once])
+  AC_MSG_WARN([Blitz isn't thread safe (BZ_THREADSAFE not defined): classes that copy Blitz arrays can't be used from several threads at once. In geocal every object's thread_safety() is then NOT_THREAD_SAFE, so parallel calls run serially, and the unit tests that expect THREAD_SAFE fail])
 fi
 ])

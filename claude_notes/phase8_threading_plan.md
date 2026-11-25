@@ -308,7 +308,15 @@ clone or scale of an IGC. A grep for `add_observer` reached from const functions
    * From a6's group 3 review: `thread_safety()` is `NOT_THREAD_SAFE` (with a reason) unless Blitz defines
      `BZ_THREADSAFE`, since group 4 turns threads on from a `THREAD_SAFE` answer and configure only warns; the
      group 3 hammer also reads blocks of the image (Blitz's shared reference count), a multiband image, the datum
-     and a second converter.
+     and a second converter. So on a Blitz without `BZ_THREADSAFE` (another machine, the Phase 9 wheel build)
+     every unit test that expects `THREAD_SAFE` fails. That is intended (the build can't run anything in
+     parallel); configure's warning says so.
+   * From a6's group 4 review: the parallel read splits the rows in whole rows of grid cells, so no cell's four
+     corner `image_coordinate` calls are done by two tasks (with 40 line blocks at grid spacing 100 each cell's
+     corners were computed about four times, more IGC work than the serial read); a test counts the IGC calls
+     (`read_double_parallel_work`: equal to one task's, for 5, 13 and 1000 tasks, a request starting and ending
+     inside a cell). `RestoreThreadPool` restores the thread count it found, and the python test sets 4 threads,
+     so its serial run count shows which read used threads.
 
 ### 8.7 Archive paths per thread, then the clone helper (M–L)
 
@@ -318,6 +326,28 @@ archive tests cover most. Then `per_thread_copy` (evaluation §3.4), for the mat
 Independent of 8.3–8.6, so it can move earlier if the clone approach is wanted sooner. This is the Phase 6 item
 carried over; the upstream part (the `DirChange` lines are marked "GEOCAL ONLY" in the rules library) needs a
 §12 reminder only if the rules library itself changes.
+
+**Decided (maintainer, 2026-11-25): keep both names.** A loaded object keeps the file name as written and the
+path it resolved, as follows:
+* `ArchivePath` (geocal, `Support/`): one member per file name, holding `written()` (as given to the
+  constructor or read from the archive) and `resolved()` (absolute: `resolve_archive_path` at load, the current
+  directory at construction). Classes open and reopen `resolved()` only; `file_name()` keeps returning the name as
+  written (as today), with `resolved_file_name()` beside it, also in python.
+* Saving: a relative written name is written relative to the directory of the archive being written
+  (`std::filesystem::relative(resolved, dir)`), so an object loaded from `run1/` and saved into `run2/` writes
+  `../run1/img.tif`, and a moved archive with its data still loads. An absolute written name is written as it is.
+  Writing to a string (no directory; this is how `per_thread_copy` clones) writes the resolved, absolute path, so
+  the copy finds its files without a separate clone mode. The rules library gets the write side, a per thread
+  "archive write directory" set by `write_file` (and empty for strings), like the read side's base directory: an
+  upstream change, §12 reminder.
+* The archive format is unchanged (still one string per name), so old archives load, and archives written by the
+  new code load in old code when they don't move.
+* `ArchivePath`'s serialization does the save rule, so a class only changes its member type and its open calls.
+  Tests: load from another directory (relative name), save into a third, load that; a string clone; reopen after
+  `chdir`; a golden archive with relative names.
+* Python: `cxx_shelve.py` sets the base directory (bound in python) instead of `os.chdir`; find the python
+  classes that open files when unpickled (in `.xml`/`.bin` python subclass parts and `.json`), and resolve their
+  names the same way. `extra_python_init.py` is read from the archive's directory explicitly.
 
 ### 8.8 Tile store (L, 1–2 weeks)
 

@@ -26508,8 +26508,8 @@ ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $
 ac_compiler_gnu=$ac_cv_c_compiler_gnu
 
 if test "$geocal_blitz_threadsafe" != yes; then
-  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: WARNING: Blitz isn't thread safe (BZ_THREADSAFE not defined): classes that copy Blitz arrays can't be used from several threads at once" >&5
-printf "%s\n" "$as_me: WARNING: Blitz isn't thread safe (BZ_THREADSAFE not defined): classes that copy Blitz arrays can't be used from several threads at once" >&2;}
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: WARNING: Blitz isn't thread safe (BZ_THREADSAFE not defined): classes that copy Blitz arrays can't be used from several threads at once. In geocal every object's thread_safety() is then NOT_THREAD_SAFE, so parallel calls run serially, and the unit tests that expect THREAD_SAFE fail" >&5
+printf "%s\n" "$as_me: WARNING: Blitz isn't thread safe (BZ_THREADSAFE not defined): classes that copy Blitz arrays can't be used from several threads at once. In geocal every object's thread_safety() is then NOT_THREAD_SAFE, so parallel calls run serially, and the unit tests that expect THREAD_SAFE fail" >&2;}
 fi
 
 

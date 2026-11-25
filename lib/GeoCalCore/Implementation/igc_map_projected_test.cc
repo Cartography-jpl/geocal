@@ -12,6 +12,7 @@
 #include "coordinate_converter.h"
 #include "geocal_thread_pool.h"
 #include "raster_image_multi_band_variable.h"
+#include <atomic>
 #include <memory>
 #include <sstream>
 #ifdef HAVE_VICAR_RTL
@@ -229,15 +230,32 @@ private:
 // isn't thread safe.
 class UnmarkedDem : public SimpleDem {};
 
-// Restores the ThreadPool after a test that changes it.
+// An IGC that counts its image_coordinate_with_status calls. It is
+// marked (the count is atomic), so the parallel read uses threads.
+class CountingIgc : public ImageGroundConnectionCopy {
+public:
+  GEOCAL_THREAD_SAFE(CountingIgc);
+  explicit CountingIgc(const std::shared_ptr<ImageGroundConnection>& Igc)
+    : ImageGroundConnectionCopy(Igc)
+  {
+  }
+  void image_coordinate_with_status(const GroundCoordinate& Gc,
+                                    ImageCoordinate& Res,
+                                    bool& Success) const override
+  {
+    ++count;
+    ImageGroundConnectionCopy::image_coordinate_with_status(Gc, Res, Success);
+  }
+  mutable std::atomic<long> count = 0;
+};
+
+// Restores the ThreadPool's thread count after a test that changes it.
 struct RestoreThreadPool {
   RestoreThreadPool() = default;
   RestoreThreadPool(const RestoreThreadPool&) = delete;
   RestoreThreadPool& operator=(const RestoreThreadPool&) = delete;
-  ~RestoreThreadPool()
-  {
-    ThreadPool::thread_pool().number_thread(ThreadPool::default_number_thread);
-  }
+  ~RestoreThreadPool() { ThreadPool::thread_pool().number_thread(nthread); }
+  int nthread = ThreadPool::thread_pool().number_thread();
 };
 }
 
@@ -449,6 +467,37 @@ BOOST_AUTO_TEST_CASE(read_double_parallel)
   blitz::Array<double, 2> du = mpu.read_double_parallel(0, 0, nmap, nmap);
   BOOST_CHECK_EQUAL(ThreadPool::serial_run_count(), nserial + 1);
   BOOST_CHECK(blitz::all(du == mp.read_double(0, 0, nmap, nmap)));
+}
+
+BOOST_AUTO_TEST_CASE(read_double_parallel_work)
+{
+  // The parallel read splits the work in whole rows of grid cells, so
+  // it makes no more IGC calls than the serial read, for any task count
+  // and a request that starts and ends inside a cell.
+  RestoreThreadPool restore;
+  ThreadPool::thread_pool().number_thread(4);
+  auto cigc = std::make_shared<CountingIgc>(igc);
+  BOOST_CHECK(cigc->thread_safety() == ThreadSafety::THREAD_SAFE);
+  for(int grid_spacing : {1, 7, 10}) {
+    IgcMapProjected mp(*mi, cigc, grid_spacing, 1, true, -1, -1, -999.0);
+    blitz::Array<double, 2> d = mp.read_double(3, 5, nmap - 10, nmap - 20);
+    // One task is the serial calculation of just this area.
+    cigc->count = 0;
+    blitz::Array<double, 2> d1 =
+        mp.read_double_parallel(3, 5, nmap - 10, nmap - 20, 1);
+    long nserial_call = cigc->count;
+    BOOST_CHECK(nserial_call > 0);
+    BOOST_CHECK(blitz::all(d1 == d));
+    auto nserial = ThreadPool::serial_run_count();
+    for(int ntask : {5, 13, 1000}) {
+      cigc->count = 0;
+      blitz::Array<double, 2> dp =
+          mp.read_double_parallel(3, 5, nmap - 10, nmap - 20, ntask);
+      BOOST_CHECK(blitz::all(dp == d));
+      BOOST_CHECK_EQUAL(cigc->count.load(), nserial_call);
+    }
+    BOOST_CHECK_EQUAL(ThreadPool::serial_run_count(), nserial);
+  }
 }
 
 BOOST_AUTO_TEST_CASE(failure_paths)

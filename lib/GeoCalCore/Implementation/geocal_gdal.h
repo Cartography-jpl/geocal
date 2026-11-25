@@ -348,6 +348,14 @@ public:
 
 //-----------------------------------------------------------------------
 /// Constructor to read and/or update an existing file.
+///
+/// Opening a `*.img` file for update can fail ("Trouble opening file")
+/// with GDAL 3.13 and later even when the file is fine: GDAL's
+/// MiraMonRaster driver, tried before ENVI, claims `.img` names and
+/// refuses update access, and GDAL doesn't go on to ENVI. This is a
+/// GDAL problem, which we don't work around here. Name the driver with
+/// the constructor that takes Allowed_drivers (e.g. "ENVI"), or set
+/// GDAL_SKIP=MiraMonRaster.
 //-----------------------------------------------------------------------
 
   Gdal(const std::string& Fname, int Band_id = 1, int Number_tile = 4, 
@@ -357,6 +365,8 @@ public:
     fnames_.push_back(Fname);
     GdalRegister::gdal_register();
     data_set_.reset((GDALDataset *) GDALOpen(Fname.c_str(), (Update ? GA_Update : GA_ReadOnly) ));
+    // With Update, a `*.img` file can fail here because of GDAL's
+    // MiraMonRaster driver (see the comment above).
     if(!data_set_.get())
       throw Exception("Trouble opening file " + Fname);
     initialize(Band_id, Number_tile, Tile_number_line, Tile_number_sample);

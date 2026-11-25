@@ -177,6 +177,11 @@ To create a new project that extends GeoCal (e.g., adding instrument-specific ca
 5. **Libtool and debugging**: Use `./libtool --mode=execute gdb` to debug executables
 6. **Autotools regeneration**: Run `./bootstrap` if you modify `configure.ac` or `.am` files
 7. **SWIG not needed for builds**: Only needed to regenerate wrappers during development
+8. **"Trouble opening file" on a `*.img` opened for update**: GDAL 3.13's MiraMonRaster driver claims `.img`
+   names before ENVI does and refuses update access, and GDAL doesn't then try ENVI. It is a GDAL problem, not
+   geocal's; read-only opens are fine. Don't fix it in geocal: name the driver
+   (`GdalRasterImage(fname, band, "ENVI", "", "", number_tile, True)`), or set `GDAL_SKIP=MiraMonRaster`.
+   Found in emit (its `claude_notes/gdal_miramon_img_update.md`, 2026-11-25).
 
 ## Development Workflow
 

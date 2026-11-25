@@ -4047,3 +4047,16 @@ New suite `thread_safety_marking` (in the TSan list).
   mark_pointer pass), so the check deduplicates.
 * Full `--clean` check: clean on pixi, gcc14, clang, werror and noser, ECOSTRESS 9 ok, installcheck 2128 passed,
   ASan 218 passed, TSan (29 suites) clean.
+
+## Phase 8 step 8.6, group 3: the simple classes the proof uses (2026-11-25)
+
+`ac523b6e1`. Marked the classes of `IgcMapProjectedSyntheticFixture`'s graph: `KeplerOrbit`, `QuaternionOrbitData`
+(not listing its lazily filled `pos_ci`), `SimpleCamera`, `QuaternionCamera`, `SimpleDemT`, `SimpleDatum`,
+`MemoryRasterImage`, `RasterImageMultiBandVariable`, the combined masks, the geodetic converters,
+`ConstantSpacingTimeTable`, `VelocityAberrationExact`, `OrbitDataImageGroundConnection`,
+`ImageGroundConnectionCopy`; `RasterImageVariable` lists its map, RPC and RSM. None had mutable or static state.
+A hammer test uses them from 4 threads at once (TSan). The tests' unsafe examples are now subclasses of marked
+classes. Test pitfall: `MemoryRasterImage(src)` with a `MemoryRasterImage` source is the copy constructor, which
+drops the RPC/RSM the source's virtual functions return.
+* Full incremental check: clean on pixi, gcc14, clang, werror and noser, ECOSTRESS 9 ok, installcheck 2128
+  passed, ASan 218 passed, TSan (29 suites) clean.

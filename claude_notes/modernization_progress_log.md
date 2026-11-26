@@ -4110,3 +4110,24 @@ naming both names, string writes keeping the write directory) is folded in.
   intermittent, like the SPICE-state ordering failure seen before; watch for it.
 * The DirChange in read_file is still there until group 5 (python side). Next: groups 3 and 4 (datums, CartLab text
   file classes, HDF, SPICE, CartLabMultifile, AirMSPI), prepared as a patch.
+
+## Phase 8 step 8.7 groups 3 and 4, a6's groups 0 to 2 review (2026-11-25)
+
+`0d0b19f4f`. The rest of the C++ classes that save a file name: DatumGeoid96, DidDatum, PosExportOrbit,
+QuickBirdTimeTable, QuickBird ephemeris/attitude, ArgusOrbit(Data), HdfFile, HdfOrbit, SpiceKernelList
+(`resolved_kernel_list`; `kernel_list` by value), SpiceOrbit, CartLabMultifile (`resolved_directory_base`), the
+AirMSPI orbit, L1B1 file and IGC collection. `$` names (ISIS) are kept as they are. Build fallout: Landsat7Global
+appended to `dirbase` (now rebuilt from the written name); string copies give absolute names (argus_orbit_test, the
+ArgusOrbitData smoke entry). SrtmDem/CopernicusDem/TrexDem have unused `dbname, dirbase` members; their directory
+is saved by CartLabMultifile. The AirMSPI classes compile here, but their MSPI-Shared parts only on rifle's
+`build-mspi-shared`.
+* a6 reviewed groups 0 to 2: nothing blocking. Done: `ArchivePath::not_path` (VicarFile instance names); the
+  archive base directory is stored absolute, an empty one staying empty (a6's caution: `absolute("")` is the
+  current directory), with a test that it is empty after a read. The VICAR RTL's `MAX_FILE_NAME_SIZE` of 250 is not
+  a unit name limit (paths of 2042 characters work; the existing 2048 check stays). For group 5: unquoted relative
+  subdataset names (`NETCDF:f.nc:var`) are the one case DirChange covered and ArchivePath doesn't (none in the
+  golden or ECOSTRESS data); the release note says only the quoted form is resolved.
+* Full incremental check: clean on pixi, gcc14, clang, werror and noser, ECOSTRESS 9 ok, installcheck 2129 passed,
+  ASan 219 passed, TSan clean (after fixing a `nodiscard` warning in the new test). gcc14 reports 2 baseline
+  warnings gone.
+* Next: group 5 (python side, cxx_shelve without chdir, removing DirChange).

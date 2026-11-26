@@ -4131,3 +4131,27 @@ is saved by CartLabMultifile. The AirMSPI classes compile here, but their MSPI-S
   ASan 219 passed, TSan clean (after fixing a `nodiscard` warning in the new test). gcc14 reports 2 baseline
   warnings gone.
 * Next: group 5 (python side, cxx_shelve without chdir, removing DirChange).
+
+## Phase 8 step 8.7 group 5: python side, DirChange removed (2026-11-25); archive paths done
+
+`a9d7d06e6`. `read_shelve` no longer changes directory: relative names resolve against the shelve's directory for
+.xml, .bin and .json, and a .json `write_shelve` sets the write directory, so names are saved relative to it.
+`DirChange` is removed from the rules library (upstream edit, §12). Python has `ArchivePath` (pickled as
+`save_name()`) and the write directory functions, and GdalImageGroundConnection, VicarImageGroundConnection,
+AirMspiIgc and the memmap wrapper use it. The ECOSTRESS side was `37c889e` (EcostressOrbitL0Fix, on `geocal_2.0`).
+* Removing DirChange found files still opened by written name, which no list of saved names showed: VicarLiteFile's
+  `MemoryMapArray` and XML sidecars, VicarFile's sidecars, ArgusOrbit's frame reads (now the resolved name). Lesson in
+  §11.1.
+* a6's item 4 (groups 0 to 2): unquoted relative subdataset names were the one case DirChange covered; the release
+  notes say so.
+* A python subclass of a C++ trampoline class (an Orbit subclass) keeps its python part in .xml/.bin;
+  GdalImageGroundConnection (its own `__reduce__`) keeps only its C++ part there, as before. `archive_path_test.py`
+  is built around that.
+* Not compiled or run here: the MSPI-Shared parts of the AirMSPI classes from groups 3 and 4, and the
+  `air_mspi_igc_collection/empty_base_directory` test. First thing on rifle's `build-mspi-shared`.
+* Clean full check (`--clean`): pixi, clang, werror and noser clean, ECOSTRESS 9 ok, format and lint ok, installcheck
+  2137 passed, ASan 219 passed, TSan clean. gcc14 failed only `rsm_nitf`: its env's `boost_nitf_rsm` imports the
+  source tree python (editable install) with the bindings of an older install, without `ArchivePath`. After
+  `make install` in build-gcc14 it passes. This happens whenever the python code uses a new binding: reinstall
+  gcc14 after such a check.
+* Next: `per_thread_copy` (clearing the write directory), then steps 8.8 to 8.10.

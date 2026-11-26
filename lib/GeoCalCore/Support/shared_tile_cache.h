@@ -90,9 +90,16 @@ public:
   const T& get(const std::array<index, D>& Index, Load&& L) const
   {
     Front& f = fronts_.get();
-    for(const FrontEntry& e : f.entry)
-      if(e.contains(Index))
-        return e.data[e.offset(Index)];
+    FrontEntry* e = f.entry.data();
+    // Consecutive reads are almost always in the same tile.
+    const FrontEntry& l = e[f.last];
+    if(l.contains(Index))
+      return l.data[l.offset(Index)];
+    for(std::size_t j = 0; j < f.entry.size(); ++j)
+      if(e[j].contains(Index)) {
+        f.last = j;
+        return e[j].data[e[j].offset(Index)];
+      }
     return miss(f, Index, L);
   }
 
@@ -152,10 +159,34 @@ private:
       return res;
     }
   };
+  // A front's entries, in the front itself for up to inline_size of
+  // them (Number_tile is usually 4), so the hit path doesn't follow a
+  // vector's pointer.
+  struct EntryList {
+    static constexpr std::size_t inline_size = 8;
+    explicit EntryList(std::size_t N) : n_(N)
+    {
+      if(N > inline_size)
+        heap_.resize(N);
+    }
+    std::size_t size() const { return n_; }
+    FrontEntry* data()
+    {
+      return n_ <= inline_size ? inline_.data() : heap_.data();
+    }
+    FrontEntry& operator[](std::size_t I) { return data()[I]; }
+    FrontEntry* begin() { return data(); }
+    FrontEntry* end() { return data() + n_; }
+  private:
+    std::size_t n_;
+    std::array<FrontEntry, inline_size> inline_{};
+    std::vector<FrontEntry> heap_;
+  };
   struct Front {
     explicit Front(std::size_t N) : entry(N) {}
-    std::vector<FrontEntry> entry;
+    EntryList entry;
     std::size_t next = 0;
+    std::size_t last = 0; ///< The entry that served the last hit.
     // The entry to fill: an empty one if there is one (as the front
     // fills, or after a read threw), else the next round robin.
     std::size_t free_slot()
@@ -290,6 +321,7 @@ private:
   const T& put_in_front(Front& F, std::size_t K, std::shared_ptr<const Tl> Tile,
                         const std::array<index, D>& Index) const
   {
+    F.last = K;
     FrontEntry& e = F.entry[K];
     e.min = Tile->min_index();
     const std::array<index, D> max = Tile->max_index();

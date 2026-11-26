@@ -641,8 +641,12 @@ For 8.10's fork list: the store mutexes and loading entries, the dataset lock ta
 **Maintainer decision (2026-11-26):** try a per row reader (plan B of 8.8): an algorithm fetches its thread's tile
 front once per row and reads through it, in the hot per pixel loops (`IgcMapProjected`'s interpolation, the
 resampler, ...). Time it against the per pixel path, evaluate, and then decide whether to keep it; it is to be
-tried, not skipped. (8.8's per pixel cost, 2 to 10 % single thread, was accepted for now; two cheap changes to the
-hit path, a last hit check and the front's entries inline, are tried first, at the end of 8.8.)
+tried, not skipped. (8.8's per pixel cost, 2 to 10 % single thread, is accepted: the maintainer, 2026-11-26, "if 1 and
+2 don't reduce below the 10% penalty ... this will still be acceptable"; two cheap changes to the hit path, a last hit
+check and the front's entries inline, are tried at the end of 8.8, kept if they help, and the step goes on either way.
+Result, A/B against the library before 8.8 (662467a48): pixel hit +0.3 % (was +10 to +15 %), 10 rasters -5.9 % (was
++10 %), `GdalDem` +1.9 %, miss +10.6 % (column order, so the last hit rarely matches), update open +8.1 % (doesn't use
+the store), untouched cases -8 % to +1 %. Kept.)
 
 One at a time, each with a serial versus parallel test and a TSan run: `Resampler::map_values`, ray casting, the
 IGC collection loops; tie point collection, whose loop is in python (`tie_point_collect.py`): moving it to C++

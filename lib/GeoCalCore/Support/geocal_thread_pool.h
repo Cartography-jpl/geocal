@@ -1,5 +1,6 @@
 #pragma once
 #include "printable.h"
+#include "run_serially.h"
 #include <boost/asio/thread_pool.hpp>
 #include <boost/asio/post.hpp>
 #include <memory>
@@ -32,7 +33,8 @@ namespace GeoCal {
     finish, and then uses the whole pool. Waiting threads go in no
     particular order (std::mutex), not first come, first served.
   - Called from inside a task (nested use), it runs serially in that
-    task.
+    task. The same inside a RunSerially (code that holds something
+    pool tasks may wait for, such as a tile being read).
 
   Calling add_task or wait_tasks_finish directly from a second thread
   while the pool has tasks that haven't been waited for, or from
@@ -126,6 +128,13 @@ public:
   static bool inside_task() { return in_task; }
 
   //-----------------------------------------------------------------------
+  /// True if parallel functions called in this thread run serially:
+  /// inside a task, or inside a RunSerially.
+  //-----------------------------------------------------------------------
+
+  static bool run_serially() { return in_task || RunSerially::active(); }
+
+  //-----------------------------------------------------------------------
   /// A number for the ThreadPool task this thread is running, different
   /// for every task in the process, or 0 outside a task. Per thread
   /// state that should last only for one task (so the results of a
@@ -204,7 +213,7 @@ private:
 /// If Number_task is 1 or the ThreadPool has only 1 thread, we just
 /// call F(0, 0, Number_row) directly in this thread. We do the same
 /// when called from inside a ThreadPool task (nested use), since the
-/// workers are already busy. If another thread is using the pool
+/// workers are already busy, or inside a RunSerially. If another thread is using the pool
 /// through parallel_row_blocks, we wait for it to finish first (see
 /// ThreadPool); the serial calls don't wait. Number_task is limited to
 /// Number_row, so all the blocks have at least one row. If
@@ -226,7 +235,7 @@ template<class F> void parallel_row_blocks(int Number_row, int Number_task, F f)
     return;
   ThreadPool& tpool = ThreadPool::thread_pool();
   int ntask = std::max(std::min(Number_task, Number_row), 1);
-  if(ntask == 1 || tpool.number_thread() == 1 || ThreadPool::inside_task()) {
+  if(ntask == 1 || tpool.number_thread() == 1 || ThreadPool::run_serially()) {
     f(0, 0, Number_row);
     return;
   }
@@ -299,7 +308,7 @@ void parallel_row_blocks_if_safe(
 {
   if(Number_task > 1 && Number_row > 1 &&
      ThreadPool::thread_pool().number_thread() > 1 &&
-     !ThreadPool::inside_task()) {
+     !ThreadPool::run_serially()) {
     for(const GenericObject* obj : Objs)
       if(obj && obj->thread_safety() != ThreadSafety::THREAD_SAFE) {
         ThreadPool::count_serial_run();

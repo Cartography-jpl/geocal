@@ -3,3 +3,11 @@
 # inside third-party libraries that aren't built with TSan (GDAL, HDF5,
 # OpenBLAS, python) go here, each with the reason. A report in geocal's
 # own code is fixed, not suppressed.
+
+# GDAL's NITF driver: NITFDriver::GetMetadataItem takes the driver's mutex
+# while holding GDAL's global mutex (CPLAcquireMutex), and opening a NITF
+# file takes them the other way round. Both inside GDAL, reported in one
+# thread (geocal's VicarOgr setup at load time, then a NITF open in
+# gdal_raster_image/nitf_driver_round_trip); geocal can't change GDAL's
+# order. Found 2026-11-26 (Phase 8.8 group 1).
+deadlock:NITFDriver::GetMetadataItem

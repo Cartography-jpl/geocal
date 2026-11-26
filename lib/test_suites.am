@@ -3,6 +3,7 @@
 # make check TESTS entry run by lib/run_test_suite.sh. lib/check_test_suites.sh
 # (also run by make check) fails if this is out of date.
 GEOCAL_CXX_TESTS = \
+	cxx_test/shared_tile_cache.cxxtest \
 	cxx_test/per_thread_copy.cxxtest \
 	cxx_test/archive_path.cxxtest \
 	cxx_test/resampler.cxxtest \

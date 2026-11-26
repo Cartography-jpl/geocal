@@ -405,6 +405,22 @@ FlushCache cost was real: small overlapping area reads took 0.34 ms each on a de
 area read cases were then made larger. Compare group 1 with `result_after_readptr.txt` (taken again on an idle
 machine before the comparison).
 
+Group 1 (2026-11-26): `SharedTileCache` (`Support/shared_tile_cache.h`) and `RunSerially` (`run_serially.h`);
+`TiledFile` takes `Shared_tiles`, which `Gdal` sets for a read only band (`GetAccess()`). Writable files keep their own
+tiles. In shared mode the non const `operator()` gives a read only reference (assigning throws), and `write_ptr`
+throws. **Timing, and the pass criterion not met:** the comparison needs both libraries built the same way (a
+`git archive` of each commit, `configure --without-python-bindings --without-documentation`, own prefix; `ab.sh` in
+the timing directory runs them alternately). Build to build layout noise is about +-6 % (`VicarLiteDem`, which doesn't
+use `TiledFile`, went from +2.2 % to +7.8 % between two builds of the same change). Steps: first version (thread's
+front through `PerThread`) +130 % on pixel hits, 10 rasters 7 times slower (PerThread's 8 entry cache); the first
+thread's front kept in the object, found by `std::this_thread::get_id` (a libc call per pixel): +16 %; by
+`__builtin_thread_pointer`: +7.6 %; cheaper misses (no PerThread lock or `notify_all` when one thread, the dropped
+tile's memory reused): pixel hit +8.0 %, miss +7.7 %, 10 rasters +8.7 %, `GdalDem` +6.6 % (+1.9 % in the run
+before), update open write and read +7.5 %, untouched cases -4 % to +8 %. So per pixel costs 2 to 8 %, against the
+5 % stated before measuring. Kept as is, for the maintainer to decide: accept it, or plan B (an algorithm fetches its
+front once per row), which can come in 8.9 without changing this group. TSan: GDAL's NITF driver has a lock order
+inversion of its own (one thread), suppressed in `script/tsan.supp` with the reason.
+
 **Groups (2026-11-26, revised after a6's review):**
 
 0. **Baseline numbers, before any change.** A small timing program kept in the build directory's scratch (not the

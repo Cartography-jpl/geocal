@@ -540,8 +540,12 @@ protected:
       tile_size[0] = Tile_number_line;
     if(Tile_number_sample > 0)
       tile_size[1] = Tile_number_sample;
+    // A read only band shares its tiles between threads (the file
+    // can't change under them). Tested on the band, not on how we
+    // opened it: a dataset can come from elsewhere.
     TiledFile<T, 2>::initialize(size, tile_size,
-                                static_cast<unsigned int>(Number_tile));
+                                static_cast<unsigned int>(Number_tile),
+                                raster_band_->GetAccess() == GA_ReadOnly);
   }
 
   void initialize(GDALRasterBand* Rb, int Number_tile, int Tile_number_line,
@@ -560,8 +564,12 @@ protected:
       tile_size[0] = Tile_number_line;
     if(Tile_number_sample > 0)
       tile_size[1] = Tile_number_sample;
+    // A read only band shares its tiles between threads (the file
+    // can't change under them). Tested on the band, not on how we
+    // opened it: a dataset can come from elsewhere.
     TiledFile<T, 2>::initialize(size, tile_size,
-                                static_cast<unsigned int>(Number_tile));
+                                static_cast<unsigned int>(Number_tile),
+                                raster_band_->GetAccess() == GA_ReadOnly);
   }
 
   //-----------------------------------------------------------------------

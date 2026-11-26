@@ -4,8 +4,10 @@
 #include "map_info.h"
 #include "geocal_exception.h"
 #include "generic_object.h"
+#include "shared_tile_cache.h"
 #include <memory>
 #include <iostream>
+#include <utility>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -16,88 +18,94 @@ namespace GeoCal {
 
 template<class T> class TiledFileReference {
 public:
-  TiledFileReference(T& Val, bool& Changed) : v(Val), c(Changed) {}
+  TiledFileReference(T& Val, bool& Changed) : v(&Val), c(&Changed) {}
+
+  //-----------------------------------------------------------------------
+  /// A reference that can only be read (a value in a tile shared between
+  /// threads): assigning to it throws.
+  //-----------------------------------------------------------------------
+
+  explicit TiledFileReference(const T& Val)
+    // Never written through: w() throws first.
+    : v(const_cast<T*>(&Val)), c(nullptr)
+  {
+  }
   // NOLINTNEXTLINE(google-explicit-constructor): proxy for a tile value
-  operator T() const { return v; }
+  operator T() const { return *v; }
   TiledFileReference& operator%=(const T& Val)
   {
-    v %= Val;
-    c = true;
+    w() %= Val;
     return *this;
   }
   TiledFileReference& operator&=(const T& Val)
   {
-    v &= Val;
-    c = true;
+    w() &= Val;
     return *this;
   }
   TiledFileReference& operator*=(const T& Val)
   {
-    v *= Val;
-    c = true;
+    w() *= Val;
     return *this;
   }
-  T operator++(int)
-  {
-    c = true;
-    return v++;
-  }
+  T operator++(int) { return w()++; }
   TiledFileReference& operator++()
   {
-    ++v;
-    c = true;
+    ++w();
     return *this;
   }
   TiledFileReference& operator+=(const T& Val)
   {
-    v += Val;
-    c = true;
+    w() += Val;
     return *this;
   }
-  T operator--(int)
-  {
-    c = true;
-    return v--;
-  }
+  T operator--(int) { return w()--; }
   TiledFileReference& operator--()
   {
-    --v;
-    c = true;
+    --w();
     return *this;
   }
   TiledFileReference& operator-=(const T& Val)
   {
-    v -= Val;
-    c = true;
+    w() -= Val;
     return *this;
   }
   TiledFileReference& operator/=(const T& Val)
   {
-    v /= Val;
-    c = true;
+    w() /= Val;
     return *this;
   }
   TiledFileReference& operator=(const T& Val)
   {
-    v = Val;
-    c = true;
+    w() = Val;
     return *this;
   }
   TiledFileReference operator^=(const T& Val)
   {
-    v ^= Val;
-    c = true;
+    w() ^= Val;
     return *this;
   }
   TiledFileReference& operator|=(const T& Val)
   {
-    v |= Val;
-    c = true;
+    w() |= Val;
     return *this;
   }
 private:
-  T& v;
-  bool& c;
+  T* v;
+  bool* c; ///< Null for a reference that can only be read.
+
+  //-----------------------------------------------------------------------
+  /// The value, to be written: marks its tile changed, or throws for a
+  /// reference that can only be read.
+  //-----------------------------------------------------------------------
+
+  T& w()
+  {
+    if(!c)
+      throw Exception("This file is read only (its tiles are shared between "
+                      "threads), it can't be written to");
+    *c = true;
+    return *v;
+  }
 };
 
 /****************************************************************/ /**
@@ -279,12 +287,22 @@ protected:
   size, in this case we just have tiles on the edges that aren't the
   full size.
 
-  Thread safety: not safe for use from several threads at once, even
-  for reading through the const functions: reading swaps tiles in and
-  out (tile_, next_swap_, number_swap_) without a lock. This applies to
-  everything built on it: RasterImageTiledFile, GdalRasterImage (Gdal),
-  VicarTiledFile and VicarRasterImage, and the DEMs that read through
-  them.
+  A read only file can instead share its tiles between threads
+  (Shared_tiles, set by the derived class; see SharedTileCache): each
+  thread keeps its own last Number_tile tiles, and a tile is read once
+  for all of them. Used from one thread, it reads the same tiles as the
+  default. Writing (the non const operator(), write and write_ptr)
+  throws for such a file.
+
+  Thread safety: by default not safe for use from several threads at
+  once, even for reading through the const functions: reading swaps
+  tiles in and out (tile_, next_swap_, number_swap_) without a lock.
+  This applies to everything built on it: RasterImageTiledFile,
+  GdalRasterImage (Gdal), VicarTiledFile and VicarRasterImage, and the
+  DEMs that read through them. With Shared_tiles, the tile handling is
+  safe to use from several threads at once (the const functions apart
+  from clear_tile, which needs exclusive use); whether a file is, also
+  depends on the derived class's read_tile.
 *******************************************************************/
 
 template<class T, std::size_t D> class TiledFile : public TiledFileBase<D> {
@@ -308,17 +326,25 @@ public:
   /// Const reference type.
   //-----------------------------------------------------------------------
 
-  using const_reference = T&;
+  using const_reference = const T&;
 
   //-----------------------------------------------------------------------
   /// Constructor.
   //-----------------------------------------------------------------------
 
   TiledFile(const std::array<index, D>& File_size,
-            const std::array<index, D>& Tile_size, unsigned int Number_tile = 4)
+            const std::array<index, D>& Tile_size, unsigned int Number_tile = 4,
+            bool Shared_tiles = false)
   {
-    initialize(File_size, Tile_size, Number_tile);
+    initialize(File_size, Tile_size, Number_tile, Shared_tiles);
   }
+
+  //-----------------------------------------------------------------------
+  /// True if the tiles are shared between threads (a read only file,
+  /// see the class comment).
+  //-----------------------------------------------------------------------
+
+  bool shared_tiles() const { return static_cast<bool>(shared_); }
 
   //-----------------------------------------------------------------------
   /// Flush data to disk.
@@ -432,6 +458,8 @@ public:
 
   reference operator()(const std::array<index, D>& Index)
   {
+    if(shared_)
+      return TiledFileReference<T>(shared_get(Index));
     Tile<T, D>& t = swap(Index);
     return TiledFileReference<T>(t(Index), t.changed);
   }
@@ -442,7 +470,9 @@ public:
 
   const_reference operator()(const std::array<index, D>& Index) const
   {
-    return swap(Index)(Index);
+    if(!shared_)
+      return swap(Index)(Index);
+    return shared_get(Index);
   }
 
   //-----------------------------------------------------------------------
@@ -494,6 +524,8 @@ public:
         throw e;
       }
 
+    if(shared_)
+      throw_shared_write();
     // Write out changed tiles first, so they don't later overwrite
     // what we write here (only our tiles, as in read_ptr). Then drop
     // the cached tiles we overlap, which no longer match the file.
@@ -569,7 +601,10 @@ public:
   /// Number of tiles
   //-----------------------------------------------------------------------
 
-  int number_tile() const { return static_cast<int>(tile_.size()); }
+  int number_tile() const
+  {
+    return static_cast<int>(TiledFileBase<D>::number_tile_);
+  }
 
   //-----------------------------------------------------------------------
   /// Get data an convert to integer.
@@ -682,7 +717,7 @@ protected:
 
   void initialize(const std::array<index, D>& File_size,
                   const std::array<index, D>& Tile_size,
-                  unsigned int Number_tile = 4)
+                  unsigned int Number_tile = 4, bool Shared_tiles = false)
   {
     for(std::size_t i = 0; i < D; ++i) {
       range_min_check(File_size[i], static_cast<index>(1));
@@ -691,9 +726,17 @@ protected:
     TiledFileBase<D>::size_ = File_size;
     TiledFileBase<D>::number_tile_ = Number_tile;
     TiledFileBase<D>::tile_size_ = Tile_size;
-    tile_.resize(Number_tile);
-    next_swap_ = tile_.begin();
     TiledFileBase<D>::reset_number_swap();
+    if(Shared_tiles) {
+      shared_ = std::make_unique<SharedTileCache<T, D>>(
+          File_size, Tile_size, static_cast<int>(Number_tile),
+          &(TiledFileBase<D>::number_swap_));
+      tile_.clear();
+    } else {
+      shared_.reset();
+      tile_.resize(Number_tile);
+    }
+    next_swap_ = tile_.begin();
   }
 
   //-----------------------------------------------------------------------
@@ -790,6 +833,10 @@ protected:
 
   virtual void clear_tile() const
   {
+    if(shared_) {
+      shared_->clear();
+      return;
+    }
     std::array<index, D> min_index{};
     for(std::size_t i = 0; i < D; ++i)
       min_index[i] = 0;
@@ -806,6 +853,21 @@ protected:
                           const std::array<index, D>& Max_index,
                           const T* V) const = 0;
 private:
+  const_reference shared_get(const std::array<index, D>& Index) const
+  {
+    return shared_->get(Index,
+                        [this](const std::array<index, D>& Min_index,
+                               const std::array<index, D>& Max_index, T* Res) {
+                          read_tile(Min_index, Max_index, Res);
+                        });
+  }
+  [[noreturn]] static void throw_shared_write()
+  {
+    throw Exception("This file is read only (its tiles are shared between "
+                    "threads), it can't be written to");
+  }
+  std::unique_ptr<SharedTileCache<T, D>> shared_;
+  ///< Shared tiles, for a read only file. Null otherwise.
   mutable std::vector<Tile<T, D>>::iterator next_swap_;
   ///< Next tile to be swapped.
   mutable std::vector<Tile<T, D>> tile_;

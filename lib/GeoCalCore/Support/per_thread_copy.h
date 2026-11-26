@@ -89,7 +89,7 @@ per_thread_copy(const std::shared_ptr<T>& Obj, int Number)
 ///   (its C++ type, the trampoline, isn't marked), so the copies never
 ///   need the GIL here.
 /// A call that wouldn't use threads anyway (one task or row, one pool
-/// thread, or called from inside a task) runs as one task with Obj,
+/// thread, or called from inside a task or a RunSerially) runs as one task with Obj,
 /// without checking it.
 ///
 /// A copy is discarded after the call, so anything f leaves in it (a
@@ -119,7 +119,7 @@ void parallel_row_blocks_copied(const std::shared_ptr<T>& Obj, int Number_row,
     throw Exception("parallel_row_blocks_copied: Obj must not be null");
   const int ntask = std::max(std::min(Number_task, Number_row), 1);
   if(ntask == 1 || ThreadPool::thread_pool().number_thread() == 1 ||
-     ThreadPool::inside_task()) {
+     ThreadPool::run_serially()) {
     parallel_row_blocks(Number_row, 1, [&](int Task, int Istart, int Iend) {
       f(std::as_const(*Obj), Task, Istart, Iend);
     });

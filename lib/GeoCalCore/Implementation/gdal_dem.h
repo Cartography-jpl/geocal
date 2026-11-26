@@ -21,6 +21,9 @@ namespace GeoCal {
 
 class GdalDem : public DemTiledFile {
 public:
+  // Thread safe when its Gdal is (see Gdal::thread_safety_self).
+  GEOCAL_THREAD_SAFE(GdalDem)
+
   explicit GdalDem(
       const std::string& Fname,
       const std::shared_ptr<Datum>& D = std::shared_ptr<Datum>(new NoDatum()),

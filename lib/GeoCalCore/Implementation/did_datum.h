@@ -11,6 +11,15 @@ namespace GeoCal {
 
 class DidDatum : public Datum {
 public:
+  // The data is a read only memory map.
+  GEOCAL_THREAD_SAFE(DidDatum)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    Datum::thread_safety_members(Res);
+    Res.push_back(&mi_);
+  }
+
   explicit DidDatum(const std::string& Fname);
   double undulation(const GroundCoordinate& Gc) const override;
   double undulation(const Geodetic& Gc) const override;

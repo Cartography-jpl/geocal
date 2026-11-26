@@ -8,6 +8,9 @@
 #include <ogr_spatialref.h>
 #include <iostream>
 #include <memory>
+#include <atomic>
+#include <mutex>
+#include <typeinfo>
 
 namespace GeoCal {
 namespace GdalRegister {
@@ -86,14 +89,52 @@ template<class T, std::size_t D> struct Conv<std::array<T, D>> {
 }
 
 //-----------------------------------------------------------------------
+/// The lock for GDAL dataset D. A GDAL dataset (and its bands) can't be
+/// used from two threads at once, and several geocal objects can share
+/// one dataset (the bands of a GdalMultiBand, or anything given
+/// data_set()), so every call into GDAL on a dataset that may be shared
+/// holds this lock: geocal's own (reading and writing tiles, metadata,
+/// map info, RPC) do, and code calling GDAL itself through data_set()
+/// or raster_band() must too, if other threads may use the dataset:
+///
+///     const std::scoped_lock lk(gdal_dataset_mutex(*img.data_set()));
+///
+/// It is recursive, so a function holding it can call another that
+/// takes it. One mutex per dataset, kept in a table: an entry is made
+/// on first use, and removed when a dataset made by gdal_dataset_ptr is
+/// closed (a dataset made elsewhere keeps its entry; a later dataset at
+/// the same address then shares the mutex, which only adds waiting).
+/// Rules, which the recursion makes easy to break:
+/// - Hold it only around the GDAL calls, never while waiting for other
+///   threads.
+/// - Never drop the last reference to the dataset while holding its
+///   lock: closing the dataset destroys the mutex.
+/// - Never hold one dataset's lock while taking another's (two threads
+///   doing that in opposite orders deadlock). A function that reads one
+///   dataset to make another (gdal_create_copy) locks only the source;
+///   the new one isn't shared yet.
+//-----------------------------------------------------------------------
+
+std::recursive_mutex& gdal_dataset_mutex(const GDALDataset& D);
+
+namespace GdalDatasetMutexDetail {
+void erase(const GDALDataset* D);
+}
+
+//-----------------------------------------------------------------------
 /// Take ownership of a dataset GDAL returned (GDALOpen, Create,
-/// CreateCopy, ...), closing it with GDALClose rather than delete.
-/// Null gives an empty pointer.
+/// CreateCopy, ...), closing it with GDALClose rather than delete (and
+/// removing its gdal_dataset_mutex). Null gives an empty pointer.
 //-----------------------------------------------------------------------
 
 inline std::shared_ptr<GDALDataset> gdal_dataset_ptr(GDALDataset* D)
 {
-  return GDALDatasetUniquePtr(D);
+  if(!D)
+    return {};
+  return {D, [](GDALDataset* P) {
+            GdalDatasetMutexDetail::erase(P);
+            GDALClose(GDALDataset::ToHandle(P));
+          }};
 }
 
 std::shared_ptr<GDALDataset>
@@ -147,11 +188,16 @@ public:
   // If there are other copies around the file isn't actually closed.
   // The way this is used from Ruby this doesn't matter - we only have
   // one copy of a GDALDataset at a time.
+  //
+  // Needs exclusive use of the object (no other thread may use it).
   //-----------------------------------------------------------------------
 
   void close()
   {
     if(!is_closed()) {
+      // Not holding the dataset's lock: if this is the last reference,
+      // closing removes the lock.
+      mutex_.store(nullptr, std::memory_order_relaxed);
       data_set_.reset(static_cast<GDALDataset*>(nullptr));
       raster_band_ = nullptr;
     }
@@ -184,18 +230,50 @@ public:
   }
 
   //-----------------------------------------------------------------------
+  /// Lock the dataset (gdal_dataset_mutex) for calls into GDAL. Throws
+  /// if the file was closed.
+  //-----------------------------------------------------------------------
+
+  [[nodiscard]] std::unique_lock<std::recursive_mutex> lock() const
+  {
+    check_open();
+    // Looked up in gdal_dataset_mutex's table once, then kept: it lives
+    // as long as the dataset, which we hold until close().
+    std::recursive_mutex* m = mutex_.load(std::memory_order_acquire);
+    if(!m) {
+      m = &gdal_dataset_mutex(*data_set_);
+      mutex_.store(m, std::memory_order_release);
+    }
+    return std::unique_lock(*m);
+  }
+
+  //-----------------------------------------------------------------------
   /// Flush data to disk
   //-----------------------------------------------------------------------
 
   void flush() const
   {
-    if(!is_closed())
+    if(!is_closed()) {
+      const auto lk = lock();
       data_set_->FlushCache();
+    }
   }
 
   std::vector<std::string> file_names() const;
   std::vector<std::string> resolved_file_names() const;
   //-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// True if the dataset's driver can be read from several threads
+  /// under gdal_dataset_mutex. Not for the drivers that share a library
+  /// or other datasets beyond this one (the list is in the .cc):
+  /// VRT (its sources can be shared with other datasets), the VICAR
+  /// plugin (the VICAR RTL is serial), HDF4, HDF5 and netCDF (geocal's
+  /// own HDF code calls those libraries without GDAL's locks). False for
+  /// a closed file.
+  //-----------------------------------------------------------------------
+
+  bool driver_thread_safe() const;
+
   /// The file names, as written and resolved (see ArchivePath).
   //-----------------------------------------------------------------------
   const std::vector<ArchivePath>& archive_paths() const { return fpaths_; }
@@ -207,7 +285,7 @@ public:
   double linear_unit_scale() const;
   double no_data_value() const
   {
-    check_open();
+    const auto lk = lock();
     return raster_band_->GetNoDataValue();
   }
 
@@ -245,9 +323,8 @@ public:
 
   bool has_metadata(const std::string& M, const std::string& Domain = "") const
   {
-    if(is_closed())
-      throw Exception("File has already been closed");
-    const char* v = data_set()->GetMetadataItem(M.c_str(), Domain.c_str());
+    const auto lk = lock();
+    const char* v = data_set_->GetMetadataItem(M.c_str(), Domain.c_str());
     return (!v ? false : true);
   }
 
@@ -260,9 +337,8 @@ public:
   template<class S>
   S metadata(const std::string& M, const std::string& Domain = "") const
   {
-    if(is_closed())
-      throw Exception("File has already been closed");
-    const char* v = data_set()->GetMetadataItem(M.c_str(), Domain.c_str());
+    const auto lk = lock();
+    const char* v = data_set_->GetMetadataItem(M.c_str(), Domain.c_str());
     if(!v)
       throw MetadataMissing("Metadata " + M + " isn't found in the file.");
     return GdalType::Conv<S>::conv(v);
@@ -276,9 +352,8 @@ public:
   void set_metadata(const std::string& M, const std::string& Val,
                     const std::string& Domain = "")
   {
-    if(is_closed())
-      throw Exception("File has already been closed");
-    data_set()->SetMetadataItem(M.c_str(), Val.c_str(), Domain.c_str());
+    const auto lk = lock();
+    data_set_->SetMetadataItem(M.c_str(), Val.c_str(), Domain.c_str());
   }
 
   //-----------------------------------------------------------------------
@@ -314,6 +389,8 @@ protected:
   //-----------------------------------------------------------------------
 
   mutable GDALRasterBand* raster_band_{};
+  /// data_set_'s gdal_dataset_mutex, once lock() has looked it up.
+  mutable std::atomic<std::recursive_mutex*> mutex_{nullptr};
 
   //-----------------------------------------------------------------------
   /// Size of file.
@@ -470,12 +547,29 @@ public:
   }
 
   //-----------------------------------------------------------------------
+  /// Thread safe (read from several threads at once) when checked at
+  /// run time: only exactly a Gdal<T> (a subclass says for itself), open
+  /// read only (its tiles are shared; tested on the band, so a dataset
+  /// another object opened for update counts as update), and through a
+  /// driver that allows it (driver_thread_safe).
+  //-----------------------------------------------------------------------
+
+  ThreadSafety thread_safety_self() const override
+  {
+    if(typeid(*this) != typeid(Gdal<T>) || is_closed() ||
+       !this->shared_tiles() || !driver_thread_safe())
+      return ThreadSafety::NOT_THREAD_SAFE;
+    return ThreadSafety::THREAD_SAFE;
+  }
+
+  //-----------------------------------------------------------------------
   /// Flush data to disk
   //-----------------------------------------------------------------------
 
   void flush() const override
   {
     if(!is_closed()) {
+      const auto lk = lock();
       TiledFile<T, 2>::flush();
       data_set_->FlushCache();
     }
@@ -526,6 +620,8 @@ protected:
   void initialize(int Band_id, int Number_tile, int Tile_number_line,
                   int Tile_number_sample)
   {
+    // The dataset may already be in use by another object.
+    const auto lk = lock();
     range_check(Band_id, 1, data_set_->GetRasterCount() + 1);
     raster_band_ = data_set_->GetRasterBand(Band_id);
     if(raster_band_->GetRasterDataType() !=
@@ -551,6 +647,8 @@ protected:
   void initialize(GDALRasterBand* Rb, int Number_tile, int Tile_number_line,
                   int Tile_number_sample)
   {
+    // The dataset may already be in use by another object.
+    const auto lk = lock();
     raster_band_ = Rb;
     if(raster_band_->GetRasterDataType() !=
        static_cast<GDALDataType>(GdalType::gdal_data_type<T>()))
@@ -579,8 +677,7 @@ protected:
   void read_tile(const std::array<index, 2>& Min_index,
                  const std::array<index, 2>& Max_index, T* Res) const override
   {
-    if(is_closed())
-      throw Exception("File is already closed");
+    const auto lk = lock();
     // GDAL takes int offsets and sizes.
     int x = static_cast<int>(Min_index[1]);
     int y = static_cast<int>(Min_index[0]);
@@ -601,8 +698,7 @@ protected:
                   const std::array<index, 2>& Max_index,
                   const T* V) const override
   {
-    if(is_closed())
-      throw Exception("File is already closed");
+    const auto lk = lock();
     // GDAL takes int offsets and sizes.
     int x = static_cast<int>(Min_index[1]);
     int y = static_cast<int>(Min_index[0]);

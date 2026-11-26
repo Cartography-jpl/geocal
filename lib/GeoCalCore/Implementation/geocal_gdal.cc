@@ -7,7 +7,47 @@
 #include "planet_coordinate.h"
 #include "simple_dem.h"
 #include <gdal_priv.h>
+#include <algorithm>
+#include <string_view>
+#include <unordered_map>
 using namespace GeoCal;
+
+namespace {
+struct DatasetMutexTable {
+  std::mutex m;
+  std::unordered_map<const GDALDataset*, std::unique_ptr<std::recursive_mutex>>
+      table;
+};
+
+// Never destroyed: a dataset can be closed during static destruction.
+DatasetMutexTable& dataset_mutex_table()
+{
+  static auto* t = new DatasetMutexTable;
+  return *t;
+}
+} // namespace
+
+std::recursive_mutex& GeoCal::gdal_dataset_mutex(const GDALDataset& D)
+{
+  DatasetMutexTable& t = dataset_mutex_table();
+  const std::scoped_lock lk(t.m);
+  auto& p = t.table[&D];
+  if(!p)
+    p = std::make_unique<std::recursive_mutex>();
+  return *p;
+}
+
+//-----------------------------------------------------------------------
+/// Remove D's mutex, when it is closed. Nothing else holds the dataset
+/// then, so nothing holds or waits for its mutex.
+//-----------------------------------------------------------------------
+
+void GeoCal::GdalDatasetMutexDetail::erase(const GDALDataset* D)
+{
+  DatasetMutexTable& t = dataset_mutex_table();
+  const std::scoped_lock lk(t.m);
+  t.table.erase(D);
+}
 
 //-----------------------------------------------------------------------
 /// File names, as they were given (to the constructor, or in the
@@ -46,10 +86,9 @@ std::vector<std::string> GdalBase::resolved_file_names() const
 std::vector<std::string>
 GdalBase::metadata_list(const std::string& Domain) const
 {
-  if(is_closed())
-    throw Exception("File has already been closed");
+  const auto lk = lock();
   std::vector<std::string> res;
-  auto md = data_set()->GetMetadata(Domain.c_str());
+  auto md = data_set_->GetMetadata(Domain.c_str());
   if(md) {
     for(auto i = md; *i != nullptr; ++i) {
       std::string t(*i);
@@ -79,11 +118,39 @@ void GdalBase::print(std::ostream& Os) const
 }
 
 //-----------------------------------------------------------------------
+/// See geocal_gdal.h.
+//-----------------------------------------------------------------------
+
+bool GdalBase::driver_thread_safe() const
+{
+  if(is_closed())
+    return false;
+  // Drivers whose datasets aren't independent of each other or of
+  // other code:
+  // - VRT: a VRT opens its sources shared, keyed by the opening thread,
+  //   so two VRTs opened in one thread can read one source dataset,
+  //   which neither one's lock covers.
+  // - VICAR: the AFIDS GDAL plugin reads through the VICAR RTL, which
+  //   is serial (and which VicarFile also uses).
+  // - HDF4, HDF5, netCDF: GDAL locks these libraries for its own calls,
+  //   but geocal's HdfFile calls HDF5 directly, without that lock.
+  static const std::array<std::string_view, 7> deny = {
+      "VRT", "VICAR", "HDF4", "HDF4Image", "HDF5", "HDF5Image", "netCDF"};
+  const auto lk = lock();
+  const GDALDriver* d = data_set_->GetDriver();
+  if(!d)
+    return false;
+  const std::string_view name = d->GetDescription();
+  return std::ranges::find(deny, name) == deny.end();
+}
+
+//-----------------------------------------------------------------------
 /// Return linear units name.
 //-----------------------------------------------------------------------
 
 std::string GdalBase::linear_unit_name() const
 {
+  const auto lk = lock();
   if(!has_map_info())
     throw Exception(
         "Attempt to read map_info() data from a GDAL file without map_info()");
@@ -100,6 +167,7 @@ std::string GdalBase::linear_unit_name() const
 
 double GdalBase::linear_unit_scale() const
 {
+  const auto lk = lock();
   if(!has_map_info())
     throw Exception(
         "Attempt to read map_info() data from a GDAL file without map_info()");
@@ -115,6 +183,7 @@ double GdalBase::linear_unit_scale() const
 
 MapInfo GdalBase::map_info() const
 {
+  const auto lk = lock();
   if(!has_map_info())
     throw Exception(
         "Attempt to read map_info() data from a GDAL file without map_info()");
@@ -188,6 +257,7 @@ MapInfo GdalBase::map_info() const
 
 void GeoCal::gdal_map_info(GDALDataset& D, const MapInfo& M)
 {
+  const std::scoped_lock lk(gdal_dataset_mutex(D));
   if(M.number_x_pixel() != D.GetRasterXSize())
     throw Exception(
         "Map info number_x_pixel doesn't match the number of samples");
@@ -455,6 +525,7 @@ bool GdalBase::has_map_info() const
   // No dataset: default constructed, or closed
   if(!data_set_)
     return false;
+  const auto lk = lock();
   if(!data_set_->GetProjectionRef() ||
      std::string(data_set_->GetProjectionRef()).empty())
     return false;
@@ -578,9 +649,12 @@ GeoCal::gdal_create_copy(const std::string& Fname,
   GDALProgressFunc progress = GDALDummyProgress;
   if(Log_progress)
     progress = GDALTermProgress;
+  // CreateCopy reads the whole source, which another object may share.
+  std::unique_lock source_lock(gdal_dataset_mutex(Source_dataset));
   std::shared_ptr<GDALDataset> data_set = gdal_dataset_ptr(driver->CreateCopy(
       Fname.c_str(), const_cast<GDALDataset*>(&Source_dataset), 0, opt.data(),
       progress, nullptr));
+  source_lock.unlock();
   if(!data_set) {
     Exception e;
     e << "CreatCopy for GDAL file " << Fname << " failed";
@@ -655,6 +729,7 @@ Rpc GeoCal::gdal_rpc(const std::string& Fname)
 
 bool GeoCal::gdal_has_rpc(const GDALDataset& D)
 {
+  const std::scoped_lock lk(gdal_dataset_mutex(D));
   if(const_cast<GDALDataset&>(D).GetMetadataItem("RPC_HEIGHT_OFF", ""))
     return true;
   if(const_cast<GDALDataset&>(D).GetMetadataItem("HEIGHT_OFF", "RPC"))
@@ -669,6 +744,7 @@ bool GeoCal::gdal_has_rpc(const GDALDataset& D)
 
 Rpc GeoCal::gdal_rpc(const GDALDataset& D)
 {
+  const std::scoped_lock lk(gdal_dataset_mutex(D));
   Rpc res;
   if(const_cast<GDALDataset&>(D).GetMetadataItem("NITF_CETAG")) {
     if(gdal_metadata<std::string>(D, "NITF_CETAG") == "RPC00A")
@@ -771,6 +847,7 @@ inline std::string to_s2(double x)
 
 void GeoCal::gdal_rpc(GDALDataset& D, const Rpc& R)
 {
+  const std::scoped_lock lk(gdal_dataset_mutex(D));
   if(R.rpc_type == Rpc::RPC_A)
     D.SetMetadataItem("NITF_CETAG", "RPC00A");
   else

@@ -35,6 +35,14 @@ namespace GeoCal {
 class DemMapInfoOffset;
 class DemMapInfo : public Dem {
 public:
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    Dem::thread_safety_members(Res);
+    thread_safety_add(Res, datum_);
+    Res.push_back(&map_info_);
+  }
+
   //-----------------------------------------------------------------------
   /// Datum height is relative to.
   //-----------------------------------------------------------------------

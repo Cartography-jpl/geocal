@@ -17,6 +17,10 @@ namespace GeoCal {
 
 class GdalRasterImage : public RasterImageTiledFile {
 public:
+  // Thread safe when its Gdal is (read only, and a driver that allows
+  // it; see Gdal::thread_safety_self).
+  GEOCAL_THREAD_SAFE(GdalRasterImage)
+
   // Enumerations primarily meant for use in SWIG
   enum {
     Byte = GDT_Byte,
@@ -104,19 +108,25 @@ public:
   //-----------------------------------------------------------------------
   void set_fill_value(double Fill_value)
   {
+    const auto lk = gdal_data_base_->lock();
     raster_band().SetNoDataValue(Fill_value);
   }
 
   //-----------------------------------------------------------------------
   /// Set scale value
   //-----------------------------------------------------------------------
-  void set_scale(double Scale_value) { raster_band().SetScale(Scale_value); }
+  void set_scale(double Scale_value)
+  {
+    const auto lk = gdal_data_base_->lock();
+    raster_band().SetScale(Scale_value);
+  }
 
   //-----------------------------------------------------------------------
   /// Set offset value
   //-----------------------------------------------------------------------
   void set_offset(double Offset_value)
   {
+    const auto lk = gdal_data_base_->lock();
     raster_band().SetOffset(Offset_value);
   }
 
@@ -138,6 +148,7 @@ public:
   //-----------------------------------------------------------------------
   double offset() const
   {
+    const auto lk = gdal_data_base_->lock();
     return const_cast<GDALRasterBand*>(&raster_band())->GetOffset();
   }
 
@@ -146,6 +157,7 @@ public:
   //-----------------------------------------------------------------------
   double scale() const
   {
+    const auto lk = gdal_data_base_->lock();
     return const_cast<GDALRasterBand*>(&raster_band())->GetScale();
   }
 
@@ -154,6 +166,7 @@ public:
   //-----------------------------------------------------------------------
   std::string unit_type() const
   {
+    const auto lk = gdal_data_base_->lock();
     return const_cast<GDALRasterBand*>(&raster_band())->GetUnitType();
   }
 
@@ -203,6 +216,11 @@ public:
   /// The underlying dataset object.
   //-----------------------------------------------------------------------
 
+  //-----------------------------------------------------------------------
+  /// Code calling GDAL on it directly holds gdal_dataset_mutex if other
+  /// threads may use the dataset (see gdal_dataset_mutex).
+  //-----------------------------------------------------------------------
+
   const std::shared_ptr<GDALDataset>& data_set() const
   {
     return gdal_data_base_->data_set();
@@ -212,7 +230,11 @@ public:
   /// Return true if we have GCPs.
   //-----------------------------------------------------------------------
 
-  bool has_gcps() const { return data_set()->GetGCPCount() > 0; }
+  bool has_gcps() const
+  {
+    const auto lk = gdal_data_base_->lock();
+    return data_set()->GetGCPCount() > 0;
+  }
   blitz::Array<double, 2> gcps() const;
 
   //-----------------------------------------------------------------------

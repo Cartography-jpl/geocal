@@ -62,6 +62,16 @@ class ImageGroundConnection;
 *******************************************************************/
 class Rpc : public Printable<Rpc> {
 public:
+  // The const functions only read the coefficients. Changing the public
+  // members (or default_coordinate_converter) while other threads use
+  // the object isn't allowed.
+  GEOCAL_THREAD_SAFE(Rpc)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    thread_safety_add(Res, coordinate_converter ? coordinate_converter
+                                                : default_coordinate_converter);
+  }
   Rpc();
 
   //-----------------------------------------------------------------------

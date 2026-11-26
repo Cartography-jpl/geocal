@@ -10,6 +10,13 @@ namespace GeoCal {
 
 class RasterImageTiledFile : public RasterImageVariable {
 public:
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    RasterImageVariable::thread_safety_members(Res);
+    thread_safety_add(Res, data_);
+  }
+
   using index = TiledFileBase<2>::index;
 
   //-----------------------------------------------------------------------

@@ -9,6 +9,13 @@ namespace GeoCal {
 
 class DemTiledFile : public DemMapInfo {
 public:
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    DemMapInfo::thread_safety_members(Res);
+    thread_safety_add(Res, data_);
+  }
+
   using index = TiledFileBase<2>::index;
 
   //-----------------------------------------------------------------------

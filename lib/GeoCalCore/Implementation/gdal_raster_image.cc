@@ -443,6 +443,7 @@ void GdalRasterImage::set_map_info(const MapInfo& Mi)
 
 blitz::Array<double, 2> GdalRasterImage::gcps() const
 {
+  const auto lk = gdal_data_base().lock();
   if(!has_gcps())
     throw Exception("No gcps");
   int ngcp = data_set()->GetGCPCount();
@@ -647,6 +648,7 @@ template<class T>
 inline std::vector<std::shared_ptr<RasterImage>>
 do_read_all(const GdalRasterImage& d)
 {
+  const auto lk = d.gdal_data_base().lock();
   int n = d.gdal_data_base().data_set()->GetRasterCount();
   std::shared_ptr<std::vector<T>> buf(new std::vector<T>(
       static_cast<std::size_t>(d.number_line() * d.number_sample() * n)));
@@ -884,6 +886,7 @@ GdalRasterImage::overview(int Min_number_sample) const
   //   GDALRasterBand* rb =
   //     gdal_data_base_->raster_band().GetRasterSampleOverview(Min_number_sample);
 
+  const auto lk = gdal_data_base_->lock();
   int overview_index = -1;
   int nsamp = -1;
   for(int i = 0; i < gdal_data_base_->raster_band().GetOverviewCount(); ++i)

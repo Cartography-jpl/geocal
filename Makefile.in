@@ -233,6 +233,7 @@ check_PROGRAMS = geocal_test_all$(EXEEXT) \
 @HAVE_GDAL_TRUE@	@srcimplementation@/gdal_dem_test.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/gdal_multi_band_test.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/gdal_raster_image_test.cc \
+@HAVE_GDAL_TRUE@	@srcimplementation@/gdal_thread_test.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/image_point_display_test.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/ogr_coordinate_test.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/igc_map_projected_test.cc \
@@ -1376,6 +1377,7 @@ am__geocal_test_all_SOURCES_DIST = @libgeocal@/test_all.cc \
 	@srcimplementation@/gdal_dem_test.cc \
 	@srcimplementation@/gdal_multi_band_test.cc \
 	@srcimplementation@/gdal_raster_image_test.cc \
+	@srcimplementation@/gdal_thread_test.cc \
 	@srcimplementation@/image_point_display_test.cc \
 	@srcimplementation@/ogr_coordinate_test.cc \
 	@srcimplementation@/igc_map_projected_test.cc \
@@ -1527,6 +1529,7 @@ am__geocal_test_all_SOURCES_DIST = @libgeocal@/test_all.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/geocal_test_all-gdal_dem_test.$(OBJEXT) \
 @HAVE_GDAL_TRUE@	@srcimplementation@/geocal_test_all-gdal_multi_band_test.$(OBJEXT) \
 @HAVE_GDAL_TRUE@	@srcimplementation@/geocal_test_all-gdal_raster_image_test.$(OBJEXT) \
+@HAVE_GDAL_TRUE@	@srcimplementation@/geocal_test_all-gdal_thread_test.$(OBJEXT) \
 @HAVE_GDAL_TRUE@	@srcimplementation@/geocal_test_all-image_point_display_test.$(OBJEXT) \
 @HAVE_GDAL_TRUE@	@srcimplementation@/geocal_test_all-ogr_coordinate_test.$(OBJEXT) \
 @HAVE_GDAL_TRUE@	@srcimplementation@/geocal_test_all-igc_map_projected_test.$(OBJEXT) \
@@ -2036,6 +2039,7 @@ am__depfiles_remade = ./$(DEPDIR)/_bindings_la-nb_docstrings.Plo \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-gdal_dem_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-gdal_multi_band_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-gdal_raster_image_test.Po \
+	@srcimplementation@/$(DEPDIR)/geocal_test_all-gdal_thread_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-geocal_gdal_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-geometric_model_image_test.Po \
 	@srcimplementation@/$(DEPDIR)/geocal_test_all-geotiff_file_test.Po \
@@ -4587,6 +4591,7 @@ NB_STUB_DEPENDS = $(wildcard $(srcdir)/python/geocal/*.py)
 # make check TESTS entry run by lib/run_test_suite.sh. lib/check_test_suites.sh
 # (also run by make check) fails if this is out of date.
 GEOCAL_CXX_TESTS = \
+	cxx_test/gdal_thread.cxxtest \
 	cxx_test/shared_tile_cache.cxxtest \
 	cxx_test/per_thread_copy.cxxtest \
 	cxx_test/archive_path.cxxtest \
@@ -6767,6 +6772,9 @@ ecostress_archive_check$(EXEEXT): $(ecostress_archive_check_OBJECTS) $(ecostress
 @srcimplementation@/geocal_test_all-gdal_raster_image_test.$(OBJEXT):  \
 	@srcimplementation@/$(am__dirstamp) \
 	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
+@srcimplementation@/geocal_test_all-gdal_thread_test.$(OBJEXT):  \
+	@srcimplementation@/$(am__dirstamp) \
+	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
 @srcimplementation@/geocal_test_all-image_point_display_test.$(OBJEXT):  \
 	@srcimplementation@/$(am__dirstamp) \
 	@srcimplementation@/$(DEPDIR)/$(am__dirstamp)
@@ -7572,6 +7580,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-gdal_dem_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-gdal_multi_band_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-gdal_raster_image_test.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-gdal_thread_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-geocal_gdal_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-geometric_model_image_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcimplementation@/$(DEPDIR)/geocal_test_all-geotiff_file_test.Po@am__quote@ # am--include-marker
@@ -12274,6 +12283,20 @@ _bindings_la-nb_docstrings.lo: nb_docstrings.cc
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-gdal_raster_image_test.obj `if test -f '@srcimplementation@/gdal_raster_image_test.cc'; then $(CYGPATH_W) '@srcimplementation@/gdal_raster_image_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/gdal_raster_image_test.cc'; fi`
 
+@srcimplementation@/geocal_test_all-gdal_thread_test.o: @srcimplementation@/gdal_thread_test.cc
+@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-gdal_thread_test.o -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-gdal_thread_test.Tpo -c -o @srcimplementation@/geocal_test_all-gdal_thread_test.o `test -f '@srcimplementation@/gdal_thread_test.cc' || echo '$(srcdir)/'`@srcimplementation@/gdal_thread_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-gdal_thread_test.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-gdal_thread_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@srcimplementation@/gdal_thread_test.cc' object='@srcimplementation@/geocal_test_all-gdal_thread_test.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-gdal_thread_test.o `test -f '@srcimplementation@/gdal_thread_test.cc' || echo '$(srcdir)/'`@srcimplementation@/gdal_thread_test.cc
+
+@srcimplementation@/geocal_test_all-gdal_thread_test.obj: @srcimplementation@/gdal_thread_test.cc
+@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-gdal_thread_test.obj -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-gdal_thread_test.Tpo -c -o @srcimplementation@/geocal_test_all-gdal_thread_test.obj `if test -f '@srcimplementation@/gdal_thread_test.cc'; then $(CYGPATH_W) '@srcimplementation@/gdal_thread_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/gdal_thread_test.cc'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-gdal_thread_test.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-gdal_thread_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@srcimplementation@/gdal_thread_test.cc' object='@srcimplementation@/geocal_test_all-gdal_thread_test.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -c -o @srcimplementation@/geocal_test_all-gdal_thread_test.obj `if test -f '@srcimplementation@/gdal_thread_test.cc'; then $(CYGPATH_W) '@srcimplementation@/gdal_thread_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcimplementation@/gdal_thread_test.cc'; fi`
+
 @srcimplementation@/geocal_test_all-image_point_display_test.o: @srcimplementation@/image_point_display_test.cc
 @am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -MT @srcimplementation@/geocal_test_all-image_point_display_test.o -MD -MP -MF @srcimplementation@/$(DEPDIR)/geocal_test_all-image_point_display_test.Tpo -c -o @srcimplementation@/geocal_test_all-image_point_display_test.o `test -f '@srcimplementation@/image_point_display_test.cc' || echo '$(srcdir)/'`@srcimplementation@/image_point_display_test.cc
 @am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcimplementation@/$(DEPDIR)/geocal_test_all-image_point_display_test.Tpo @srcimplementation@/$(DEPDIR)/geocal_test_all-image_point_display_test.Po
@@ -15494,6 +15517,7 @@ distclean: distclean-am
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-gdal_dem_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-gdal_multi_band_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-gdal_raster_image_test.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-gdal_thread_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-geocal_gdal_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-geometric_model_image_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-geotiff_file_test.Po
@@ -16230,6 +16254,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-gdal_dem_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-gdal_multi_band_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-gdal_raster_image_test.Po
+	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-gdal_thread_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-geocal_gdal_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-geometric_model_image_test.Po
 	-rm -f @srcimplementation@/$(DEPDIR)/geocal_test_all-geotiff_file_test.Po

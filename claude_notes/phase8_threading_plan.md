@@ -431,6 +431,21 @@ is the PerThread lookup of a non owner). Single thread, two more A/B runs: pixel
 +12 % and +10 %, update write and read +9.4 % and +6.8 %, while untouched cases moved -8 % to +0.3 %: layout noise of
 about +-8 % between builds. Tuning stopped there; the criterion question stays with the maintainer.
 
+Group 2, GDAL half (2026-11-26): `gdal_dataset_mutex` (a recursive mutex per dataset in a table; `gdal_dataset_ptr`'s
+deleter removes the entry; `GdalBase::lock()` caches the pointer), taken by `Gdal`'s tile reads and writes, flush and
+initialize, the `GdalBase` queries, the free `gdal_rpc`/`gdal_has_rpc`/`gdal_map_info` and `gdal_create_copy`'s
+source, and `GdalRasterImage`'s band getters, GCPs, `read_all` and overviews. Recursive instead of the plan's re-entry
+rule (a6 agreed): `GdalBase` methods call each other and the free functions. Rules in the comment: no dropping the
+last reference while locked, never two datasets' locks at once. Marks: `Gdal` at run time (exactly `Gdal<T>`, open,
+shared tiles, driver not VRT/VICAR/HDF4/HDF5/netCDF), `GdalRasterImage`, `GdalDem`, `GdalDatum`, `DidDatum`, `Rpc`;
+`RasterImageTiledFile`, `DemTiledFile` and `DemMapInfo` list their members. `DemMapInfo::intersect`'s flag was
+already per thread. Test suite `gdal_thread`: the marks (update open, created, an object on another's update
+dataset, a copyable holder of an update open, VRT, closed) and a hammer (8 threads, pixel and area reads on two
+objects sharing one dataset, DEM heights). One finding: a `GdalDem` height through a projected map differs by about
+1e-11 m between two objects for the same file, serially and in the library before 8.8 too (the test uses a
+tolerance). Still to do in group 2: `VicarLiteFile`'s per file mutex and the VicarLite marks, `MemoryDem`,
+`DemMapInfoOffset`.
+
 **Groups (2026-11-26, revised after a6's review):**
 
 0. **Baseline numbers, before any change.** A small timing program kept in the build directory's scratch (not the

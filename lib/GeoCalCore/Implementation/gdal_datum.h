@@ -11,6 +11,14 @@ namespace GeoCal {
 
 class GdalDatum : public Datum {
 public:
+  GEOCAL_THREAD_SAFE(GdalDatum)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    Datum::thread_safety_members(Res);
+    thread_safety_add(Res, map_file_);
+  }
+
   //-----------------------------------------------------------------------
   /// Constructor.
   //-----------------------------------------------------------------------

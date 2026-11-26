@@ -505,6 +505,12 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
 
 ## Other changes
 
+- A `GdalRasterImage`, `GdalDem` or `GdalDatum` opened read only is marked thread safe (`thread_safety()`), so the
+  parallel functions read it from several threads. GDAL calls on a dataset are locked per dataset
+  (`gdal_dataset_mutex`), since several objects can share one; code that calls GDAL itself through `data_set()` or
+  `raster_band()` while other threads use the dataset must hold that lock. Not marked: an update open (or a file
+  that was created), a closed file, and the VRT, VICAR (plugin), HDF4, HDF5 and netCDF drivers (their data or
+  library is shared beyond one dataset). `Rpc` and `DidDatum` are marked thread safe too.
 - A GDAL image or DEM opened read only keeps its tiles in a cache shared between threads (`SharedTileCache`): each
   thread has its own last `Number_tile` tiles, and a tile is read from the file once for all of them. Used from one
   thread it reads the same tiles as before (the same `number_swap`). This is the first step of reading one

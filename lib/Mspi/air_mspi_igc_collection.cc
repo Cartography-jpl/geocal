@@ -17,14 +17,11 @@ using namespace GeoCal;
 namespace {
 // The absolute base directory: a relative one is relative to the
 // directory of the archive being read, if any, otherwise the current
-// directory (ArchivePath); an empty one is that directory itself.
-// Normalized, as file_name() joins names to it.
+// directory (ArchivePath); an empty one is that directory itself. Not
+// normalized: with a symlink, a ".." is left for the operating system.
 std::string canonical_base(const std::string& Dir)
 {
-  return std::filesystem::path(
-             ArchivePath(Dir.empty() ? "." : Dir, true).resolved())
-      .lexically_normal()
-      .string();
+  return ArchivePath(Dir.empty() ? "." : Dir, true).resolved();
 }
 }
 
@@ -36,8 +33,13 @@ void AirMspiIgcCollection::save(
   // The base directory to write for this archive: as written if it is
   // absolute, otherwise relative to the archive being written
   // (archive_save_path, as ArchivePath::save_name does).
+  // An empty base_directory means the archive's own directory, so it is
+  // saved as "." (archive_save_path keeps an empty name as it is, which
+  // would then mean the directory of the new archive).
   std::string base_directory_save =
-      archive_save_path(base_directory, base_directory_canonical).string();
+      archive_save_path(base_directory.empty() ? "." : base_directory,
+                        base_directory_canonical)
+          .string();
   ar& GEOCAL_BASE_OBJECT_NVP(WithParameterNested) & GEOCAL_NVP(dem) &
       GEOCAL_NVP(dem_resolution) & GEOCAL_NVP_(camera) & GEOCAL_NVP_(gimbal) &
       GEOCAL_NVP_(orbit) & GEOCAL_NVP_(view_config) &

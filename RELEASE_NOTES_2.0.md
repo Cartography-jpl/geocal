@@ -524,7 +524,10 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   `DatumGeoid96`, `DidDatum`, `PosExportOrbit`, `QuickBirdTimeTable`, the QuickBird ephemeris and attitude,
   `ArgusOrbit`, `HdfFile`, `HdfOrbit`, `SpiceKernelList` (new `resolved_kernel_list`; `kernel_list` now returns a
   copy), `SpiceOrbit`, the `CartLabMultifile` classes (new `resolved_directory_base`), and the AirMSPI orbit, L1B1
-  file and IGC collection (Phase 8 step 8.7, in progress).
+  file and IGC collection (Phase 8 step 8.7, in progress). One visible change beyond the names: `ArgusOrbit`'s
+  frame image names (the CSV's first column) were opened by `image()` relative to the current directory at the
+  time of the call; they are now fixed when the orbit is made, against the current directory for the constructor
+  and against the archive's directory for a load.
 - From python: an array returned by a C++ object that is a view of memory
   the object frees itself (`MemoryMapArray`,
   `RsmLowOrderPolynomial`'s coefficients) keeps the object alive, so it stays

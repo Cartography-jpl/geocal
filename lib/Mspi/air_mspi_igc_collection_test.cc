@@ -1,6 +1,7 @@
 #include "geocal_build_config.h"
 #include "air_mspi_igc_collection.h"
 #include "unit_test_support.h"
+#include "serialize_function.h"
 #include <iostream>
 #include <filesystem>
 
@@ -77,6 +78,36 @@ BOOST_AUTO_TEST_CASE(serialization)
       serialize_read_string<AirMspiIgcCollection>(d);
   BOOST_CHECK_EQUAL(igcol2->number_image(), 2);
   BOOST_CHECK_EQUAL(igcol2->number_band(0), 14);
+#else
+  BOOST_WARN_MESSAGE(false, "Skipping AirMspiIgcCollection test, because we "
+                            "haven't build with MSPI_SHARED support");
+#endif
+}
+
+BOOST_AUTO_TEST_CASE(empty_base_directory)
+{
+  // An empty base directory is the directory of the archive being read
+  // (or the current directory): saved into another directory, it must
+  // still name that directory (a6's 8.7 groups 3-4 review). Not compiled
+  // on frenchpeas (no MSPI-Shared): first run on rifle's
+  // build-mspi-shared.
+#ifdef HAVE_MSPI_SHARED
+  if(!have_serialize_supported())
+    return;
+  namespace fs = std::filesystem;
+  std::string mspi = test_data_dir() + "mspi";
+  std::shared_ptr<IgcCollection> igcol = [&] {
+    // As during a load from the mspi directory.
+    ArchiveBaseDirectory b(mspi);
+    return std::make_shared<AirMspiIgcCollection>(
+        mspi + "/3.master.config", mspi + "/3.nav_gimbal.hdf4",
+        mspi + "/3.l1b1_table", "660-I", "");
+  }();
+  fs::create_directories("run2");
+  serialize_write("run2/c.xml", igcol);
+  auto igcol2 = serialize_read<AirMspiIgcCollection>("run2/c.xml");
+  BOOST_CHECK(fs::equivalent(igcol2->l1b1_file_name(1), mspi + "/3.l1b1.hdf5"));
+  BOOST_CHECK_EQUAL(igcol2->number_image(), 2);
 #else
   BOOST_WARN_MESSAGE(false, "Skipping AirMspiIgcCollection test, because we "
                             "haven't build with MSPI_SHARED support");

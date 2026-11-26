@@ -279,7 +279,7 @@ private:
   {
     std::string res = F;
     if(res[0] != '/')
-      res = lexically_normal(base_directory_canonical + "/" + res).string();
+      res = base_directory_canonical + "/" + res;
     return res;
   }
 

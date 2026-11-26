@@ -105,6 +105,16 @@ BOOST_AUTO_TEST_CASE(base_directory_absolute)
   }
 }
 
+BOOST_AUTO_TEST_CASE(save_dot)
+{
+  // A directory saved as "." (AirMspiIgcCollection's empty base
+  // directory): "." in place, relative from another directory. An empty
+  // name is kept as it is, so it can't be used for this.
+  ArchiveWriteDirectory w("/data/run2");
+  BOOST_CHECK_EQUAL(archive_save_path(".", "/data/run1").string(), "../run1");
+  BOOST_CHECK_EQUAL(archive_save_path("", "/data/run1").string(), "");
+}
+
 BOOST_AUTO_TEST_CASE(not_path)
 {
   ArchivePath p = ArchivePath::not_path("INP Instance: 2");

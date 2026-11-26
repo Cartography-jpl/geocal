@@ -505,6 +505,12 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
 
 ## Other changes
 
+- Area reads and writes of a GDAL image (`read`, `read_double` and `write` of a block) no longer flush GDAL's block
+  cache first; they write back only geocal's own changed tiles, which is all a read through the same dataset needs.
+  Small overlapping area reads are much faster: 16 x 16 reads on a deflate compressed, tiled GeoTIFF about 500 times
+  (each read used to decompress its 256 x 256 block again), on an uncompressed strip file about 20 times. `flush()`
+  still flushes GDAL's cache, so call it (or close the image) before another program or another open of the same
+  file reads what you wrote.
 - Relative file names in archives (`.xml`/`.bin`, and pickles) are relative to the archive's directory, without
   changing the current directory (which affected every thread). Loaded objects keep both names:
   `file_name()` (or `file_names`) returns the name as written, and the new `resolved_file_name()` (or

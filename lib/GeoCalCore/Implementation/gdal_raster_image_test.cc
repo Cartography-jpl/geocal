@@ -844,6 +844,45 @@ BOOST_AUTO_TEST_CASE(block_read_after_unflushed_write)
   BOOST_CHECK_EQUAL(img.read(3, 4, 1, 1)(0, 0), 99);
 }
 
+// The same on a compressed, tiled file with several GDAL blocks and small
+// geocal tiles, so pixel writes reach GDAL's block cache through evictions
+// and area reads and writes mix with them. Area reads and writes don't
+// flush GDAL's cache (only our changed tiles), so this checks that GDAL's
+// cache is enough to keep them consistent, and that the file gets it all.
+BOOST_AUTO_TEST_CASE(block_read_after_unflushed_write_compressed)
+{
+  const std::string fname = "test_out/gdal_coherence_deflate.tif";
+  auto expect = [](int I, int J) { return (I * 7 + J * 3) % 200; };
+  blitz::Array<int, 2> blk(10, 12);
+  blk = 222;
+  {
+    GdalRasterImage img(fname, "GTiff", 64, 64, 1, GdalRasterImage::Byte,
+                        "TILED=YES COMPRESS=DEFLATE BLOCKXSIZE=16 "
+                        "BLOCKYSIZE=16",
+                        2, 8, 8);
+    for(int i = 0; i < 64; ++i)
+      for(int j = 0; j < 64; ++j)
+        img.write(i, j, expect(i, j));
+    // Area read across GDAL blocks, while some geocal tiles are unwritten.
+    blitz::Array<int, 2> a = img.read(10, 20, 30, 30);
+    for(int i = 0; i < 30; ++i)
+      for(int j = 0; j < 30; ++j)
+        BOOST_CHECK_EQUAL(a(i, j), expect(10 + i, 20 + j));
+    // Area write over cached tiles, then pixel and area reads.
+    img.write(30, 30, blk);
+    BOOST_CHECK_EQUAL(img(35, 35), 222);
+    BOOST_CHECK_EQUAL(img(29, 30), expect(29, 30));
+    BOOST_CHECK_EQUAL(img.read(28, 28, 14, 16)(2, 2), 222);
+    BOOST_CHECK_EQUAL(img.read(28, 28, 14, 16)(1, 2), expect(29, 30));
+  }
+  GdalRasterImage in(fname);
+  for(int i = 0; i < 64; ++i)
+    for(int j = 0; j < 64; ++j) {
+      const bool in_blk = (i >= 30 && i < 40 && j >= 30 && j < 42);
+      BOOST_CHECK_EQUAL(in(i, j), in_blk ? 222 : expect(i, j));
+    }
+}
+
 // A Geodetic360 map crossing the dateline written to a file reads back as a
 // map that still covers both sides (it used to read back as a Geodetic map
 // with x past 180, so points east of the dateline were outside it)

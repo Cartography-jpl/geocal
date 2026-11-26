@@ -466,8 +466,11 @@ public:
 
     // We read from disk, so first write out any tiles that have
     // changed (otherwise we would miss data written but not yet
-    // flushed).
-    flush();
+    // flushed). Only our tiles: a subclass's flush may also flush its
+    // library's cache (GDAL's FlushCache), which reads through that
+    // library don't need, and which would drop its cached blocks on
+    // every read (a decompress per small read of a compressed file).
+    TiledFile<T, D>::flush();
     read_tile(Min_index, Max_index, Res);
   }
 
@@ -492,9 +495,9 @@ public:
       }
 
     // Write out changed tiles first, so they don't later overwrite
-    // what we write here. Then drop the cached tiles we overlap, which
-    // no longer match the file.
-    flush();
+    // what we write here (only our tiles, as in read_ptr). Then drop
+    // the cached tiles we overlap, which no longer match the file.
+    TiledFile<T, D>::flush();
     write_tile(Min_index, Max_index, V);
     using Tl = Tile<T, D>;
     std::array<index, D> empty{};

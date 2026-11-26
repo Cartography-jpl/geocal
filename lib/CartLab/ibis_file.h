@@ -222,6 +222,13 @@ public:
   //-----------------------------------------------------------------------
 
   const std::string& resolved_file_name() const { return fname_.resolved(); }
+
+  //-----------------------------------------------------------------------
+  /// The file name as written and resolved, e.g. for a class that saves
+  /// it (ArchivePath::save_name).
+  //-----------------------------------------------------------------------
+
+  const ArchivePath& archive_path() const { return fname_; }
   void flush();
   int ibis_fh() const;
 

@@ -38,6 +38,8 @@ void init_quickbird_orbit(nb::module_& m)
         "file_name",
         nb::overload_cast<>(&QuickBirdEphemeris::file_name, nb::const_),
         doc("file_name"));
+    c.def_prop_ro("resolved_file_name", &QuickBirdEphemeris::resolved_file_name,
+                  doc("resolved_file_name"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<QuickBirdEphemeris>();
@@ -68,6 +70,8 @@ void init_quickbird_orbit(nb::module_& m)
         "file_name",
         nb::overload_cast<>(&QuickBirdAttitude::file_name, nb::const_),
         doc("file_name"));
+    c.def_prop_ro("resolved_file_name", &QuickBirdAttitude::resolved_file_name,
+                  doc("resolved_file_name"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<QuickBirdAttitude>();

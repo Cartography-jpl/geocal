@@ -519,8 +519,12 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   `NETCDF:f.nc:var`) are kept as they are unless a file of that name exists, and inline VRT XML is kept as it is.
   The archive format is unchanged. A name given to a constructor is resolved against the current directory when
   the object is made (or the archive's directory, during a load), so changing the directory later no longer
-  changes which file a reopen finds. Converted so far: `GdalRasterImage`, `GdalDem`, `GeotiffFile`, `VicarFile`,
-  `VicarLiteFile`, `IbisFile` (Phase 8 step 8.7, in progress).
+  changes which file a reopen finds. Names starting with `$` (ISIS style, e.g. `$base/kernels`) are kept as they
+  are. Converted so far: `GdalRasterImage`, `GdalDem`, `GeotiffFile`, `VicarFile`, `VicarLiteFile`, `IbisFile`,
+  `DatumGeoid96`, `DidDatum`, `PosExportOrbit`, `QuickBirdTimeTable`, the QuickBird ephemeris and attitude,
+  `ArgusOrbit`, `HdfFile`, `HdfOrbit`, `SpiceKernelList` (new `resolved_kernel_list`; `kernel_list` now returns a
+  copy), `SpiceOrbit`, the `CartLabMultifile` classes (new `resolved_directory_base`), and the AirMSPI orbit, L1B1
+  file and IGC collection (Phase 8 step 8.7, in progress).
 - From python: an array returned by a C++ object that is a view of memory
   the object frees itself (`MemoryMapArray`,
   `RsmLowOrderPolynomial`'s coefficients) keeps the object alive, so it stays

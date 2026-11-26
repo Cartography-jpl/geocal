@@ -1,5 +1,6 @@
 #pragma once
 #include "orbit.h"
+#include "archive_path.h"
 #include "ecr.h"
 
 namespace GeoCal {
@@ -16,7 +17,7 @@ namespace GeoCal {
 class SpiceOrbit : public Orbit {
 public:
   enum { ISS_ID = 25544 };
-  explicit SpiceOrbit(int Satellite_id, std::string Kernel_name = "",
+  explicit SpiceOrbit(int Satellite_id, const std::string& Kernel_name = "",
                       int Body_id = Ecr::EARTH_NAIF_CODE);
   std::shared_ptr<OrbitData> orbit_data(Time T) const override;
   std::shared_ptr<OrbitData>
@@ -41,7 +42,7 @@ private:
   int body_id_{};
   int satellite_id_{};
   int satellite_spice_id() const { return -100000 - satellite_id_; }
-  std::string kernel_name_;
+  ArchivePath kernel_name_;
   GEOCAL_SERIALIZABLE_SPLIT();
 };
 }

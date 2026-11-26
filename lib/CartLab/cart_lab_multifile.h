@@ -1,5 +1,6 @@
 #pragma once
 #include "raster_multifile.h"
+#include "archive_path.h"
 #include "location_to_file.h"
 #include "ostream_pad.h"
 
@@ -43,7 +44,16 @@ public:
   /// Database base directory
   //-----------------------------------------------------------------------
 
-  const std::string& directory_base() const { return dirbase; }
+  const std::string& directory_base() const { return dirbase.written(); }
+
+  //-----------------------------------------------------------------------
+  /// The absolute path of the directory (see ArchivePath).
+  //-----------------------------------------------------------------------
+
+  const std::string& resolved_directory_base() const
+  {
+    return dirbase.resolved();
+  }
   void
   create_subset_file(const std::string& Oname, const std::string& Driver,
                      const std::vector<std::shared_ptr<GroundCoordinate>>& Pt,
@@ -75,7 +85,7 @@ protected:
   /// once.
   //-----------------------------------------------------------------------
 
-  explicit CartLabMultifile(std::string Dir,
+  explicit CartLabMultifile(const std::string& Dir,
                             const std::string& Dir_env_variable = "",
                             int Number_line_per_tile = -1,
                             int Number_sample_per_tile = -1,
@@ -92,7 +102,7 @@ protected:
 
   // This is stuff that the derived class should fill in before
   // calling init_loc_to_file.
-  std::string dirbase;        ///< Location of data we are reading
+  ArchivePath dirbase;        ///< Location of data we are reading
   int number_line_per_tile{}; ///< Number of lines we read in a tile
   /// for each file
   int number_sample_per_tile{}; ///< Number of lines we read in a tile

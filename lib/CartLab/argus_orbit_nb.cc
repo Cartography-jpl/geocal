@@ -37,6 +37,8 @@ void init_argus_orbit(nb::module_& m)
     c.def_prop_ro("file_name",
                   nb::overload_cast<>(&ArgusOrbitData::file_name, nb::const_),
                   doc("file_name"));
+    c.def_prop_ro("resolved_file_name", &ArgusOrbitData::resolved_file_name,
+                  doc("resolved_file_name"));
     c.def_prop_ro(
         "camera_number",
         nb::overload_cast<>(&ArgusOrbitData::camera_number, nb::const_),
@@ -64,6 +66,8 @@ void init_argus_orbit(nb::module_& m)
     c.def_prop_ro("file_name",
                   nb::overload_cast<>(&ArgusOrbit::file_name, nb::const_),
                   doc("file_name"));
+    c.def_prop_ro("resolved_file_name", &ArgusOrbit::resolved_file_name,
+                  doc("resolved_file_name"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     // Overloads of a base class that the class's own declaration hides

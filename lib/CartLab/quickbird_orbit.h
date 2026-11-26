@@ -1,5 +1,6 @@
 #pragma once
 #include "printable.h"
+#include "archive_path.h"
 #include "string_to_number.h"
 #include "geocal_time.h"
 #include "orbit.h"
@@ -27,11 +28,11 @@ public:
 
   void init(const std::string& Fname)
   {
-    fname = Fname;
-    std::ifstream in(Fname.c_str());
+    fname = ArchivePath(Fname, true);
+    std::ifstream in(fname.resolved().c_str());
     if(!in) {
       Exception e;
-      e << "Can't open file " << Fname;
+      e << "Can't open file " << fname.description();
       throw e;
     }
     in.exceptions(std::ifstream::eofbit | std::ifstream::failbit |
@@ -113,9 +114,15 @@ public:
   /// File name we are reading.
   //-----------------------------------------------------------------------
 
-  const std::string& file_name() const { return fname; }
+  const std::string& file_name() const { return fname.written(); }
+
+  //-----------------------------------------------------------------------
+  /// The absolute path of the file we read (see ArchivePath).
+  //-----------------------------------------------------------------------
+
+  const std::string& resolved_file_name() const { return fname.resolved(); }
 protected:
-  std::string fname;
+  ArchivePath fname;
 private:
   std::vector<std::array<double, D>> d;
   double tspace{};

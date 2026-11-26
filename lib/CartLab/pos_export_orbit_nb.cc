@@ -22,6 +22,8 @@ void init_pos_export_orbit(nb::module_& m)
     c.def_prop_ro("file_name",
                   nb::overload_cast<>(&PosExportOrbit::file_name, nb::const_),
                   doc("file_name"));
+    c.def_prop_ro("resolved_file_name", &PosExportOrbit::resolved_file_name,
+                  doc("resolved_file_name"));
     c.def_prop_ro("file_epoch",
                   nb::overload_cast<>(&PosExportOrbit::file_epoch, nb::const_),
                   doc("file_epoch"));

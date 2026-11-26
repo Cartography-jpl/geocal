@@ -19,34 +19,40 @@ template<class Archive>
 void QuickBirdEphemeris::save(Archive& ar,
                               [[maybe_unused]] const unsigned int version) const
 {
+  // The name to write for this archive (ArchivePath::save_name).
+  std::string fname_save = fname.save_name();
   GEOCAL_GENERIC_BASE(QuickBirdEphemeris);
-  ar& GEOCAL_NVP(fname);
+  ar& GEOCAL_NVP2("fname", fname_save);
 }
 
 template<class Archive>
 void QuickBirdEphemeris::load(Archive& ar,
                               [[maybe_unused]] const unsigned int version)
 {
+  std::string fname_read;
   GEOCAL_GENERIC_BASE(QuickBirdEphemeris);
-  ar& GEOCAL_NVP(fname);
-  init(fname);
+  ar& GEOCAL_NVP2("fname", fname_read);
+  init(fname_read);
 }
 
 template<class Archive>
 void QuickBirdAttitude::save(Archive& ar,
                              [[maybe_unused]] const unsigned int version) const
 {
+  // The name to write for this archive (ArchivePath::save_name).
+  std::string fname_save = fname.save_name();
   GEOCAL_GENERIC_BASE(QuickBirdAttitude);
-  ar& GEOCAL_NVP(fname);
+  ar& GEOCAL_NVP2("fname", fname_save);
 }
 
 template<class Archive>
 void QuickBirdAttitude::load(Archive& ar,
                              [[maybe_unused]] const unsigned int version)
 {
+  std::string fname_read;
   GEOCAL_GENERIC_BASE(QuickBirdAttitude);
-  ar& GEOCAL_NVP(fname);
-  init(fname);
+  ar& GEOCAL_NVP2("fname", fname_read);
+  init(fname_read);
 }
 
 GEOCAL_IMPLEMENT(QuickBirdOrbit);

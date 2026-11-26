@@ -29,6 +29,9 @@ void init_cart_lab_multifile(nb::module_& m)
         "directory_base",
         nb::overload_cast<>(&CartLabMultifile::directory_base, nb::const_),
         doc("directory_base"));
+    c.def_prop_ro("resolved_directory_base",
+                  &CartLabMultifile::resolved_directory_base,
+                  doc("resolved_directory_base"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<CartLabMultifile>();

@@ -4,6 +4,7 @@
 #include "gdal_raster_image.h" // Definition of GdalRasterImage
 #include "geocal_datum.h"      // Definition of Datum
 #include "aircraft_orbit_data.h"
+#include "archive_path.h"
 // Definition of VerticalDefinition.
 #include "air_mspi_file.h"
 #include <mutex>
@@ -57,7 +58,7 @@ private:
 class AirMspiOrbit : public Orbit, public Observer<MspiGimbal> {
 public:
   AirMspiOrbit(
-      std::string Fname, const std::shared_ptr<MspiGimbal>& Gim,
+      const std::string& Fname, const std::shared_ptr<MspiGimbal>& Gim,
       const std::shared_ptr<Datum>& D = std::shared_ptr<Datum>(new NoDatum()),
       AircraftOrbitData::VerticalDefinition Def =
           AircraftOrbitData::GEODETIC_VERTICAL);
@@ -76,7 +77,13 @@ public:
   /// File name for data.
   //-----------------------------------------------------------------------
 
-  std::string file_name() const { return file_name_; }
+  std::string file_name() const { return file_name_.written(); }
+
+  //-----------------------------------------------------------------------
+  /// The absolute path of the data file (see ArchivePath).
+  //-----------------------------------------------------------------------
+
+  std::string resolved_file_name() const { return file_name_.resolved(); }
 
   //-----------------------------------------------------------------------
   /// Datum the raw height is relative to.
@@ -139,7 +146,7 @@ public:
 private:
   blitz::Array<double, 1> raw_data(int Index) const;
   std::shared_ptr<GdalRasterImage> data;
-  std::string file_name_;
+  ArchivePath file_name_;
   // data (the GDAL dataset), cache_, data_cache_ and next_swap_ are used
   // under data_mutex in the const functions.
   mutable std::mutex data_mutex;

@@ -1,5 +1,6 @@
 #pragma once
 #include "time_table.h"
+#include "archive_path.h"
 #include <map>
 #include <utility>
 
@@ -30,7 +31,13 @@ public:
   /// Underlying file name.
   //-----------------------------------------------------------------------
 
-  const std::string& file_name() const { return fname; }
+  const std::string& file_name() const { return fname.written(); }
+
+  //-----------------------------------------------------------------------
+  /// The absolute path of the file we read (see ArchivePath).
+  //-----------------------------------------------------------------------
+
+  const std::string& resolved_file_name() const { return fname.resolved(); }
 
   //-----------------------------------------------------------------------
   /// Minimum line table is valid for.
@@ -58,7 +65,7 @@ public:
 
   void print(std::ostream& Os) const override;
 private:
-  std::string fname;
+  ArchivePath fname;
   int minl{};
   int maxl{};
   Time mint;

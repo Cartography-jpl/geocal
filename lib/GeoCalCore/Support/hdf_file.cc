@@ -7,20 +7,25 @@ using namespace H5;
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
-void HdfFile::save(Archive& UNUSED(ar),
-                   const unsigned int UNUSED(version)) const
+void HdfFile::save(Archive& ar, const unsigned int UNUSED(version)) const
 {
-  // Nothing more to do
+  // The name to write for this archive (ArchivePath::save_name).
+  std::string fname_save = fname.save_name();
+  ar& GEOCAL_NVP(flag) & GEOCAL_NVP2("fname", fname_save);
 }
 
 template<class Archive>
-void HdfFile::load(Archive& UNUSED(ar), const unsigned int UNUSED(version))
+void HdfFile::load(Archive& ar, const unsigned int UNUSED(version))
 {
+  std::string fname_read;
+  ar& GEOCAL_NVP(flag) & GEOCAL_NVP2("fname", fname_read);
+  // Relative to the archive's directory. HDF5 takes only file names.
+  fname = ArchivePath(fname_read, true);
   try {
-    h = std::make_shared<H5File>(fname, flag);
+    h = std::make_shared<H5File>(fname.resolved(), flag);
   } catch(const H5::Exception& e) {
     Exception en;
-    en << "While trying to open file '" << fname
+    en << "While trying to open file '" << fname.description()
        << "' a HDF 5 Exception thrown:\n"
        << "  " << e.getDetailMsg();
     throw en;
@@ -31,7 +36,6 @@ template<class Archive>
 void HdfFile::serialize(Archive& ar, const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(HdfFile);
-  ar& GEOCAL_NVP(flag) & GEOCAL_NVP(fname);
   GEOCAL_SPLIT_SAVE_LOAD(ar, version);
 }
 
@@ -42,7 +46,7 @@ GEOCAL_IMPLEMENT(HdfFile);
 /// Open the given file with the given mode.
 //-----------------------------------------------------------------------
 
-HdfFile::HdfFile(const std::string& Fname, Mode M) : fname(Fname)
+HdfFile::HdfFile(const std::string& Fname, Mode M) : fname(Fname, true)
 {
   switch(M) {
   case READ:
@@ -66,10 +70,10 @@ HdfFile::HdfFile(const std::string& Fname, Mode M) : fname(Fname)
     return true;
   }();
   try {
-    h = std::make_shared<H5File>(Fname, flag);
+    h = std::make_shared<H5File>(fname.resolved(), flag);
   } catch(const H5::Exception& e) {
     Exception en;
-    en << "While trying to open file '" << Fname
+    en << "While trying to open file '" << fname.description()
        << "' a HDF 5 Exception thrown:\n"
        << "  " << e.getDetailMsg();
     throw en;

@@ -1,4 +1,7 @@
 #include "air_mspi_igc_collection.h"
+#include "archive_path.h"
+#include "serialize_function.h"
+#include <filesystem>
 #include <memory>
 #include "air_mspi_igc.h"
 #include "mspi_config_file.h"
@@ -11,25 +14,51 @@
 
 using namespace GeoCal;
 
+namespace {
+// The absolute base directory: a relative one is relative to the
+// directory of the archive being read, if any, otherwise the current
+// directory (ArchivePath); an empty one is that directory itself.
+// Normalized, as file_name() joins names to it.
+std::string canonical_base(const std::string& Dir)
+{
+  return std::filesystem::path(
+             ArchivePath(Dir.empty() ? "." : Dir, true).resolved())
+      .lexically_normal()
+      .string();
+}
+}
+
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void AirMspiIgcCollection::save(
-    [[maybe_unused]] Archive& ar,
-    [[maybe_unused]] const unsigned int version) const
+    Archive& ar, [[maybe_unused]] const unsigned int version) const
 {
-  // Nothing more to do
+  // The base directory to write for this archive: as written if it is
+  // absolute, otherwise relative to the archive being written
+  // (archive_save_path, as ArchivePath::save_name does).
+  std::string base_directory_save =
+      archive_save_path(base_directory, base_directory_canonical).string();
+  ar& GEOCAL_BASE_OBJECT_NVP(WithParameterNested) & GEOCAL_NVP(dem) &
+      GEOCAL_NVP(dem_resolution) & GEOCAL_NVP_(camera) & GEOCAL_NVP_(gimbal) &
+      GEOCAL_NVP_(orbit) & GEOCAL_NVP_(view_config) &
+      GEOCAL_NVP2("base_directory", base_directory_save) &
+      GEOCAL_NVP(swath_to_use) & GEOCAL_NVP_(min_l1b1_line) &
+      GEOCAL_NVP_(max_l1b1_line);
 }
 
 template<class Archive>
-void AirMspiIgcCollection::load([[maybe_unused]] Archive& ar,
+void AirMspiIgcCollection::load(Archive& ar,
                                 [[maybe_unused]] const unsigned int version)
 {
-  // We set this up when we load the class, because the directory we
-  // load from may be different than later when we look up directory
-  // names. This doesn't matter except when using relative paths in
-  // the file names.
-  base_directory_canonical =
-      lexically_normal(std::filesystem::absolute(base_directory)).string();
+  ar& GEOCAL_BASE_OBJECT_NVP(WithParameterNested) & GEOCAL_NVP(dem) &
+      GEOCAL_NVP(dem_resolution) & GEOCAL_NVP_(camera) & GEOCAL_NVP_(gimbal) &
+      GEOCAL_NVP_(orbit) & GEOCAL_NVP_(view_config) &
+      GEOCAL_NVP(base_directory) & GEOCAL_NVP(swath_to_use) &
+      GEOCAL_NVP_(min_l1b1_line) & GEOCAL_NVP_(max_l1b1_line);
+  // We set this up when we load the class: a relative base directory is
+  // relative to the archive's directory (ArchivePath), not the current
+  // directory when we later look up file names.
+  base_directory_canonical = canonical_base(base_directory);
 }
 
 template<class Archive>
@@ -39,11 +68,6 @@ void AirMspiIgcCollection::serialize(Archive& ar, const unsigned int version)
   GEOCAL_BASE(AirMspiIgcCollection, IgcCollection);
   GEOCAL_GENERIC_BASE(WithParameterNested);
   GEOCAL_BASE(AirMspiIgcCollection, WithParameterNested);
-  ar& GEOCAL_BASE_OBJECT_NVP(WithParameterNested) & GEOCAL_NVP(dem) &
-      GEOCAL_NVP(dem_resolution) & GEOCAL_NVP_(camera) & GEOCAL_NVP_(gimbal) &
-      GEOCAL_NVP_(orbit) & GEOCAL_NVP_(view_config) &
-      GEOCAL_NVP(base_directory) & GEOCAL_NVP(swath_to_use) &
-      GEOCAL_NVP_(min_l1b1_line) & GEOCAL_NVP_(max_l1b1_line);
   GEOCAL_SPLIT_SAVE_LOAD(ar, version);
 }
 
@@ -64,8 +88,7 @@ AirMspiIgcCollection::AirMspiIgcCollection(
     orbit_(Orb), base_directory(std::move(Base_directory)),
     swath_to_use(std::move(Swath_to_use))
 {
-  base_directory_canonical =
-      lexically_normal(std::filesystem::absolute(base_directory)).string();
+  base_directory_canonical = canonical_base(base_directory);
   add_object(Cam);
   add_object(Gim);
   add_object(Orb);
@@ -92,8 +115,7 @@ AirMspiIgcCollection::AirMspiIgcCollection(
     orbit_(Orb), base_directory(std::move(Base_directory)),
     swath_to_use(std::move(Swath_to_use))
 {
-  base_directory_canonical =
-      lexically_normal(std::filesystem::absolute(base_directory)).string();
+  base_directory_canonical = canonical_base(base_directory);
   add_object(Cam);
   add_object(Gim);
   add_object(Orb);
@@ -120,8 +142,7 @@ AirMspiIgcCollection::AirMspiIgcCollection(
   : base_directory(std::move(Base_directory)),
     swath_to_use(std::move(Swath_to_use))
 {
-  base_directory_canonical =
-      lexically_normal(std::filesystem::absolute(base_directory)).string();
+  base_directory_canonical = canonical_base(base_directory);
   MspiConfigFile c(Master_config_file);
 
   // Get camera set up

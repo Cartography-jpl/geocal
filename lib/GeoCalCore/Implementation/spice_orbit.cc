@@ -13,17 +13,22 @@ template<class Archive>
 void SpiceOrbit::save(Archive& ar,
                       [[maybe_unused]] const unsigned int version) const
 {
+  // The name to write for this archive (ArchivePath::save_name).
+  std::string kernel_name = kernel_name_.save_name();
   ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(body_id) &
-      GEOCAL_NVP_(satellite_id) & GEOCAL_NVP_(kernel_name);
+      GEOCAL_NVP_(satellite_id) & GEOCAL_NVP(kernel_name);
 }
 
 template<class Archive>
 void SpiceOrbit::load(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
+  std::string kernel_name;
   ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(body_id) &
-      GEOCAL_NVP_(satellite_id) & GEOCAL_NVP_(kernel_name);
+      GEOCAL_NVP_(satellite_id) & GEOCAL_NVP(kernel_name);
+  // Relative to the archive's directory (ArchivePath).
+  kernel_name_ = ArchivePath(kernel_name, true);
   if(!kernel_name_.empty())
-    SpiceHelper::add_kernel(kernel_name_);
+    SpiceHelper::add_kernel(kernel_name_.resolved());
 }
 
 GEOCAL_IMPLEMENT(SpiceOrbit);
@@ -66,12 +71,13 @@ inline blitz::Array<T, 1> cross2(const blitz::Array<T, 1>& x,
 /// is loaded when we create this class from serialization.
 //-----------------------------------------------------------------------
 
-SpiceOrbit::SpiceOrbit(int Satellite_id, std::string Kernel_name, int Body_id)
+SpiceOrbit::SpiceOrbit(int Satellite_id, const std::string& Kernel_name,
+                       int Body_id)
   : body_id_(Body_id), satellite_id_(Satellite_id),
-    kernel_name_(std::move(Kernel_name))
+    kernel_name_(Kernel_name, true)
 {
   if(!kernel_name_.empty())
-    SpiceHelper::add_kernel(kernel_name_);
+    SpiceHelper::add_kernel(kernel_name_.resolved());
   // What is time range here?
 }
 
@@ -109,5 +115,5 @@ void SpiceOrbit::print(std::ostream& Os) const
   Os << "SpiceOrbit:\n"
      << "  Body ID:      " << body_id_ << "\n"
      << "  Satellite ID: " << satellite_id() << "\n"
-     << "  Kernel name:  " << kernel_name_ << "\n";
+     << "  Kernel name:  " << kernel_name_.written() << "\n";
 }

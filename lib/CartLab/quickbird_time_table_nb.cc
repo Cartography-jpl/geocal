@@ -20,6 +20,8 @@ void init_quickbird_time_table(nb::module_& m)
           }),
           "Fname"_a);
     c.def("file_name", &QuickBirdTimeTable::file_name, doc("file_name"));
+    c.def("resolved_file_name", &QuickBirdTimeTable::resolved_file_name,
+          doc("resolved_file_name"));
     c.def("image_coordinate", &QuickBirdTimeTable::image_coordinate, "T"_a,
           "F"_a, doc("image_coordinate"));
     // time(Ic) is TimeTable's binding, which returns (Time,

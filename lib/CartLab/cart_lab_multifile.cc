@@ -89,7 +89,9 @@ void CartLabMultifile::save(Archive& ar,
   GEOCAL_BASE(RasterMultifile, RasterImageVariable)
   GEOCAL_BASE(CartLabMultifile, RasterMultifile);
   int number_file = number_tile();
-  ar& GEOCAL_NVP(dirbase) & GEOCAL_NVP(number_line_per_tile) &
+  // The name to write for this archive (ArchivePath::save_name).
+  std::string dirbase_save = dirbase.save_name();
+  ar& GEOCAL_NVP2("dirbase", dirbase_save) & GEOCAL_NVP(number_line_per_tile) &
       GEOCAL_NVP(number_sample_per_tile) & GEOCAL_NVP(number_tile_each_file) &
       GEOCAL_NVP(file_name_end) & GEOCAL_NVP(lat_ref) & GEOCAL_NVP(lon_ref) &
       GEOCAL_NVP(mi_ref) & GEOCAL_NVP_(no_coverage_is_error) &
@@ -105,11 +107,14 @@ void CartLabMultifile::load(Archive& ar,
   GEOCAL_BASE(RasterMultifile, RasterImageVariable)
   GEOCAL_BASE(CartLabMultifile, RasterMultifile);
   int number_file;
-  ar& GEOCAL_NVP(dirbase) & GEOCAL_NVP(number_line_per_tile) &
+  std::string dirbase_read;
+  ar& GEOCAL_NVP2("dirbase", dirbase_read) & GEOCAL_NVP(number_line_per_tile) &
       GEOCAL_NVP(number_sample_per_tile) & GEOCAL_NVP(number_tile_each_file) &
       GEOCAL_NVP(file_name_end) & GEOCAL_NVP(lat_ref) & GEOCAL_NVP(lon_ref) &
       GEOCAL_NVP(mi_ref) & GEOCAL_NVP_(no_coverage_is_error) &
       GEOCAL_NVP_(no_coverage_fill_value) & GEOCAL_NVP(number_file);
+  // Relative to the archive's directory (ArchivePath).
+  dirbase = ArchivePath(dirbase_read, true);
   RasterMultifile::init(number_file, no_coverage_is_error_,
                         no_coverage_fill_value_);
   init_loc_to_file();
@@ -191,7 +196,7 @@ GEOCAL_IMPLEMENT(VicarCartLabMultifile);
 GEOCAL_IMPLEMENT(VicarCartLabMultifileSetup);
 #endif
 
-CartLabMultifile::CartLabMultifile(std::string Dir,
+CartLabMultifile::CartLabMultifile(const std::string& Dir,
                                    const std::string& Dir_env_variable,
                                    int Number_line_per_tile,
                                    int Number_sample_per_tile,
@@ -199,7 +204,7 @@ CartLabMultifile::CartLabMultifile(std::string Dir,
                                    bool No_coverage_is_error,
                                    int No_coverage_fill_value)
   : RasterMultifile(Number_tile, No_coverage_is_error, No_coverage_fill_value),
-    dirbase(std::move(Dir)), number_line_per_tile(Number_line_per_tile),
+    dirbase(Dir, true), number_line_per_tile(Number_line_per_tile),
     number_sample_per_tile(Number_sample_per_tile),
     number_tile_each_file(Number_tile_each_file)
 {
@@ -209,7 +214,7 @@ CartLabMultifile::CartLabMultifile(std::string Dir,
       throw Exception("Need to either pass in the directory of the cart lab "
                       "database, or set the environment variable " +
                       Dir_env_variable);
-    dirbase = t;
+    dirbase = ArchivePath(t, true);
   }
 }
 
@@ -238,9 +243,10 @@ void CartLabMultifile::init_loc_to_file()
 {
   // We find the files by listing the directory, so it needs to exist
   // (also when reading a serialized object).
-  if(!std::filesystem::is_directory(dirbase)) {
+  if(!std::filesystem::is_directory(dirbase.resolved())) {
     Exception e;
-    e << "The CartLabMultifile directory '" << dirbase << "' doesn't exist";
+    e << "The CartLabMultifile directory '" << dirbase.description()
+      << "' doesn't exist";
     throw e;
   }
   if(mi_ref.is_geodetic_360()) {
@@ -258,7 +264,7 @@ void CartLabMultifile::init_loc_to_file()
   std::vector<int> soffset;
   int lmin = 0, lmax = 0, smin = 0, smax = 0;
   for(const std::filesystem::directory_entry& d :
-      std::filesystem::directory_iterator(dirbase)) {
+      std::filesystem::directory_iterator(dirbase.resolved())) {
     std::string fname = d.path().filename().string();
     // Ignore files that have names we don't recognize (e.g., a README
     // file or something like that with the data files). This also
@@ -291,7 +297,7 @@ void CartLabMultifile::init_loc_to_file()
   }
   if(flist.empty()) {
     Exception e;
-    e << "No data files found at " << dirbase;
+    e << "No data files found at " << dirbase.description();
     throw e;
   }
   first_file = flist[0];
@@ -327,7 +333,7 @@ void CartLabMultifile::init_loc_to_file_360()
   std::vector<int> soffset;
   int lmin = 0, lmax = 0, smin = 0, smax = 0;
   for(const std::filesystem::directory_entry& d :
-      std::filesystem::directory_iterator(dirbase)) {
+      std::filesystem::directory_iterator(dirbase.resolved())) {
     std::string fname = d.path().filename().string();
     // Ignore files that have names we don't recognize (e.g., a README
     // file or something like that with the data files). This also
@@ -362,7 +368,7 @@ void CartLabMultifile::init_loc_to_file_360()
   }
   if(flist.empty()) {
     Exception e;
-    e << "No data files found at " << dirbase;
+    e << "No data files found at " << dirbase.description();
     throw e;
   }
   first_file = flist[0];

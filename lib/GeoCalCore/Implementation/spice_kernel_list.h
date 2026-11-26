@@ -1,5 +1,6 @@
 #pragma once
 #include "printable.h"
+#include "archive_path.h"
 #include <vector>
 #include <atomic>
 #include <string>
@@ -30,8 +31,8 @@ class SpiceKernelList : public Printable<SpiceKernelList> {
 public:
   explicit SpiceKernelList(const std::vector<std::string>& Kernel_list,
                            bool Skip_load = false)
-    : kernel_list_(Kernel_list)
   {
+    kernel_list(Kernel_list);
     if(!Skip_load)
       load_kernel();
   }
@@ -51,17 +52,15 @@ public:
     return *this;
   }
   ~SpiceKernelList() override = default;
-  const std::vector<std::string>& kernel_list() const { return kernel_list_; }
+  std::vector<std::string> kernel_list() const;
+  std::vector<std::string> resolved_kernel_list() const;
   void load_kernel(bool Download_from_isis_web_if_needed = true) const;
-  void kernel_list(const std::vector<std::string>& Klist)
-  {
-    kernel_list_ = Klist;
-  }
+  void kernel_list(const std::vector<std::string>& Klist);
   void print(std::ostream& Os) const;
 private:
-  std::vector<std::string> kernel_list_;
+  std::vector<ArchivePath> kernel_list_;
   mutable std::atomic<bool> loaded_{false};
-  GEOCAL_SERIALIZABLE();
+  GEOCAL_SERIALIZABLE_SPLIT();
 };
 }
 

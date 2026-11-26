@@ -11,7 +11,8 @@ void DatumGeoid96::save(Archive& ar,
 {
   GEOCAL_GENERIC_BASE(Datum);
   GEOCAL_BASE(DatumGeoid96, Datum);
-  std::string fname = file_name();
+  // The name to write for this archive (ArchivePath::save_name).
+  std::string fname = data->vicar_file().archive_path().save_name();
   ar& GEOCAL_NVP(fname);
 }
 
@@ -23,6 +24,7 @@ void DatumGeoid96::load(Archive& ar,
   GEOCAL_BASE(DatumGeoid96, Datum);
   std::string fname;
   ar& GEOCAL_NVP(fname);
+  // VicarFile resolves a relative name against the archive's directory.
   data = std::make_shared<VicarRasterImage>(fname);
 }
 

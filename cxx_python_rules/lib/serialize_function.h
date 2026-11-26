@@ -103,7 +103,9 @@ const std::filesystem::path& archive_base_directory();
 
 //-----------------------------------------------------------------------
 /// Set the base directory for this thread, returning the previous one.
-/// Prefer ArchiveBaseDirectory, which restores it.
+/// A relative Dir is made absolute (against the current directory now);
+/// an empty one stays empty. Prefer ArchiveBaseDirectory, which restores
+/// it.
 //-----------------------------------------------------------------------
 
 std::filesystem::path set_archive_base_directory(std::filesystem::path Dir);

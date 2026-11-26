@@ -15,15 +15,18 @@ template<class Archive>
 void QuickBirdTimeTable::save(Archive& ar,
                               [[maybe_unused]] const unsigned int version) const
 {
-  ar& GEOCAL_BASE_OBJECT_NVP(TimeTable) & GEOCAL_NVP(fname);
+  // The name to write for this archive (ArchivePath::save_name).
+  std::string fname_save = fname.save_name();
+  ar& GEOCAL_BASE_OBJECT_NVP(TimeTable) & GEOCAL_NVP2("fname", fname_save);
 }
 
 template<class Archive>
 void QuickBirdTimeTable::load(Archive& ar,
                               [[maybe_unused]] const unsigned int version)
 {
-  ar& GEOCAL_BASE_OBJECT_NVP(TimeTable) & GEOCAL_NVP(fname);
-  init(fname);
+  std::string fname_read;
+  ar& GEOCAL_BASE_OBJECT_NVP(TimeTable) & GEOCAL_NVP2("fname", fname_read);
+  init(fname_read);
 }
 
 GEOCAL_SPLIT_IMPLEMENT(QuickBirdTimeTable);
@@ -40,13 +43,13 @@ QuickBirdTimeTable::QuickBirdTimeTable(const std::string& Fname)
 
 void QuickBirdTimeTable::init(const std::string& Fname)
 {
-  fname = Fname;
+  fname = ArchivePath(Fname, true);
   line_to_time.clear();
   time_to_line.clear();
-  std::ifstream in(Fname.c_str());
+  std::ifstream in(fname.resolved().c_str());
   if(!in) {
     Exception e;
-    e << "Can't open file " << Fname;
+    e << "Can't open file " << fname.description();
     throw e;
   }
   in.exceptions(std::ifstream::eofbit | std::ifstream::failbit |
@@ -176,7 +179,7 @@ void QuickBirdTimeTable::time_with_derivative(
 void QuickBirdTimeTable::print(std::ostream& Os) const
 {
   Os << "QuickBirdTimeTable:\n"
-     << "  File:         " << fname << "\n"
+     << "  File:         " << fname.written() << "\n"
      << "  Minimum line: " << min_line() << "\n"
      << "  Maximum line: " << max_line() << "\n"
      << "  Minimum time: " << min_time() << "\n"

@@ -412,7 +412,9 @@ reg("AircraftOrbitData")(
 reg("ArgusOrbitData")(
     lambda c: geocal.ArgusOrbitData(
         mk_time(),
-        "file.jpg",
+        # Absolute: a pickle saves the absolute path (ArchivePath), so a
+        # relative name prints differently after the round trip.
+        "/data/file.jpg",
         1,
         mk_geodetic(),
         np.array([1.0, 2.0, 3.0]),

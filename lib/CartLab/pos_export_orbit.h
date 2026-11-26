@@ -1,5 +1,6 @@
 #pragma once
 #include "orbit_quaternion_list.h"
+#include "archive_path.h"
 #include "aircraft_orbit_data.h"
 
 namespace GeoCal {
@@ -17,7 +18,13 @@ class PosExportOrbit : public OrbitQuaternionList {
 public:
   PosExportOrbit(const std::string& Fname, const Time& Epoch);
   const AircraftOrbitData& aircraft_orbit_data(const Time& T) const;
-  const std::string& file_name() const { return fname; }
+  const std::string& file_name() const { return fname.written(); }
+
+  //-----------------------------------------------------------------------
+  /// The absolute path of the file we read (see ArchivePath).
+  //-----------------------------------------------------------------------
+
+  const std::string& resolved_file_name() const { return fname.resolved(); }
   const Time& file_epoch() const { return file_epoch_; }
 protected:
   PosExportOrbit() = default;
@@ -29,7 +36,7 @@ private:
     double roll = 0, pitch = 0, heading = 0;
   };
   static Point parse_line(const Time& Epoch, const std::string& ln);
-  std::string fname;
+  ArchivePath fname;
   Time file_epoch_;
   GEOCAL_SERIALIZABLE_SPLIT();
 };

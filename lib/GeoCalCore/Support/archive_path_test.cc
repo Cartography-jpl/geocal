@@ -5,6 +5,8 @@
 #include "vicar_lite_file.h"
 #include "geodetic.h"
 #include "geocal_datum.h"
+#include "pos_export_orbit.h"
+#include "spice_kernel_list.h"
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -48,6 +50,10 @@ BOOST_AUTO_TEST_CASE(constructor)
               ArchivePath::Kind::NOT_PATH);
   BOOST_CHECK_EQUAL(ArchivePath("new_2026-11-25T08:44:41.tif", true).resolved(),
                     cwd + "/new_2026-11-25T08:44:41.tif");
+  // Environment style names, even with Always_path.
+  BOOST_CHECK(ArchivePath("$mro/kernels/fk/mro_v16.tf", true).kind() ==
+              ArchivePath::Kind::NOT_PATH);
+  BOOST_CHECK_EQUAL(ArchivePath("$mro/x.tf").resolved(), "$mro/x.tf");
   BOOST_CHECK(ArchivePath().empty());
   BOOST_CHECK(ArchivePath("").resolved().empty());
   // Error messages give both names when they differ.
@@ -69,6 +75,46 @@ BOOST_AUTO_TEST_CASE(base_directory)
   BOOST_CHECK_EQUAL(ArchivePath("/abs/img.tif").resolved(), "/abs/img.tif");
   BOOST_CHECK_EQUAL(ArchivePath("HDF5:\"f.h5\":x").resolved(),
                     "HDF5:\"/data/run1/f.h5\":x");
+}
+
+BOOST_AUTO_TEST_CASE(base_directory_absolute)
+{
+  // A relative base directory is made absolute when it is set, so a name
+  // resolved against it doesn't follow a later change of the current
+  // directory. An empty one (nothing being read) stays empty.
+  std::filesystem::path cwd = std::filesystem::current_path();
+  BOOST_CHECK(archive_base_directory().empty());
+  {
+    ArchiveBaseDirectory b("run1");
+    BOOST_CHECK_EQUAL(archive_base_directory(), cwd / "run1");
+    BOOST_CHECK_EQUAL(ArchivePath("img.tif").resolved(),
+                      (cwd / "run1/img.tif").string());
+    {
+      ArchiveBaseDirectory b2("");
+      BOOST_CHECK(archive_base_directory().empty());
+    }
+    BOOST_CHECK_EQUAL(archive_base_directory(), cwd / "run1");
+  }
+  BOOST_CHECK(archive_base_directory().empty());
+  // And after reading an archive.
+  if(have_serialize_supported()) {
+    std::filesystem::create_directories("run2");
+    serialize_write("run2/p.xml", std::make_shared<SimpleDatum>(10));
+    BOOST_CHECK(serialize_read<SimpleDatum>("run2/p.xml"));
+    BOOST_CHECK(archive_base_directory().empty());
+  }
+}
+
+BOOST_AUTO_TEST_CASE(not_path)
+{
+  ArchivePath p = ArchivePath::not_path("INP Instance: 2");
+  BOOST_CHECK(p.kind() == ArchivePath::Kind::NOT_PATH);
+  BOOST_CHECK_EQUAL(p.resolved(), "INP Instance: 2");
+  BOOST_CHECK_EQUAL(p.save_name(), "INP Instance: 2");
+  // Even a name that looks like a quoted GDAL file.
+  ArchivePath q = ArchivePath::not_path("HDF5:\"f.h5\":x");
+  BOOST_CHECK_EQUAL(q.resolved(), "HDF5:\"f.h5\":x");
+  BOOST_CHECK_EQUAL(q.save_name(), "HDF5:\"f.h5\":x");
 }
 
 BOOST_AUTO_TEST_CASE(save_name)
@@ -275,6 +321,41 @@ BOOST_AUTO_TEST_CASE(vicar_lite_round_trip)
   BOOST_CHECK(file_text("run2/v.xml").contains("<fname>../run1/v.img</fname>"));
   BOOST_CHECK_EQUAL(
       serialize_read<VicarLiteRasterImage>("run2/v.xml")->read(3, 4), 7);
+}
+
+BOOST_AUTO_TEST_CASE(text_file_round_trip)
+{
+  // A class that reads a text file again when it is loaded
+  // (PosExportOrbit), and a list of names (SpiceKernelList, with an ISIS
+  // style name that isn't a path).
+  if(!have_serialize_supported())
+    return;
+  namespace fs = std::filesystem;
+  fs::create_directories("run1");
+  fs::create_directories("run2");
+  fs::copy_file(test_data_dir() + "s251_sbet_subset.txt", "run1/pos.txt");
+  Time epoch = Time::time_pgs(100);
+  auto orb = std::make_shared<PosExportOrbit>("run1/pos.txt", epoch);
+  serialize_write("run1/pos.xml", orb);
+  BOOST_CHECK(file_text("run1/pos.xml").contains("<fname>pos.txt</fname>"));
+  auto orb1 = serialize_read<PosExportOrbit>("run1/pos.xml");
+  BOOST_CHECK_EQUAL(orb1->file_name(), "pos.txt");
+  BOOST_CHECK(fs::equivalent(orb1->resolved_file_name(), "run1/pos.txt"));
+  serialize_write("run2/pos.xml", orb1);
+  BOOST_CHECK(
+      file_text("run2/pos.xml").contains("<fname>../run1/pos.txt</fname>"));
+  BOOST_CHECK_CLOSE(serialize_read<PosExportOrbit>("run2/pos.xml")->min_time() -
+                        epoch,
+                    orb->min_time() - epoch, 1e-8);
+  std::ofstream("run1/k.tls") << "x";
+  auto klist = std::make_shared<SpiceKernelList>(
+      std::vector<std::string>{"run1/k.tls", "$mro/kernels/fk/x.tf"}, true);
+  serialize_write("run1/k.xml", klist);
+  auto klist1 = serialize_read<SpiceKernelList>("run1/k.xml");
+  BOOST_CHECK_EQUAL(klist1->kernel_list()[0], "k.tls");
+  BOOST_CHECK(fs::equivalent(klist1->resolved_kernel_list()[0], "run1/k.tls"));
+  BOOST_CHECK_EQUAL(klist1->kernel_list()[1], "$mro/kernels/fk/x.tf");
+  BOOST_CHECK_EQUAL(klist1->resolved_kernel_list()[1], "$mro/kernels/fk/x.tf");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

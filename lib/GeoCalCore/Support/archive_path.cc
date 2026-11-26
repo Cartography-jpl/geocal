@@ -11,7 +11,8 @@ namespace {
 std::filesystem::path base_directory()
 {
   const std::filesystem::path& b = archive_base_directory();
-  return b.empty() ? std::filesystem::current_path() : b;
+  return b.empty() ? std::filesystem::current_path()
+                   : std::filesystem::absolute(b);
 }
 
 // An absolute name as it is, a relative one joined to the base
@@ -29,6 +30,10 @@ ArchivePath::ArchivePath(const std::string& Name, bool Always_path)
   : written_(Name), resolved_(Name)
 {
   if(Name.empty())
+    return;
+  // An environment style name (e.g. ISIS's $mro/kernels/fk/mro_v16.tf),
+  // resolved by its user, not against a directory.
+  if(Name.front() == '$')
     return;
   if(Always_path) {
     kind_ = Kind::PATH;

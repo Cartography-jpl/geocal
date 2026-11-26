@@ -47,14 +47,14 @@ public:
   /// group of the HDF file, the default is "/Orbit"
   //-----------------------------------------------------------------------
 
-  explicit HdfOrbit(std::string Fname, std::string Base_group = "Orbit",
+  explicit HdfOrbit(const std::string& Fname, std::string Base_group = "Orbit",
                     std::string Eph_time = "/Ephemeris/Time",
                     std::string Eph_pos = "/Ephemeris/Position",
                     std::string Eph_vel = "/Ephemeris/Velocity",
                     std::string Att_time = "/Attitude/Time",
                     std::string Att_quat = "/Attitude/Quaternion",
                     bool Att_from_sc_to_ref_frame = true)
-    : fname(std::move(Fname)), bgroup(std::move(Base_group)),
+    : fname(Fname, true), bgroup(std::move(Base_group)),
       eph_time(std::move(Eph_time)), eph_pos(std::move(Eph_pos)),
       eph_vel(std::move(Eph_vel)), att_time(std::move(Att_time)),
       att_quat(std::move(Att_quat))
@@ -79,10 +79,17 @@ public:
   }
 
   //-----------------------------------------------------------------------
-  /// Return the file name
+  /// Return the file name, as given (to the constructor, or in the
+  /// archive this was read from), so it may be relative.
   //-----------------------------------------------------------------------
 
-  const std::string& file_name() const { return fname; }
+  const std::string& file_name() const { return fname.written(); }
+
+  //-----------------------------------------------------------------------
+  /// The absolute path of the file we read (see ArchivePath).
+  //-----------------------------------------------------------------------
+
+  const std::string& resolved_file_name() const { return fname.resolved(); }
 
   //-----------------------------------------------------------------------
   /// Return the base group
@@ -94,7 +101,7 @@ protected:
 private:
   // Separate out initialization to make serialization a little easier
   void init();
-  std::string fname;
+  ArchivePath fname;
   std::string bgroup, eph_time, eph_pos, eph_vel, att_time, att_quat;
   GEOCAL_SERIALIZABLE_SPLIT();
 };
@@ -107,7 +114,7 @@ template<class PositionType, class TimeCreatorType>
 inline void HdfOrbit<PositionType, TimeCreatorType>::init()
 {
   using namespace blitz;
-  HdfFile f(fname);
+  HdfFile f(fname.resolved());
   Array<double, 1> tdouble = f.read_field<double, 1>(bgroup + eph_time);
   Array<double, 2> pos = f.read_field<double, 2>(bgroup + eph_pos);
   Array<double, 2> vel = f.read_field<double, 2>(bgroup + eph_vel);

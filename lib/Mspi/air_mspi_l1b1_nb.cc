@@ -48,6 +48,8 @@ void init_air_mspi_l1b1(nb::module_& m)
     c.def_prop_ro("file_name",
                   nb::overload_cast<>(&AirMspiL1b1File::file_name, nb::const_),
                   doc("file_name"));
+    c.def_prop_ro("resolved_file_name", &AirMspiL1b1File::resolved_file_name,
+                  doc("resolved_file_name"));
     c.def_prop_ro(
         "swath_to_use",
         nb::overload_cast<>(&AirMspiL1b1File::swath_to_use, nb::const_),

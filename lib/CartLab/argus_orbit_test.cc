@@ -1,5 +1,6 @@
 #include <memory>
 #include "unit_test_support.h"
+#include <filesystem>
 #include "argus_orbit.h"
 #include "argus_camera.h"
 #include "simple_dem.h"
@@ -129,7 +130,10 @@ BOOST_AUTO_TEST_CASE(serialization_od)
     std::cerr << d;
   std::shared_ptr<ArgusOrbitData> odr =
       serialize_read_string<ArgusOrbitData>(d);
-  BOOST_CHECK_EQUAL(odr->file_name(), "00010062.JPG");
+  // A copy through a string holds the absolute path.
+  BOOST_CHECK_EQUAL(
+      odr->file_name(),
+      (std::filesystem::current_path() / "00010062.JPG").string());
 }
 
 BOOST_AUTO_TEST_SUITE_END()

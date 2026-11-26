@@ -41,7 +41,10 @@ namespace GeoCal {
   - Everything else is a path. "/vsi..." names are absolute, so they
     are kept as they are.
   A class whose library takes only file names (e.g. libtiff) passes
-  Always_path, so every name is a path.
+  Always_path, so every name is a path. In every case a name starting
+  with '$' (an environment style name, e.g. ISIS's
+  $mro/kernels/fk/mro_v16.tf, resolved by the class that uses it) isn't
+  a path.
 
   Thread safety: a value type, not changed after it is made.
 *******************************************************************/
@@ -57,6 +60,19 @@ public:
   //-----------------------------------------------------------------------
 
   explicit ArchivePath(const std::string& Name, bool Always_path = false);
+
+  //-----------------------------------------------------------------------
+  /// A name that isn't a file (e.g. VicarFile's "INP Instance: 2"):
+  /// kept as it is, and saved as it is.
+  //-----------------------------------------------------------------------
+
+  static ArchivePath not_path(const std::string& Name)
+  {
+    ArchivePath res;
+    res.written_ = Name;
+    res.resolved_ = Name;
+    return res;
+  }
 
   //-----------------------------------------------------------------------
   /// The name as written.

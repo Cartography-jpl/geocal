@@ -1,5 +1,6 @@
 #pragma once
 #include "tiled_file.h"
+#include "archive_path.h"
 #include "raster_image_tiled_file.h"
 #include <mutex>
 
@@ -25,7 +26,7 @@ namespace GeoCal {
 *******************************************************************/
 class AirMspiL1b1File : public TiledFile<float, 2> {
 public:
-  explicit AirMspiL1b1File(std::string Fname,
+  explicit AirMspiL1b1File(const std::string& Fname,
                            const std::string& Swath_to_use = "660-I",
                            int Min_l1b1_line = 0, int Max_l1b1_line = -1,
                            int Tile_number_line = -1,
@@ -86,7 +87,13 @@ public:
   /// The file name we are using.
   //-----------------------------------------------------------------------
 
-  const std::string& file_name() const { return fname; }
+  const std::string& file_name() const { return fname.written(); }
+
+  //-----------------------------------------------------------------------
+  /// The absolute path of the file (see ArchivePath).
+  //-----------------------------------------------------------------------
+
+  const std::string& resolved_file_name() const { return fname.resolved(); }
 protected:
   using index = TiledFile<float, 2>::index;
   void read_tile(const std::array<index, 2>& Min_index,
@@ -104,11 +111,11 @@ private:
   mutable std::vector<int> row_number_;
   mutable std::once_flag row_number_once_;
   void fill_in_row_number() const;
-  std::string fname;
+  ArchivePath fname;
   int min_l1b1_line{};
   std::shared_ptr<MSPI::Shared::L1B1Reader> l1b1_reader() const;
   AirMspiL1b1File() = default;
-  GEOCAL_SERIALIZABLE();
+  GEOCAL_SERIALIZABLE_SPLIT();
 };
 
 class AirMspiL1b1 : public RasterImageTiledFile {

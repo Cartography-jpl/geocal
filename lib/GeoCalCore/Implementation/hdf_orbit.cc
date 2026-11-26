@@ -8,11 +8,13 @@ template<class Archive>
 void HdfOrbit<PositionType, TimeCreatorType>::save(
     Archive& ar, [[maybe_unused]] const unsigned int version) const
 {
+  // The name to write for this archive (ArchivePath::save_name).
+  std::string fname_s = fname.save_name();
   using OrbitArrayBase = OrbitArray<PositionType, TimeCreatorType>;
   ar& GEOCAL_NVP2("OrbitArray", GEOCAL_BASE_OBJECT(OrbitArrayBase));
-  ar& GEOCAL_NVP(fname) & GEOCAL_NVP(bgroup) & GEOCAL_NVP(eph_time) &
-      GEOCAL_NVP(eph_pos) & GEOCAL_NVP(eph_vel) & GEOCAL_NVP(att_time) &
-      GEOCAL_NVP(att_quat);
+  ar& GEOCAL_NVP2("fname", fname_s) & GEOCAL_NVP(bgroup) &
+      GEOCAL_NVP(eph_time) & GEOCAL_NVP(eph_pos) & GEOCAL_NVP(eph_vel) &
+      GEOCAL_NVP(att_time) & GEOCAL_NVP(att_quat);
 }
 
 template<class PositionType, class TimeCreatorType>
@@ -27,10 +29,13 @@ void HdfOrbit<PositionType, TimeCreatorType>::load(Archive& ar,
                     "Regenerate your serialized data.");
 
   using OrbitArrayBase = OrbitArray<PositionType, TimeCreatorType>;
+  std::string fname_s;
   ar& GEOCAL_NVP2("OrbitArray", GEOCAL_BASE_OBJECT(OrbitArrayBase));
-  ar& GEOCAL_NVP(fname) & GEOCAL_NVP(bgroup) & GEOCAL_NVP(eph_time) &
-      GEOCAL_NVP(eph_pos) & GEOCAL_NVP(eph_vel) & GEOCAL_NVP(att_time) &
-      GEOCAL_NVP(att_quat);
+  ar& GEOCAL_NVP2("fname", fname_s) & GEOCAL_NVP(bgroup) &
+      GEOCAL_NVP(eph_time) & GEOCAL_NVP(eph_pos) & GEOCAL_NVP(eph_vel) &
+      GEOCAL_NVP(att_time) & GEOCAL_NVP(att_quat);
+  // Relative to the archive's directory. HDF5 takes only file names.
+  fname = ArchivePath(fname_s, true);
   init();
 }
 

@@ -34,6 +34,9 @@ void init_hdf_orbit(nb::module_& m)
                   nb::overload_cast<>(
                       &HdfOrbit<EciTod, TimeAcsCreator>::file_name, nb::const_),
                   doc("file_name"));
+    c.def_prop_ro("resolved_file_name",
+                  &HdfOrbit<EciTod, TimeAcsCreator>::resolved_file_name,
+                  doc("resolved_file_name"));
     c.def_prop_ro(
         "base_group",
         nb::overload_cast<>(&HdfOrbit<EciTod, TimeAcsCreator>::base_group,
@@ -66,6 +69,9 @@ void init_hdf_orbit(nb::module_& m)
                   nb::overload_cast<>(&HdfOrbit<Eci, TimePgsCreator>::file_name,
                                       nb::const_),
                   doc("file_name"));
+    c.def_prop_ro("resolved_file_name",
+                  &HdfOrbit<Eci, TimePgsCreator>::resolved_file_name,
+                  doc("resolved_file_name"));
     c.def_prop_ro("base_group",
                   nb::overload_cast<>(
                       &HdfOrbit<Eci, TimePgsCreator>::base_group, nb::const_),
@@ -98,6 +104,9 @@ void init_hdf_orbit(nb::module_& m)
                   nb::overload_cast<>(
                       &HdfOrbit<Eci, TimeJ2000Creator>::file_name, nb::const_),
                   doc("file_name"));
+    c.def_prop_ro("resolved_file_name",
+                  &HdfOrbit<Eci, TimeJ2000Creator>::resolved_file_name,
+                  doc("resolved_file_name"));
     c.def_prop_ro("base_group",
                   nb::overload_cast<>(
                       &HdfOrbit<Eci, TimeJ2000Creator>::base_group, nb::const_),
@@ -131,6 +140,9 @@ void init_hdf_orbit(nb::module_& m)
         nb::overload_cast<>(&HdfOrbit<EciTod, TimeJ2000Creator>::file_name,
                             nb::const_),
         doc("file_name"));
+    c.def_prop_ro("resolved_file_name",
+                  &HdfOrbit<EciTod, TimeJ2000Creator>::resolved_file_name,
+                  doc("resolved_file_name"));
     c.def_prop_ro(
         "base_group",
         nb::overload_cast<>(&HdfOrbit<EciTod, TimeJ2000Creator>::base_group,

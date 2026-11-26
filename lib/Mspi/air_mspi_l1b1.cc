@@ -12,11 +12,25 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void AirMspiL1b1File::serialize(Archive& ar,
-                                [[maybe_unused]] const unsigned int version)
+void AirMspiL1b1File::save(Archive& ar,
+                           [[maybe_unused]] const unsigned int version) const
 {
+  // The name to write for this archive (ArchivePath::save_name).
+  std::string fname_save = fname.save_name();
   ar& GEOCAL_BASE_OBJECT_NVP(TiledFile_float_2) & GEOCAL_NVP(min_l1b1_line) &
-      GEOCAL_NVP(fname) & GEOCAL_NVP_(row_index_to_use);
+      GEOCAL_NVP2("fname", fname_save) & GEOCAL_NVP_(row_index_to_use);
+}
+
+template<class Archive>
+void AirMspiL1b1File::load(Archive& ar,
+                           [[maybe_unused]] const unsigned int version)
+{
+  std::string fname_read;
+  ar& GEOCAL_BASE_OBJECT_NVP(TiledFile_float_2) & GEOCAL_NVP(min_l1b1_line) &
+      GEOCAL_NVP2("fname", fname_read) & GEOCAL_NVP_(row_index_to_use);
+  // Relative to the archive's directory (ArchivePath). The reader is
+  // opened later, on demand, with this path.
+  fname = ArchivePath(fname_read, true);
 }
 
 template<class Archive>
@@ -27,7 +41,7 @@ void AirMspiL1b1::serialize(Archive& ar,
 }
 
 GEOCAL_IMPLEMENT(AirMspiL1b1);
-GEOCAL_IMPLEMENT(AirMspiL1b1File);
+GEOCAL_SPLIT_IMPLEMENT(AirMspiL1b1File);
 #endif
 
 //-----------------------------------------------------------------------
@@ -39,7 +53,7 @@ GEOCAL_IMPLEMENT(AirMspiL1b1File);
 std::shared_ptr<MSPI::Shared::L1B1Reader> AirMspiL1b1File::l1b1_reader() const
 {
 #ifdef HAVE_MSPI_SHARED
-  return std::make_shared<MSPI::Shared::L1B1Reader>(fname);
+  return std::make_shared<MSPI::Shared::L1B1Reader>(fname.resolved());
 #else
   throw Exception("This class requires that MSPI Shared library be available");
 #endif
@@ -50,12 +64,12 @@ std::shared_ptr<MSPI::Shared::L1B1Reader> AirMspiL1b1File::l1b1_reader() const
 //-----------------------------------------------------------------------
 
 AirMspiL1b1File::AirMspiL1b1File(
-    std::string Fname, [[maybe_unused]] const std::string& Swath_to_use,
+    const std::string& Fname, [[maybe_unused]] const std::string& Swath_to_use,
     int Min_l1b1_line, [[maybe_unused]] int Max_l1b1_line,
     [[maybe_unused]] int Tile_number_line,
     [[maybe_unused]] int Tile_number_sample,
     [[maybe_unused]] unsigned int Number_tile)
-  : fname(std::move(Fname)), min_l1b1_line(Min_l1b1_line)
+  : fname(Fname, true), min_l1b1_line(Min_l1b1_line)
 {
 #ifdef HAVE_MSPI_SHARED
   std::shared_ptr<MSPI::Shared::L1B1Reader> l1read = l1b1_reader();
@@ -65,7 +79,8 @@ AirMspiL1b1File::AirMspiL1b1File(
       row_index_to_use_ = i;
   if(row_index_to_use_ < 0) {
     Exception e;
-    e << "Could not find swath " << Swath_to_use << " in file " << fname;
+    e << "Could not find swath " << Swath_to_use << " in file "
+      << fname.description();
     throw e;
   }
   using tindex = TiledFile<float, 2>::index;

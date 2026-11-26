@@ -30,6 +30,9 @@ void init_spice_kernel_list(nb::module_& m)
           self.kernel_list(v);
         },
         doc("kernel_list"));
+    c.def_prop_ro("resolved_kernel_list",
+                  &SpiceKernelList::resolved_kernel_list,
+                  doc("resolved_kernel_list"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<SpiceKernelList>();

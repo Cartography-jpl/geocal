@@ -306,7 +306,8 @@ VicarFile::VicarFile(int Instance, int Number_line, int Number_sample,
         "fixing, so we'll need to fix it only if you actually need BIP");
   vicar_name_check(Name);
   int status = zvunit(&unit_, const_cast<char*>(Name.c_str()), Instance, NULL);
-  fname_ = ArchivePath(Name + " Instance: " + std::to_string(Instance));
+  fname_ =
+      ArchivePath::not_path(Name + " Instance: " + std::to_string(Instance));
   if(status != 1)
     throw VicarException(status, "Call to zvunit failed for file " +
                                      fname_.description());
@@ -353,7 +354,8 @@ VicarFile::VicarFile(int Instance, access_type Access, const std::string& Name)
 #ifdef HAVE_VICAR_RTL
   vicar_name_check(Name);
   int status = zvunit(&unit_, const_cast<char*>(Name.c_str()), Instance, NULL);
-  fname_ = ArchivePath(Name + " Instance: " + std::to_string(Instance));
+  fname_ =
+      ArchivePath::not_path(Name + " Instance: " + std::to_string(Instance));
   if(status != 1)
     throw VicarException(status, "Call to zvunit failed for file " +
                                      fname_.description());

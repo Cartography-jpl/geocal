@@ -21,29 +21,45 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void ArgusOrbitData::serialize(Archive& ar,
-                               [[maybe_unused]] const unsigned int version)
+void ArgusOrbitData::save(Archive& ar,
+                          [[maybe_unused]] const unsigned int version) const
 {
   ar& GEOCAL_BASE_OBJECT_NVP(AircraftOrbitData);
-  ar& GEOCAL_NVP_(camera_number) & GEOCAL_NVP_(file_name);
+  // The name to write for this archive (ArchivePath::save_name).
+  std::string file_name = file_name_.save_name();
+  ar& GEOCAL_NVP_(camera_number) & GEOCAL_NVP(file_name);
+}
+
+template<class Archive>
+void ArgusOrbitData::load(Archive& ar,
+                          [[maybe_unused]] const unsigned int version)
+{
+  ar& GEOCAL_BASE_OBJECT_NVP(AircraftOrbitData);
+  std::string file_name;
+  ar& GEOCAL_NVP_(camera_number) & GEOCAL_NVP(file_name);
+  // Relative to the archive's directory (ArchivePath).
+  file_name_ = ArchivePath(file_name);
 }
 
 template<class Archive>
 void ArgusOrbit::save(Archive& ar,
                       [[maybe_unused]] const unsigned int version) const
 {
-  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(fname);
+  // The name to write for this archive (ArchivePath::save_name).
+  std::string fname_save = fname.save_name();
+  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP2("fname", fname_save);
 }
 
 template<class Archive>
 void ArgusOrbit::load(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(fname);
-  init(fname);
+  std::string fname_read;
+  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP2("fname", fname_read);
+  init(fname_read);
 }
 
 GEOCAL_SPLIT_IMPLEMENT(ArgusOrbit);
-GEOCAL_IMPLEMENT(ArgusOrbitData);
+GEOCAL_SPLIT_IMPLEMENT(ArgusOrbitData);
 #endif
 
 //-----------------------------------------------------------------------
@@ -189,7 +205,7 @@ std::shared_ptr<GdalRasterImage> ArgusOrbitData::image(int band) const
   if(gdal_data_)
     return std::make_shared<GdalRasterImage>(gdal_data_, band);
   std::shared_ptr<GdalRasterImage> g =
-      std::make_shared<GdalRasterImage>(file_name(), band);
+      std::make_shared<GdalRasterImage>(file_name_.resolved(), band);
   gdal_data_ = g->gdal_data_base().data_set();
   return g;
 }
@@ -225,11 +241,11 @@ ArgusOrbit::ArgusOrbit(const std::string& Fname)
 
 void ArgusOrbit::init(const std::string& Fname)
 {
-  fname = Fname;
-  std::ifstream is(Fname.c_str());
+  fname = ArchivePath(Fname, true);
+  std::ifstream is(fname.resolved().c_str());
   if(!is) {
     Exception e;
-    e << "Can't open file " << Fname;
+    e << "Can't open file " << fname.description();
     throw e;
   }
   is.exceptions(std::ifstream::failbit | std::ifstream::badbit);
@@ -256,8 +272,8 @@ void ArgusOrbit::init(const std::string& Fname)
     boost::algorithm::split(ln_s, ln, boost::algorithm::is_any_of(","));
     if(ln_s.size() != 9) {
       Exception e;
-      e << "Trouble reading the ArgusOrbit file " << Fname << " at line number "
-        << ln_n;
+      e << "Trouble reading the ArgusOrbit file " << fname.description()
+        << " at line number " << ln_n;
       throw e;
     }
     std::string frame_fname = ln_s[0];
@@ -265,8 +281,8 @@ void ArgusOrbit::init(const std::string& Fname)
     std::smatch m;
     if(!std::regex_match(ln_s[1], m, std::regex("\\D*(\\d+).*"))) {
       Exception e;
-      e << "Trouble reading the ArgusOrbit file " << Fname << " at line number "
-        << ln_n << ", trouble parsing camera name";
+      e << "Trouble reading the ArgusOrbit file " << fname.description()
+        << " at line number " << ln_n << ", trouble parsing camera name";
       throw e;
     }
     int cam_index = string_to<int>(m[1].str());
@@ -302,8 +318,8 @@ void ArgusOrbit::init(const std::string& Fname)
             .insert(std::make_pair(
                 std::make_pair(rown, vt.second->camera_number()), vt.second))
             .second) {
-      std::cerr << "Warning: While reading the ArgusOrbit file " << Fname
-                << "\n "
+      std::cerr << "Warning: While reading the ArgusOrbit file "
+                << fname.description() << "\n "
                 << "We found two records for camera number "
                 << vt.second->camera_number()
                 << " that are near the time offset "
@@ -323,7 +339,7 @@ void ArgusOrbit::init(const std::string& Fname)
 void ArgusOrbit::print(std::ostream& Os) const
 {
   Os << "ArgusOrbit:\n"
-     << "  File:       " << fname << "\n"
+     << "  File:       " << fname.written() << "\n"
      << "  Number row: " << number_row() << "\n";
 }
 

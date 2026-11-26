@@ -48,6 +48,10 @@ CXX_PYTHON_RULES_NAMESPACE::archive_base_directory()
 std::filesystem::path CXX_PYTHON_RULES_NAMESPACE::set_archive_base_directory(
     std::filesystem::path Dir)
 {
+  // Absolute, so names resolved against it don't follow the current
+  // directory. An empty Dir (no archive being read) stays empty.
+  if(!Dir.empty())
+    Dir = std::filesystem::absolute(Dir);
   std::swap(Dir, archive_base_dir);
   return Dir;
 }

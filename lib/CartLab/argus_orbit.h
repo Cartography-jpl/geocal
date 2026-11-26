@@ -1,5 +1,6 @@
 #pragma once
 #include "aircraft_orbit_data.h"
+#include "archive_path.h"
 #include "orbit_quaternion_list.h"
 #include "geodetic.h"
 #include "gdal_raster_image.h"
@@ -32,21 +33,33 @@ public:
   /// Constructor
   //-----------------------------------------------------------------------
 
-  ArgusOrbitData(const Time& Tm, std::string File_name, int Camera_number,
-                 const Geodetic& Position,
+  ArgusOrbitData(const Time& Tm, const std::string& File_name,
+                 int Camera_number, const Geodetic& Position,
                  const std::array<double, 3>& Vel_fixed, double Roll,
                  double Pitch, double Heading)
     : AircraftOrbitData(Tm, Position, Vel_fixed, Roll, Pitch, Heading),
-      camera_number_(Camera_number), file_name_(std::move(File_name))
+      camera_number_(Camera_number), file_name_(File_name)
   {
   }
   void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
-  /// File with JPEG data.
+  /// File with JPEG data, as given (to the constructor, or in the
+  /// archive this was read from), so it may be relative. A name given
+  /// while an ArgusOrbit is loaded is relative to the archive's
+  /// directory, as is its CSV file.
   //-----------------------------------------------------------------------
 
-  const std::string& file_name() const { return file_name_; }
+  const std::string& file_name() const { return file_name_.written(); }
+
+  //-----------------------------------------------------------------------
+  /// The path of the JPEG file image() opens (see ArchivePath).
+  //-----------------------------------------------------------------------
+
+  const std::string& resolved_file_name() const
+  {
+    return file_name_.resolved();
+  }
 
   std::shared_ptr<GdalRasterImage> image(int band = 1) const;
 
@@ -76,10 +89,10 @@ private:
                            const RasterImage& M2, const RasterImage& M3,
                            const std::string& Type);
   int camera_number_{};
-  std::string file_name_;
+  ArchivePath file_name_;
   mutable std::shared_ptr<GDALDataset> gdal_data_;
   mutable std::mutex gdal_data_mutex_;
-  GEOCAL_SERIALIZABLE();
+  GEOCAL_SERIALIZABLE_SPLIT();
 };
 
 /****************************************************************/ /**
@@ -108,12 +121,18 @@ public:
   //-----------------------------------------------------------------------
 
   int number_row() const { return number_row_; }
-  const std::string& file_name() const { return fname; }
+  const std::string& file_name() const { return fname.written(); }
+
+  //-----------------------------------------------------------------------
+  /// The absolute path of the file we read (see ArchivePath).
+  //-----------------------------------------------------------------------
+
+  const std::string& resolved_file_name() const { return fname.resolved(); }
 protected:
   ArgusOrbit() = default;
 private:
   void init(const std::string& Fname);
-  std::string fname;
+  ArchivePath fname;
   /// Tolerance in seconds for two orbit data records to be in the same
   /// "row"
   static constexpr double row_time_tolerance = 0.2;

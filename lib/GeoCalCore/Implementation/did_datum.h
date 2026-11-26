@@ -2,6 +2,7 @@
 #include "geocal_datum.h"
 #include "map_info.h"
 #include "memory_map_array.h"
+#include "archive_path.h"
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -19,11 +20,23 @@ public:
 
   void print(std::ostream& Os) const override { Os << "DID Datum\n"; }
 
-  const std::string& file_name() const { return msl_->file_name(); }
+  //-----------------------------------------------------------------------
+  /// The file name as given (to the constructor, or in the archive this
+  /// was read from), so it may be relative.
+  //-----------------------------------------------------------------------
+
+  const std::string& file_name() const { return fname_.written(); }
+
+  //-----------------------------------------------------------------------
+  /// The absolute path of the file we opened (see ArchivePath).
+  //-----------------------------------------------------------------------
+
+  const std::string& resolved_file_name() const { return fname_.resolved(); }
 protected:
   DidDatum() = default;
 private:
   void initialize(const std::string& Fname);
+  ArchivePath fname_;
   MapInfo mi_; ///< MapInfo describing how data is
   ///stored.
   std::shared_ptr<MemoryMapArray<char, 3>> msl_;

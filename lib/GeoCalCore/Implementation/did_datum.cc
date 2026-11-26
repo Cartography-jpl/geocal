@@ -11,7 +11,8 @@ void DidDatum::save(Archive& ar,
 {
   GEOCAL_GENERIC_BASE(Datum);
   GEOCAL_BASE(DidDatum, Datum);
-  std::string fname = file_name();
+  // The name to write for this archive (ArchivePath::save_name).
+  std::string fname = fname_.save_name();
   ar& GEOCAL_NVP(fname);
 }
 
@@ -44,10 +45,13 @@ DidDatum::DidDatum(const std::string& Fname)
 
 void DidDatum::initialize(const std::string& Fname)
 {
+  // Relative to the directory of the archive being read, if any
+  // (ArchivePath). The data is a raw file, so every name is a path.
+  fname_ = ArchivePath(Fname, true);
   mi_ = MapInfo(std::shared_ptr<CoordinateConverter>(new GeodeticConverter),
                 -180, 90, 180, -90, msl_number_col, msl_number_row);
   msl_ = std::make_shared<MemoryMapArray<char, 3>>(
-      Fname, blitz::shape(msl_number_row, msl_number_col, 2));
+      fname_.resolved(), blitz::shape(msl_number_row, msl_number_col, 2));
 }
 
 //-----------------------------------------------------------------------

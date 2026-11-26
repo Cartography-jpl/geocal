@@ -13,7 +13,9 @@ template<class Archive>
 void AirMspiOrbit::save(Archive& ar,
                         [[maybe_unused]] const unsigned int version) const
 {
-  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(file_name) &
+  // The name to write for this archive (ArchivePath::save_name).
+  std::string file_name = file_name_.save_name();
+  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(file_name) &
       GEOCAL_NVP(tile_number_line) & GEOCAL_NVP_(datum) & GEOCAL_NVP(gimbal) &
       GEOCAL_NVP_(vdef) & GEOCAL_NVP_(tspace) & GEOCAL_NVP(old_format);
 }
@@ -22,10 +24,13 @@ template<class Archive>
 void AirMspiOrbit::load(Archive& ar,
                         [[maybe_unused]] const unsigned int version)
 {
-  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(file_name) &
+  std::string file_name;
+  ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(file_name) &
       GEOCAL_NVP(tile_number_line) & GEOCAL_NVP_(datum) & GEOCAL_NVP(gimbal) &
       GEOCAL_NVP_(vdef) & GEOCAL_NVP_(tspace) & GEOCAL_NVP(old_format);
-  data = std::make_shared<GdalRasterImage>(file_name_);
+  // Relative to the archive's directory (ArchivePath).
+  file_name_ = ArchivePath(file_name);
+  data = std::make_shared<GdalRasterImage>(file_name_.resolved());
   gimbal->add_observer(*this);
   empty_cache();
 }
@@ -140,13 +145,13 @@ double AirMspiNavData::interpolate_angle(double v1, double v2, double f)
 /// Read the given file.
 //-----------------------------------------------------------------------
 
-AirMspiOrbit::AirMspiOrbit(std::string Fname,
+AirMspiOrbit::AirMspiOrbit(const std::string& Fname,
                            const std::shared_ptr<MspiGimbal>& Gim,
                            const std::shared_ptr<Datum>& D,
                            AircraftOrbitData::VerticalDefinition Def)
-  : file_name_(std::move(Fname)), datum_(D), vdef_(Def), gimbal(Gim)
+  : file_name_(Fname), datum_(D), vdef_(Def), gimbal(Gim)
 {
-  data = std::make_shared<GdalRasterImage>(file_name_);
+  data = std::make_shared<GdalRasterImage>(file_name_.resolved());
   Time epoch = Time::parse_time(data->metadata<std::string>("epoch"));
   min_tm = epoch + data->metadata<double>("first_time");
   max_tm = epoch + data->metadata<double>("last_time");

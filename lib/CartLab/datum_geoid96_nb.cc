@@ -23,6 +23,8 @@ void init_datum_geoid96(nb::module_& m)
     c.def_prop_ro("file_name",
                   nb::overload_cast<>(&DatumGeoid96::file_name, nb::const_),
                   doc("file_name"));
+    c.def_prop_ro("resolved_file_name", &DatumGeoid96::resolved_file_name,
+                  doc("resolved_file_name"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<DatumGeoid96>();

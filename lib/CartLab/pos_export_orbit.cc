@@ -16,17 +16,20 @@ template<class Archive>
 void PosExportOrbit::save(Archive& ar,
                           [[maybe_unused]] const unsigned int version) const
 {
+  // The name to write for this archive (ArchivePath::save_name).
+  std::string fname_save = fname.save_name();
   GEOCAL_GENERIC_BASE(PosExportOrbit);
-  ar& GEOCAL_NVP(fname) & GEOCAL_NVP_(file_epoch);
+  ar& GEOCAL_NVP2("fname", fname_save) & GEOCAL_NVP_(file_epoch);
 }
 
 template<class Archive>
 void PosExportOrbit::load(Archive& ar,
                           [[maybe_unused]] const unsigned int version)
 {
+  std::string fname_read;
   GEOCAL_GENERIC_BASE(PosExportOrbit);
-  ar& GEOCAL_NVP(fname) & GEOCAL_NVP_(file_epoch);
-  init(fname, file_epoch_);
+  ar& GEOCAL_NVP2("fname", fname_read) & GEOCAL_NVP_(file_epoch);
+  init(fname_read, file_epoch_);
 }
 
 GEOCAL_SPLIT_IMPLEMENT(PosExportOrbit);
@@ -46,13 +49,13 @@ PosExportOrbit::PosExportOrbit(const std::string& Fname, const Time& Epoch)
 
 void PosExportOrbit::init(const std::string& Fname, const Time& Epoch)
 {
-  fname = Fname;
+  fname = ArchivePath(Fname, true);
   file_epoch_ = Epoch;
-  std::ifstream in(Fname.c_str());
+  std::ifstream in(fname.resolved().c_str());
   // Without this a missing file gives an infinite loop below, because eof
   // is never set on a stream that failed to open.
   if(!in.good())
-    throw Exception("Trouble opening file " + Fname);
+    throw Exception("Trouble opening file " + fname.description());
   in.exceptions(std::ios_base::badbit);
   bool first_line = false;
   std::string ln;
@@ -87,7 +90,8 @@ void PosExportOrbit::init(const std::string& Fname, const Time& Epoch)
     const Point& other = (i == 0 ? pt[1] : pt[i - 1]);
     if(other.t - pt[i].t == 0.0) {
       Exception e;
-      e << "Two points at the same time " << pt[i].t << " in " << Fname;
+      e << "Two points at the same time " << pt[i].t << " in "
+        << fname.description();
       throw e;
     }
     orbit_data_map[pt[i].t] = std::make_shared<AircraftOrbitData>(

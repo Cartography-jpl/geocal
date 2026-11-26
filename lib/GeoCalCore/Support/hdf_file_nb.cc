@@ -27,6 +27,8 @@ void init_hdf_file(nb::module_& m)
     c.def_prop_ro("file_name",
                   nb::overload_cast<>(&HdfFile::file_name, nb::const_),
                   doc("file_name"));
+    c.def_prop_ro("resolved_file_name", &HdfFile::resolved_file_name,
+                  doc("resolved_file_name"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     // The %extend of hdf_file.i.

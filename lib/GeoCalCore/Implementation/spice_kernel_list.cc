@@ -10,14 +10,30 @@ using namespace GeoCal;
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
-void SpiceKernelList::serialize(Archive& ar,
-                                [[maybe_unused]] const unsigned int version)
+void SpiceKernelList::save(Archive& ar,
+                           [[maybe_unused]] const unsigned int version) const
 {
   GEOCAL_GENERIC_BASE(SpiceKernelList);
-  ar& GEOCAL_NVP_(kernel_list);
+  // The names to write for this archive (ArchivePath::save_name).
+  std::vector<std::string> kernel_list;
+  kernel_list.reserve(kernel_list_.size());
+  for(const ArchivePath& f : kernel_list_)
+    kernel_list.push_back(f.save_name());
+  ar& GEOCAL_NVP(kernel_list);
 }
 
-GEOCAL_IMPLEMENT(SpiceKernelList);
+template<class Archive>
+void SpiceKernelList::load(Archive& ar,
+                           [[maybe_unused]] const unsigned int version)
+{
+  GEOCAL_GENERIC_BASE(SpiceKernelList);
+  std::vector<std::string> kernel_list;
+  ar& GEOCAL_NVP(kernel_list);
+  // Relative to the archive's directory (ArchivePath).
+  this->kernel_list(kernel_list);
+}
+
+GEOCAL_SPLIT_IMPLEMENT(SpiceKernelList);
 #endif
 
 void SpiceKernelList::load_kernel(bool Download_from_isis_web_if_needed) const
@@ -28,10 +44,10 @@ void SpiceKernelList::load_kernel(bool Download_from_isis_web_if_needed) const
   // Check to see if all the kernels are already on the system
   bool need_kernel = false;
   std::vector<std::string> missing_kernel;
-  for(const auto& f : kernel_list_)
-    if(!std::filesystem::exists(f)) {
+  for(const ArchivePath& f : kernel_list_)
+    if(!std::filesystem::exists(f.resolved())) {
       need_kernel = true;
-      missing_kernel.push_back(f);
+      missing_kernel.push_back(f.description());
     }
   if(need_kernel) {
     if(!Download_from_isis_web_if_needed) {
@@ -54,9 +70,9 @@ void SpiceKernelList::load_kernel(bool Download_from_isis_web_if_needed) const
   // both load a kernel.
   {
     auto lck = SpiceHelper::spice_lock();
-    for(const auto& f : kernel_list_)
-      if(!SpiceHelper::kernel_loaded(f))
-        SpiceHelper::add_kernel(f);
+    for(const ArchivePath& f : kernel_list_)
+      if(!SpiceHelper::kernel_loaded(f.resolved()))
+        SpiceHelper::add_kernel(f.resolved());
   }
   loaded_.store(true, std::memory_order_release);
 }
@@ -64,6 +80,49 @@ void SpiceKernelList::load_kernel(bool Download_from_isis_web_if_needed) const
 void SpiceKernelList::print(std::ostream& Os) const
 {
   Os << "SpiceKernelList:\n";
-  for(const auto& f : kernel_list_)
-    Os << "   " << f << "\n";
+  for(const ArchivePath& f : kernel_list_)
+    Os << "   " << f.written() << "\n";
+}
+
+//-----------------------------------------------------------------------
+/// The kernel names, as given (to the constructor, or in the archive
+/// this was read from), so they may be relative.
+//-----------------------------------------------------------------------
+
+std::vector<std::string> SpiceKernelList::kernel_list() const
+{
+  std::vector<std::string> res;
+  res.reserve(kernel_list_.size());
+  for(const ArchivePath& f : kernel_list_)
+    res.push_back(f.written());
+  return res;
+}
+
+//-----------------------------------------------------------------------
+/// The kernels load_kernel loads: absolute paths (see ArchivePath),
+/// except ISIS style names starting with '$', which are kept as they
+/// are.
+//-----------------------------------------------------------------------
+
+std::vector<std::string> SpiceKernelList::resolved_kernel_list() const
+{
+  std::vector<std::string> res;
+  res.reserve(kernel_list_.size());
+  for(const ArchivePath& f : kernel_list_)
+    res.push_back(f.resolved());
+  return res;
+}
+
+//-----------------------------------------------------------------------
+/// Set the kernel names. Relative names are relative to the current
+/// directory, or the directory of the archive being read (ArchivePath).
+//-----------------------------------------------------------------------
+
+void SpiceKernelList::kernel_list(const std::vector<std::string>& Klist)
+{
+  std::vector<ArchivePath> k;
+  k.reserve(Klist.size());
+  for(const std::string& f : Klist)
+    k.emplace_back(f, true);
+  kernel_list_ = std::move(k);
 }

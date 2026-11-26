@@ -26,47 +26,47 @@ Landsat7Global::Landsat7Global(const std::string& Dir, Band B)
   int num_pix = -1;
   switch(band_) {
   case BAND1:
-    dirbase += "/band1_VICAR";
+    dirbase = ArchivePath(dirbase.written() + "/band1_VICAR", true);
     file_name_end = "_band1";
     num_pix = 18950;
     break;
   case BAND2:
-    dirbase += "/band2_VICAR";
+    dirbase = ArchivePath(dirbase.written() + "/band2_VICAR", true);
     file_name_end = "_band2";
     num_pix = 18950;
     break;
   case BAND3:
-    dirbase += "/band3_VICAR";
+    dirbase = ArchivePath(dirbase.written() + "/band3_VICAR", true);
     file_name_end = "_band3";
     num_pix = 18950;
     break;
   case BAND4:
-    dirbase += "/band4_VICAR";
+    dirbase = ArchivePath(dirbase.written() + "/band4_VICAR", true);
     file_name_end = "_band4";
     num_pix = 18950;
     break;
   case BAND5:
-    dirbase += "/band5_VICAR";
+    dirbase = ArchivePath(dirbase.written() + "/band5_VICAR", true);
     file_name_end = "_band5";
     num_pix = 18950;
     break;
   case BAND61:
-    dirbase += "/band61_VICAR";
+    dirbase = ArchivePath(dirbase.written() + "/band61_VICAR", true);
     file_name_end = "_band61";
     num_pix = 9475;
     break;
   case BAND62:
-    dirbase += "/band62_VICAR";
+    dirbase = ArchivePath(dirbase.written() + "/band62_VICAR", true);
     file_name_end = "_band62";
     num_pix = 9475;
     break;
   case BAND7:
-    dirbase += "/band7_VICAR";
+    dirbase = ArchivePath(dirbase.written() + "/band7_VICAR", true);
     file_name_end = "_band7";
     num_pix = 18950;
     break;
   case BAND8:
-    dirbase += "/band8_VICAR";
+    dirbase = ArchivePath(dirbase.written() + "/band8_VICAR", true);
     file_name_end = "_band8";
     num_pix = 37900;
     break;

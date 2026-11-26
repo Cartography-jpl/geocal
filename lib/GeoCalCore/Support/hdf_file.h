@@ -1,5 +1,6 @@
 #pragma once
 #include "printable.h"
+#include "archive_path.h"
 #include "geocal_exception.h"
 #include <array>
 #include <memory>
@@ -61,7 +62,8 @@ public:
   //-----------------------------------------------------------------------
   /// File name
   //-----------------------------------------------------------------------
-  const std::string& file_name() const { return fname; }
+  const std::string& file_name() const { return fname.written(); }
+  const std::string& resolved_file_name() const { return fname.resolved(); }
 
   //-----------------------------------------------------------------------
   /// Return true if the given file is an HDF file.
@@ -89,7 +91,7 @@ public:
 private:
   std::shared_ptr<H5::H5File> h;
   unsigned int flag{};
-  std::string fname;
+  ArchivePath fname;
   H5::Attribute open_attribute(const std::string& Aname) const;
   bool is_group(const std::string& Objname) const;
   bool is_present(const std::string& Objname, const H5::H5File& Parent) const;
@@ -142,8 +144,8 @@ HdfFile::read_attribute(const std::string& Aname) const
     return res;
   } catch(const H5::Exception& e) {
     Exception en;
-    en << "While reading attribute " << Aname << " for the file '" << fname
-       << "' a HDF 5 Exception thrown:\n"
+    en << "While reading attribute " << Aname << " for the file '"
+       << fname.description() << "' a HDF 5 Exception thrown:\n"
        << "  " << e.getDetailMsg();
     throw en;
   }
@@ -167,8 +169,8 @@ inline T HdfFile::read_attribute(const std::string& Aname) const
     }
   } catch(const H5::Exception& e) {
     Exception en;
-    en << "While reading attribute " << Aname << " for the file '" << fname
-       << "' a HDF 5 Exception thrown:\n"
+    en << "While reading attribute " << Aname << " for the file '"
+       << fname.description() << "' a HDF 5 Exception thrown:\n"
        << "  " << e.getDetailMsg();
     throw en;
   }
@@ -205,8 +207,8 @@ HdfFile::read_attribute<std::string>(const std::string& Aname) const
     return res;
   } catch(const H5::Exception& e) {
     Exception en;
-    en << "While reading attribute " << Aname << " for the file '" << fname
-       << "' a HDF 5 Exception thrown:\n"
+    en << "While reading attribute " << Aname << " for the file '"
+       << fname.description() << "' a HDF 5 Exception thrown:\n"
        << "  " << e.getDetailMsg();
     throw en;
   }
@@ -270,8 +272,8 @@ HdfFile::read_attribute<std::vector<std::string>>(
     return res;
   } catch(const H5::Exception& e) {
     Exception en;
-    en << "While reading attribute " << Aname << " for the file '" << fname
-       << "' a HDF 5 Exception thrown:\n"
+    en << "While reading attribute " << Aname << " for the file '"
+       << fname.description() << "' a HDF 5 Exception thrown:\n"
        << "  " << e.getDetailMsg();
     throw en;
   }

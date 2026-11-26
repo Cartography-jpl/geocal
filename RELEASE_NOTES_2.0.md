@@ -537,7 +537,10 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   read from the shelve's directory) runs in the current directory; a python class that opens a relative name in
   its `__setstate__` without `ArchivePath` now opens it relative to the current directory; and an unquoted GDAL
   subdataset name with a relative file (`NETCDF:f.nc:var`, `HDF4_EOS:EOS_GRID:f.hdf:...`) is relative to the
-  current directory (only the quoted form, `HDF5:"f.h5"://x`, is resolved).
+  current directory (only the quoted form, `HDF5:"f.h5"://x`, is resolved). A copy made through pickle
+  (`copy.copy`, `copy.deepcopy`, `pickle.dumps` and `loads`, `multiprocessing`) holds absolute names, since it
+  isn't written to a directory: the `fname` of those python classes, which stayed as given before, becomes
+  absolute in the copy.
 - From python: an array returned by a C++ object that is a view of memory
   the object frees itself (`MemoryMapArray`,
   `RsmLowOrderPolynomial`'s coefficients) keeps the object alive, so it stays

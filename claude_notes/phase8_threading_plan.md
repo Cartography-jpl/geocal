@@ -320,7 +320,7 @@ clone or scale of an IGC. A grep for `add_observer` reached from const functions
 
 ### 8.7 Archive paths per thread, then the clone helper (M–L)
 
-Status (2026-11-25): the archive path part is done (groups 0 to 5, `2258612be` to group 5; DirChange and `cxx_shelve.py`'s `os.chdir` removed; ECOSTRESS `37c889e`). The MSPI-Shared parts of the AirMSPI classes are still to compile and run on rifle's `build-mspi-shared`. Next: the clone helper (`per_thread_copy`).
+Status (2026-11-25): the archive path part is done (groups 0 to 5, `2258612be` to group 5; DirChange and `cxx_shelve.py`'s `os.chdir` removed; ECOSTRESS `37c889e`). The MSPI-Shared parts of the AirMSPI classes, and `pickle_serialization_dir`'s new empty-directory case (only the Mspi classes use it), are still to compile and run on rifle's `build-mspi-shared`. Next: the clone helper (`per_thread_copy`).
 
 About 25 classes that open a file named in an archive call `resolve_archive_path` (a6 §4.2 lists them); then the
 temporary `DirChange` comes out of `serialize_function.cc` and the `os.chdir` out of `cxx_shelve.py`. Golden
@@ -403,7 +403,7 @@ HDF and JPL data under the threaded code); release notes. In the "not done, and 
 registry (`cxx_python_rules/nanobind/type_registry.h:72`) is written by each extension module's import, safe
 while workers don't convert to python and import holds the GIL, real only with free-threaded python; and the
 documented rule that python's `os.chdir` (`local_target.py:416,433`, `vicar_interface.py:180,225`,
-`tempdir.py:104,107`) changes the directory under any C++ running with the GIL released. The fork list: a mutex
+`tempdir.py:104,107`; the program `bin/mars_generate_rsm:232,264`) changes the directory under any C++ running with the GIL released. The fork list: a mutex
 held by another thread at a fork stays locked in the child (the pool's turn mutex, `PerThread`'s table lock, the
 other leaf mutexes; the SPICE lock is reset by its atfork handler). Dead code to clean up before marking (8.6): `SensrbCamera`'s `mutable max_*` and `fill_in_max`, all uses commented out. `OrbitCorrection::orb_uncorr` is a public member, and `pos_corr_is_cf` isn't recomputed if it is assigned (as before 8.5): make it private, or document it (a6's 8.5 group 2 review).
 

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import typing
 from typing import Any
 
 import numpy as np
@@ -17,10 +18,33 @@ def _new_memmap(
             f"Class is expecting a pickled object with version number {cls.pickle_format_version():d}, but we found {version:d}"
         )
     # The file name is relative to the directory of an archive being read
-    # (see ArchivePath), not the current directory.
+    # (see ArchivePath), not the current directory. Open the resolved
+    # name, but keep the ArchivePath, so saving it again writes a name
+    # relative to the archive being written.
+    fname = _fname_arg(args, kwargs)
+    if fname is None:
+        return memmap_wrap(*args, **kwargs)
+    p = ArchivePath(str(fname), True)
+    args, kwargs = _set_fname_arg(args, kwargs, p.resolved)
+    res = memmap_wrap(*args, **kwargs)
+    res._set_fname(p)
+    return res
+
+
+def _fname_arg(args: tuple[Any, ...], kwargs: dict[str, Any]) -> Any:
+    """The file name given to np.memmap, positional or as filename=."""
     if args:
-        args = (ArchivePath(str(args[0]), True).resolved, *args[1:])
-    return memmap_wrap(*args, **kwargs)
+        return args[0]
+    return kwargs.get("filename")
+
+
+def _set_fname_arg(
+    args: tuple[Any, ...], kwargs: dict[str, Any], fname: str
+) -> tuple[tuple[Any, ...], dict[str, Any]]:
+    """args and kwargs with the file name replaced by fname."""
+    if args:
+        return (fname, *args[1:]), kwargs
+    return args, {**kwargs, "filename": fname}
 
 
 class memmap_wrap(np.memmap):
@@ -34,17 +58,26 @@ class memmap_wrap(np.memmap):
         self.__args_save = args
         self.__kwargs_save = kwargs
         # The file name, saved relative to the archive being written.
-        self.__fname = ArchivePath(str(args[0]), True) if args else None
+        fname = _fname_arg(args, kwargs)
+        self.__fname = ArchivePath(str(fname), True) if fname is not None else None
+
+    def _set_fname(self, p: ArchivePath) -> None:
+        """Set the file name saved by pickle (_new_memmap)."""
+        self.__fname = p
 
     @classmethod
     def pickle_format_version(cls) -> int:
         return 1
 
     def __reduce__(self) -> tuple[Any, ...]:
-        args = self.__args_save
+        if "_memmap_wrap__args_save" not in self.__dict__:
+            # A slice or other view: numpy makes it without calling
+            # __init__, and it isn't the whole file. Pickle its data.
+            return typing.cast(tuple[Any, ...], np.array(self).__reduce__())
+        args, kwargs = self.__args_save, self.__kwargs_save
         if self.__fname is not None:
-            args = (self.__fname.save_name(), *args[1:])
-        return _new_memmap, (1, args, self.__kwargs_save)
+            args, kwargs = _set_fname_arg(args, kwargs, self.__fname.save_name())
+        return _new_memmap, (1, args, kwargs)
 
 
 def mmap_file(*args: Any, **kwargs: Any) -> memmap_wrap:

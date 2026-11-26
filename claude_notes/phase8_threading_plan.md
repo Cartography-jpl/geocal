@@ -648,6 +648,13 @@ parent's. Group 2 done.
    members (a grep for accessors returning shared_ptr by value used in loops).
 
 For 8.10's fork list: the store mutexes and loading entries, the dataset lock table, the `VicarLiteFile` mutexes.
+(As built: `SharedTileCache`'s and `RasterMultifile`'s store mutexes and condition variables, `gdal_dataset_mutex`'s
+table, `serial_io_mutex()`, `VicarOgr`'s conversion mutex; `VicarLiteFile` has none.)
+
+**Rifle list from 8.8:** `AirMspiL1b1File::clear_tile` with shared tiles (it isn't a `Gdal`, so it keeps its own
+tiles; check it still behaves); the `UsgsDem` and `Srtm90mDem` marks (MSPI data); the real SRTM tiles under
+`ELEV_ROOT` read from threads (`SrtmDem`, files that match their cells, the one pixel overlaps); the GDAL HDF and
+VICAR plugin drivers coming out not thread safe; a threaded `IgcMapProjected` timing on a real image.
 
 ### 8.9 Algorithms (1–3 days each)
 

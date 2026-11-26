@@ -305,8 +305,14 @@ GdalRasterImage::GdalRasterImage(const std::shared_ptr<GDALDataset>& Data_set,
 {
   if(!Data_set)
     throw Exception("Data_set is null");
-  range_check(Band_id, 1, Data_set->GetRasterCount() + 1);
-  switch(Data_set->GetRasterBand(Band_id)->GetRasterDataType()) {
+  // Data_set may already be in use by another object.
+  GDALDataType dt;
+  {
+    const std::scoped_lock lk(gdal_dataset_mutex(*Data_set));
+    range_check(Band_id, 1, Data_set->GetRasterCount() + 1);
+    dt = Data_set->GetRasterBand(Band_id)->GetRasterDataType();
+  }
+  switch(dt) {
   case GDT_Byte:
     initialize<GByte>(Data_set, Band_id, Number_tile, Tile_number_line,
                       Tile_number_sample);
@@ -391,7 +397,15 @@ GdalRasterImage::GdalRasterImage(const std::shared_ptr<GDALDataset>& Data_set,
                                  GDALRasterBand* Rb, int Number_tile,
                                  int Tile_number_line, int Tile_number_sample)
 {
-  switch(Rb->GetRasterDataType()) {
+  if(!Data_set)
+    throw Exception("Data_set is null");
+  // Data_set may already be in use by another object.
+  GDALDataType dt;
+  {
+    const std::scoped_lock lk(gdal_dataset_mutex(*Data_set));
+    dt = Rb->GetRasterDataType();
+  }
+  switch(dt) {
   case GDT_Byte:
     initialize<GByte>(Data_set, Rb, Number_tile, Tile_number_line,
                       Tile_number_sample);

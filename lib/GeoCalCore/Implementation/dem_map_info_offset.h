@@ -8,6 +8,14 @@ namespace GeoCal {
 
 class DemMapInfoOffset : public DemMapInfo {
 public:
+  GEOCAL_THREAD_SAFE(DemMapInfoOffset)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    DemMapInfo::thread_safety_members(Res);
+    thread_safety_add(Res, dem_);
+  }
+
   //-----------------------------------------------------------------------
   /// Constructor. Height_offset should be in meters, and is added to
   /// the underlying DEM.

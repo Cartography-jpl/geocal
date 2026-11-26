@@ -132,10 +132,18 @@ bool GdalBase::driver_thread_safe() const
   //   which neither one's lock covers.
   // - VICAR: the AFIDS GDAL plugin reads through the VICAR RTL, which
   //   is serial (and which VicarFile also uses).
-  // - HDF4, HDF5, netCDF: GDAL locks these libraries for its own calls,
-  //   but geocal's HdfFile calls HDF5 directly, without that lock.
-  static const std::array<std::string_view, 7> deny = {
-      "VRT", "VICAR", "HDF4", "HDF4Image", "HDF5", "HDF5Image", "netCDF"};
+  // - DERIVED: VRT pixel functions, so VRT underneath.
+  // - HDF4, HDF5, netCDF, and KEA and BAG (HDF5 based): GDAL locks these
+  //   libraries for its own calls, but geocal's HdfFile calls HDF5
+  //   directly, without that lock. (The pixi env's HDF5 is built thread
+  //   safe, so these are caution where that isn't known.)
+  // A list of driver names, kept by hand: a new GDAL driver built on
+  // VRT, HDF or netCDF has to be added here. (A deny list rather than an
+  // allow list: GDAL has hundreds of drivers, almost all reading their
+  // own file through GDAL's own I/O.)
+  static const std::array<std::string_view, 10> deny = {
+      "VRT",  "DERIVED",   "VICAR",  "HDF4", "HDF4Image",
+      "HDF5", "HDF5Image", "netCDF", "KEA",  "BAG"};
   const auto lk = lock();
   const GDALDriver* d = data_set_->GetDriver();
   if(!d)

@@ -16,6 +16,7 @@
 #include <set>
 #include <vector>
 #include <fstream>
+#include <typeinfo>
 #include <cstdint>
 
 namespace GeoCal {
@@ -32,13 +33,31 @@ namespace GeoCal {
 
   This class does *not* handle new VICAR features such as compression.
 
-  Thread safety: reading a memory mapped file from several threads at
-  once is safe. Otherwise (not mapped, or compressed) the reads seek and
-  read one shared stream, so use from one thread at a time.
+  Thread safety: all reads go through a read only memory map (the label
+  is read when the file is opened), so a file opened read only can be
+  read from several threads at once (thread_safety() says so at run
+  time). Opened for update, writes go straight into the shared map. A
+  compressed file isn't mapped, and its data can't be read at all.
 *******************************************************************/
 
 class VicarLiteFile : public Printable<VicarLiteFile> {
 public:
+  //-----------------------------------------------------------------------
+  /// Thread safe when opened read only: reads go through the read only
+  /// memory map (the label is read when the file is opened). Opened for
+  /// update, writes go straight into the shared map, and a copy would
+  /// open the file for update again. map_info(), rpc() and the other
+  /// label conversions use VicarOgr (GDAL); the images and DEMs call
+  /// them only when they are made.
+  //-----------------------------------------------------------------------
+
+  ThreadSafety thread_safety_self() const override
+  {
+    return (typeid(*this) == typeid(VicarLiteFile) && access_ == READ)
+               ? ThreadSafety::THREAD_SAFE
+               : ThreadSafety::NOT_THREAD_SAFE;
+  }
+
   //-----------------------------------------------------------------------
   /// Type of data in file.
   //-----------------------------------------------------------------------
@@ -900,6 +919,15 @@ inline void VicarLiteFile::write_double(int B, int L, int S, double V) const
 
 class VicarLiteRasterImage : public RasterImageVariable {
 public:
+  // Thread safe when its file is (read only).
+  GEOCAL_THREAD_SAFE(VicarLiteRasterImage)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    RasterImageVariable::thread_safety_members(Res);
+    thread_safety_add(Res, f_);
+  }
+
   using access_type = VicarLiteFile::access_type;
 
   //-----------------------------------------------------------------------
@@ -1123,6 +1151,15 @@ private:
 
 class VicarLiteDem : public DemMapInfo {
 public:
+  // Thread safe when its file is (read only).
+  GEOCAL_THREAD_SAFE(VicarLiteDem)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    DemMapInfo::thread_safety_members(Res);
+    thread_safety_add(Res, f_);
+  }
+
   //-----------------------------------------------------------------------
   /// Constructor. If Outside_dem_is_error is true, then calls for Dem
   /// data outside of the range of the Dem cause an exception to be

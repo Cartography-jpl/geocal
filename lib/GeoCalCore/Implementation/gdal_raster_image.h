@@ -94,6 +94,8 @@ public:
   {
     return gdal_data_base().resolved_file_names();
   }
+  // band_id, raster_data_type and update don't take the dataset's lock:
+  // they read fields GDAL sets when the band is opened and never changes.
   int band_id() const
   {
     return const_cast<GDALRasterBand*>(&raster_band())->GetBand();

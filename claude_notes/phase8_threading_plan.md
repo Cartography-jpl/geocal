@@ -443,8 +443,16 @@ already per thread. Test suite `gdal_thread`: the marks (update open, created, a
 dataset, a copyable holder of an update open, VRT, closed) and a hammer (8 threads, pixel and area reads on two
 objects sharing one dataset, DEM heights). One finding: a `GdalDem` height through a projected map differs by about
 1e-11 m between two objects for the same file, serially and in the library before 8.8 too (the test uses a
-tolerance). Still to do in group 2: `VicarLiteFile`'s per file mutex and the VicarLite marks, `MemoryDem`,
-`DemMapInfoOffset`.
+tolerance).
+
+Group 2, second half and a6's follow-up (2026-11-26): `VicarLiteFile` needs no mutex (every read is through the read
+only memory map; the label stream is closed after opening; a compressed file isn't mapped and its reads throw), so its
+mark is a run time check of the access (read only). Marked: `VicarLiteRasterImage`, `VicarLiteDem`, `MemoryDem`,
+`DemMapInfoOffset`. a6's follow-up on the GDAL half: DERIVED, KEA and BAG on the deny list (kept by hand, the reason
+in the comment); `gdal_metadata<S>` and the two `GdalRasterImage` constructors taking a caller's dataset lock it; the
+three plain band getters are unlocked on purpose (commented); flushing a read only dataset (`Gdal::flush`,
+`GdalBase::flush`) no longer calls `FlushCache`; the overview band constructor documents that the dataset is the
+parent's. Group 2 done.
 
 **Groups (2026-11-26, revised after a6's review):**
 
@@ -588,6 +596,10 @@ caller made once. A COPYABLE graph also duplicates its thread safe parts (a `Mem
 if that shows, keep those out of the copied object and capture them in f (a6's 8.7 groups 6-7 review).
 
 ### 8.10 Close
+
+- Tests that check "same result for any thread count" on a DEM read through a projected map (a UTM `GdalDem`) must
+  compare runs on the same object, or use a tolerance: two objects for the same file differ by about 1e-11 m, serially
+  (found in 8.8 group 2, a6).
 
 Rewrite the evaluation's §3.5 for nanobind; update the "Thread safety:" comments; a rifle run (MSP, AirMSPI,
 HDF and JPL data under the threaded code); release notes. In the "not done, and why" list: the nanobind type

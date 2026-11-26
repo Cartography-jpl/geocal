@@ -12,6 +12,11 @@ namespace GeoCal {
 
 class MemoryDem : public DemMapInfo {
 public:
+  // The const functions only read elevation_data (changing it, or the
+  // array it refers to, while other threads use the object isn't
+  // allowed).
+  GEOCAL_THREAD_SAFE(MemoryDem)
+
   //-----------------------------------------------------------------------
   /// Constructor.
   //-----------------------------------------------------------------------

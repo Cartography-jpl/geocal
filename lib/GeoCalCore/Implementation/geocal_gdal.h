@@ -255,6 +255,10 @@ public:
   {
     if(!is_closed()) {
       const auto lk = lock();
+      // Nothing to write for a read only dataset, and FlushCache would
+      // drop GDAL's block cache for everything reading it.
+      if(data_set_->GetAccess() == GA_ReadOnly)
+        return;
       data_set_->FlushCache();
     }
   }
@@ -442,6 +446,14 @@ public:
     initialize(Band_id, Number_tile, Tile_number_line, Tile_number_sample);
   }
 
+  //-----------------------------------------------------------------------
+  /// A band of Data_set, such as an overview band. Data_set must be the
+  /// dataset the caller opened (the parent), never Rb->GetDataset(): an
+  /// overview band's own dataset is GDAL's internal one, which shares
+  /// the file with the parent, and the lock (gdal_dataset_mutex) has to
+  /// be the parent's.
+  //-----------------------------------------------------------------------
+
   Gdal(const std::shared_ptr<GDALDataset>& Data_set, GDALRasterBand* Rb,
        int Number_tile = 4, int Tile_number_line = -1,
        int Tile_number_sample = -1)
@@ -569,6 +581,11 @@ public:
   void flush() const override
   {
     if(!is_closed()) {
+      // A read only object has nothing to write, and FlushCache would
+      // drop GDAL's block cache for the other objects reading the same
+      // dataset (in particular when one of them is destroyed).
+      if(this->shared_tiles())
+        return;
       const auto lk = lock();
       TiledFile<T, 2>::flush();
       data_set_->FlushCache();
@@ -723,6 +740,7 @@ template<class S>
 S gdal_metadata(const GDALDataset& D, const std::string& M,
                 const std::string& Domain = "")
 {
+  const std::scoped_lock lk(gdal_dataset_mutex(D));
   const char* v =
       const_cast<GDALDataset&>(D).GetMetadataItem(M.c_str(), Domain.c_str());
   if(!v)

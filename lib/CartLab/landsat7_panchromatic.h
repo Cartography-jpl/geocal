@@ -15,6 +15,7 @@ namespace GeoCal {
 *******************************************************************/
 class Landsat7Panchromatic : public GdalCartLabMultifile {
 public:
+  GEOCAL_MULTIFILE_THREAD_SAFE(Landsat7Panchromatic)
   explicit Landsat7Panchromatic(const std::string& Dir);
   void print(std::ostream& Os) const override { Os << "Landsat7Panchromatic"; }
 protected:

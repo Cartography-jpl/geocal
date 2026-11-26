@@ -30,6 +30,7 @@ Band 6 has both a low and a high gain (Bands 61 and 62).
 *******************************************************************/
 class Landsat7Global : public VicarCartLabMultifile {
 public:
+  GEOCAL_MULTIFILE_THREAD_SAFE(Landsat7Global)
   enum Band { BAND1, BAND2, BAND3, BAND4, BAND5, BAND61, BAND62, BAND7, BAND8 };
   Landsat7Global(const std::string& Dir, Band B);
   void print(std::ostream& Os) const override;

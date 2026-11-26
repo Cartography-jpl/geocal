@@ -12,6 +12,7 @@ namespace GeoCal {
 
 class TrexDemData : public VicarCartLabMultifile {
 public:
+  GEOCAL_MULTIFILE_THREAD_SAFE(TrexDemData)
   explicit TrexDemData(const std::string& Dir, bool No_coverage_is_error = true,
                        int Number_line_per_tile = -1,
                        int Number_sample_per_tile = -1,
@@ -31,6 +32,7 @@ private:
 
 class GdalTrexDemData : public GdalCartLabMultifile {
 public:
+  GEOCAL_MULTIFILE_THREAD_SAFE(GdalTrexDemData)
   explicit GdalTrexDemData(const std::string& Dir,
                            bool No_coverage_is_error = true,
                            int Number_line_per_tile = -1,
@@ -58,6 +60,7 @@ private:
 
 class TrexLwmData : public VicarCartLabMultifile {
 public:
+  GEOCAL_MULTIFILE_THREAD_SAFE(TrexLwmData)
   enum {
     OCEAN = 0,
     COSTLINE = 1,
@@ -83,6 +86,14 @@ private:
 
 class TrexDem : public DemMapInfo {
 public:
+  // Thread safe when its data is (see GEOCAL_MULTIFILE_THREAD_SAFE).
+  GEOCAL_THREAD_SAFE(TrexDem)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    DemMapInfo::thread_safety_members(Res);
+    thread_safety_add(Res, f);
+  }
   explicit TrexDem(const std::string& Dirbase = "",
                    bool Outside_dem_is_error = true,
                    const std::shared_ptr<Datum>& D =
@@ -143,6 +154,14 @@ private:
 
 class GdalTrexDem : public DemMapInfo {
 public:
+  // Thread safe when its data is (see GEOCAL_MULTIFILE_THREAD_SAFE).
+  GEOCAL_THREAD_SAFE(GdalTrexDem)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    DemMapInfo::thread_safety_members(Res);
+    thread_safety_add(Res, f);
+  }
   explicit GdalTrexDem(const std::string& Dirbase = "",
                        bool Outside_dem_is_error = true,
                        const std::shared_ptr<Datum>& D =

@@ -5,8 +5,122 @@
 #include <memory>
 #include <sstream>
 #include <array>
+#include <atomic>
+#include <chrono>
+#include <random>
+#include <thread>
+#include <vector>
 
 using namespace GeoCal;
+
+namespace {
+// A memory image that isn't thread safe: it counts its reads in a plain
+// int, a data race unless its reads are serialized (TSan reports it).
+class CountingImage : public MemoryRasterImage {
+public:
+  using MemoryRasterImage::MemoryRasterImage;
+  ThreadSafety thread_safety_self() const override
+  {
+    return ThreadSafety::NOT_THREAD_SAFE;
+  }
+  int unchecked_read(int Line, int Sample) const override
+  {
+    ++nread;
+    return MemoryRasterImage::unchecked_read(Line, Sample);
+  }
+  mutable int nread = 0;
+};
+
+// 64 x 64 of 8 x 8 files; the file at (tl, ts) is missing when
+// (tl + 2 * ts) % 5 == 4. Values 1000 * id + 10 * line + sample within
+// the file. It says which file covers a pixel (file_cell), counts its
+// opens per file, and can make the file at (0, 0) not thread safe.
+class KeyedMultifile : public RasterMultifile {
+public:
+  explicit KeyedMultifile(int Number_tile = 4, bool Unsafe_first = false)
+    : RasterMultifile(
+          MapInfo(std::shared_ptr<CoordinateConverter>(new GeodeticConverter),
+                  10, 20, 18, 12, 64, 64),
+          Number_tile, false, -7),
+      unsafe_first(Unsafe_first), nopen(64)
+  {
+  }
+  ThreadSafety thread_safety_self() const override
+  {
+    return typeid(*this) == typeid(KeyedMultifile)
+               ? ThreadSafety::THREAD_SAFE
+               : ThreadSafety::NOT_THREAD_SAFE;
+  }
+  static bool missing(int Tl, int Ts) { return (Tl + 2 * Ts) % 5 == 4; }
+  static int expect(int Line, int Sample)
+  {
+    const int tl = Line / 8;
+    const int ts = Sample / 8;
+    if(missing(tl, ts))
+      return -7;
+    return 1000 * (1 + ts + 8 * tl) + 10 * (Line % 8) + Sample % 8;
+  }
+  bool unsafe_first;
+  std::chrono::milliseconds open_delay{0};
+  mutable std::vector<std::atomic<int>> nopen;
+  std::shared_ptr<CountingImage> first;
+protected:
+  bool file_cell(int Line, int Sample, RasterMultifileCell& C) const override
+  {
+    const int tl = Line / 8;
+    const int ts = Sample / 8;
+    C = RasterMultifileCell{.key = tl * 8 + ts,
+                            .line_offset = tl * 8,
+                            .sample_offset = ts * 8,
+                            .number_line = 8,
+                            .number_sample = 8,
+                            .has_file = !missing(tl, ts)};
+    return true;
+  }
+  RasterMultifileTile get_file(int Line, int Sample) const override
+  {
+    const int tl = Line / 8;
+    const int ts = Sample / 8;
+    if(missing(tl, ts))
+      return RasterMultifileTile();
+    ++nopen[static_cast<std::size_t>(tl) * 8 + static_cast<std::size_t>(ts)];
+    std::this_thread::sleep_for(open_delay);
+    std::shared_ptr<MemoryRasterImage> t;
+    if(unsafe_first && tl == 0 && ts == 0) {
+      auto c = std::make_shared<CountingImage>(8, 8, 0);
+      const_cast<KeyedMultifile*>(this)->first = c;
+      t = c;
+    } else
+      t = std::make_shared<MemoryRasterImage>(8, 8, 0);
+    for(int i = 0; i < 8; ++i)
+      for(int j = 0; j < 8; ++j)
+        t->write(i, j, expect(tl * 8 + i, ts * 8 + j));
+    return RasterMultifileTile(t, tl * 8, ts * 8);
+  }
+};
+
+// Read Mf from N threads, random pixels; the number of wrong values.
+int hammer(const RasterImage& Mf, int Nthread, int Nread)
+{
+  std::atomic<int> bad{0};
+  std::vector<std::thread> th;
+  th.reserve(static_cast<std::size_t>(Nthread));
+  for(int t = 0; t < Nthread; ++t)
+    th.emplace_back([&, t] {
+      std::mt19937 gen(static_cast<unsigned>(t));
+      std::uniform_int_distribution<int> d(0, 63);
+      for(int k = 0; k < Nread; ++k) {
+        const int i = d(gen);
+        const int j = d(gen);
+        if(Mf(i, j) != KeyedMultifile::expect(i, j))
+          ++bad;
+      }
+    });
+  for(auto& x : th)
+    x.join();
+  return bad.load();
+}
+} // namespace
 
 // 8x8 image made of 4 tiles of 4x4, in a 2x2 grid. Tile ids are
 // 1 (upper left), 2 (upper right), 3 (lower left); the lower right
@@ -141,6 +255,95 @@ BOOST_AUTO_TEST_CASE(no_coverage)
   BOOST_CHECK_EQUAL(mf2(5, 5), -999);
   BOOST_CHECK_CLOSE(mf2.unchecked_read_double(7, 7), -999.0, 1e-10);
   BOOST_CHECK_EQUAL(mf2(1, 1), 1011);
+}
+
+BOOST_AUTO_TEST_CASE(keyed_serial)
+{
+  KeyedMultifile mf;
+  for(int i = 0; i < 64; ++i)
+    for(int j = 0; j < 64; ++j)
+      BOOST_REQUIRE_EQUAL(mf(i, j), KeyedMultifile::expect(i, j));
+  // A cell with no file is remembered: reading it again opens nothing
+  // (and get_file isn't asked).
+  const int n = mf.number_file_read();
+  for(int k = 0; k < 100; ++k)
+    BOOST_CHECK_EQUAL(mf(4 * 8 + 1, 0 * 8 + 2), -7); // Cell (4, 0)
+  BOOST_CHECK_EQUAL(mf.number_file_read(), n);
+  // Area reads within one file and across files.
+  blitz::Array<int, 2> a = mf.read(3, 5, 10, 12);
+  for(int i = 0; i < 10; ++i)
+    for(int j = 0; j < 12; ++j)
+      BOOST_CHECK_EQUAL(a(i, j), KeyedMultifile::expect(3 + i, 5 + j));
+}
+
+BOOST_AUTO_TEST_CASE(keyed_threads)
+{
+  // With room for every file, each is opened once, however many threads
+  // ask for it at the same time.
+  KeyedMultifile mf(64);
+  mf.open_delay = std::chrono::milliseconds(2);
+  BOOST_CHECK(mf.thread_safety() == ThreadSafety::THREAD_SAFE);
+  BOOST_CHECK_EQUAL(hammer(mf, 8, 5000), 0);
+  for(int k = 0; k < 64; ++k)
+    BOOST_CHECK(mf.nopen[static_cast<std::size_t>(k)].load() <= 1);
+  // With 4 files per thread, they are opened again as needed, and the
+  // store shrinks back once one thread reads.
+  KeyedMultifile mf2(4);
+  BOOST_CHECK_EQUAL(hammer(mf2, 8, 5000), 0);
+  for(int i = 0; i < 64; i += 8)
+    BOOST_CHECK_EQUAL(mf2(i, 1), KeyedMultifile::expect(i, 1));
+  BOOST_CHECK(mf2.number_file_in_store() <= 4U);
+}
+
+BOOST_AUTO_TEST_CASE(unsafe_file_serialized)
+{
+  // The file at (0, 0) isn't thread safe; its reads are serialized
+  // (TSan reports the count's race if they aren't).
+  KeyedMultifile mf(64, true);
+  std::atomic<int> bad{0};
+  std::vector<std::thread> th;
+  th.reserve(8);
+  for(int t = 0; t < 8; ++t)
+    th.emplace_back([&, t] {
+      for(int k = 0; k < 2000; ++k) {
+        const int i = (k + t) % 8;
+        const int j = (3 * k + t) % 8;
+        if(mf(i, j) != KeyedMultifile::expect(i, j))
+          ++bad;
+      }
+    });
+  for(auto& x : th)
+    x.join();
+  BOOST_CHECK_EQUAL(bad.load(), 0);
+  BOOST_REQUIRE(mf.first);
+  BOOST_CHECK_EQUAL(mf.first->nread, 8 * 2000);
+}
+
+BOOST_AUTO_TEST_CASE(unkeyed_threads)
+{
+  // TestMultifile can't say which file covers a pixel: opens are made
+  // one at a time, and reads from threads are still right.
+  TestMultifile mf(false, -999, 4);
+  std::atomic<int> bad{0};
+  std::vector<std::thread> th;
+  th.reserve(4);
+  for(int t = 0; t < 4; ++t)
+    th.emplace_back([&, t] {
+      for(int k = 0; k < 4000; ++k) {
+        const int i = (k * 7 + t) % 8;
+        const int j = (k * 3 + 2 * t) % 8;
+        const int tl = i / 4;
+        const int ts = j / 4;
+        const int e = (tl == 1 && ts == 1)
+                          ? -999
+                          : 1000 * (1 + ts + 2 * tl) + 10 * (i % 4) + j % 4;
+        if(mf(i, j) != e)
+          ++bad;
+      }
+    });
+  for(auto& x : th)
+    x.join();
+  BOOST_CHECK_EQUAL(bad.load(), 0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

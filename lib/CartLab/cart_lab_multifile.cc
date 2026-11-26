@@ -388,6 +388,51 @@ void CartLabMultifile::init_loc_to_file_360()
                     soffset[i] - smin + mi_ref.number_x_pixel(), flist[i]);
 }
 
+//-----------------------------------------------------------------------
+/// The file loc_to_file has for the pixel (the first added that covers
+/// it, which get_file opens), without opening it. Where there is no
+/// file, a cell of the file grid (mi_ref's size) if no file overlaps
+/// it, else just this pixel.
+//-----------------------------------------------------------------------
+
+bool CartLabMultifile::file_cell(int Line, int Sample,
+                                 RasterMultifileCell& C) const
+{
+  std::size_t index;
+  int x1, y1, x2, y2;
+  if(loc_to_file.find_index(Line, Sample, index, x1, y1, x2, y2)) {
+    C = RasterMultifileCell{.key = static_cast<long>(index),
+                            .line_offset = x1,
+                            .sample_offset = y1,
+                            .number_line = x2 - x1,
+                            .number_sample = y2 - y1,
+                            .has_file = true};
+    return true;
+  }
+  const int nl = mi_ref.number_y_pixel();
+  const int ns = mi_ref.number_x_pixel();
+  if(nl > 0 && ns > 0) {
+    const int l0 = (Line / nl) * nl;
+    const int s0 = (Sample / ns) * ns;
+    if(!loc_to_file.any_in_region(l0, s0, nl, ns)) {
+      C = RasterMultifileCell{.key = -1,
+                              .line_offset = l0,
+                              .sample_offset = s0,
+                              .number_line = nl,
+                              .number_sample = ns,
+                              .has_file = false};
+      return true;
+    }
+  }
+  C = RasterMultifileCell{.key = -1,
+                          .line_offset = Line,
+                          .sample_offset = Sample,
+                          .number_line = 1,
+                          .number_sample = 1,
+                          .has_file = false};
+  return true;
+}
+
 RasterMultifileTile GdalCartLabMultifile::get_file(int Line, int Sample) const
 {
   auto fname_list = loc_to_file.find_region(Line, Sample, 1, 1);

@@ -1,4 +1,5 @@
 #include "location_to_file.h"
+#include <array>
 #include "geocal_exception.h"
 #include <boost/geometry.hpp>
 #include <boost/geometry/index/rtree.hpp>
@@ -40,13 +41,14 @@ LocationToFile::LocationToFile() : impl(std::make_unique<Impl>())
 LocationToFile::LocationToFile(const LocationToFile& V)
   : GenericObject(V), Printable<LocationToFile>(V),
     impl(V.impl ? std::make_unique<Impl>(*V.impl) : nullptr),
-    filename(V.filename)
+    filename(V.filename), bound(V.bound)
 {
 }
 
 // A moved from object is left empty, but usable.
 LocationToFile::LocationToFile(LocationToFile&& V) noexcept
-  : impl(std::exchange(V.impl, nullptr)), filename(std::move(V.filename))
+  : impl(std::exchange(V.impl, nullptr)), filename(std::move(V.filename)),
+    bound(std::move(V.bound))
 {
 }
 
@@ -55,6 +57,7 @@ LocationToFile& LocationToFile::operator=(const LocationToFile& V)
   if(this != &V) {
     impl = (V.impl ? std::make_unique<Impl>(*V.impl) : nullptr);
     filename = V.filename;
+    bound = V.bound;
   }
   return *this;
 }
@@ -64,6 +67,7 @@ LocationToFile& LocationToFile::operator=(LocationToFile&& V) noexcept
   if(this != &V) {
     impl = std::exchange(V.impl, nullptr);
     filename = std::move(V.filename);
+    bound = std::move(V.bound);
   }
   return *this;
 }
@@ -83,7 +87,39 @@ void LocationToFile::add(int x1, int y1, int x2, int y2,
   if(!impl)
     impl = std::make_unique<Impl>();
   filename.push_back(fname);
+  bound.push_back({x1, y1, x2, y2});
   impl->rtree.insert(value(bounds(x1, y1, x2, y2), filename.size() - 1));
+}
+
+//-----------------------------------------------------------------------
+/// The first file (in the order added) whose range covers (x, y): its
+/// index and range x1 <= x < x2, y1 <= y < y2. False if none does.
+//-----------------------------------------------------------------------
+
+bool LocationToFile::find_index(int x, int y, std::size_t& Index, int& X1,
+                                int& Y1, int& X2, int& Y2) const
+{
+  std::vector<std::size_t> ind = query(x, y, 1, 1);
+  if(ind.empty())
+    return false;
+  Index = ind.front();
+  const std::array<int, 4>& b = bound[Index];
+  X1 = b[0];
+  Y1 = b[1];
+  X2 = b[2];
+  Y2 = b[3];
+  return true;
+}
+
+//-----------------------------------------------------------------------
+/// True if any file's range overlaps the region x <= x' < x +
+/// num_x_pixel, y <= y' < y + num_y_pixel.
+//-----------------------------------------------------------------------
+
+bool LocationToFile::any_in_region(int x, int y, int num_x_pixel,
+                                   int num_y_pixel) const
+{
+  return !query(x, y, num_x_pixel, num_y_pixel).empty();
 }
 
 //-----------------------------------------------------------------------

@@ -6,6 +6,9 @@
 #include <filesystem>
 #include <memory>
 #include <array>
+#include <vector>
+#include <thread>
+#include <atomic>
 using namespace GeoCal;
 
 namespace {
@@ -388,6 +391,45 @@ BOOST_AUTO_TEST_CASE(synthetic_lwm)
   SrtmLwmData d2(test_data_dir() + "srtm_synthetic", false);
   BOOST_CHECK_EQUAL(d2(100, 8000), 0);
   BOOST_CHECK_EQUAL(d2(100, 3), 3);
+}
+
+BOOST_AUTO_TEST_CASE(synthetic_threads)
+{
+  // Marked thread safe (memory mapped VicarLite files), and heights from
+  // 8 threads match a serial read of the same object, inside the narrow
+  // tiles and where there is no file.
+  std::shared_ptr<Datum> datum(new SimpleDatum(10.0));
+  auto d = std::make_shared<SrtmDem>(test_data_dir() + "srtm_synthetic", false,
+                                     datum);
+  BOOST_CHECK_MESSAGE(d->thread_safety() == ThreadSafety::THREAD_SAFE,
+                      d->thread_unsafe_reason());
+  check_thread_safety_members(d);
+  std::vector<Geodetic> pts;
+  pts.reserve(2000);
+  for(int i = 0; i < 2000; ++i)
+    pts.emplace_back(34.0001 + 2.99 * i / 2000.0,
+                     (i % 3 == 0) ? -118.5
+                                  : -118.99995 + 0.0002 * (i % 7) / 7.0);
+  std::vector<double> expect;
+  expect.reserve(pts.size());
+  for(const auto& p : pts)
+    expect.push_back(d->height_reference_surface(p));
+  std::atomic<int> bad{0};
+  std::vector<std::thread> th;
+  th.reserve(8);
+  for(int t = 0; t < 8; ++t)
+    th.emplace_back([&, t] {
+      for(int rep = 0; rep < 3; ++rep)
+        for(std::size_t k = 0; k < pts.size(); ++k) {
+          const std::size_t u =
+              (k + 97 * static_cast<std::size_t>(t)) % pts.size();
+          if(d->height_reference_surface(pts[u]) != expect[u])
+            ++bad;
+        }
+    });
+  for(auto& x : th)
+    x.join();
+  BOOST_CHECK_EQUAL(bad.load(), 0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

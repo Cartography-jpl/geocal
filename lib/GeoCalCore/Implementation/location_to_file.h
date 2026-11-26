@@ -1,4 +1,5 @@
 #pragma once
+#include <array>
 #include "printable.h"
 #include "geocal_exception.h"
 #include <memory>
@@ -25,6 +26,9 @@ namespace GeoCal {
 
 class LocationToFile : public Printable<LocationToFile> {
 public:
+  // The const functions are queries of a boost R-tree, which allows
+  // concurrent const queries. add() needs exclusive use.
+  GEOCAL_THREAD_SAFE(LocationToFile)
   LocationToFile();
   LocationToFile(const LocationToFile& V);
   LocationToFile(LocationToFile&& V) noexcept;
@@ -36,11 +40,15 @@ public:
   std::string find(int x, int y) const;
   std::vector<std::string> find_region(int x, int y, int num_x_pixel,
                                        int num_y_pixel) const;
+  bool find_index(int x, int y, std::size_t& Index, int& X1, int& Y1, int& X2,
+                  int& Y2) const;
+  bool any_in_region(int x, int y, int num_x_pixel, int num_y_pixel) const;
   void print(std::ostream& Os) const;
 private:
   struct Impl;
   std::unique_ptr<Impl> impl;
   std::vector<std::string> filename;
+  std::vector<std::array<int, 4>> bound; ///< x1, y1, x2, y2 of each file
   std::vector<std::size_t> query(int x, int y, int num_x_pixel,
                                  int num_y_pixel) const;
 };

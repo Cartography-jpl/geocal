@@ -1,7 +1,7 @@
 #pragma once
 #include "tile.h"
-#include "per_thread.h"
 #include "run_serially.h"
+#include "thread_fronts.h"
 #include "geocal_exception.h"
 #include <algorithm>
 #include <array>
@@ -17,25 +17,6 @@
 #include <vector>
 
 namespace GeoCal {
-namespace SharedTileCacheDetail {
-//-----------------------------------------------------------------------
-/// A value that differs between threads running at the same time (a
-/// thread that has exited may share it with a later thread), and is
-/// cheap to get: the thread pointer register on gcc and clang, one
-/// instruction. Otherwise the address of a thread_local, which in a
-/// shared library is a function call.
-//-----------------------------------------------------------------------
-
-inline const void* thread_key()
-{
-#if defined(__GNUC__) && (defined(__x86_64__) || defined(__aarch64__))
-  return __builtin_thread_pointer();
-#else
-  static thread_local const char key = 0;
-  return &key;
-#endif
-}
-} // namespace SharedTileCacheDetail
 
 /****************************************************************/ /**
   The tiles of a read only TiledFile, shared by the threads that read
@@ -92,11 +73,7 @@ public:
     : size_(Size), tile_size_(Tile_size),
       number_tile_(static_cast<std::size_t>(std::max(Number_tile, 1))),
       number_swap_(Number_swap),
-      // Not copied (SharedTileCache isn't copyable), so it can use this.
-      front_([this] {
-        nfront_made_.fetch_add(1, std::memory_order_relaxed);
-        return std::make_unique<Front>(number_tile_);
-      })
+      fronts_([N = number_tile_] { return std::make_unique<Front>(N); })
   {
   }
   SharedTileCache(const SharedTileCache&) = delete;
@@ -112,7 +89,7 @@ public:
   template<class Load>
   const T& get(const std::array<index, D>& Index, Load&& L) const
   {
-    Front& f = front();
+    Front& f = fronts_.get();
     for(const FrontEntry& e : f.entry)
       if(e.contains(Index))
         return e.data[e.offset(Index)];
@@ -129,20 +106,14 @@ public:
       const std::scoped_lock lk(m_);
       slot_.clear();
     }
-    front_.clear();
-    owner_front_ = Front(number_tile_);
-    owner_.store(nullptr, std::memory_order_relaxed);
-    owner_alive_.reset();
+    fronts_.clear();
   }
 
   //-----------------------------------------------------------------------
   /// True if a thread owns the object (keeps its front in it).
   //-----------------------------------------------------------------------
 
-  bool owned() const
-  {
-    return owner_.load(std::memory_order_relaxed) != nullptr;
-  }
+  bool owned() const { return fronts_.owned(); }
 
   //-----------------------------------------------------------------------
   /// Number of tiles in the store (not counting ones only a front
@@ -206,65 +177,14 @@ private:
   std::array<index, D> tile_size_;
   std::size_t number_tile_;
   std::atomic<unsigned int>* number_swap_;
-  // The first thread to use the object has its front here, found by
-  // comparing thread keys (a register read; PerThread's thread_local
-  // lookup is a function call in a shared library, and
-  // std::this_thread::get_id is one too, which is a large part of a
-  // pixel read). Other threads use front_. A later thread with the same
-  // key as an owner that has exited takes over owner_front_; the
-  // owner's exit happens before that thread starts (glibc reuses the
-  // key, the thread's control block, only after the kernel has cleared
-  // the old thread's id at exit). C++ itself has no happens before edge
-  // there when the old owner was detached, and ThreadSanitizer can't see
-  // glibc's stack cache, so a TSan report on owner_front_ involving a
-  // detached thread is this known, benign case. ThreadPool's threads
-  // are joined, so geocal's own use is ordered.
-  mutable std::atomic<const void*> owner_{nullptr};
-  mutable Front owner_front_{number_tile_};
-  // Number of fronts front_ has made (other threads than the owner).
-  mutable std::atomic<std::size_t> nfront_made_{0};
-  PerThread<Front> front_;
+  // Each thread's front (the first thread's in the object; see
+  // ThreadFronts).
+  ThreadFronts<Front> fronts_;
   mutable std::mutex m_;
   mutable std::condition_variable cv_;
   mutable std::vector<Slot> slot_;
   mutable std::uint64_t seq_ = 0;
   mutable std::size_t nwait_ = 0; ///< Threads waiting for a tile read.
-  /// The owner's "still running" flag, under m_.
-  mutable std::shared_ptr<const std::atomic<bool>> owner_alive_;
-
-  Front& front() const
-  {
-    const void* me = SharedTileCacheDetail::thread_key();
-    const void* o = owner_.load(std::memory_order_relaxed);
-    // Only this thread can store its own key while it runs, so seeing
-    // it means this thread owns owner_front_.
-    if(o == me)
-      return owner_front_;
-    // Only try to become the owner while there is none (a compare and
-    // exchange writes the cache line even when it fails, so other
-    // threads mustn't do it on every read). A ThreadPool task never
-    // becomes the owner: pool threads end with the parallel call, and
-    // the thread that called it (which reads serially afterwards) should
-    // own the object.
-    if(o == nullptr && !inside_thread_pool_task() &&
-       owner_.compare_exchange_strong(o, me, std::memory_order_acquire))
-      return owner_front_;
-    return front_.get();
-  }
-
-  // Number of fronts in use, with m_ held (PerThread's lock is taken
-  // inside m_, never the other way round). The owner counts while it
-  // runs. Only takes PerThread's lock once a thread other than the
-  // owner has used the object.
-  std::size_t number_front_locked() const
-  {
-    const std::size_t owner =
-        (owner_alive_ && owner_alive_->load(std::memory_order_acquire)) ? 1 : 0;
-    if(nfront_made_.load(std::memory_order_relaxed) == 0)
-      return owner;
-    front_.trim();
-    return front_.size() + owner;
-  }
 
   template<class Load>
   const T& miss(Front& F, const std::array<index, D>& Index, Load& L) const
@@ -281,14 +201,7 @@ private:
           slot_, [&](const Slot& S) { return S.min == min_index; });
     };
     std::unique_lock lk(m_);
-    // The owner's first read always misses (its front is empty): note
-    // the flag that says whether it still runs. A later thread with the
-    // same key (see owner_) notes its own.
-    if(&F == &owner_front_) {
-      auto alive = PerThreadDetail::thread_alive_flag();
-      if(owner_alive_ != alive)
-        owner_alive_ = std::move(alive);
-    }
+    fronts_.note_owner(F);
     for(;;) {
       auto it = find();
       if(it == slot_.end())
@@ -307,7 +220,8 @@ private:
     // One tile per thread past the first (threads that have exited
     // aren't counted).
     const std::size_t capacity =
-        number_tile_ + std::max<std::size_t>(number_front_locked(), 1) - 1;
+        number_tile_ + std::max<std::size_t>(fronts_.number_front_locked(), 1) -
+        1;
     // Drop the tiles read longest ago, until there is room. More than
     // one when fewer threads use the object than before, so the store
     // shrinks back (the last one dropped is the one this front may
@@ -327,7 +241,7 @@ private:
     // Only one thread has ever used the object, so nothing else can hold
     // the dropped tile once our front lets go of it: read into it, as
     // TiledFile does with its own tiles, rather than allocating.
-    const bool single = nfront_made_.load(std::memory_order_relaxed) == 0;
+    const bool single = fronts_.only_owner();
     lk.unlock();
     // The front entry for the new tile: where the dropped tile was, if
     // this front has it, so one thread's front matches the store.

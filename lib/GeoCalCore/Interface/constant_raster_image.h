@@ -9,6 +9,7 @@ namespace GeoCal {
 
 class ConstantRasterImage : public RasterImageVariable {
 public:
+  GEOCAL_THREAD_SAFE(ConstantRasterImage)
   //-----------------------------------------------------------------------
   /// Construct a ConstantRasterImage of the given size.
   //-----------------------------------------------------------------------

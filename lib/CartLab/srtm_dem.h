@@ -12,6 +12,7 @@ namespace GeoCal {
 
 class SrtmDemData : public VicarCartLabMultifile {
 public:
+  GEOCAL_MULTIFILE_THREAD_SAFE(SrtmDemData)
   explicit SrtmDemData(const std::string& Dir, bool No_coverage_is_error = true,
                        int Number_line_per_tile = -1,
                        int Number_sample_per_tile = -1,
@@ -30,6 +31,7 @@ private:
 
 class SrtmLwmData : public VicarCartLabMultifile {
 public:
+  GEOCAL_MULTIFILE_THREAD_SAFE(SrtmLwmData)
   explicit SrtmLwmData(const std::string& Dir, bool No_coverage_is_error = true,
                        int Number_line_per_tile = -1,
                        int Number_sample_per_tile = -1,
@@ -66,6 +68,14 @@ private:
 
 class SrtmDem : public DemMapInfo {
 public:
+  // Thread safe when its data is (see GEOCAL_MULTIFILE_THREAD_SAFE).
+  GEOCAL_THREAD_SAFE(SrtmDem)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    DemMapInfo::thread_safety_members(Res);
+    thread_safety_add(Res, f);
+  }
   explicit SrtmDem(const std::string& Dirbase = "",
                    bool Outside_dem_is_error = true,
                    const std::shared_ptr<Datum>& D =

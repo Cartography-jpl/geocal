@@ -577,6 +577,20 @@ parent's. Group 2 done.
    - **Timing:** before and after per pixel (`SrtmDem` heights), serial and threaded, with an ocean case (negatives,
      which should get faster).
 
+   **Done (2026-11-26):** as designed. `ThreadFronts<F>` (`Support/thread_fronts.h`) is the owner/PerThread front
+   logic taken out of `SharedTileCache`, which now uses it too. `RasterMultifile`: keyed store with opening entries,
+   an empty cell table (64) and 4 empty cells per front, `serial_io_mutex()` around every open and the reads of
+   flagged files, an unkeyed path (opens one at a time) for classes without `file_cell`, a bounds check when a file's
+   own extent differs from its cell (then the unkeyed path). `CartLabMultifile::file_cell` from `LocationToFile`
+   (new `find_index`, `any_in_region`); `files_thread_safe()` (GDAL: true, VICAR: `favor_memory_mapped`);
+   `GEOCAL_MULTIFILE_THREAD_SAFE(C)` on the concrete data classes; the DEM wrappers marked. `LocationToFile` and
+   `ConstantRasterImage` marked (the latter was found by timing: CartLab's fill tiles were read under the serial
+   mutex, +39 % where there is no file, until it was marked). Timing against `921874044` (built alike): SRTM heights
+   -12 %, no file -18 %, other cases within +-4 %. Threaded (`srtm_thread_bench.cc`): in tiles 47, 51, 52, 85 ns per
+   height for 1, 2, 4, 8 threads (6 cores, so 8 share them), no file 56, 78, 76, 136. Tests: keyed and unkeyed
+   multifiles from threads, each file opened once, the store shrinks back, an unsafe file's reads serialized (a
+   racy counter TSan would report), SRTM synthetic heights from 8 threads.
+
 4. **`CalcRaster` and `CalcRasterMultiBand`, on the group 1 store.**
 
    **API change:** `calc` takes the output array instead of writing the protected `data`, and `read_double`

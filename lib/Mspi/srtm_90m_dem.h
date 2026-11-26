@@ -13,6 +13,7 @@ namespace GeoCal {
 *******************************************************************/
 class Srtm90mData : public GdalCartLabMultifile {
 public:
+  GEOCAL_MULTIFILE_THREAD_SAFE(Srtm90mData)
   enum { FILL_VALUE = 0 };
 
   explicit Srtm90mData(const std::string& Dir, bool No_coverage_is_error = true,
@@ -29,6 +30,14 @@ private:
 *******************************************************************/
 class Srtm90mDem : public DemMapInfo {
 public:
+  // Thread safe when its data is (see GEOCAL_MULTIFILE_THREAD_SAFE).
+  GEOCAL_THREAD_SAFE(Srtm90mDem)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    DemMapInfo::thread_safety_members(Res);
+    thread_safety_add(Res, f);
+  }
   explicit Srtm90mDem(
       const std::string& Dir, bool Outside_dem_is_error = true,
       const std::shared_ptr<Datum>& D = std::shared_ptr<Datum>());

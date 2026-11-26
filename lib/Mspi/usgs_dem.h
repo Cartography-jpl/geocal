@@ -13,6 +13,7 @@ namespace GeoCal {
 *******************************************************************/
 class UsgsDemData : public GdalCartLabMultifile {
 public:
+  GEOCAL_MULTIFILE_THREAD_SAFE(UsgsDemData)
   enum { FILL_VALUE = 0 };
 
   explicit UsgsDemData(const std::string& Dir, bool No_coverage_is_error = true,
@@ -29,6 +30,14 @@ private:
 *******************************************************************/
 class UsgsDem : public DemMapInfo {
 public:
+  // Thread safe when its data is (see GEOCAL_MULTIFILE_THREAD_SAFE).
+  GEOCAL_THREAD_SAFE(UsgsDem)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    DemMapInfo::thread_safety_members(Res);
+    thread_safety_add(Res, f);
+  }
   explicit UsgsDem(const std::string& Dir, bool Outside_dem_is_error = true,
                    const std::shared_ptr<Datum>& D = std::shared_ptr<Datum>());
 

@@ -1,10 +1,26 @@
 #pragma once
+#include <typeinfo>
 #include "raster_multifile.h"
 #include "archive_path.h"
 #include "location_to_file.h"
 #include "ostream_pad.h"
 
 namespace GeoCal {
+//-----------------------------------------------------------------------
+/// Mark a class derived from CartLabMultifile: thread safe when it is
+/// exactly C (a derived class, such as a python one, says for itself)
+/// and its files are (files_thread_safe), in the public part of its
+/// declaration.
+//-----------------------------------------------------------------------
+
+#define GEOCAL_MULTIFILE_THREAD_SAFE(C)                                        \
+  ::GeoCal::ThreadSafety thread_safety_self() const override                   \
+  {                                                                            \
+    return (typeid(*this) == typeid(C) && files_thread_safe())                 \
+               ? ::GeoCal::ThreadSafety::THREAD_SAFE                           \
+               : ::GeoCal::ThreadSafety::NOT_THREAD_SAFE;                      \
+  }
+
 /****************************************************************/ /**
   There are 2 kinds of multi-file databases that the cartlab
   produces. The first uses an IBIS file to describe the file
@@ -40,6 +56,13 @@ namespace GeoCal {
 *******************************************************************/
 class CartLabMultifile : public RasterMultifile {
 public:
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    RasterMultifile::thread_safety_members(Res);
+    Res.push_back(&mi_ref);
+    Res.push_back(&loc_to_file);
+  }
   //-----------------------------------------------------------------------
   /// Database base directory
   //-----------------------------------------------------------------------
@@ -99,6 +122,15 @@ protected:
   // to be called.
   void init_loc_to_file();
   void init_loc_to_file_360();
+  bool file_cell(int Line, int Sample, RasterMultifileCell& C) const override;
+
+  //-----------------------------------------------------------------------
+  /// True if the files get_file opens can be read from several threads
+  /// (decided before any is opened; a file that turns out not to be is
+  /// read under serial_io_mutex()).
+  //-----------------------------------------------------------------------
+
+  virtual bool files_thread_safe() const { return false; }
 
   // This is stuff that the derived class should fill in before
   // calling init_loc_to_file.
@@ -157,6 +189,9 @@ protected:
   {
   }
   RasterMultifileTile get_file(int Line, int Sample) const override;
+  // Read only GDAL files (one on a driver that isn't thread safe is read
+  // under serial_io_mutex()).
+  bool files_thread_safe() const override { return true; }
   // In general, the files that make up a RasterMultifile aren't
   // assumed to have the same size. The only assumption is that they
   // are rectangular, and we have a way to identify the file uniquely
@@ -222,6 +257,8 @@ protected:
   {
   }
   RasterMultifileTile get_file(int Line, int Sample) const override;
+  // VicarLite (memory mapped) files are thread safe; the RTL isn't.
+  bool files_thread_safe() const override { return favor_memory_mapped; }
   bool favor_memory_mapped{}; ///< Whether we use memory mapping or
   ///not when reading an uncompressed
   ///file.

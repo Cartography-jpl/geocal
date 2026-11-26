@@ -1,5 +1,13 @@
 #pragma once
 #include "raster_image_variable.h"
+#include "thread_fronts.h"
+#include <array>
+#include <atomic>
+#include <condition_variable>
+#include <cstdint>
+#include <memory>
+#include <mutex>
+#include <vector>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -89,6 +97,33 @@ struct RasterMultifileTile {
   }
 };
 
+//-----------------------------------------------------------------------
+/// Where a file of a RasterMultifile is (or would be): the cell that
+/// covers a pixel, found without opening the file (see
+/// RasterMultifile::file_cell). Key identifies the file (or the empty
+/// cell); Has_file is false where there is no file.
+//-----------------------------------------------------------------------
+
+struct RasterMultifileCell {
+  long key = 0;
+  int line_offset = 0;
+  int sample_offset = 0;
+  int number_line = 0;
+  int number_sample = 0;
+  bool has_file = false;
+};
+
+//-----------------------------------------------------------------------
+/// One process wide recursive mutex for I/O through libraries that are
+/// serial (the VICAR RTL, and GDAL drivers on the deny list of
+/// GdalBase::driver_thread_safe). A RasterMultifile takes it to open a
+/// file, and to read a file that turned out not to be thread safe.
+/// Lock order: this, then a GDAL dataset's lock (gdal_dataset_mutex)
+/// inside the read; never the reverse.
+//-----------------------------------------------------------------------
+
+std::recursive_mutex& serial_io_mutex();
+
 /****************************************************************/ /**
   There are certain larger data sets that are made up of a number of
   separate files all in the same map projection that cover a large
@@ -111,12 +146,33 @@ struct RasterMultifileTile {
   let the exception be thrown or we catch it and substitute a fill
   value for the attempted read.
 
-  Thread safety: not safe to read from several threads at once, even
-  through the const functions: reading opens files into the cached
-  tiles (tile, next_swap, mt_scratch) and counts them
-  (number_file_read_) without a lock. This includes the data classes
-  built on it (SrtmDemData, TrexDemData, CopernicusDemData, ...), so the
-  DEMs that read through them (SrtmDem, TrexDem, CopernicusDem, ...).
+  The open files are kept in a store shared by the threads reading the
+  object, and each thread keeps its last Number_tile files (and a few
+  cells with no file) in its own front (ThreadFronts), so a pixel in
+  one of them is read without a lock. A derived class that can say
+  which file covers a pixel without opening it (file_cell) lets each
+  file be opened once, by one thread, while the others go on with
+  other files; one that can't has its opens made one at a time. The
+  store holds Number_tile files plus one per other thread using the
+  object, and drops the one opened longest ago. A cell with no file is
+  remembered too (in a small table of its own), so a pixel there
+  doesn't look for the file again.
+
+  Every open holds serial_io_mutex() (an open may go through the VICAR
+  RTL), and so does every read of a file that isn't thread safe when
+  opened (a VicarRasterImage fallback, or a GDAL driver on the deny
+  list), so those are read one at a time across the process.
+
+  Limits: at most the store plus (threads x Number_tile) files are
+  open, and each open GdalRasterImage has its own tile store and
+  fronts, so memory scales the same way. With a large Number_tile and
+  many threads, GDAL files can approach the process's file descriptor
+  limit (often 1024).
+
+  Thread safety: the class itself is marked by each derived class
+  (exactly that class, see thread_safety_self in CartLabMultifile's
+  derived classes), since whether the files are safe depends on how it
+  opens them. The writes need exclusive use.
 *******************************************************************/
 
 class RasterMultifile : public RasterImageVariable {
@@ -127,30 +183,30 @@ public:
 
   int unchecked_read(int Line, int Sample) const override
   {
-    RasterMultifileTile& mi = swap(Line, Sample);
-    if(mi.data)
-      return mi.unchecked_read(Line, Sample);
-    if(no_coverage_is_error_) {
-      NoCoverage e("Attempt to read data where we don't have a file in "
-                   "RasterMultifile.");
-      e << " Location: " << *ground_coordinate(ImageCoordinate(Line, Sample));
-      throw e;
+    const Entry* e = lookup(Line, Sample);
+    if(!e)
+      return no_coverage(Line, Sample, "read");
+    if(e->serial) {
+      const std::scoped_lock lk(serial_io_mutex());
+      return e->data->unchecked_read(Line - e->line_offset,
+                                     Sample - e->sample_offset);
     }
-    return no_coverage_fill_value_;
+    return e->data->unchecked_read(Line - e->line_offset,
+                                   Sample - e->sample_offset);
   }
 
   double unchecked_read_double(int Line, int Sample) const override
   {
-    RasterMultifileTile& mi = swap(Line, Sample);
-    if(mi.data)
-      return mi.unchecked_read_double(Line, Sample);
-    if(no_coverage_is_error_) {
-      NoCoverage e("Attempt to read data where we don't have a file in "
-                   "RasterMultifile.");
-      e << " Location: " << *ground_coordinate(ImageCoordinate(Line, Sample));
-      throw e;
+    const Entry* e = lookup(Line, Sample);
+    if(!e)
+      return no_coverage(Line, Sample, "read");
+    if(e->serial) {
+      const std::scoped_lock lk(serial_io_mutex());
+      return e->data->unchecked_read_double(Line - e->line_offset,
+                                            Sample - e->sample_offset);
     }
-    return no_coverage_fill_value_;
+    return e->data->unchecked_read_double(Line - e->line_offset,
+                                          Sample - e->sample_offset);
   }
 
   //-----------------------------------------------------------------------
@@ -160,32 +216,26 @@ public:
   void read_into(int Lstart, int Sstart, const RasterView& Res) const override;
 
   //-----------------------------------------------------------------------
-  /// Write the pixel value to the given location.
+  /// Write the pixel value to the given location. Needs exclusive use.
   //-----------------------------------------------------------------------
 
   void unchecked_write(int Line, int Sample, int Val) override
   {
-    RasterMultifileTile& mi = swap(Line, Sample);
-    if(mi.data)
-      mi.unchecked_write(Line, Sample, Val);
-    else {
-      NoCoverage e("Attempt to write data where we don't have a file in "
-                   "RasterMultifile.");
-      e << " Location: " << *ground_coordinate(ImageCoordinate(Line, Sample));
-      throw e;
-    }
+    const Entry* e = lookup(Line, Sample);
+    if(!e)
+      no_coverage_write(Line, Sample);
+    const std::scoped_lock lk(serial_io_mutex());
+    e->data->unchecked_write(Line - e->line_offset, Sample - e->sample_offset,
+                             Val);
   }
   void unchecked_write(int Line, int Sample, double Val) override
   {
-    RasterMultifileTile& mi = swap(Line, Sample);
-    if(mi.data)
-      mi.unchecked_write(Line, Sample, Val);
-    else {
-      NoCoverage e("Attempt to write data where we don't have a file in "
-                   "RasterMultifile.");
-      e << " Location: " << *ground_coordinate(ImageCoordinate(Line, Sample));
-      throw e;
-    }
+    const Entry* e = lookup(Line, Sample);
+    if(!e)
+      no_coverage_write(Line, Sample);
+    const std::scoped_lock lk(serial_io_mutex());
+    e->data->unchecked_write(Line - e->line_offset, Sample - e->sample_offset,
+                             Val);
   }
 
   //-----------------------------------------------------------------------
@@ -212,21 +262,34 @@ public:
   int no_coverage_fill_value() const { return no_coverage_fill_value_; }
 
   //-----------------------------------------------------------------------
-  /// Number of tiles we have open at one time.
-  //-----------------------------------------------------------------------
-  int number_tile() const { return static_cast<int>(tile.size()); }
-
-  //-----------------------------------------------------------------------
-  /// Number of files we have read.
+  /// Number of files each thread keeps open.
   //-----------------------------------------------------------------------
 
-  int number_file_read() const { return number_file_read_; }
+  int number_tile() const { return number_tile_; }
+
+  //-----------------------------------------------------------------------
+  /// Number of files we have opened.
+  //-----------------------------------------------------------------------
+
+  int number_file_read() const
+  {
+    return number_file_read_.load(std::memory_order_relaxed);
+  }
 
   //-----------------------------------------------------------------------
   /// Set number of files we have read back to zero.
   //-----------------------------------------------------------------------
 
-  void reset_number_file_read() { number_file_read_ = 0; }
+  void reset_number_file_read()
+  {
+    number_file_read_.store(0, std::memory_order_relaxed);
+  }
+
+  //-----------------------------------------------------------------------
+  /// Number of files in the store (for tests).
+  //-----------------------------------------------------------------------
+
+  std::size_t number_file_in_store() const;
 
 protected:
   //-----------------------------------------------------------------------
@@ -240,17 +303,10 @@ protected:
     init(Number_tile, No_coverage_is_error, No_coverage_fill_value);
   }
 
-  RasterMultifile() = default;
+  RasterMultifile() { init(); }
 
   void init(int Number_tile = 4, bool No_coverage_is_error = true,
-            int No_coverage_fill_value = -1)
-  {
-    no_coverage_is_error_ = No_coverage_is_error;
-    no_coverage_fill_value_ = No_coverage_fill_value;
-    tile.resize(static_cast<std::size_t>(Number_tile));
-    next_swap = tile.begin();
-    number_file_read_ = 0;
-  }
+            int No_coverage_fill_value = -1);
 
   //-----------------------------------------------------------------------
   /// Constructor.
@@ -259,18 +315,30 @@ protected:
   explicit RasterMultifile(const MapInfo& M, int Number_tile = 4,
                            bool No_coverage_is_error = true,
                            int No_coverage_fill_value = -1)
-    : RasterImageVariable(M), no_coverage_is_error_(No_coverage_is_error),
-      no_coverage_fill_value_(No_coverage_fill_value),
-      tile(static_cast<std::size_t>(Number_tile))
+    : RasterImageVariable(M)
   {
-    next_swap = tile.begin();
+    init(Number_tile, No_coverage_is_error, No_coverage_fill_value);
   }
 
   //-----------------------------------------------------------------------
-  /// Return file for given line and sample.
+  /// Return file for given line and sample. Called from several threads
+  /// at once (for different files), with serial_io_mutex() held.
   //-----------------------------------------------------------------------
 
   virtual RasterMultifileTile get_file(int Line, int Sample) const = 0;
+
+  //-----------------------------------------------------------------------
+  /// The cell (file, or empty cell) that covers Line and Sample, without
+  /// opening anything; false if the derived class can't say (then the
+  /// opens are made one at a time). get_file for a pixel in a cell with
+  /// a file must return that file. Called from several threads at once.
+  //-----------------------------------------------------------------------
+
+  virtual bool file_cell(int UNUSED(Line), int UNUSED(Sample),
+                         RasterMultifileCell& UNUSED(C)) const
+  {
+    return false;
+  }
 
   //-----------------------------------------------------------------------
   /// If true, we throw an error if we try to read an area with no data.
@@ -284,17 +352,95 @@ protected:
 
   int no_coverage_fill_value_{};
 
-  //-----------------------------------------------------------------------
-  /// Number of files we have read.
-  //-----------------------------------------------------------------------
-
-  mutable int number_file_read_{};
 private:
-  mutable RasterMultifileTile mt_scratch;
-  RasterMultifileTile& swap(int Line, int Sample) const;
-  mutable std::vector<RasterMultifileTile> tile;
-  mutable std::vector<RasterMultifileTile>::iterator next_swap;
-  ///< Next tile to be swapped.
+  // An open file, as a front holds it (its bounds, and the file).
+  struct Entry {
+    int line_offset = 0;
+    int sample_offset = 0;
+    int number_line = 0; // 0: empty
+    int number_sample = 0;
+    bool serial = false; // Read it under serial_io_mutex().
+    std::shared_ptr<RasterImage> data;
+    bool contains(int Line, int Sample) const
+    {
+      return static_cast<unsigned>(Line - line_offset) <
+                 static_cast<unsigned>(number_line) &&
+             static_cast<unsigned>(Sample - sample_offset) <
+                 static_cast<unsigned>(number_sample);
+    }
+  };
+  // A cell with no file.
+  struct Empty {
+    int line_offset = 0;
+    int sample_offset = 0;
+    int number_line = 0;
+    int number_sample = 0;
+    bool contains(int Line, int Sample) const
+    {
+      return static_cast<unsigned>(Line - line_offset) <
+                 static_cast<unsigned>(number_line) &&
+             static_cast<unsigned>(Sample - sample_offset) <
+                 static_cast<unsigned>(number_sample);
+    }
+  };
+  static constexpr std::size_t number_empty_front = 4;
+  static constexpr std::size_t number_empty_store = 64;
+  struct Front {
+    explicit Front(std::size_t N) : entry(N) {}
+    std::vector<Entry> entry;
+    std::size_t next = 0;
+    std::array<Empty, number_empty_front> empty{};
+    std::size_t next_empty = 0;
+    std::size_t free_slot()
+    {
+      for(std::size_t j = 0; j < entry.size(); ++j)
+        if(!entry[j].data)
+          return j;
+      const std::size_t k = next;
+      next = (next + 1) % entry.size();
+      return k;
+    }
+  };
+  struct Slot {
+    long key = 0;
+    Entry entry; // entry.data null while it is being opened.
+    std::uint64_t seq = 0;
+  };
+  // A pixel's entry in the calling thread's front, or null for no file.
+  const Entry* lookup(int Line, int Sample) const
+  {
+    Front& f = fronts_->get();
+    for(const Entry& e : f.entry)
+      if(e.contains(Line, Sample))
+        return &e;
+    for(const Empty& e : f.empty)
+      if(e.contains(Line, Sample))
+        return nullptr;
+    return miss(f, Line, Sample);
+  }
+  const Entry* miss(Front& F, int Line, int Sample) const;
+  const Entry* miss_unkeyed(Front& F, int Line, int Sample) const;
+  const Entry* put_in_front(Front& F, std::size_t K, const Entry& E) const;
+  void put_empty_in_front(Front& F, const Empty& E) const;
+  Entry open(int Line, int Sample) const;
+  int no_coverage(int Line, int Sample, const char* What) const;
+  [[noreturn]] void no_coverage_write(int Line, int Sample) const;
+
+  int number_tile_ = 4;
+  mutable std::atomic<int> number_file_read_{0};
+  // The store; a unique_ptr so the object stays movable for
+  // serialization's construction.
+  struct Store {
+    std::mutex m;
+    std::condition_variable cv;
+    std::size_t nwait = 0;
+    std::vector<Slot> slot;
+    std::vector<Empty> empty;
+    std::uint64_t seq = 0;
+    std::mutex open_m; // Opens one at a time when file_cell can't say.
+  };
+  std::unique_ptr<Store> store_;
+  std::unique_ptr<ThreadFronts<Front>> fronts_;
   GEOCAL_SERIALIZABLE_SPLIT();
 };
 

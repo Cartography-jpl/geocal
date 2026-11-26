@@ -602,6 +602,10 @@ parent's. Group 2 done.
    threads disagreeing with a serial read, depending on order; the old code had it too). Timing against `921874044`
    (built alike): SRTM -1 %, no file -4 % (the earlier -12 % and -18 % partly came from sharing those fill tiles),
    other cases within +-3 %; threaded 46, 52, 54, 84 ns in tiles, 68, 87, 86, 144 no file (1, 2, 4, 8 threads).
+   Left as optional (a6's re-review): a never evicted table of real file extents by key, so a candidate that
+   doesn't contain the pixel needn't be opened to find out (worth it only if real data has cells much larger than
+   their files); `find_index` and `ranges_in_region` allocate a vector per call (fine with large empty rectangles);
+   choosing the front entry only once the file is known to be used (the current choice is harmless).
 
 4. **`CalcRaster` and `CalcRasterMultiBand`, on the group 1 store.**
 

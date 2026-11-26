@@ -325,7 +325,11 @@ protected:
 
   //-----------------------------------------------------------------------
   /// Return file for given line and sample. Called from several threads
-  /// at once (for different files), with serial_io_mutex() held.
+  /// at once (for different files), with serial_io_mutex() held. A class
+  /// marked thread safe that doesn't give file_cell must not return a
+  /// tile that overlaps another file's pixels (a fill tile, say): its
+  /// tiles are found by their bounds, so which one serves a pixel would
+  /// depend on the order threads read in.
   //-----------------------------------------------------------------------
 
   virtual RasterMultifileTile get_file(int Line, int Sample) const = 0;

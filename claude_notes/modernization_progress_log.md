@@ -4235,3 +4235,22 @@ classes by exact class (GDAL always, VICAR when memory mapped), the DEM wrappers
 * Checks: `make check` 222 passed, installcheck 2144 passed, TSan clean on the multifile, SRTM, CartLab, Copernicus,
   TREx and tile suites, lint clean.
 * Next: a6's re-review; group 4 (`CalcRaster`, an API change reaching ECOSTRESS).
+
+## Phase 8 step 8.8 group 4: CalcRaster; the per pixel cost reduced (2026-11-26)
+
+`140b76aa9` and the follow-up `4187dff04` (a6's review); ECOSTRESS `c2156b2` on `geocal_2.0`. `calc(Lstart, Sstart)`
+filling the protected `data` became `calc(Lstart, Sstart, Res)` (an API change, release note with both signatures):
+24 geocal subclasses converted by a script (body only), PanSharpen and IgcMapProjectedMultiBand's helpers by hand.
+Python subclasses unchanged (the trampoline points `data` at the array during the python `calc`). A class marked
+thread safe (decided at the first read) shares its tiles (`SharedTileCache`), each tile calculated once; others keep
+their own, and stay unmarked afterwards (a6). Marked: `IgcMapProjected`, `RasterAveraged`,
+`AveragedImageGroundConnection`, `ImageMaskAveraged`.
+* The maintainer asked to cut 8.8's per pixel cost and accepted up to about 10 %: a last hit check and inline front
+  entries in `SharedTileCache` (`c05d5347b`) took the pixel hit from +10 to +15 % to +0.3 to +2.7 % against the library
+  before 8.8; a column order (miss heavy) read stays +11 %. Plan B (a per row front) is to be tried and evaluated in
+  8.9 (maintainer).
+* Findings: nanobind refuses a nested call of the same python override on one object (an error, which covers a6's
+  reentrancy worry); `IgcMapProjected`'s per pixel read was never parallel (only `read_double_parallel`), so the
+  tile load under `RunSerially` costs nothing; moving the serial read out of line cost +9.6 % until made inline again.
+* Checks: `make check` 222 passed (ECOSTRESS compiled), installcheck 2144 passed, TSan clean, lint clean.
+* Next: group 5 (profile items), then the 8.8 close (rifle list, §11.1, full clean check).

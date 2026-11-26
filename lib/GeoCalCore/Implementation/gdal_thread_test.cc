@@ -193,6 +193,8 @@ BOOST_AUTO_TEST_CASE(vicar_lite_and_memory)
   const int ns = vimg->number_sample();
   blitz::Array<int, 2> expect = vimg->read(0, 0, nl, ns);
   const MapInfo& dmi = vdem->map_info();
+  // The file's map conversion (VicarOgr, which runs one at a time).
+  const double ulc_expect = vdem->file().map_info().ulc_x();
   std::vector<std::shared_ptr<GroundCoordinate>> pts;
   std::vector<double> hexpect;
   for(int i = 0; i < 400; ++i) {
@@ -224,6 +226,8 @@ BOOST_AUTO_TEST_CASE(vicar_lite_and_memory)
              1e-6)
             ++bad;
         }
+        if(k % 4000 == 0 && vdem->file().map_info().ulc_x() != ulc_expect)
+          ++bad;
       }
     });
   for(auto& x : th)

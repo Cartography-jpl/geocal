@@ -41,9 +41,12 @@ namespace GeoCal {
   with to map VICAR and GDAL together. 
 
   Thread safety: the object itself is read only after construction
-  (the global objects vogr and vlogr are shared), but the conversion
-  functions use VicarFile, the VICAR RTL and GDAL, which aren't thread
-  safe: use from one thread at a time.
+  (the global objects vogr and vlogr are shared), and the conversion
+  functions hold one mutex shared by all VicarOgr objects (they use
+  GDAL with temporary files, and for VicarFile the VICAR RTL), so they
+  can be called from several threads; they run one at a time. A
+  VicarFile itself still isn't thread safe (the RTL), so its own reads
+  in another thread aren't covered.
 *******************************************************************/
 
 class VicarOgr : public Printable<VicarOgr> {

@@ -46,9 +46,8 @@ public:
   /// Thread safe when opened read only: reads go through the read only
   /// memory map (the label is read when the file is opened). Opened for
   /// update, writes go straight into the shared map, and a copy would
-  /// open the file for update again. map_info(), rpc() and the other
-  /// label conversions use VicarOgr (GDAL); the images and DEMs call
-  /// them only when they are made.
+  /// open the file for update again. map_info() goes through VicarOgr,
+  /// whose conversions run one at a time under its own mutex.
   //-----------------------------------------------------------------------
 
   ThreadSafety thread_safety_self() const override

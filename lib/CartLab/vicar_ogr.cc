@@ -1,4 +1,5 @@
 #include "vicar_ogr.h"
+#include <mutex>
 #include <format>
 #include "string_to_number.h"
 #include "gdal_raster_image.h"
@@ -8,6 +9,22 @@
 #include <cstdio>
 
 using namespace GeoCal;
+
+namespace {
+//-----------------------------------------------------------------------
+/// Held by every VicarOgr conversion: they go through GDAL with
+/// temporary GeoTIFF files, and (for VicarFile) the VICAR RTL, so one
+/// runs at a time, across all the VicarOgr objects (vogr and vlogr).
+/// The conversions are made when a file is opened or its map changes,
+/// so this costs nothing measurable.
+//-----------------------------------------------------------------------
+
+std::mutex& conversion_mutex()
+{
+  static std::mutex m;
+  return m;
+}
+} // namespace
 
 //-----------------------------------------------------------------------
 /// Constructor. Normally we only have one of these objects around,
@@ -169,6 +186,7 @@ template<class T> MapInfo VicarOgr::from_vicar_template(const T& F)
 
 void VicarOgr::vicar_to_gtiff(const VicarFile& F, const std::string& Fname)
 {
+  const std::scoped_lock lk(conversion_mutex());
   vicar_to_gtiff_template(F, Fname.c_str());
 }
 
@@ -179,6 +197,7 @@ void VicarOgr::vicar_to_gtiff(const VicarFile& F, const std::string& Fname)
 
 void VicarOgr::vicar_to_gtiff(const VicarLiteFile& F, const std::string& Fname)
 {
+  const std::scoped_lock lk(conversion_mutex());
   vicar_to_gtiff_template(F, Fname.c_str());
 }
 
@@ -189,6 +208,7 @@ void VicarOgr::vicar_to_gtiff(const VicarLiteFile& F, const std::string& Fname)
 
 MapInfo VicarOgr::from_vicar(const VicarFile& F)
 {
+  const std::scoped_lock lk(conversion_mutex());
   return from_vicar_template(F);
 }
 
@@ -199,6 +219,7 @@ MapInfo VicarOgr::from_vicar(const VicarFile& F)
 
 MapInfo VicarOgr::from_vicar(const VicarLiteFile& F)
 {
+  const std::scoped_lock lk(conversion_mutex());
   return from_vicar_template(F);
 }
 
@@ -208,6 +229,7 @@ MapInfo VicarOgr::from_vicar(const VicarLiteFile& F)
 
 void VicarOgr::to_vicar(const MapInfo& Mi, VicarFile& F)
 {
+  const std::scoped_lock lk(conversion_mutex());
   GeoCalTempFile ft;
 
   //----------------------------------------------------------------

@@ -4155,3 +4155,17 @@ AirMspiIgc and the memmap wrapper use it. The ECOSTRESS side was `37c889e` (Ecos
   `make install` in build-gcc14 it passes. This happens whenever the python code uses a new binding: reinstall
   gcc14 after such a check.
 * Next: `per_thread_copy` (clearing the write directory), then steps 8.8 to 8.10.
+
+## Phase 8 step 8.7 groups 6-7: per_thread_copy and COPYABLE (2026-11-26); step 8.7 done
+
+`57e1d651a` (with `981c5f03a`, the group 5 follow-up for a6's review: NOT_PATH `ArchivePath` pickling, a relocatable
+memmap wrapper). `per_thread_copy(Obj, N)` writes Obj once in boost's binary format, with the write directory
+cleared so names are absolute, and reads it back N times; sharing is kept within a copy, none between copies.
+`parallel_row_blocks_copied` gives each task Obj (thread safe), its own copy (COPYABLE), or runs serially (counted).
+`ThreadSafety::COPYABLE` (`GEOCAL_COPYABLE`) counts as not thread safe in a build without boost serialization, and
+`thread_unsafe_reason` says which case it is. No class is marked COPYABLE yet; 8.9 marks the matchers.
+* The 8.8 plan was revised after a6's review (update opens bypass the tile store, the GDAL per-dataset side-table lock
+  with its run-time conditions, deadlock guards, read_ptr's FlushCache cost); groups 0 to 5 in the threading plan.
+* Clean full check (`--clean`): pixi, gcc14, clang, werror and noser clean, format and lint ok, installcheck 2144
+  passed, ASan 220 passed, TSan clean. `per_thread_copy` was then added to the TSan suite list and is clean.
+* Next: step 8.8, group 0 (baseline timing).

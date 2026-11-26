@@ -552,6 +552,31 @@ parent's. Group 2 done.
    - `mt_scratch` becomes a local.
    - `LocationToFile`'s query: check whether it is const safe, else query under the lock.
    - Mark `SrtmDem`, `CopernicusDem` and the others that only need this.
+   **Design agreed with a6 (2026-11-26):**
+   - **Key before open:** a cheap virtual maps (line, sample) to the file cell (origin and extent) without opening
+     (`LocationToFile`, or the subclass's tile arithmetic); the open then runs under the loading entry for that key,
+     so two threads never open the same file. A subclass that can't give a key without opening opens under the store
+     lock (and says so).
+   - **Negative entries** ("no file here") in their own small table with its own bound, not competing with open files
+     for store slots (an ocean scan must not push real files out). An open that throws isn't cached (waiters retry,
+     as in group 1); a cached negative with `no_coverage_is_error` still throws on every read.
+   - **Fallback files:** one process wide recursive `serial_io_mutex()`, taken for reads of any entry flagged not
+     thread safe (RTL fallback, VICAR plugin, other denied driver), and around the open when it may go to the RTL.
+     A per multifile mutex is wrong inside one parallel call that uses two multifiles. Lock order: serial mutex, then
+     the GDAL dataset lock inside the read; never the reverse, never with the store lock held.
+   - `swap()` returns a reference into the front: audit callers that hold one entry across another `swap` in the
+     same thread (area reads and interpolation crossing a file boundary); those take a copy of the entry.
+   - Audit every subclass's `get_file` for member writes and globals (they now run in several threads at once).
+   - **Mark up front:** false in `RasterMultifile`; the exact class only (as `Gdal<T>`), so a python or unknown
+     subclass isn't marked; `GdalCartLabMultifile` subclasses always (flagged entries cover denied drivers),
+     `VicarCartLabMultifile` subclasses when `favor_memory_mapped`.
+   - **Limits to document:** open files at most store + threads x `Number_tile`, and each open `GdalRasterImage` has
+     its own tile store and fronts (memory scales the same way); with a large `Number_file` and 10 threads GDAL files
+     approach the 1024 descriptor limit.
+   - `LocationToFile::find_region` needs no lock (boost's rtree allows concurrent const queries; TSan run anyway).
+   - **Timing:** before and after per pixel (`SrtmDem` heights), serial and threaded, with an ocean case (negatives,
+     which should get faster).
+
 4. **`CalcRaster` and `CalcRasterMultiBand`, on the group 1 store.**
 
    **API change:** `calc` takes the output array instead of writing the protected `data`, and `read_double`
@@ -596,6 +621,10 @@ caller made once. A COPYABLE graph also duplicates its thread safe parts (a `Mem
 if that shows, keep those out of the copied object and capture them in f (a6's 8.7 groups 6-7 review).
 
 ### 8.10 Close
+
+- `VicarFile` reads should take `serial_io_mutex()` too (8.8 group 3), so a thread using a `VicarFile` is covered while
+  a parallel call reads a multifile's RTL fallback file. Until then: `VicarFile` one thread at a time, and not during
+  a parallel call that may fall back to the RTL (a6).
 
 - Tests that check "same result for any thread count" on a DEM read through a projected map (a UTM `GdalDem`) must
   compare runs on the same object, or use a tolerance: two objects for the same file differ by about 1e-11 m, serially

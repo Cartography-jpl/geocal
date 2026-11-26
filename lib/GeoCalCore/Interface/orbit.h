@@ -401,6 +401,9 @@ public:
   /// Return position as a ptr.
   //-----------------------------------------------------------------------
 
+  // sc_look_vector, sc_look_vector_with_derivative and uncorrected_point
+  // read pos directly (a copy of the shared_ptr per pixel costs threads
+  // their speed up): a subclass overriding this isn't used by them.
   std::shared_ptr<CartesianFixed> position_cf() const override { return pos; }
 
   //-----------------------------------------------------------------------

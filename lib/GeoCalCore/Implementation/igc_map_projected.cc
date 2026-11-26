@@ -357,10 +357,16 @@ void IgcMapProjected::calc_no_grid(blitz::Array<double, 2>& Res, int Lstart,
   // shares took most of the threads' speed up.
   const std::shared_ptr<GroundMask> gmask_p = igc_->ground_mask();
   const std::shared_ptr<ImageMask> imask_p = igc_->image_mask();
+  const std::shared_ptr<RasterImage> image_p = igc_->image();
+  if(!gmask_p || !imask_p || !image_p)
+    throw Exception("IgcMapProjected: the image ground connection has no "
+                    "image (or no mask)");
   const GroundMask& gmask = *gmask_p;
   const ImageMask& imask = *imask_p;
-  const std::shared_ptr<RasterImage> image_p = igc_->image();
   const RasterImage& image = *image_p;
+  // The image size, once (number_line copies the image's shared_ptr).
+  const int img_nline = igc_->number_line();
+  const int img_nsamp = igc_->number_sample();
 
   ImageCoordinate ic;
   bool status;
@@ -372,9 +378,8 @@ void IgcMapProjected::calc_no_grid(blitz::Array<double, 2>& Res, int Lstart,
         Res(i, j) = fill_value_;
       else {
         igc_->image_coordinate_with_status(*gc, ic, status);
-        if(!status || ic.line < 0 || ic.line >= igc_->number_line() - 1 ||
-           ic.sample < 0 || ic.sample >= igc_->number_sample() - 1 ||
-           imask.mask_ic(ic))
+        if(!status || ic.line < 0 || ic.line >= img_nline - 1 ||
+           ic.sample < 0 || ic.sample >= img_nsamp - 1 || imask.mask_ic(ic))
           Res(i, j) = fill_value_; // Data outside of image, so fill_value.
         else
           Res(i, j) = image.unchecked_interpolate(ic.line, ic.sample);
@@ -395,11 +400,17 @@ void IgcMapProjectedMultiBand::calc_no_grid(blitz::Array<double, 3>& Res,
   // shares took most of the threads' speed up.
   const std::shared_ptr<GroundMask> gmask_p = igc_->ground_mask();
   const std::shared_ptr<ImageMask> imask_p = igc_->image_mask();
-  const GroundMask& gmask = *gmask_p;
-  const ImageMask& imask = *imask_p;
   const std::shared_ptr<RasterImageMultiBand> image_mb_p =
       igc_->image_multi_band();
+  if(!gmask_p || !imask_p || !image_mb_p)
+    throw Exception("IgcMapProjectedMultiBand: the image ground connection "
+                    "has no image (or no mask)");
+  const GroundMask& gmask = *gmask_p;
+  const ImageMask& imask = *imask_p;
   const RasterImageMultiBand& image_mb = *image_mb_p;
+  // The image size, once (number_line copies the image's shared_ptr).
+  const int img_nline = igc_->number_line();
+  const int img_nsamp = igc_->number_sample();
 
   ImageCoordinate ic;
   bool status;
@@ -411,9 +422,8 @@ void IgcMapProjectedMultiBand::calc_no_grid(blitz::Array<double, 3>& Res,
       if(gmask.mask(*gc))
         Res(Range::all(), i, j) = fill_value_;
       else {
-        if(!status || ic.line < 0 || ic.line >= igc_->number_line() - 1 ||
-           ic.sample < 0 || ic.sample >= igc_->number_sample() - 1 ||
-           imask.mask_ic(ic))
+        if(!status || ic.line < 0 || ic.line >= img_nline - 1 ||
+           ic.sample < 0 || ic.sample >= img_nsamp - 1 || imask.mask_ic(ic))
           Res(Range::all(), i, j) = fill_value_;
         else
           for(int k = 0; k < Res.rows(); ++k)
@@ -435,10 +445,16 @@ void IgcMapProjected::calc_grid(blitz::Array<double, 2>& Res, int Lstart,
   // shares took most of the threads' speed up.
   const std::shared_ptr<GroundMask> gmask_p = igc_->ground_mask();
   const std::shared_ptr<ImageMask> imask_p = igc_->image_mask();
+  const std::shared_ptr<RasterImage> image_p = igc_->image();
+  if(!gmask_p || !imask_p || !image_p)
+    throw Exception("IgcMapProjected: the image ground connection has no "
+                    "image (or no mask)");
   const GroundMask& gmask = *gmask_p;
   const ImageMask& imask = *imask_p;
-  const std::shared_ptr<RasterImage> image_p = igc_->image();
   const RasterImage& image = *image_p;
+  // The image size, once (number_line copies the image's shared_ptr).
+  const int img_nline = igc_->number_line();
+  const int img_nsamp = igc_->number_sample();
 
   Array<double, 2> ic_line(grid_spacing_, grid_spacing_);
   Array<double, 2> ic_sample(grid_spacing_, grid_spacing_);
@@ -456,8 +472,8 @@ void IgcMapProjected::calc_grid(blitz::Array<double, 2>& Res, int Lstart,
             } else {
               double ln = ic_line(ii + Lstart, jj + Sstart);
               double smp = ic_sample(ii + Lstart, jj + Sstart);
-              if(ln < 0 || ln >= igc_->number_line() - 1 || smp < 0 ||
-                 smp >= igc_->number_sample() - 1 ||
+              if(ln < 0 || ln >= img_nline - 1 || smp < 0 ||
+                 smp >= img_nsamp - 1 ||
                  imask.mask_ic(ImageCoordinate(ln, smp)))
                 Res(ii, jj) = fill_value_;
               else
@@ -480,8 +496,8 @@ void IgcMapProjected::calc_grid(blitz::Array<double, 2>& Res, int Lstart,
             if(gmask.mask(*gc)) {
               Res(ii, jj) = fill_value_;
             } else {
-              if(!status || ic.line < 0 || ic.line >= igc_->number_line() - 1 ||
-                 ic.sample < 0 || ic.sample >= igc_->number_sample() - 1 ||
+              if(!status || ic.line < 0 || ic.line >= img_nline - 1 ||
+                 ic.sample < 0 || ic.sample >= img_nsamp - 1 ||
                  imask.mask_ic(ic))
                 Res(ii, jj) = fill_value_;
               else
@@ -503,11 +519,17 @@ void IgcMapProjectedMultiBand::calc_grid(blitz::Array<double, 3>& Res,
   // shares took most of the threads' speed up.
   const std::shared_ptr<GroundMask> gmask_p = igc_->ground_mask();
   const std::shared_ptr<ImageMask> imask_p = igc_->image_mask();
-  const GroundMask& gmask = *gmask_p;
-  const ImageMask& imask = *imask_p;
   const std::shared_ptr<RasterImageMultiBand> image_mb_p =
       igc_->image_multi_band();
+  if(!gmask_p || !imask_p || !image_mb_p)
+    throw Exception("IgcMapProjectedMultiBand: the image ground connection "
+                    "has no image (or no mask)");
+  const GroundMask& gmask = *gmask_p;
+  const ImageMask& imask = *imask_p;
   const RasterImageMultiBand& image_mb = *image_mb_p;
+  // The image size, once (number_line copies the image's shared_ptr).
+  const int img_nline = igc_->number_line();
+  const int img_nsamp = igc_->number_sample();
 
   Array<double, 2> ic_line(grid_spacing_, grid_spacing_);
   Array<double, 2> ic_sample(grid_spacing_, grid_spacing_);
@@ -526,15 +548,14 @@ void IgcMapProjectedMultiBand::calc_grid(blitz::Array<double, 3>& Res,
             } else {
               double ln = ic_line(ii + Lstart, jj + Sstart);
               double smp = ic_sample(ii + Lstart, jj + Sstart);
-              if(ln < 0 || ln >= igc_->number_line() - 1 || smp < 0 ||
-                 smp >= igc_->number_sample() - 1 ||
+              if(ln < 0 || ln >= img_nline - 1 || smp < 0 ||
+                 smp >= img_nsamp - 1 ||
                  imask.mask_ic(ImageCoordinate(ln, smp)))
                 Res(Range::all(), ii, jj) = fill_value_;
               else
                 for(int k = 0; k < Res.rows(); ++k)
-                  Res(k, ii, jj) = igc_->image_multi_band()
-                                       ->raster_image(k)
-                                       .unchecked_interpolate(ln, smp);
+                  Res(k, ii, jj) =
+                      image_mb.raster_image(k).unchecked_interpolate(ln, smp);
             }
           }
       } else {
@@ -554,16 +575,15 @@ void IgcMapProjectedMultiBand::calc_grid(blitz::Array<double, 3>& Res,
             if(gmask.mask(*gc)) {
               Res(Range::all(), ii, jj) = fill_value_;
             } else {
-              if(!status || ic.line < 0 || ic.line >= igc_->number_line() - 1 ||
-                 ic.sample < 0 || ic.sample >= igc_->number_sample() - 1 ||
+              if(!status || ic.line < 0 || ic.line >= img_nline - 1 ||
+                 ic.sample < 0 || ic.sample >= img_nsamp - 1 ||
                  imask.mask_ic(ic))
                 Res(Range::all(), ii, jj) = fill_value_;
               else
                 for(int k = 0; k < Res.rows(); ++k)
                   Res(k, ii, jj) =
-                      igc_->image_multi_band()
-                          ->raster_image(k)
-                          .unchecked_interpolate(ic.line, ic.sample);
+                      image_mb.raster_image(k).unchecked_interpolate(ic.line,
+                                                                     ic.sample);
             }
           }
       }

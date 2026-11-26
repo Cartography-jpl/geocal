@@ -381,10 +381,11 @@ public:
 
   virtual int number_line() const
   {
-    if(image())
-      return image()->number_line();
-    if(image_multi_band())
-      return image_multi_band()->raster_image(0).number_line();
+    // One copy of each shared_ptr (an atomic count each).
+    if(const std::shared_ptr<RasterImage> img = image())
+      return img->number_line();
+    if(const std::shared_ptr<RasterImageMultiBand> mb = image_multi_band())
+      return mb->raster_image(0).number_line();
     return 0;
   }
 
@@ -394,10 +395,11 @@ public:
 
   virtual int number_sample() const
   {
-    if(image())
-      return image()->number_sample();
-    if(image_multi_band())
-      return image_multi_band()->raster_image(0).number_sample();
+    // One copy of each shared_ptr (an atomic count each).
+    if(const std::shared_ptr<RasterImage> img = image())
+      return img->number_sample();
+    if(const std::shared_ptr<RasterImageMultiBand> mb = image_multi_band())
+      return mb->raster_image(0).number_sample();
     return 0;
   }
 

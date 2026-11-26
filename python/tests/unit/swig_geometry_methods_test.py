@@ -125,6 +125,38 @@ def test_calc_raster_data_on_cxx_class():
     assert smb.data.shape == (0, 0, 0)
 
 
+class _NestedCalc(geocal.CalcRaster):
+    """A python CalcRaster whose calc reads another area of itself first."""
+
+    def __init__(self) -> None:
+        super().__init__(20, 20, 5, 5)
+
+    def calc(self, lstart: int, sstart: int) -> None:
+        if lstart > 0:
+            # A nested calc of another area (it uses data too).
+            self.read_double(0, 0, 2, 2)
+        nl, ns = self.data.shape
+        for i in range(nl):
+            for j in range(ns):
+                self.data[i, j] = (lstart + i) * 100 + sstart + j
+
+
+def test_calc_raster_python_nested_calc():
+    # A calc that reads its own object (a nested calc of the same
+    # object) is refused by nanobind, which guards an override against
+    # calling itself through the trampoline: an error, not wrong data.
+    # data is put back on the way out, and the object still reads.
+    c = _NestedCalc()
+    with pytest.raises(RuntimeError, match="pure virtual"):
+        c.read_double(10, 3, 4, 5)
+    assert c.data.shape == (0, 0)
+    d = c.read_double(0, 3, 4, 5)
+    for i in range(4):
+        for j in range(5):
+            assert d[i, j] == i * 100 + 3 + j
+    assert c.data.shape == (0, 0)
+
+
 def test_memory_dem_elevation_data():
     # elevation_data used to be an opaque boost::multi_array pointer
     # (unusable, and heap corruption)

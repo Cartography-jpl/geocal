@@ -60,6 +60,11 @@ void CalcRaster::calc_area(int Lstart, int Sstart, double* Res, int Number_line,
 {
   Array<double, 2> a(Res, shape(Number_line, Number_sample), neverDeleteData);
   calc(Lstart, Sstart, a);
+  // A calc that rebinds its argument (reference, resize) would leave
+  // the tile unfilled.
+  if(a.data() != Res || a.rows() != Number_line || a.cols() != Number_sample)
+    throw Exception("CalcRaster: calc must fill the array it is given, not "
+                    "rebind it (reference or resize)");
 }
 
 //-----------------------------------------------------------------------
@@ -86,7 +91,11 @@ void CalcRaster::decide() const
   });
 }
 
-double CalcRaster::unchecked_read_double(int Line, int Sample) const
+//-----------------------------------------------------------------------
+/// unchecked_read_double when the mode isn't OWN (undecided, or shared).
+//-----------------------------------------------------------------------
+
+double CalcRaster::read_shared_or_decide(int Line, int Sample) const
 {
   int m = mode_.load(std::memory_order_acquire);
   if(m == UNDECIDED) {

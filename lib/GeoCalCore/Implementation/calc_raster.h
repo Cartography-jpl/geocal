@@ -22,10 +22,23 @@ namespace GeoCal {
   thread at a time; that includes every python subclass, whose calc
   can't hold a tile other python threads wait for (the GIL).
 
+  The choice is made once. An object that chose its own tiles stays
+  not thread safe afterwards (thread_safety_members lists a marker
+  that isn't), even if what it holds changes so it would otherwise
+  walk as thread safe: its own tiles have no lock. So a derived class
+  that lists members calls CalcRaster::thread_safety_members first.
+
   Thread safety: as marked by the derived class. calc is called from
   several threads at once (for different areas) in a class marked
   thread safe.
 *******************************************************************/
+
+//-----------------------------------------------------------------------
+/// What a CalcRaster that keeps its own tiles lists in
+/// thread_safety_members: not thread safe, so the object isn't either.
+//-----------------------------------------------------------------------
+
+class CalcRasterOwnTiles final : public GenericObject {};
 
 class CalcRaster : public RasterImageVariable {
 public:
@@ -33,7 +46,20 @@ public:
   {
     return static_cast<int>(unchecked_read_double(Line, Sample));
   }
-  double unchecked_read_double(int Line, int Sample) const override;
+  double unchecked_read_double(int Line, int Sample) const override
+  {
+    // The serial case (own tiles) inline, as before.
+    if(mode_.load(std::memory_order_acquire) == OWN)
+      return swap(Line, Sample)(Line, Sample);
+    return read_shared_or_decide(Line, Sample);
+  }
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    RasterImageVariable::thread_safety_members(Res);
+    if(mode_.load(std::memory_order_acquire) == OWN)
+      Res.push_back(&own_tiles_marker);
+  }
   void read_into(int Lstart, int Sstart, const RasterView& Res) const override;
   bool copy_needs_double() const override { return true; }
   blitz::Array<double, 2> read_double(int Lstart, int Sstart, int Number_line,
@@ -139,6 +165,8 @@ private:
   mutable std::vector<blitz::Array<double, 2>> tile;
   mutable std::size_t next_swap = 0;
   void decide() const;
+  double read_shared_or_decide(int Line, int Sample) const;
+  static inline const CalcRasterOwnTiles own_tiles_marker{};
   const blitz::Array<double, 2>& swap(int Line, int Sample) const;
   void calc_area(int Lstart, int Sstart, double* Res, int Number_line,
                  int Number_sample) const;

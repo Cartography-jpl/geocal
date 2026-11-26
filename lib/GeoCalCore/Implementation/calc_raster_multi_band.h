@@ -23,6 +23,8 @@ namespace GeoCal {
 *******************************************************************/
 class CalcRasterMultiBand : public RasterImageMultiBandVariable {
 public:
+  // The result shares its data with the last area kept (the bands read
+  // it in turn): don't write to it; copy it first.
   blitz::Array<double, 3> read_double(int Lstart, int Sstart, int Nline,
                                       int Nsamp) const override;
 

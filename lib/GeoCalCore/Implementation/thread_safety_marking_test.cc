@@ -183,6 +183,46 @@ std::shared_ptr<OrbitDataImageGroundConnection> full_od_igc()
 }
 }
 
+namespace {
+// A CalcRaster marked thread safe that reads an image that can be
+// swapped, and can rebind its argument (wrongly) on request.
+class SwapImageCalc : public CalcRaster {
+public:
+  explicit SwapImageCalc(const std::shared_ptr<RasterImage>& Img)
+    : CalcRaster(Img->number_line(), Img->number_sample(), 5, 5), img(Img)
+  {
+  }
+  GEOCAL_THREAD_SAFE(SwapImageCalc)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    CalcRaster::thread_safety_members(Res);
+    thread_safety_add(Res, img);
+  }
+  std::shared_ptr<RasterImage> img;
+  bool rebind = false;
+protected:
+  void calc(int Lstart, int Sstart, Array<double, 2>& Res) const override
+  {
+    if(rebind)
+      Res.reference(Array<double, 2>(Res.rows(), Res.cols()));
+    for(int i = 0; i < Res.rows(); ++i)
+      for(int j = 0; j < Res.cols(); ++j)
+        Res(i, j) = img->read(Lstart + i, Sstart + j);
+  }
+};
+
+// A memory image that isn't marked thread safe.
+class UnmarkedImage : public MemoryRasterImage {
+public:
+  using MemoryRasterImage::MemoryRasterImage;
+  ThreadSafety thread_safety_self() const override
+  {
+    return ThreadSafety::NOT_THREAD_SAFE;
+  }
+};
+} // namespace
+
 BOOST_FIXTURE_TEST_SUITE(thread_safety_marking, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(orbit_quaternion_list)
@@ -603,6 +643,27 @@ BOOST_AUTO_TEST_CASE(calc_raster_shared_tiles)
       x.join();
     BOOST_CHECK_EQUAL(bad.load(), 0);
   }
+}
+
+BOOST_AUTO_TEST_CASE(calc_raster_mode_sticks)
+{
+  // Read first while its image isn't thread safe: it keeps its own
+  // tiles, and stays not thread safe after a thread safe image is
+  // swapped in (its own tiles have no lock).
+  auto c =
+      std::make_shared<SwapImageCalc>(std::make_shared<UnmarkedImage>(20, 20));
+  BOOST_CHECK(c->thread_safety() == ThreadSafety::NOT_THREAD_SAFE);
+  (void)c->unchecked_read_double(3, 4);
+  c->img = std::make_shared<MemoryRasterImage>(20, 20);
+  BOOST_CHECK(c->thread_safety() == ThreadSafety::NOT_THREAD_SAFE);
+  BOOST_CHECK(c->thread_unsafe_reason().contains("CalcRasterOwnTiles"));
+  // Thread safe from the start: shared tiles, and a calc that rebinds
+  // its argument is caught.
+  auto c2 = std::make_shared<SwapImageCalc>(
+      std::make_shared<MemoryRasterImage>(20, 20));
+  BOOST_CHECK(c2->thread_safety() == ThreadSafety::THREAD_SAFE);
+  c2->rebind = true;
+  BOOST_CHECK_THROW((void)c2->unchecked_read_double(3, 4), Exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -470,8 +470,8 @@ void calc(int Lstart, int Sstart,
 
 `Res` has the area's size (`Res.rows()` lines, `Res.cols()` samples), indexed from 0, as `data` was; usually the change
 is the signature and `data` to `Res` in the body. `read_double` returns the array `calc` filled (no copy).
-A python subclass is unchanged: its `calc(self, lstart, sstart)` still fills `self.data`. On a C++ class `data` stays
-empty (it used to hold the last area calculated). A class marked thread safe
+A python subclass is unchanged: its `calc(self, lstart, sstart)` still fills `self.data`. Outside its `calc`,
+`data` is empty, on a C++ class and on a python subclass (it used to hold the last area calculated). A class marked thread safe
 (`IgcMapProjected` and `RasterAveraged` when what they read is) shares its tiles between threads, each calculated once,
 so its `calc` is called from several threads at once; other classes, python subclasses included, keep their own tiles
 and are read from one thread. `CalcRasterMultiBand::read_double` returns a new array each time (it used to return its

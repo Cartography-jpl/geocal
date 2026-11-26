@@ -93,16 +93,18 @@ has are kept between `// sample only:` and `// end sample only`.
 Relative file names inside an archive (an object that opens a file in its
 `load()`) are relative to the archive's directory: reading an archive from
 a file sets a per-thread *archive base directory* (`serialize_function.h`),
-and such an object opens `resolve_archive_path(name)`. Python pickles made
-with `pickle_serialization_dir` load with the directory they were made in,
-and `archive_base_directory_scope(dir)` (python) or `ArchiveBaseDirectory`
-(C++) sets it for a block of code. This replaced changing the process's
-current directory during a load in the C++ readers, which broke relative
-file access on every other thread. `read_shelve` (`cxx_shelve.py`) still
-changes to the shelve's directory while it reads as well, so code that
-opens files by relative name without the resolver (a python class's
-`__setstate__`, a C++ class not converted yet) keeps working; don't read
-shelves while other threads use relative file names. `lib/DirectorNotes.md`
+and such an object opens `resolve_archive_path(name)`. Writing an archive
+to a file sets a per-thread *archive write directory*, and
+`archive_save_path(written, resolved)` gives the name to save: the written
+one if it still names the file from there, otherwise one relative to it
+(or absolute for a string written at the top level, e.g. a pickle).
+Python pickles made with `pickle_serialization_dir` load with the
+directory they were made in, and `archive_base_directory_scope(dir)` and
+`archive_write_directory_scope(dir)` (python) or `ArchiveBaseDirectory`
+and `ArchiveWriteDirectory` (C++) set them for a block of code (e.g.
+`read_shelve` and `write_shelve` for a jsonpickle `.json` file). Nothing
+changes the process's current directory during a load, which broke
+relative file access on every other thread. `lib/DirectorNotes.md`
 describes python subclasses of C++ classes (ownership, `weak_ptr`,
 serialization, threads).
 

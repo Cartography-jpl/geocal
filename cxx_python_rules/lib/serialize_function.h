@@ -46,7 +46,8 @@ serialize_read_binary_generic_string(std::string_view Data);
 
 //-----------------------------------------------------------------------
 /// Read a binary archive in memory, with relative file names in it
-/// resolved against Base_dir (see archive_base_directory below). Used by
+/// resolved against Base_dir (see archive_base_directory below), or
+/// against the current base directory if Base_dir is empty. Used by
 /// pickle_serialization_dir.
 //-----------------------------------------------------------------------
 

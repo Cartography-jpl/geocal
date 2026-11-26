@@ -285,7 +285,7 @@ void VicarLiteFile::initialize(const ArchivePath& Fname, access_type Access,
   if(!has_label("COMPRESS") || label_["COMPRESS"] == "NONE") {
     is_compressed_ = false;
     data_raw = std::make_shared<MemoryMapArray<char, 4>>(
-        file_name(),
+        fname_.resolved(),
         blitz::shape(number_band(), number_line(),
                      number_sample() + number_sample_binary_, byte_per_pixel),
         (Access == READ ? MemoryMapArray<char, 4>::READ
@@ -668,7 +668,7 @@ std::shared_ptr<Rsm> VicarLiteFile::rsm() const
     fname = label<std::string>("RSM_NITF_FILE", "GEOTIFF");
   else
     fname = label<std::string>("RSM_XML_FILE", "GEOTIFF");
-  std::filesystem::path p(file_name());
+  std::filesystem::path p(fname_.resolved());
   std::filesystem::path dir = p.parent_path();
   int naif_code = CoordinateConverter::EARTH_NAIF_CODE;
   if(has_label("GEOTIFF NAIF_CODE"))
@@ -694,7 +694,7 @@ std::shared_ptr<ImageGroundConnection> VicarLiteFile::igc_glas_gfm() const
     fname = label<std::string>("GLAS_GFM_NITF_FILE", "GEOTIFF");
   else
     fname = label<std::string>("GLAS_GFM_XML_FILE", "GEOTIFF");
-  std::filesystem::path p(file_name());
+  std::filesystem::path p(fname_.resolved());
   std::filesystem::path dir = p.parent_path();
   int naif_code = CoordinateConverter::EARTH_NAIF_CODE;
   if(has_label("GEOTIFF NAIF_CODE"))

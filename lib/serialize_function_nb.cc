@@ -109,4 +109,21 @@ void init_serialize_function(nb::module_& m)
       "archive_base_directory",
       []() { return archive_base_directory().string(); },
       doc("GeoCal::archive_base_directory"));
+  m.def(
+      "set_archive_write_directory",
+      [](const std::filesystem::path& Dir) {
+        return set_archive_write_directory(Dir).string();
+      },
+      "Dir"_a, doc("GeoCal::set_archive_write_directory"));
+  m.def(
+      "archive_write_directory",
+      []() { return archive_write_directory().string(); },
+      doc("GeoCal::archive_write_directory"));
+  m.def(
+      "archive_save_path",
+      [](const std::filesystem::path& Written,
+         const std::filesystem::path& Resolved) {
+        return archive_save_path(Written, Resolved).string();
+      },
+      "Written"_a, "Resolved"_a, doc("GeoCal::archive_save_path"));
 }

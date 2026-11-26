@@ -267,15 +267,21 @@ template<class C> void pickle_serialization(C& cls)
 
 //-----------------------------------------------------------------------
 /// Like pickle_serialization, but also records the directory, and loads
-/// from there (for objects with relative file names).
+/// from there (for objects with relative file names). Inside a write
+/// with an archive write directory (e.g. a .json file holding pickles)
+/// no directory is recorded: names are saved relative to the write
+/// directory, and the reader sets the base directory to the file's.
 //-----------------------------------------------------------------------
 
 template<class C> void pickle_serialization_dir(C& cls)
 {
   cls.def("__reduce__", [](nb::handle self) {
-    nb::object cwd = nb::module_::import_("os").attr("getcwd")();
+    nb::object dir =
+        CXX_PYTHON_RULES_NAMESPACE::archive_write_directory().empty()
+            ? nb::object(nb::module_::import_("os").attr("getcwd")())
+            : nb::object(nb::str(""));
     return nb::make_tuple(support().attr("_new_from_serialization_dir"),
-                          nb::make_tuple(cwd, serialize_self(self)));
+                          nb::make_tuple(dir, serialize_self(self)));
   });
 }
 

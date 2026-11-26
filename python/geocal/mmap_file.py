@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
-from geocal_cxx import VicarFile, VicarRasterImage
+from geocal_cxx import ArchivePath, VicarFile, VicarRasterImage
 
 
 def _new_memmap(
@@ -16,6 +16,10 @@ def _new_memmap(
         raise RuntimeError(
             f"Class is expecting a pickled object with version number {cls.pickle_format_version():d}, but we found {version:d}"
         )
+    # The file name is relative to the directory of an archive being read
+    # (see ArchivePath), not the current directory.
+    if args:
+        args = (ArchivePath(str(args[0]), True).resolved, *args[1:])
     return memmap_wrap(*args, **kwargs)
 
 
@@ -29,13 +33,18 @@ class memmap_wrap(np.memmap):
         # by us to ensure the np.memmap base class is created.
         self.__args_save = args
         self.__kwargs_save = kwargs
+        # The file name, saved relative to the archive being written.
+        self.__fname = ArchivePath(str(args[0]), True) if args else None
 
     @classmethod
     def pickle_format_version(cls) -> int:
         return 1
 
     def __reduce__(self) -> tuple[Any, ...]:
-        return _new_memmap, (1, self.__args_save, self.__kwargs_save)
+        args = self.__args_save
+        if self.__fname is not None:
+            args = (self.__fname.save_name(), *args[1:])
+        return _new_memmap, (1, args, self.__kwargs_save)
 
 
 def mmap_file(*args: Any, **kwargs: Any) -> memmap_wrap:

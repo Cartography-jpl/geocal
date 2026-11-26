@@ -49,6 +49,10 @@ class GdalImageGroundConnection(geocal_cxx.RpcImageGroundConnection):
         fit_height_offset: bool = False,
     ) -> None:
         self.fname = fname
+        # Resolved now, against the directory of an archive being read or
+        # the current directory, and saved relative to the archive being
+        # written (see ArchivePath). The images resolve fname the same way.
+        self._fname_path = geocal_cxx.ArchivePath(fname)
         mb = geocal_cxx.GdalMultiBand(fname)
         if not rpc:
             rpc = mb.gdal_raster_image(0).rpc
@@ -73,7 +77,7 @@ class GdalImageGroundConnection(geocal_cxx.RpcImageGroundConnection):
         return _new_from_init, (
             self.__class__,
             self.__class__.pickle_format_version(),
-            self.fname,
+            self._fname_path.save_name(),
             self.dem,
             self.rpc,
             self.title,
@@ -100,6 +104,9 @@ class VicarImageGroundConnection(geocal_cxx.RpcImageGroundConnection):
         fit_height_offset: bool = False,
     ) -> None:
         self.fname = fname
+        # As GdalImageGroundConnection. Always a path: "base1:3.img" names
+        # files base1.img to base3.img.
+        self._fname_path = geocal_cxx.ArchivePath(fname, True)
         # Check for multiple bands
         m = re.match(r"(.*)(\d+):(\d+)(.*)", fname)
         img: geocal_cxx.RasterImage | geocal_cxx.RasterImageMultiBand
@@ -148,7 +155,7 @@ class VicarImageGroundConnection(geocal_cxx.RpcImageGroundConnection):
         return _new_from_init, (
             self.__class__,
             self.__class__.pickle_format_version(),
-            self.fname,
+            self._fname_path.save_name(),
             self.dem,
             self.rpc,
             self.title,

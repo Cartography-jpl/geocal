@@ -8,6 +8,7 @@ from typing import Any
 import numpy as np
 import scipy.optimize
 from geocal_cxx import (
+    ArchivePath,
     CartesianFixedLookVector,
     Ecr,
     GdalRasterImage,
@@ -107,6 +108,12 @@ class AirMspiIgc(ImageGroundConnection):
         super().__init__()
         # Save initial state, so we can pickle this.
         self.fname = fname
+        # Resolved now (against the directory of an archive being read, or
+        # the current directory) and opened by that name: the HDF 4 GDAL
+        # name below isn't one GDAL classes resolve themselves. Saved
+        # relative to the archive being written (see ArchivePath).
+        self._fname_path = ArchivePath(fname, True)
+        fname = self._fname_path.resolved
         self.group_name = group_name
         self.data_field = data_field
         self.data_scale = data_scale
@@ -157,7 +164,7 @@ class AirMspiIgc(ImageGroundConnection):
 
     def __getstate__(self) -> dict[str, Any]:
         return {
-            "fname": self.fname,
+            "fname": self._fname_path.save_name(),
             "title": self.title,
             "data_field": self.data_field,
             "data_scale": self.data_scale,

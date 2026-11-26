@@ -229,6 +229,7 @@ void init_srtm_90m_dem(nb::module_& m);
 void init_usgs_dem(nb::module_& m);
 void init_jia_sample(nb::module_& m);
 void init_serialize_function(nb::module_& m);
+void init_archive_path(nb::module_& m);
 
 void geocal_nb_init_all(nb::module_& m)
 {
@@ -475,4 +476,5 @@ void geocal_nb_init_all(nb::module_& m)
   init_usgs_dem(m);
   init_jia_sample(m);
   init_serialize_function(m);
+  init_archive_path(m);
 }

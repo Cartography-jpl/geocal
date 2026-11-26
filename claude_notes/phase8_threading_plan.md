@@ -320,6 +320,8 @@ clone or scale of an IGC. A grep for `add_observer` reached from const functions
 
 ### 8.7 Archive paths per thread, then the clone helper (M–L)
 
+Status (2026-11-25): the archive path part is done (groups 0 to 5, `2258612be` to group 5; DirChange and `cxx_shelve.py`'s `os.chdir` removed; ECOSTRESS `37c889e`). The MSPI-Shared parts of the AirMSPI classes are still to compile and run on rifle's `build-mspi-shared`. Next: the clone helper (`per_thread_copy`).
+
 About 25 classes that open a file named in an archive call `resolve_archive_path` (a6 §4.2 lists them); then the
 temporary `DirChange` comes out of `serialize_function.cc` and the `os.chdir` out of `cxx_shelve.py`. Golden
 archive tests cover most. Then `per_thread_copy` (evaluation §3.4), for the matchers and `COPYABLE` classes.

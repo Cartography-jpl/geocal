@@ -88,6 +88,7 @@ NB_SRC += @srcsupport@/geocal_thread_pool_nb.cc
 NB_SRC += @srcsupport@/generic_object_map_nb.cc
 NB_SRC += @srcsupport@/auto_derivative_nb.cc
 NB_SRC += @srcsupport@/geocal_temp_file_nb.cc
+NB_SRC += @srcsupport@/archive_path_nb.cc
 NB_SRC += @srcsupport@/array_ad_nb.cc
 NB_SRC += @srcsupport@/observer_nb.cc
 NB_SRC += @srcsupport@/geocal_quaternion_nb.cc

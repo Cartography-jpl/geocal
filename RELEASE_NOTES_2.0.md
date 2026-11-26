@@ -528,6 +528,16 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   frame image names (the CSV's first column) were opened by `image()` relative to the current directory at the
   time of the call; they are now fixed when the orbit is made, against the current directory for the constructor
   and against the archive's directory for a load.
+- `read_shelve` and the C++ archive reads no longer change the current directory while they read (which affected
+  every thread). Relative names in `.json` shelves are resolved against the shelve's directory too, and
+  `write_shelve` writes them relative to it, so `.json` shelves can be moved with their files like `.xml` ones. The
+  python classes that save a file name (`GdalImageGroundConnection`, `VicarImageGroundConnection`, `AirMspiIgc`,
+  `mmap_file`) do the same, through the new python `ArchivePath` (also `archive_save_path`,
+  `archive_write_directory` and `archive_write_directory_scope`). Behaviour changes: `extra_python_init.py` (still
+  read from the shelve's directory) runs in the current directory; a python class that opens a relative name in
+  its `__setstate__` without `ArchivePath` now opens it relative to the current directory; and an unquoted GDAL
+  subdataset name with a relative file (`NETCDF:f.nc:var`, `HDF4_EOS:EOS_GRID:f.hdf:...`) is relative to the
+  current directory (only the quoted form, `HDF5:"f.h5"://x`, is resolved).
 - From python: an array returned by a C++ object that is a view of memory
   the object frees itself (`MemoryMapArray`,
   `RsmLowOrderPolynomial`'s coefficients) keeps the object alive, so it stays

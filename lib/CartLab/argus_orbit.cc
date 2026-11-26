@@ -87,7 +87,7 @@ void ArgusOrbitData::add_ortho_to_image(const std::shared_ptr<RasterImage>& M1,
   SubRasterImage m2out(M2, fp, Border);
   SubRasterImage m3out(M3, fp, Border);
   std::vector<std::shared_ptr<RasterImage>> img =
-      GdalRasterImage::read_all_bands(file_name());
+      GdalRasterImage::read_all_bands(file_name_.resolved());
   std::shared_ptr<OrbitData> odp = const_pointer<OrbitData>(*this);
   std::shared_ptr<Camera> camp = const_pointer(Cam);
   std::shared_ptr<Dem> demp = const_pointer(D);
@@ -136,7 +136,7 @@ void ArgusOrbitData::save_ortho(const MapInfo& Mi, const Camera& Cam,
 
   MapInfo misub = Mi.cover(footprint(Cam, D), Border);
   std::vector<std::shared_ptr<RasterImage>> img =
-      GdalRasterImage::read_all_bands(file_name());
+      GdalRasterImage::read_all_bands(file_name_.resolved());
   std::shared_ptr<OrbitData> odp = const_pointer<OrbitData>(*this);
   std::shared_ptr<Camera> camp = const_pointer(Cam);
   std::shared_ptr<Dem> demp = const_pointer(D);

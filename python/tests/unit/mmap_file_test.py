@@ -1,3 +1,4 @@
+import os
 import pickle
 
 import numpy as np
@@ -42,8 +43,10 @@ def test_read_write(isolated_dir):
         for j in range(100):
             assert f2[i, j] == pytest.approx((i * 200 + j * 100) / 4.0)
     t = pickle.dumps(f2, pickle.HIGHEST_PROTOCOL)
-    # Make sure we aren't just dumping all the data
-    assert len(t) < 200
+    # Make sure we aren't just dumping all the data (20000 values). The
+    # pickle holds the absolute file name, whose length depends on where
+    # the test runs.
+    assert len(t) < 200 + len(os.getcwd())
     f3 = pickle.loads(t)
     assert f3.shape[0] == 200
     assert f3.shape[1] == 100

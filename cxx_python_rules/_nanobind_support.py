@@ -54,6 +54,23 @@ def archive_base_directory_scope(
         _bindings.set_archive_base_directory(prev)
 
 
+@contextlib.contextmanager
+def archive_write_directory_scope(
+    directory: str | os.PathLike[str],
+) -> Iterator[None]:
+    """Set the archive write directory (serialize_function.h) for this
+    thread inside the with block: relative file names pickled there are
+    written relative to directory, as in a .xml or .bin archive written in
+    it (for a file that holds pickles, e.g. a jsonpickle .json file)."""
+    from . import _bindings
+
+    prev = _bindings.set_archive_write_directory(os.fspath(directory))
+    try:
+        yield
+    finally:
+        _bindings.set_archive_write_directory(prev)
+
+
 def _new_from_init(cls: type, version: int, *args: Any) -> Any:
     """For use with pickle, covers the common case where we just store the
     arguments needed to create an object."""

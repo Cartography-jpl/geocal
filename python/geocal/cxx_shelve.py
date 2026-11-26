@@ -72,27 +72,28 @@ def read_shelve(fn: str | os.PathLike[str]) -> Any:
     subclass of a C++ class in a .xml or .bin file, as with any pickle;
     a .json file can name any python class).
 
-    Because we often use relative names for files, we first chdir to
-    the same directory as the file (if different than the current one).
-    We change back to the current directory when done.
+    Relative file names in the file are relative to its directory (see
+    ArchivePath), without changing the current directory, which would
+    affect every thread. extra_python_init.py runs in the current
+    directory.
     """
     f = str(Path(fn))
     stype = _shelve_type(f)
-    dirn, fb = os.path.split(f)
-    curdir = os.getcwd()
-    try:
-        if dirn:
-            os.chdir(dirn)
-        if os.path.exists("extra_python_init.py"):
-            exec(Path("extra_python_init.py").read_text())  # noqa: S102
-        if stype == "xml":
-            return geocal_cxx.serialize_read_generic(fb)
-        if stype == "bin":
-            return geocal_cxx.serialize_read_binary_generic(fb)
-        _require_jsonpickle()
-        return jsonpickle.decode(Path(fb).read_text(), keys=True)
-    finally:
-        os.chdir(curdir)
+    # Resolved as the C++ reads do: against the directory of an archive
+    # being read (a nested read), otherwise the current directory.
+    fdir = Path(geocal_cxx.ArchivePath(f, True).resolved).parent
+    init = fdir / "extra_python_init.py"
+    if init.exists():
+        exec(init.read_text())  # noqa: S102
+    # The C++ reads resolve the archive's own relative names against its
+    # directory.
+    if stype == "xml":
+        return geocal_cxx.serialize_read_generic(f)
+    if stype == "bin":
+        return geocal_cxx.serialize_read_binary_generic(f)
+    _require_jsonpickle()
+    with geocal_cxx.archive_base_directory_scope(fdir):
+        return jsonpickle.decode((fdir / Path(f).name).read_text(), keys=True)
 
 
 def shelve_time_after(f1n: str | os.PathLike[str], f2n: str | os.PathLike[str]) -> bool:
@@ -125,7 +126,13 @@ def write_shelve(fn: str | os.PathLike[str], val: Any) -> None:
         # Encode first, then write a temporary file and rename it, so a
         # failure leaves an existing file as it was (as the C++ writes do,
         # serialize_function.cc).
-        _write_replacing(f, jsonpickle.encode(val, keys=True))
+        # Relative file names in the pickles are written relative to the
+        # file's directory, as in a .xml or .bin file.
+        with geocal_cxx.archive_write_directory_scope(
+            os.path.dirname(os.path.abspath(f))
+        ):
+            txt = jsonpickle.encode(val, keys=True)
+        _write_replacing(f, txt)
 
 
 _tmp_count = itertools.count()

@@ -934,7 +934,7 @@ std::shared_ptr<Rsm> VicarFile::rsm() const
     fname = label<std::string>("RSM_NITF_FILE", "GEOTIFF");
   else
     fname = label<std::string>("RSM_XML_FILE", "GEOTIFF");
-  std::filesystem::path p(file_name());
+  std::filesystem::path p(fname_.resolved());
   std::filesystem::path dir = p.parent_path();
   int naif_code = CoordinateConverter::EARTH_NAIF_CODE;
   if(has_label("GEOTIFF NAIF_CODE"))
@@ -960,7 +960,7 @@ std::shared_ptr<ImageGroundConnection> VicarFile::igc_glas_gfm() const
     fname = label<std::string>("GLAS_GFM_NITF_FILE", "GEOTIFF");
   else
     fname = label<std::string>("GLAS_GFM_XML_FILE", "GEOTIFF");
-  std::filesystem::path p(file_name());
+  std::filesystem::path p(fname_.resolved());
   std::filesystem::path dir = p.parent_path();
   int naif_code = CoordinateConverter::EARTH_NAIF_CODE;
   if(has_label("GEOTIFF NAIF_CODE"))
@@ -1007,7 +1007,7 @@ void VicarFile::rsm(const std::shared_ptr<Rsm>& V, rsm_file_type File_type)
     throw VicarNotAvailableException();
 #endif
   }
-  std::filesystem::path p(file_name());
+  std::filesystem::path p(fname_.resolved());
   // Don't think VICAR file will every end with ".xml", but handle this
   // since it is at least possible.
   if(p.extension().string() == ext)
@@ -1062,7 +1062,7 @@ void VicarFile::igc_glas_gfm(const std::shared_ptr<ImageGroundConnection>& Igc,
     throw VicarNotAvailableException();
 #endif
   }
-  std::filesystem::path p(file_name());
+  std::filesystem::path p(fname_.resolved());
   // Don't think VICAR file will every end with ".xml", but handle this
   // since it is at least possible.
   if(p.extension().string() == ext)

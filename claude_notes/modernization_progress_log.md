@@ -4198,3 +4198,21 @@ thread's front in the object, found by the thread pointer register) and `RunSeri
 * **Open for the maintainer:** per pixel reads cost 2 to 8 % more against the 5 % criterion. The threading plan's 8.8
   status has the steps and numbers; plan B (front per row) can come in 8.9.
 * Next: a6's review; group 2 (GDAL per dataset lock, run time marks).
+
+## Phase 8 step 8.8 group 1 follow-up and group 2 (2026-11-26)
+
+* `d4d87ccfd`, a6's review of group 1: no compare and exchange per read from non owner threads, a pool task never
+  owns, the store shrinks back after a threaded call, atomic `number_swap_`. Threaded timing: 4.5 to 6.8 ns per pixel
+  from 1 to 8 threads (no contention). Single thread costs 2 to 10 % (layout noise about +-8 %); open for the
+  maintainer.
+* `a009758d3` and `c8aa77220`, group 2: `gdal_dataset_mutex` (recursive, per dataset, cached in `GdalBase`), taken at
+  every GDAL call on a possibly shared dataset; marks at run time for `Gdal` (read only, open, driver not on the deny
+  list: VRT, DERIVED, VICAR, HDF4/5, netCDF, KEA, BAG) and `VicarLiteFile` (read only; no mutex needed, every read is
+  through the memory map); marked `GdalRasterImage`, `GdalDem`, `GdalDatum`, `DidDatum`, `Rpc`,
+  `VicarLiteRasterImage`, `VicarLiteDem`, `MemoryDem`, `DemMapInfoOffset`. Flushing a read only GDAL dataset no longer
+  drops GDAL's block cache. Suite `gdal_thread` (marks and hammers).
+* Findings: a `GdalDem` height through a UTM map differs by about 1e-11 m between two objects for the same file,
+  serially and before 8.8 (8.10 item); a GDAL internal NITF lock order report (suppressed with the reason).
+* Checks: `make check` 222 passed, installcheck 2144 passed, TSan clean on the GDAL, VicarLite, tile and marking
+  suites, lint clean.
+* Next: a6's review of group 2; group 3 (`RasterMultifile`).

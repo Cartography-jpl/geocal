@@ -33,15 +33,21 @@ template<class Archive>
 void VicarLiteFile::save(Archive& ar, const unsigned int UNUSED(version)) const
 {
   GEOCAL_GENERIC_BASE(VicarLiteFile);
-  ar& GEOCAL_NVP_(fname) & GEOCAL_NVP_(access) & GEOCAL_NVP_(force_area_pixel);
+  // The name to write for this archive (ArchivePath::save_name).
+  std::string fname = fname_.save_name();
+  ar& GEOCAL_NVP2("fname", fname) & GEOCAL_NVP_(access) &
+      GEOCAL_NVP_(force_area_pixel);
 }
 
 template<class Archive>
 void VicarLiteFile::load(Archive& ar, const unsigned int UNUSED(version))
 {
   GEOCAL_GENERIC_BASE(VicarLiteFile);
-  ar& GEOCAL_NVP_(fname) & GEOCAL_NVP_(access) & GEOCAL_NVP_(force_area_pixel);
-  initialize(fname_, access_, force_area_pixel_);
+  std::string fname;
+  ar& GEOCAL_NVP2("fname", fname) & GEOCAL_NVP_(access) &
+      GEOCAL_NVP_(force_area_pixel);
+  // Relative to the archive's directory, not the current one.
+  initialize(ArchivePath(fname, true), access_, force_area_pixel_);
 }
 
 template<class Archive>
@@ -100,7 +106,7 @@ bool VicarLiteFile::is_vicar_file(const std::string& Fname)
 /// just ignore this value.
 //-----------------------------------------------------------------------
 
-void VicarLiteFile::initialize(const std::string& Fname, access_type Access,
+void VicarLiteFile::initialize(const ArchivePath& Fname, access_type Access,
                                bool Force_area_pixel)
 {
   access_ = Access;
@@ -108,17 +114,18 @@ void VicarLiteFile::initialize(const std::string& Fname, access_type Access,
   force_area_pixel_ = Force_area_pixel;
   // A directory opens, then fails at the first read with a stream error
   std::error_code ec;
-  if(std::filesystem::is_directory(fname_, ec))
-    throw Exception("Trouble opening file " + fname_ + ": it is a directory");
+  if(std::filesystem::is_directory(fname_.resolved(), ec))
+    throw Exception("Trouble opening file " + fname_.description() +
+                    ": it is a directory");
   f_ = std::make_shared<std::fstream>(
-      fname_.c_str(),
+      fname_.resolved().c_str(),
       (Access == READ ? std::ios_base::in
                       : std::ios_base::in | std::ios_base::out));
   // Checked before exceptions() is set, which throws at once for a stream
   // that failed to open ("basic_ios::clear: iostream error", no file name).
   if(!f_->is_open()) {
     const int err = errno;
-    throw Exception("Trouble opening file " + fname_ +
+    throw Exception("Trouble opening file " + fname_.description() +
                     (Access == READ ? " for reading: " : " for update: ") +
                     std::strerror(err));
   }
@@ -160,7 +167,7 @@ void VicarLiteFile::initialize(const std::string& Fname, access_type Access,
         data_offset_ + static_cast<std::int64_t>(number_line_binary_) * recsize;
     if(recsize < 0 || number_line_binary_ < 0 || !std::in_range<int>(off)) {
       Exception e;
-      e << "Trouble reading the VICAR label of file " << fname_
+      e << "Trouble reading the VICAR label of file " << fname_.description()
         << ": bad NLB=" << number_line_binary_ << " or RECSIZE=" << recsize;
       throw e;
     }
@@ -170,7 +177,7 @@ void VicarLiteFile::initialize(const std::string& Fname, access_type Access,
   if(number_line_ < 0 || number_sample_ < 0 || number_band_ < 0 ||
      number_line_binary_ < 0 || number_byte_binary_ < 0) {
     Exception e;
-    e << "Trouble reading the VICAR label of file " << fname_
+    e << "Trouble reading the VICAR label of file " << fname_.description()
       << ": NL, NS, NB, NLB and NBB can't be negative (NL=" << number_line_
       << " NS=" << number_sample_ << " NB=" << number_band_
       << " NLB=" << number_line_binary_ << " NBB=" << number_byte_binary_
@@ -210,8 +217,9 @@ void VicarLiteFile::initialize(const std::string& Fname, access_type Access,
         number_band_;
     const std::int64_t eol_pos = data_offset_ + data_size;
     if(data_size < 0 ||
-       std::cmp_greater(eol_pos, std::filesystem::file_size(fname_)))
-      throw Exception("Trouble reading the VICAR label of file " + fname_ +
+       std::cmp_greater(eol_pos, std::filesystem::file_size(fname_.resolved())))
+      throw Exception("Trouble reading the VICAR label of file " +
+                      fname_.description() +
                       ": the file ends before its EOL label");
     f_->seekg(eol_pos, std::ios_base::beg);
     int trash;
@@ -292,9 +300,9 @@ void VicarLiteFile::initialize(const std::string& Fname, access_type Access,
 /// Create a new VICAR file with the given size.
 //-----------------------------------------------------------------------
 
-VicarLiteFile::VicarLiteFile(std::string Fname, int Number_line,
+VicarLiteFile::VicarLiteFile(const std::string& Fname, int Number_line,
                              int Number_sample, const std::string& UNUSED(Type))
-  : access_(VicarLiteFile::WRITE), fname_(std::move(Fname)),
+  : access_(VicarLiteFile::WRITE), fname_(Fname, true),
     number_line_(Number_line), number_sample_(Number_sample)
 {
   throw Exception("Not implemented yet");
@@ -311,8 +319,8 @@ std::string VicarLiteFile::read_label(int& lblsize)
   // stream or std::string error, or read past the first word (Phase 10
   // finding 27).
   auto bad_label = [&](const std::string& Why) {
-    return Exception("Trouble reading the VICAR label of file " + fname_ +
-                     ": " + Why);
+    return Exception("Trouble reading the VICAR label of file " +
+                     fname_.description() + ": " + Why);
   };
   try {
     //---------------------------------------------------------------------
@@ -331,7 +339,7 @@ std::string VicarLiteFile::read_label(int& lblsize)
       throw bad_label("it has " + t);
     }
     const auto pos = static_cast<std::uintmax_t>(f_->tellg());
-    const std::uintmax_t fsize = std::filesystem::file_size(fname_);
+    const std::uintmax_t fsize = std::filesystem::file_size(fname_.resolved());
     if(lblsize <= static_cast<int>(t.size()) ||
        pos + (static_cast<std::uintmax_t>(lblsize) - t.size()) > fsize)
       throw bad_label("LBLSIZE=" + std::to_string(lblsize) +
@@ -426,7 +434,7 @@ MapInfo VicarLiteFile::map_info() const
 {
   using std::string;
   if(property().count("GEOTIFF") != 1)
-    throw Exception("File " + fname_ +
+    throw Exception("File " + fname_.description() +
                     " doesn't contain the GEOTIFF property needed for MapInfo");
   std::istringstream isp(label<string>("GTMODELTYPEGEOKEY", "GEOTIFF"));
   int projection_id;
@@ -436,8 +444,9 @@ MapInfo VicarLiteFile::map_info() const
     return vlogr.from_vicar(*this);
 #else
     throw Exception(
-        "Right now, only Geographic projections are supported. File " + fname_ +
-        " had projection " + label<string>("GTMODELTYPEGEOKEY", "GEOTIFF"));
+        "Right now, only Geographic projections are supported. File " +
+        fname_.description() + " had projection " +
+        label<string>("GTMODELTYPEGEOKEY", "GEOTIFF"));
 #endif
   if(has_label("GEOTIFF GEOGELLIPSOIDGEOKEY")) {
     std::istringstream ise(label<string>("GEOGELLIPSOIDGEOKEY", "GEOTIFF"));
@@ -449,7 +458,7 @@ MapInfo VicarLiteFile::map_info() const
 #else
       throw Exception(
           "Right now, only WGS-84 reference ellipsoid is supported. File " +
-          fname_ + " had reference ellipsoid " +
+          fname_.description() + " had reference ellipsoid " +
           label<string>("GTMODELTYPEGEOKEY", "GEOTIFF"));
 #endif
   } else if(has_label("GEOTIFF GEOGRAPHICTYPEGEOKEY")) {
@@ -462,12 +471,13 @@ MapInfo VicarLiteFile::map_info() const
 #else
       throw Exception(
           "Right now, only WGS-84 reference ellipsoid is supported. File " +
-          fname_ + " had reference ellipsoid " +
+          fname_.description() + " had reference ellipsoid " +
           label<string>("GEOGRAPHICTYPEGEOKEY", "GEOTIFF"));
 #endif
   } else {
     throw Exception(
-        "Must have GEOGELLIPSOIDGEOKEY or GEOGRAPHICTYPEGEOKEY. File" + fname_);
+        "Must have GEOGELLIPSOIDGEOKEY or GEOGRAPHICTYPEGEOKEY. File" +
+        fname_.description());
   }
   if(has_label("GEOTIFF MODELTRANSFORMATIONTAG")) {
     string t1 = label<string>("MODELTRANSFORMATIONTAG", "GEOTIFF");
@@ -482,7 +492,8 @@ MapInfo VicarLiteFile::map_info() const
     if(fabs(a[0][2]) > 1e-8 || fabs(a[1][2]) > 1e-8 || fabs(a[2][0]) > 1e-8 ||
        fabs(a[2][1]) > 1e-8 || fabs(a[2][2]) > 1e-8 || fabs(a[2][3]) > 1e-8 ||
        fabs(a[3][0]) > 1e-8 || fabs(a[3][1]) > 1e-8 || fabs(a[3][2]) > 1e-8)
-      throw Exception("We don't work with 3-D data for file " + fname_);
+      throw Exception("We don't work with 3-D data for file " +
+                      fname_.description());
     blitz::Array<double, 1> param(6);
     param = a[0][3], a[0][0], a[0][1], a[1][3], a[1][0], a[1][1];
     MapInfo res(std::shared_ptr<CoordinateConverter>(new GeodeticConverter),
@@ -497,7 +508,8 @@ MapInfo VicarLiteFile::map_info() const
   double samp, line, h1, lon, lat, h2;
   is1 >> samp >> line >> h1 >> lon >> lat >> h2;
   if(fabs(h1) > 1e-8 || fabs(h2) > 1e-8)
-    throw Exception("We don't work with 3-D data for file " + fname_);
+    throw Exception("We don't work with 3-D data for file " +
+                    fname_.description());
   string t2 = label<string>("MODELPIXELSCALETAG", "GEOTIFF");
   for(char& c : t2)
     if(c == '(' || c == ')' || c == ',')

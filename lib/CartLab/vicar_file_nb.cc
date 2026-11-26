@@ -111,6 +111,8 @@ void init_vicar_file(nb::module_& m)
     c.def_prop_ro("file_name",
                   nb::overload_cast<>(&VicarFile::file_name, nb::const_),
                   doc("file_name"));
+    c.def_prop_ro("resolved_file_name", &VicarFile::resolved_file_name,
+                  doc("resolved_file_name"));
     c.def_prop_ro("number_band",
                   nb::overload_cast<>(&VicarFile::number_band, nb::const_),
                   doc("number_band"));

@@ -3,6 +3,7 @@
 #include "gdal_datum.h"
 #include "gdal_raster_image.h"
 #include "ecr.h"
+#include <filesystem>
 #include <memory>
 #include <array>
 using namespace GeoCal;
@@ -132,7 +133,12 @@ BOOST_AUTO_TEST_CASE(synthetic_serialization)
   BOOST_CHECK_SMALL(demr->height_reference_surface(g) - (plane(35.3, 44.2) + 3),
                     1e-3);
   BOOST_CHECK(demr->outside_dem_is_error());
-  BOOST_CHECK_EQUAL(demr->file_name(), "test_out/gdal_dem_plane_s.tif");
+  // A copy through a string holds the absolute path (ArchivePath).
+  std::string abs_name =
+      (std::filesystem::current_path() / "test_out/gdal_dem_plane_s.tif")
+          .string();
+  BOOST_CHECK_EQUAL(demr->file_name(), abs_name);
+  BOOST_CHECK_EQUAL(demr->resolved_file_name(), abs_name);
   BOOST_CHECK_THROW(demr->height_datum(Geodetic(10, 10, 0)), Exception);
 }
 

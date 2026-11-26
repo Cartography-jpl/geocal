@@ -35,6 +35,8 @@ public:
                            int Number_tile = 4, bool Update = false,
                            int Tile_number_line = -1,
                            int Tile_number_sample = -1);
+  GdalRasterImage(const ArchivePath& Fname, int Band_id, int Number_tile,
+                  bool Update, int Tile_number_line, int Tile_number_sample);
   GdalRasterImage(const std::string& Fname, int Band_id,
                   const std::string& Allowed_drivers,
                   const std::string& Open_options = "",
@@ -83,6 +85,10 @@ public:
   std::vector<std::string> file_names() const
   {
     return gdal_data_base().file_names();
+  }
+  std::vector<std::string> resolved_file_names() const
+  {
+    return gdal_data_base().resolved_file_names();
   }
   int band_id() const
   {
@@ -459,7 +465,7 @@ private:
   }
 
   template<class T>
-  void initialize(const std::string& Fname, int Band_id, int Number_tile,
+  void initialize(const ArchivePath& Fname, int Band_id, int Number_tile,
                   bool Update, int Tile_number_line, int Tile_number_sample)
   {
     std::shared_ptr<Gdal<T>> t(new Gdal<T>(Fname, Band_id, Number_tile, Update,

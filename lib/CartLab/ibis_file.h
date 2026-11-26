@@ -1,5 +1,6 @@
 #pragma once
 #include "vicar_file.h"
+#include "archive_path.h"
 #include <boost/type_index.hpp>
 
 namespace GeoCal {
@@ -210,10 +211,17 @@ public:
   }
 
   //-----------------------------------------------------------------------
-  /// File name
+  /// File name, as given (to the constructor, or in the archive this was
+  /// read from), so it may be relative.
   //-----------------------------------------------------------------------
 
-  const std::string& file_name() const { return fname_; }
+  const std::string& file_name() const { return fname_.written(); }
+
+  //-----------------------------------------------------------------------
+  /// The absolute path of the file we opened (see ArchivePath).
+  //-----------------------------------------------------------------------
+
+  const std::string& resolved_file_name() const { return fname_.resolved(); }
   void flush();
   int ibis_fh() const;
 
@@ -275,7 +283,7 @@ protected:
   IbisFile() = default;
 private:
   access_type access_ = READ;
-  std::string fname_;
+  ArchivePath fname_;
   int unit_{};            ///< Unit number
   mutable int ibis_fh_{}; ///< Used as a file handle unit number
   ///by various IBIS routines.

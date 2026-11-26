@@ -119,8 +119,10 @@ BOOST_AUTO_TEST_CASE(missing_file)
   BOOST_CHECK_EXCEPTION((void)VicarLiteFile("no_such_file.img"), Exception,
                         [](const Exception& e) {
                           const std::string w = e.what();
+                          // The name as given, then the resolved one.
                           return w.contains("Trouble opening file "
-                                            "no_such_file.img for reading: ");
+                                            "no_such_file.img (resolved to ") &&
+                                 w.contains("/no_such_file.img) for reading: ");
                         });
 }
 
@@ -1173,7 +1175,10 @@ BOOST_AUTO_TEST_CASE(synthetic_serialization)
       serialize_read_string<VicarLiteFile>(serialize_write_string(f));
   BOOST_CHECK(fr->access() == VicarLiteFile::UPDATE);
   BOOST_CHECK(fr->force_area_pixel());
-  BOOST_CHECK_EQUAL(fr->file_name(), "test_out/synth_ser.img");
+  // A copy through a string holds the absolute path (ArchivePath).
+  BOOST_CHECK_EQUAL(
+      fr->file_name(),
+      (std::filesystem::current_path() / "test_out/synth_ser.img").string());
   BOOST_CHECK_EQUAL(fr->read_int(1, 2, 3), synth_value("FULL", 1, 2, 3));
   std::shared_ptr<VicarLiteRasterImage> r(new VicarLiteRasterImage(
       "test_out/synth_ser.img", 2, VicarLiteFile::READ, 2, 3));

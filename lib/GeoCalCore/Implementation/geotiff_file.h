@@ -1,5 +1,6 @@
 #pragma once
 #include "printable.h"
+#include "archive_path.h"
 #include <boost/utility.hpp>
 #include <unistd.h>
 #include <stdint.h>
@@ -140,9 +141,8 @@ public:
   /// "w", or "a".
   //-----------------------------------------------------------------------
 
-  GeotiffFile(std::string Fname, std::string Mode)
-    : fname_(std::move(Fname)), mode_(std::move(Mode)), tif(nullptr),
-      gtif(nullptr)
+  GeotiffFile(const std::string& Fname, std::string Mode)
+    : fname_(Fname, true), mode_(std::move(Mode)), tif(nullptr), gtif(nullptr)
   {
     init();
   }
@@ -151,10 +151,17 @@ public:
   ~GeotiffFile() override;
 
   //-----------------------------------------------------------------------
-  /// Return the file name we have open.
+  /// Return the file name we have open, as given (to the constructor,
+  /// or in the archive this was read from), so it may be relative.
   //-----------------------------------------------------------------------
 
-  const std::string& file_name() const { return fname_; }
+  const std::string& file_name() const { return fname_.written(); }
+
+  //-----------------------------------------------------------------------
+  /// The absolute path of the file we have open (see ArchivePath).
+  //-----------------------------------------------------------------------
+
+  const std::string& resolved_file_name() const { return fname_.resolved(); }
 
   //-----------------------------------------------------------------------
   /// Return mode the file was opened with.
@@ -192,7 +199,8 @@ public:
   void write_1x1_file();
 private:
   void init();
-  std::string fname_, mode_;
+  ArchivePath fname_;
+  std::string mode_;
   TIFF* tif;
   GTIF* gtif;
   GeotiffFile() : tif(nullptr), gtif(nullptr) {}

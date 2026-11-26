@@ -45,17 +45,25 @@ public:
     Os << "  Outside Dem is error: " << outside_dem_is_error() << "\n";
   }
   int band_id() const { return band_id_; }
-  const std::string& file_name() const { return fname; }
+  //-----------------------------------------------------------------------
+  /// The file name as given (to the constructor, or in the archive this
+  /// was read from), so it may be relative.
+  //-----------------------------------------------------------------------
+  const std::string& file_name() const { return fname.written(); }
+  //-----------------------------------------------------------------------
+  /// The absolute path of the file we opened (see ArchivePath).
+  //-----------------------------------------------------------------------
+  const std::string& resolved_file_name() const { return fname.resolved(); }
 protected:
   // Needs to be protected to derived classes can use serialization
   // with this.
   GdalDem() = default;
 private:
-  std::string fname;
+  ArchivePath fname;
   int band_id_{};
   std::shared_ptr<GdalBase> gdal;
 
-  void initialize(const std::string& Fname, const std::shared_ptr<Datum>& D,
+  void initialize(const ArchivePath& Fname, const std::shared_ptr<Datum>& D,
                   int Band_id, bool Outside_dem_is_error, int Number_tile,
                   int Tile_number_line, int Tile_number_sample);
 
@@ -64,7 +72,7 @@ private:
   //-----------------------------------------------------------------------
 
   template<class T>
-  void initialize_type(const std::string& Fname,
+  void initialize_type(const ArchivePath& Fname,
                        const std::shared_ptr<Datum>& D, int Band_id,
                        int Number_tile, bool Outside_dem_is_error,
                        int Tile_number_line, int Tile_number_sample)

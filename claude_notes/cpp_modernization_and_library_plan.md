@@ -3997,6 +3997,15 @@ other repositories.
   dictionary for methods our python added, so the stub's `array_local_edge_handle` (and the new `ThreadSafety`)
   listed `_generate_next_value_`, `__new__`, `__str__`, `__repr__`. Also `nanobind.am`: the stub depends on
   `stub_postprocess.py`, so a change to it remakes the stub. Copy both to the skeleton's `cxx_python_rules/`.
+* **The archive write directory** (Phase 8 step 8.7, 2026-11-25, not pushed; geocal's
+  `cxx_python_rules/lib/serialize_function.{h,cc}`): `archive_write_directory`, `set_archive_write_directory`,
+  `ArchiveWriteDirectory` and `archive_save_path`, the write side of the per thread archive base directory.
+  `write_file` sets the directory of the file being written (string writes leave it as it is: empty at the top
+  level); an object saves a relative file name unchanged if it still names the same file from there, otherwise
+  relative to it comparing physical paths, or absolute with no write directory or only the root in common (a6's
+  review). Copy to the skeleton with a test (geocal's are in `archive_path_test.cc`), together with the removal of
+  the "GEOCAL ONLY" `DirChange` when 8.7 removes it. geocal's `ArchivePath` (`lib/GeoCalCore/Support/`) is the
+  per class part; the skeleton might want it too.
 * **The 2.0 env manifests no longer use `afids-development-tools`**
   (2026-11-17, `0070e53b`, not pushed): env/linux, env/gcc14, env/newest and
   env/osx list its dependencies instead, without `swig` (and without `gsl`,

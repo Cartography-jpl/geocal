@@ -241,6 +241,8 @@ void init_geotiff_file(nb::module_& m)
     c.def_prop_ro("file_name",
                   nb::overload_cast<>(&GeotiffFile::file_name, nb::const_),
                   doc("file_name"));
+    c.def_prop_ro("resolved_file_name", &GeotiffFile::resolved_file_name,
+                  doc("resolved_file_name"));
     c.def_prop_ro("mode", nb::overload_cast<>(&GeotiffFile::mode, nb::const_),
                   doc("mode"));
     cxx_python_rules_nb::printable(c);

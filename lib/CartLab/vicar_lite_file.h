@@ -1,5 +1,6 @@
 #pragma once
 #include "geocal_exception.h"
+#include "archive_path.h"
 #include "string_to_number.h"
 #include "map_info.h"
 #include "geocal_rpc.h"
@@ -70,9 +71,9 @@ public:
   explicit VicarLiteFile(const std::string& Fname, access_type Access = READ,
                          bool Force_area_pixel = false)
   {
-    initialize(Fname, Access, Force_area_pixel);
+    initialize(ArchivePath(Fname, true), Access, Force_area_pixel);
   }
-  VicarLiteFile(std::string Fname, int Number_line, int Number_sample,
+  VicarLiteFile(const std::string& Fname, int Number_line, int Number_sample,
                 const std::string& Type = "BYTE");
 
   //-----------------------------------------------------------------------
@@ -98,10 +99,17 @@ public:
   int data_offset() const { return data_offset_; }
 
   //-----------------------------------------------------------------------
-  /// File name
+  /// File name, as given (to the constructor, or in the archive this was
+  /// read from), so it may be relative.
   //-----------------------------------------------------------------------
 
-  const std::string& file_name() const { return fname_; }
+  const std::string& file_name() const { return fname_.written(); }
+
+  //-----------------------------------------------------------------------
+  /// The absolute path of the file we opened (see ArchivePath).
+  //-----------------------------------------------------------------------
+
+  const std::string& resolved_file_name() const { return fname_.resolved(); }
 
   static bool is_vicar_file(const std::string& Fname);
 
@@ -258,7 +266,7 @@ private:
   bool is_compressed_{};
   std::set<std::string> prop_set_; ///<List of properties.
   int data_offset_{};
-  std::string fname_;
+  ArchivePath fname_;
   bool force_area_pixel_{};
   int number_line_{};
   int number_sample_{};
@@ -272,7 +280,7 @@ private:
   std::map<std::string, std::string> label_;
   std::string read_label(int& lblsize);
   void process_label(const std::string& label);
-  void initialize(const std::string& Fname, access_type Access = READ,
+  void initialize(const ArchivePath& Fname, access_type Access = READ,
                   bool Force_area_pixel = false);
   GEOCAL_SERIALIZABLE_SPLIT();
 };
@@ -288,11 +296,13 @@ inline int VicarLiteFile::label<int>(const std::string& F,
   std::string t = (Property.empty() ? F : Property + " " + F);
   std::map<std::string, std::string>::const_iterator i = label_.find(t);
   if(i == label_.end())
-    throw Exception("Label " + F + " is not found in file " + fname_);
+    throw Exception("Label " + F + " is not found in file " +
+                    fname_.description());
   try {
     return parse_int((*i).second);
   } catch(const Exception& e) {
-    throw Exception("Label " + F + " in file " + fname_ + ": " + e.what());
+    throw Exception("Label " + F + " in file " + fname_.description() + ": " +
+                    e.what());
   }
 }
 
@@ -308,7 +318,8 @@ VicarLiteFile::label<std::string>(const std::string& F,
   std::string t = (Property.empty() ? F : Property + " " + F);
   std::map<std::string, std::string>::const_iterator i = label_.find(t);
   if(i == label_.end())
-    throw Exception("Label " + F + " is not found in file " + fname_);
+    throw Exception("Label " + F + " is not found in file " +
+                    fname_.description());
   return (*i).second;
 }
 
@@ -323,11 +334,13 @@ inline double VicarLiteFile::label<double>(const std::string& F,
   std::string t = (Property.empty() ? F : Property + " " + F);
   std::map<std::string, std::string>::const_iterator i = label_.find(t);
   if(i == label_.end())
-    throw Exception("Label " + F + " is not found in file " + fname_);
+    throw Exception("Label " + F + " is not found in file " +
+                    fname_.description());
   try {
     return parse_double((*i).second);
   } catch(const Exception& e) {
-    throw Exception("Label " + F + " in file " + fname_ + ": " + e.what());
+    throw Exception("Label " + F + " in file " + fname_.description() + ": " +
+                    e.what());
   }
 }
 

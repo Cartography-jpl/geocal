@@ -21,16 +21,21 @@ void IbisFile::save(Archive& ar,
                     [[maybe_unused]] const unsigned int version) const
 {
   GEOCAL_GENERIC_BASE(IbisFile);
-  ar& GEOCAL_NVP_(access) & GEOCAL_NVP_(fname);
+  // The name to write for this archive (ArchivePath::save_name).
+  std::string fname = fname_.save_name();
+  ar& GEOCAL_NVP_(access) & GEOCAL_NVP2("fname", fname);
 }
 
 template<class Archive>
 void IbisFile::load(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(IbisFile);
-  ar& GEOCAL_NVP_(access) & GEOCAL_NVP_(fname);
+  std::string fname;
+  ar& GEOCAL_NVP_(access) & GEOCAL_NVP2("fname", fname);
+  // Relative to the archive's directory, not the current one.
+  fname_ = ArchivePath(fname, true);
   unit_ = -1;
-  unit_ = VicarFile::file_name_to_unit(fname_);
+  unit_ = VicarFile::file_name_to_unit(fname_.resolved());
   unit_open();
   read_metadata();
   create_col();
@@ -109,9 +114,9 @@ IbisColumnBase::IbisColumnBase(IbisFile& F, int Index, int Size_byte)
 //-----------------------------------------------------------------------
 
 IbisFile::IbisFile(const std::string& Fname, access_type Access)
-  : access_(Access), fname_(Fname), unit_(-1)
+  : access_(Access), fname_(Fname, true), unit_(-1)
 {
-  unit_ = VicarFile::file_name_to_unit(Fname);
+  unit_ = VicarFile::file_name_to_unit(fname_.resolved());
   unit_open();
   read_metadata();
   create_col();
@@ -129,7 +134,7 @@ IbisFile::IbisFile(const std::string& Fname, access_type Access)
 IbisFile::IbisFile(const std::string& Fname, int Number_row,
                    const std::vector<std::string>& Format,
                    const std::string& Organization)
-  : access_(WRITE), fname_(Fname), unit_(-1), nrow(Number_row)
+  : access_(WRITE), fname_(Fname, true), unit_(-1), nrow(Number_row)
 {
 #ifdef HAVE_VICAR_RTL
   ncol = static_cast<int>(Format.size());
@@ -147,7 +152,7 @@ IbisFile::IbisFile(const std::string& Fname, int Number_row,
               fmt.begin() + static_cast<std::ptrdiff_t>(IFMT_SIZE) * i);
   }
 
-  unit_ = VicarFile::file_name_to_unit(Fname);
+  unit_ = VicarFile::file_name_to_unit(fname_.resolved());
   unit_open(&fmt[0], Organization.c_str());
   read_metadata();
   create_col();
@@ -199,8 +204,8 @@ IbisFile::data_type IbisFile::read_column_data_type(int I) const
   int status = IBISColumnGet(ibis_fh(), const_cast<char*>(ICOLUMN_FORMAT),
                              tname.data(), I + 1);
   if(status != 1)
-    throw VicarException(status,
-                         "Call to IBISColumnGet failed for file " + fname_);
+    throw VicarException(status, "Call to IBISColumnGet failed for file " +
+                                     fname_.description());
   if(tname.data() == VicarType::vicar_type<VicarByte>())
     return VICAR_BYTE;
   if(tname.data() == VicarType::vicar_type<VicarHalf>())
@@ -215,7 +220,7 @@ IbisFile::data_type IbisFile::read_column_data_type(int I) const
     return VICAR_ASCII;
   VicarException e(status);
   e << "Call to IBISColumnGet returned an unrecognized type '" << tname.data()
-    << "' for file " << fname_ << " column " << I;
+    << "' for file " << fname_.description() << " column " << I;
   throw e;
 #else
   throw VicarNotAvailableException();
@@ -235,8 +240,8 @@ int IbisFile::read_column_size(int I) const
   int status = IBISColumnGet(ibis_fh(), const_cast<char*>(ICOLUMN_SIZE),
                              reinterpret_cast<char*>(&res), I + 1);
   if(status != 1)
-    throw VicarException(status,
-                         "Call to IBISColumnGet failed for file " + fname_);
+    throw VicarException(status, "Call to IBISColumnGet failed for file " +
+                                     fname_.description());
   return res;
 #else
   throw VicarNotAvailableException();
@@ -271,8 +276,8 @@ void IbisFile::unit_open(const char* Format, const char* Org) const
   int status = IBISFileOpen(unit_, &ibis_fh_, const_cast<char*>(a), ncol, nrow,
                             const_cast<char*>(Format), const_cast<char*>(Org));
   if(status != 1)
-    throw VicarException(status,
-                         "Call to IBISFileOpen failed for file " + fname_);
+    throw VicarException(status, "Call to IBISFileOpen failed for file " +
+                                     fname_.description());
 #else
   throw VicarNotAvailableException();
 #endif
@@ -288,12 +293,12 @@ void IbisFile::read_metadata()
   int status =
       IBISFileGet(ibis_fh(), const_cast<char*>(IFILE_NR), &nrow, 1, 1, 0);
   if(status != 1)
-    throw VicarException(status,
-                         "Call to IBISFileGet failed for file " + fname_);
+    throw VicarException(status, "Call to IBISFileGet failed for file " +
+                                     fname_.description());
   status = IBISFileGet(ibis_fh(), const_cast<char*>(IFILE_NC), &ncol, 1, 1, 0);
   if(status != 1)
-    throw VicarException(status,
-                         "Call to IBISFileGet failed for file " + fname_);
+    throw VicarException(status, "Call to IBISFileGet failed for file " +
+                                     fname_.description());
 #else
   throw VicarNotAvailableException();
 #endif

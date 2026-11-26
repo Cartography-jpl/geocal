@@ -32,18 +32,25 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void VicarFile::save([[maybe_unused]] Archive& ar,
+void VicarFile::save(Archive& ar,
                      [[maybe_unused]] const unsigned int version) const
 {
-  // Nothing more to do
+  // The name to write for this archive (ArchivePath::save_name).
+  std::string fname = fname_.save_name();
+  ar& GEOCAL_NVP2("fname", fname) & GEOCAL_NVP_(force_area_pixel) &
+      GEOCAL_NVP_(access);
 }
 
 template<class Archive>
-void VicarFile::load([[maybe_unused]] Archive& ar,
-                     [[maybe_unused]] const unsigned int version)
+void VicarFile::load(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
+  std::string fname;
+  ar& GEOCAL_NVP2("fname", fname) & GEOCAL_NVP_(force_area_pixel) &
+      GEOCAL_NVP_(access);
+  // Relative to the archive's directory, not the current one.
+  fname_ = ArchivePath(fname, true);
   unit_ = -1;
-  unit_ = file_name_to_unit(fname_);
+  unit_ = file_name_to_unit(fname_.resolved());
   open_unit();
 }
 
@@ -51,7 +58,6 @@ template<class Archive>
 void VicarFile::serialize(Archive& ar, const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(VicarFile);
-  ar& GEOCAL_NVP_(fname) & GEOCAL_NVP_(force_area_pixel) & GEOCAL_NVP_(access);
   GEOCAL_SPLIT_SAVE_LOAD(ar, version);
 }
 
@@ -146,10 +152,10 @@ bool VicarFile::is_vicar_file(const std::string& Fname)
 
 VicarFile::VicarFile(const std::string& Fname, access_type Access,
                      bool Force_area_pixel)
-  : fname_(Fname), force_area_pixel_(Force_area_pixel), unit_(-1),
+  : fname_(Fname, true), force_area_pixel_(Force_area_pixel), unit_(-1),
     access_(Access)
 {
-  unit_ = file_name_to_unit(Fname);
+  unit_ = file_name_to_unit(fname_.resolved());
   open_unit();
 }
 
@@ -176,12 +182,12 @@ void check_compression_type(const std::string& Type,
 VicarFile::VicarFile(const std::string& Fname, int Number_line,
                      int Number_sample, const std::string& Type,
                      compression Compress)
-  : fname_(Fname), unit_(-1), number_line_(Number_line),
+  : fname_(Fname, true), unit_(-1), number_line_(Number_line),
     number_sample_(Number_sample), number_band_(1), access_(WRITE)
 {
 #ifdef HAVE_VICAR_RTL
   check_compression_type(Type, Compress);
-  unit_ = file_name_to_unit(Fname);
+  unit_ = file_name_to_unit(fname_.resolved());
   int status;
   switch(Compress) {
   case NONE:
@@ -203,7 +209,8 @@ VicarFile::VicarFile(const std::string& Fname, int Number_line,
     throw Exception("Unrecognized compression type");
   }
   if(status != 1)
-    throw VicarException(status, "Call to zvopen failed for file " + fname_);
+    throw VicarException(status, "Call to zvopen failed for file " +
+                                     fname_.description());
   set_type(Type);
 #else
   throw VicarNotAvailableException();
@@ -218,7 +225,7 @@ VicarFile::VicarFile(const std::string& Fname, int Number_line,
                      int Number_sample, int Number_band,
                      const std::string& Type, const std::string& Org,
                      compression Compress)
-  : fname_(Fname), unit_(-1), number_line_(Number_line),
+  : fname_(Fname, true), unit_(-1), number_line_(Number_line),
     number_sample_(Number_sample), number_band_(Number_band), access_(WRITE)
 {
 #ifdef HAVE_VICAR_RTL
@@ -227,7 +234,7 @@ VicarFile::VicarFile(const std::string& Fname, int Number_line,
         "Note that BIP doesn't seem to currently work. This hasn't been worth "
         "fixing, so we'll need to fix it only if you actually need BIP");
   check_compression_type(Type, Compress);
-  unit_ = file_name_to_unit(Fname);
+  unit_ = file_name_to_unit(fname_.resolved());
   int status;
   switch(Compress) {
   case NONE:
@@ -251,7 +258,8 @@ VicarFile::VicarFile(const std::string& Fname, int Number_line,
     throw Exception("Unrecognized compression type");
   }
   if(status != 1)
-    throw VicarException(status, "Call to zvopen failed for file " + fname_);
+    throw VicarException(status, "Call to zvopen failed for file " +
+                                     fname_.description());
   set_type(Type);
 #else
   throw VicarNotAvailableException();
@@ -298,9 +306,10 @@ VicarFile::VicarFile(int Instance, int Number_line, int Number_sample,
         "fixing, so we'll need to fix it only if you actually need BIP");
   vicar_name_check(Name);
   int status = zvunit(&unit_, const_cast<char*>(Name.c_str()), Instance, NULL);
-  fname_ = Name + " Instance: " + std::to_string(Instance);
+  fname_ = ArchivePath(Name + " Instance: " + std::to_string(Instance));
   if(status != 1)
-    throw VicarException(status, "Call to zvunit failed for file " + fname_);
+    throw VicarException(status, "Call to zvunit failed for file " +
+                                     fname_.description());
   switch(Compress) {
   case NONE:
     status =
@@ -325,7 +334,8 @@ VicarFile::VicarFile(int Instance, int Number_line, int Number_sample,
   }
 
   if(status != 1)
-    throw VicarException(status, "Call to zvopen failed for file " + fname_);
+    throw VicarException(status, "Call to zvopen failed for file " +
+                                     fname_.description());
   set_type(Type);
 #else
   throw VicarNotAvailableException();
@@ -343,9 +353,10 @@ VicarFile::VicarFile(int Instance, access_type Access, const std::string& Name)
 #ifdef HAVE_VICAR_RTL
   vicar_name_check(Name);
   int status = zvunit(&unit_, const_cast<char*>(Name.c_str()), Instance, NULL);
-  fname_ = Name + " Instance: " + std::to_string(Instance);
+  fname_ = ArchivePath(Name + " Instance: " + std::to_string(Instance));
   if(status != 1)
-    throw VicarException(status, "Call to zvunit failed for file " + fname_);
+    throw VicarException(status, "Call to zvunit failed for file " +
+                                     fname_.description());
   open_unit();
 #else
   throw VicarNotAvailableException();
@@ -364,7 +375,8 @@ void VicarFile::open_unit()
       (access_ == READ ? "READ" : (access_ == UPDATE ? "UPDATE" : "WRITE"));
   int status = zvopen(unit(), "OP", a.c_str(), NULL);
   if(status != 1)
-    throw VicarException(status, "Call to zvopen failed for file " + fname_);
+    throw VicarException(status, "Call to zvopen failed for file " +
+                                     fname_.description());
 
   // Property is a nesting of labels. Because it is convenient, we store
   // regular labels and nested labels together in label_type_ and
@@ -418,13 +430,14 @@ void VicarFile::open_unit()
           label_maxlength_[k] = maxlength;
         } else
           throw Exception("Unrecognized label type " + f + " found in file " +
-                          fname_);
+                          fname_.description());
         label_nelement_[k] = nelement;
       }
     }
   }
   if(status != END_OF_LABEL)
-    throw VicarException(status, "zlninfo failed for file " + fname_);
+    throw VicarException(status,
+                         "zlninfo failed for file " + fname_.description());
   number_line_ = label<int>("NL");
   number_sample_ = label<int>("NS");
   number_band_ = label<int>("NB");
@@ -1087,7 +1100,8 @@ void VicarFile::reopen_file() const
   std::string a = (access_ == READ ? "READ" : "UPDATE");
   status = zvopen(unit(), "OP", a.c_str(), NULL);
   if(status != 1)
-    throw VicarException(status, "Call to zvopen failed for file " + fname_);
+    throw VicarException(status, "Call to zvopen failed for file " +
+                                     fname_.description());
 #else
   throw VicarNotAvailableException();
 #endif

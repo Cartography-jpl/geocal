@@ -36,6 +36,7 @@ using namespace CXX_PYTHON_RULES_NAMESPACE;
 
 namespace {
 thread_local std::filesystem::path archive_base_dir;
+thread_local std::filesystem::path archive_write_dir;
 }
 
 const std::filesystem::path&
@@ -57,6 +58,55 @@ CXX_PYTHON_RULES_NAMESPACE::resolve_archive_path(const std::filesystem::path& P)
   if(P.is_absolute() || archive_base_dir.empty())
     return P;
   return archive_base_dir / P;
+}
+
+const std::filesystem::path&
+CXX_PYTHON_RULES_NAMESPACE::archive_write_directory()
+{
+  return archive_write_dir;
+}
+
+std::filesystem::path CXX_PYTHON_RULES_NAMESPACE::set_archive_write_directory(
+    std::filesystem::path Dir)
+{
+  std::swap(Dir, archive_write_dir);
+  return Dir;
+}
+
+std::filesystem::path CXX_PYTHON_RULES_NAMESPACE::archive_save_path(
+    const std::filesystem::path& Written, const std::filesystem::path& Resolved)
+{
+  if(Written.empty() || Written.is_absolute())
+    return Written;
+  if(archive_write_dir.empty())
+    return Resolved;
+  std::error_code ec;
+  // If the name as written still finds the same file from the write
+  // directory (e.g. an object loaded and saved in place), keep it, so
+  // the archive gets the same name back.
+  if(std::filesystem::equivalent(archive_write_dir / Written, Resolved, ec))
+    return Written;
+  // Compare physical paths: with a symlink in either, a lexical
+  // comparison gives a name that climbs out of the tree and back in,
+  // which doesn't move with the archive.
+  std::filesystem::path dir =
+      std::filesystem::weakly_canonical(archive_write_dir, ec);
+  if(ec)
+    return Resolved;
+  std::filesystem::path res = std::filesystem::weakly_canonical(Resolved, ec);
+  if(ec)
+    return Resolved;
+  // With only the root in common (another tree or mount), a relative
+  // name keeps no useful relation: save the absolute one, which at
+  // least still loads if the archive moves alone.
+  int ncommon = 0;
+  for(auto d = dir.begin(), r = res.begin();
+      d != dir.end() && r != res.end() && *d == *r; ++d, ++r)
+    ++ncommon;
+  if(ncommon <= 1)
+    return Resolved;
+  std::filesystem::path rel = res.lexically_relative(dir);
+  return rel.empty() ? Resolved : rel;
 }
 
 namespace {
@@ -347,6 +397,8 @@ void write_file(const std::filesystem::path& Fname,
                 const std::shared_ptr<GenericObject>& Obj)
 {
   OutputFile out(Fname);
+  ArchiveWriteDirectory write_dir(
+      std::filesystem::absolute(Fname).parent_path());
   try {
     write<OArchive>(out.stream(), Obj);
   } catch(...) {
@@ -375,8 +427,8 @@ public:
       throw std::runtime_error("Trouble opening the current directory" +
                                errno_text());
     if(chdir(Newdir.c_str()) != 0) {
-      std::string msg = "Trouble changing to directory " + Newdir.string() +
-                        errno_text();
+      std::string msg =
+          "Trouble changing to directory " + Newdir.string() + errno_text();
       ::close(dirhandle);
       throw std::runtime_error(msg);
     }

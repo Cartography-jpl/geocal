@@ -132,11 +132,20 @@ cxx_test/%.cxxtest:
 # Otherwise make deletes them as intermediate files after the run
 .PRECIOUS: cxx_test/%.cxxtest
 
+# Add new suites to lib/test_suites.am, keeping the order of the others
+# (new suites go first), so the diff is the new lines only.
 update-test-suites: geocal_test_all
+	$(PYTHON) $(srcdir)/script/test_suites.py write --no-time \
+	  --program ./geocal_test_all --am $(srcdir)/@libgeocal@/test_suites.am
+
+# Time each suite and order the list longest first, so the long suites
+# start first in a parallel make check. Reorders most lines: do it
+# now and then, in a commit of its own.
+update-test-suites-timed: geocal_test_all
 	$(PYTHON) $(srcdir)/script/test_suites.py write --program ./geocal_test_all \
 	  --am $(srcdir)/@libgeocal@/test_suites.am
 
-.PHONY: update-test-suites
+.PHONY: update-test-suites update-test-suites-timed
 # Variables used in testing
 export abs_top_srcdir 
 # run_test=<exp> runs a subset of the C++ tests. Empty runs them all,

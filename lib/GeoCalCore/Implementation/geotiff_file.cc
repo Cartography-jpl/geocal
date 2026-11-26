@@ -8,16 +8,22 @@ using namespace GeoCal;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void GeotiffFile::save([[maybe_unused]] Archive& ar,
+void GeotiffFile::save(Archive& ar,
                        [[maybe_unused]] const unsigned int version) const
 {
-  // Nothing more to do
+  // The name to write for this archive (ArchivePath::save_name).
+  std::string fname = fname_.save_name();
+  ar& GEOCAL_NVP2("fname", fname) & GEOCAL_NVP_(mode);
 }
 
 template<class Archive>
-void GeotiffFile::load([[maybe_unused]] Archive& ar,
-                       [[maybe_unused]] const unsigned int version)
+void GeotiffFile::load(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
+  std::string fname;
+  ar& GEOCAL_NVP2("fname", fname) & GEOCAL_NVP_(mode);
+  // Relative to the archive's directory, not the current one.
+  // libtiff takes only file names (ArchivePath's Always_path).
+  fname_ = ArchivePath(fname, true);
   init();
 }
 
@@ -25,7 +31,6 @@ template<class Archive>
 void GeotiffFile::serialize(Archive& ar, const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(GeotiffFile);
-  ar& GEOCAL_NVP_(fname) & GEOCAL_NVP_(mode);
   GEOCAL_SPLIT_SAVE_LOAD(ar, version);
 }
 
@@ -55,16 +60,16 @@ void GeotiffFile::init()
 {
   tif = nullptr;
   gtif = nullptr;
-  tif = XTIFFOpen(fname_.c_str(), mode_.c_str());
+  tif = XTIFFOpen(fname_.resolved().c_str(), mode_.c_str());
   if(!tif) {
     Exception e;
-    e << "Trouble opening TIFF file " << fname_;
+    e << "Trouble opening TIFF file " << fname_.description();
     throw e;
   }
   gtif = GTIFNew(tif);
   if(!gtif) {
     Exception e;
-    e << "Trouble calling GTIFNew for file " << fname_;
+    e << "Trouble calling GTIFNew for file " << fname_.description();
     throw e;
   }
 }

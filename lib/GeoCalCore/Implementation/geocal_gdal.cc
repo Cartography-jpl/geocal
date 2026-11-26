@@ -10,21 +10,33 @@
 using namespace GeoCal;
 
 //-----------------------------------------------------------------------
-/// File names. This can contain zero or more files (zero for instance
-/// for a virtual dataset).
+/// File names, as they were given (to the constructor, or in the
+/// archive the object was read from), so they may be relative. This
+/// can contain zero or more files (zero for instance for a virtual
+/// dataset, or a file we created).
 //-----------------------------------------------------------------------
 
 std::vector<std::string> GdalBase::file_names() const
 {
-  // This uses newer features of GDAL than we want to depend on.
-  //   GDALDataset& ds = const_cast<GDALDataset&>(*data_set());
-  //   char **flist =  ds.GetFileList();
-  //   std::vector<std::string> res;
-  //   for(char **f = flist; f != 0; ++f)
-  //     res.push_back(std::string(*f));
-  //   CSLDestroy(flist);
-  //   return res;
-  return fnames_;
+  std::vector<std::string> res;
+  res.reserve(fpaths_.size());
+  for(const ArchivePath& p : fpaths_)
+    res.push_back(p.written());
+  return res;
+}
+
+//-----------------------------------------------------------------------
+/// The absolute paths of file_names(), the files we opened (see
+/// ArchivePath).
+//-----------------------------------------------------------------------
+
+std::vector<std::string> GdalBase::resolved_file_names() const
+{
+  std::vector<std::string> res;
+  res.reserve(fpaths_.size());
+  for(const ArchivePath& p : fpaths_)
+    res.push_back(p.resolved());
+  return res;
 }
 
 //-----------------------------------------------------------------------

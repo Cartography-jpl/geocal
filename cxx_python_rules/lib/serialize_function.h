@@ -134,4 +134,64 @@ public:
 private:
   std::filesystem::path prev_;
 };
+
+//-----------------------------------------------------------------------
+/// The write side of archive_base_directory: the (absolute) directory
+/// of the archive file being written on this thread, empty when not
+/// writing to a file. Writing to a file sets it for the time of the
+/// write. Writing to a string leaves it as it is: empty at the top
+/// level, so a copy made through serialization saves absolute names,
+/// and the directory of the file when nested in a file write (e.g. the
+/// pickled part of a python subclass), so that part moves with the
+/// file too. Code that needs absolute names inside a file write clears
+/// it (ArchiveWriteDirectory with an empty path). Per thread, like the
+/// base directory. See archive_save_path.
+//-----------------------------------------------------------------------
+
+const std::filesystem::path& archive_write_directory();
+
+//-----------------------------------------------------------------------
+/// Set the write directory for this thread, returning the previous one.
+/// Prefer ArchiveWriteDirectory, which restores it.
+//-----------------------------------------------------------------------
+
+std::filesystem::path set_archive_write_directory(std::filesystem::path Dir);
+
+//-----------------------------------------------------------------------
+/// The name to save for a file an object opened, given the name as it
+/// was written (given to a constructor, or read from an archive) and
+/// the absolute path it resolved to. An empty or absolute Written is
+/// saved as it is. A relative one is saved as it is if it still names
+/// the same file from archive_write_directory() (e.g. saved in place),
+/// otherwise relative to that directory, comparing physical paths
+/// (symlinks resolved), so an object loaded from one directory and
+/// saved into another still finds its file, and an archive moved
+/// together with its files still loads. The absolute Resolved is saved
+/// when there is no write directory (a string at the top level, e.g. a
+/// copy made through serialization), when the paths can't be resolved,
+/// or when the two have only the root in common.
+//-----------------------------------------------------------------------
+
+[[nodiscard]] std::filesystem::path
+archive_save_path(const std::filesystem::path& Written,
+                  const std::filesystem::path& Resolved);
+
+//-----------------------------------------------------------------------
+/// Set the archive write directory for a scope, restoring the previous
+/// one at the end. Thread safety: it sets the write directory of the
+/// thread that makes it.
+//-----------------------------------------------------------------------
+
+class ArchiveWriteDirectory final {
+public:
+  explicit ArchiveWriteDirectory(std::filesystem::path Dir)
+    : prev_(set_archive_write_directory(std::move(Dir)))
+  {
+  }
+  ~ArchiveWriteDirectory() { set_archive_write_directory(std::move(prev_)); }
+  ArchiveWriteDirectory(const ArchiveWriteDirectory&) = delete;
+  ArchiveWriteDirectory& operator=(const ArchiveWriteDirectory&) = delete;
+private:
+  std::filesystem::path prev_;
+};
 }

@@ -109,7 +109,9 @@ def test_vicar_lite_file_missing_file(isolated_dir):
     with pytest.raises(RuntimeError) as e:
         VicarLiteFile("no_such_file.img")
     msg = str(e.value)
-    assert "Trouble opening file no_such_file.img for reading" in msg
+    # The name as given, then the path it resolved to (ArchivePath).
+    assert "Trouble opening file no_such_file.img (resolved to " in msg
+    assert "/no_such_file.img) for reading" in msg
     assert "basic_ios" not in msg
     # A library exception (finding 12's cpp_exception)
     assert hasattr(e.value, "cpp_exception")
@@ -387,7 +389,8 @@ def test_vicar_lite_file_no_white_space(isolated_dir):
 @pytest.mark.parametrize(
     "labels,msg",
     [
-        ({"NL": "abc"}, "Label NL in file lab.img: "),
+        # The name as given, then the path it resolved to (ArchivePath).
+        ({"NL": "abc"}, r"Label NL in file lab.img \(resolved to "),
         ({"NL": -2, "NS": -3}, "NL, NS, NB, NLB and NBB can't be negative"),
         ({"NLB": 1, "RECSIZE": -3}, "bad NLB=1 or RECSIZE=-3"),
     ],

@@ -81,13 +81,14 @@ void init_gdal_multi_band(nb::module_& m)
     c.def("close", &GdalMultiBand::close, doc("close"));
     cxx_python_rules_nb::printable(c);
     // gdal_multi_band.i's %pickle_init, which reads its arguments from the
-    // first band (pickle_init takes attribute names only).
+    // first band (pickle_init takes attribute names only). The absolute
+    // path, as a string write saves it (ArchivePath).
     c.def_static("pickle_format_version", []() { return 1; });
     c.def("__reduce__", [](nb::handle self) {
       nb::object g = self.attr("gdal_raster_image")(0);
       return nb::make_tuple(
           cxx_python_rules_nb::support().attr("_new_from_init"),
-          nb::make_tuple(self.type(), 1, g.attr("file_names")[0],
+          nb::make_tuple(self.type(), 1, g.attr("resolved_file_names")[0],
                          g.attr("number_tile"), g.attr("number_tile_line"),
                          g.attr("number_tile_sample")));
     });

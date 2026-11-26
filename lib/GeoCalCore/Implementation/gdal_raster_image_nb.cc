@@ -183,6 +183,8 @@ void init_gdal_raster_image(nb::module_& m)
     c.def_prop_ro("file_names",
                   nb::overload_cast<>(&GdalRasterImage::file_names, nb::const_),
                   doc("file_names"));
+    c.def_prop_ro("resolved_file_names", &GdalRasterImage::resolved_file_names,
+                  doc("resolved_file_names"));
     c.def_prop_ro("band_id",
                   nb::overload_cast<>(&GdalRasterImage::band_id, nb::const_),
                   doc("band_id"));

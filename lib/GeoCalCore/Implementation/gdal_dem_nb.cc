@@ -28,6 +28,8 @@ void init_gdal_dem(nb::module_& m)
     c.def_prop_ro("file_name",
                   nb::overload_cast<>(&GdalDem::file_name, nb::const_),
                   doc("file_name"));
+    c.def_prop_ro("resolved_file_name", &GdalDem::resolved_file_name,
+                  doc("resolved_file_name"));
     c.def_prop_ro("band_id", nb::overload_cast<>(&GdalDem::band_id, nb::const_),
                   doc("band_id"));
     cxx_python_rules_nb::printable(c);

@@ -29,7 +29,11 @@ void boost::serialization::save_construct_data(
   // Note although we are using local variables, we don't run into the
   // object serialization tracking problem because all these types are
   // primitive so they aren't tracked.
-  std::string file_name = d->file_names()[0];
+  // The name to write for this archive (ArchivePath::save_name).
+  if(d->gdal_data_base().archive_paths().empty())
+    throw GeoCal::Exception(
+        "Can't serialize a GdalRasterImage that wasn't opened from a file");
+  std::string file_name = d->gdal_data_base().archive_paths()[0].save_name();
   int band_id = d->band_id();
   bool update = d->update();
   int number_tile = d->number_tile();
@@ -54,8 +58,9 @@ void boost::serialization::load_construct_data(
   ar >> GEOCAL_NVP(file_name) >> GEOCAL_NVP(band_id) >>
       GEOCAL_NVP(number_tile) >> GEOCAL_NVP(update) >>
       GEOCAL_NVP(number_tile_line) >> GEOCAL_NVP(number_tile_sample);
-  ::new(d) GdalRasterImage(file_name, band_id, number_tile, update,
-                           number_tile_line, number_tile_sample);
+  // Relative to the archive's directory, not the current one.
+  ::new(d) GdalRasterImage(GeoCal::ArchivePath(file_name), band_id, number_tile,
+                           update, number_tile_line, number_tile_sample);
 }
 
 template void boost::serialization::save_construct_data(
@@ -533,8 +538,21 @@ void GdalRasterImage::set_rpc(const Rpc& R)
 GdalRasterImage::GdalRasterImage(const std::string& Fname, int Band_id,
                                  int Number_tile, bool Update,
                                  int Tile_number_line, int Tile_number_sample)
+  : GdalRasterImage(ArchivePath(Fname), Band_id, Number_tile, Update,
+                    Tile_number_line, Tile_number_sample)
 {
-  switch(gdal_band_type(Fname, Band_id)) {
+}
+
+//-----------------------------------------------------------------------
+/// The same, for a name as written and resolved (e.g. read from an
+/// archive). Opens the resolved name.
+//-----------------------------------------------------------------------
+
+GdalRasterImage::GdalRasterImage(const ArchivePath& Fname, int Band_id,
+                                 int Number_tile, bool Update,
+                                 int Tile_number_line, int Tile_number_sample)
+{
+  switch(gdal_band_type(Fname.resolved(), Band_id)) {
   case GDT_Byte:
     initialize<GByte>(Fname, Band_id, Number_tile, Update, Tile_number_line,
                       Tile_number_sample);

@@ -211,6 +211,8 @@ void init_ibis_file(nb::module_& m)
     c.def_prop_ro("file_name",
                   nb::overload_cast<>(&IbisFile::file_name, nb::const_),
                   doc("file_name"));
+    c.def_prop_ro("resolved_file_name", &IbisFile::resolved_file_name,
+                  doc("resolved_file_name"));
     c.def_prop_ro("ibis_fh",
                   nb::overload_cast<>(&IbisFile::ibis_fh, nb::const_),
                   doc("ibis_fh"));

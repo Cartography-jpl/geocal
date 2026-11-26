@@ -1,5 +1,6 @@
 #pragma once
 #include "geocal_exception.h"
+#include "archive_path.h"
 #include "image_ground_connection.h"
 #include "map_info.h"
 #include "geocal_rpc.h"
@@ -161,10 +162,17 @@ public:
   bool force_area_pixel() const { return force_area_pixel_; }
 
   //-----------------------------------------------------------------------
-  /// File name
+  /// File name, as given (to the constructor, or in the archive this was
+  /// read from), so it may be relative.
   //-----------------------------------------------------------------------
 
-  const std::string& file_name() const { return fname_; }
+  const std::string& file_name() const { return fname_.written(); }
+
+  //-----------------------------------------------------------------------
+  /// The absolute path of the file we opened (see ArchivePath).
+  //-----------------------------------------------------------------------
+
+  const std::string& resolved_file_name() const { return fname_.resolved(); }
 
   static bool is_vicar_file(const std::string& Fname);
 
@@ -326,7 +334,7 @@ private:
   mutable std::shared_ptr<MapInfo> map_info_;
   ///< Cache of MapInfo information.
   std::set<std::string> prop_set_; ///<List of properties.
-  std::string fname_;
+  ArchivePath fname_;
   bool force_area_pixel_{};
   int unit_{};
   mutable int number_line_{};
@@ -364,11 +372,14 @@ inline int VicarFile::label<int>(const std::string& F,
   if(!Property.empty())
     t = Property + " " + t;
   if(label_type().count(t) != 1)
-    throw Exception("Label " + F + " is not found in file " + fname_);
+    throw Exception("Label " + F + " is not found in file " +
+                    fname_.description());
   if((*label_type().find(t)).second != VICAR_INT)
-    throw Exception("Label " + F + " is not int type in file " + fname_);
+    throw Exception("Label " + F + " is not int type in file " +
+                    fname_.description());
   if((*label_nelement().find(t)).second != 1)
-    throw Exception("Label " + F + " is not a single value in file " + fname_);
+    throw Exception("Label " + F + " is not a single value in file " +
+                    fname_.description());
   int res;
   int status;
   if(!Property.empty()) {
@@ -379,8 +390,8 @@ inline int VicarFile::label<int>(const std::string& F,
         VicarFile::zlgetsh(unit(), F.c_str(), reinterpret_cast<char*>(&res));
   }
   if(status != 1)
-    throw VicarException(status,
-                         "zlget failed for label " + F + " of file " + fname_);
+    throw VicarException(status, "zlget failed for label " + F + " of file " +
+                                     fname_.description());
   return res;
 }
 
@@ -397,9 +408,11 @@ VicarFile::label<std::vector<int>>(const std::string& F,
   if(!Property.empty())
     t = Property + " " + t;
   if(label_type().count(t) != 1)
-    throw Exception("Label " + F + " is not found in file " + fname_);
+    throw Exception("Label " + F + " is not found in file " +
+                    fname_.description());
   if((*label_type().find(t)).second != VICAR_INT)
-    throw Exception("Label " + F + " is not int type in file " + fname_);
+    throw Exception("Label " + F + " is not int type in file " +
+                    fname_.description());
   std::vector<int> res(
       static_cast<std::size_t>((*label_nelement().find(t)).second));
   int status;
@@ -412,8 +425,8 @@ VicarFile::label<std::vector<int>>(const std::string& F,
                                 reinterpret_cast<char*>(res.data()));
   }
   if(status != 1)
-    throw VicarException(status,
-                         "zlget failed for label " + F + " of file " + fname_);
+    throw VicarException(status, "zlget failed for label " + F + " of file " +
+                                     fname_.description());
   return res;
 }
 
@@ -429,11 +442,14 @@ inline float VicarFile::label<float>(const std::string& F,
   if(!Property.empty())
     t = Property + " " + t;
   if(label_type().count(t) != 1)
-    throw Exception("Label " + F + " is not found in file " + fname_);
+    throw Exception("Label " + F + " is not found in file " +
+                    fname_.description());
   if((*label_type().find(t)).second != VICAR_REAL)
-    throw Exception("Label " + F + " is not real type in file " + fname_);
+    throw Exception("Label " + F + " is not real type in file " +
+                    fname_.description());
   if((*label_nelement().find(t)).second != 1)
-    throw Exception("Label " + F + " is not a single value in file " + fname_);
+    throw Exception("Label " + F + " is not a single value in file " +
+                    fname_.description());
   float res;
   int status;
   if(!Property.empty()) {
@@ -444,8 +460,8 @@ inline float VicarFile::label<float>(const std::string& F,
         VicarFile::zlgetsh(unit(), F.c_str(), reinterpret_cast<char*>(&res));
   }
   if(status != 1)
-    throw VicarException(status,
-                         "zlget failed for label " + F + " of file " + fname_);
+    throw VicarException(status, "zlget failed for label " + F + " of file " +
+                                     fname_.description());
   return res;
 }
 
@@ -462,9 +478,11 @@ VicarFile::label<std::vector<float>>(const std::string& F,
   if(!Property.empty())
     t = Property + " " + t;
   if(label_type().count(t) != 1)
-    throw Exception("Label " + F + " is not found in file " + fname_);
+    throw Exception("Label " + F + " is not found in file " +
+                    fname_.description());
   if((*label_type().find(t)).second != VICAR_REAL)
-    throw Exception("Label " + F + " is not real type in file " + fname_);
+    throw Exception("Label " + F + " is not real type in file " +
+                    fname_.description());
   std::vector<float> res(
       static_cast<std::size_t>((*label_nelement().find(t)).second));
   int status;
@@ -477,8 +495,8 @@ VicarFile::label<std::vector<float>>(const std::string& F,
                                 reinterpret_cast<char*>(res.data()));
   }
   if(status != 1)
-    throw VicarException(status,
-                         "zlget failed for label " + F + " of file " + fname_);
+    throw VicarException(status, "zlget failed for label " + F + " of file " +
+                                     fname_.description());
   return res;
 }
 
@@ -494,21 +512,24 @@ inline double VicarFile::label<double>(const std::string& F,
   if(!Property.empty())
     t = Property + " " + t;
   if(label_type().count(t) != 1)
-    throw Exception("Label " + F + " is not found in file " + fname_);
+    throw Exception("Label " + F + " is not found in file " +
+                    fname_.description());
   // VICAR reports double labels as REAL. We read REAL labels (float or
   // double) converted to double, so double labels keep their precision.
   if((*label_type().find(t)).second != VICAR_REAL)
-    throw Exception("Label " + F + " is not real type in file " + fname_);
+    throw Exception("Label " + F + " is not real type in file " +
+                    fname_.description());
   if((*label_nelement().find(t)).second != 1)
-    throw Exception("Label " + F + " is not a single value in file " + fname_);
+    throw Exception("Label " + F + " is not a single value in file " +
+                    fname_.description());
   double res;
   int status;
   status =
       VicarFile::zlget_double(unit(), F.c_str(), &res,
                               (!Property.empty() ? Property.c_str() : nullptr));
   if(status != 1)
-    throw VicarException(status,
-                         "zlget failed for label " + F + " of file " + fname_);
+    throw VicarException(status, "zlget failed for label " + F + " of file " +
+                                     fname_.description());
   return res;
 }
 
@@ -525,11 +546,13 @@ VicarFile::label<std::vector<double>>(const std::string& F,
   if(!Property.empty())
     t = Property + " " + t;
   if(label_type().count(t) != 1)
-    throw Exception("Label " + F + " is not found in file " + fname_);
+    throw Exception("Label " + F + " is not found in file " +
+                    fname_.description());
   // VICAR reports double labels as REAL. We read REAL labels (float or
   // double) converted to double, so double labels keep their precision.
   if((*label_type().find(t)).second != VICAR_REAL)
-    throw Exception("Label " + F + " is not real type in file " + fname_);
+    throw Exception("Label " + F + " is not real type in file " +
+                    fname_.description());
   std::vector<double> res(
       static_cast<std::size_t>((*label_nelement().find(t)).second));
   int status;
@@ -537,8 +560,8 @@ VicarFile::label<std::vector<double>>(const std::string& F,
       VicarFile::zlget_double(unit(), F.c_str(), res.data(),
                               (!Property.empty() ? Property.c_str() : nullptr));
   if(status != 1)
-    throw VicarException(status,
-                         "zlget failed for label " + F + " of file " + fname_);
+    throw VicarException(status, "zlget failed for label " + F + " of file " +
+                                     fname_.description());
   return res;
 }
 
@@ -555,11 +578,14 @@ VicarFile::label<std::string>(const std::string& F,
   if(!Property.empty())
     t = Property + " " + t;
   if(label_type().count(t) != 1)
-    throw Exception("Label " + F + " is not found in file " + fname_);
+    throw Exception("Label " + F + " is not found in file " +
+                    fname_.description());
   if((*label_type().find(t)).second != VICAR_STRING)
-    throw Exception("Label " + F + " is not string type in file " + fname_);
+    throw Exception("Label " + F + " is not string type in file " +
+                    fname_.description());
   if((*label_nelement().find(t)).second != 1)
-    throw Exception("Label " + F + " is not a single value in file " + fname_);
+    throw Exception("Label " + F + " is not a single value in file " +
+                    fname_.description());
   std::vector<char> buf(
       static_cast<std::size_t>((*label_maxlength_.find(t)).second + 1));
   int status;
@@ -572,8 +598,8 @@ VicarFile::label<std::string>(const std::string& F,
                                 reinterpret_cast<char*>(buf.data()));
   }
   if(status != 1)
-    throw VicarException(status,
-                         "zlget failed for label " + F + " of file " + fname_);
+    throw VicarException(status, "zlget failed for label " + F + " of file " +
+                                     fname_.description());
   return std::string(buf.data());
 }
 
@@ -586,9 +612,11 @@ VicarFile::label<std::vector<std::string>>(const std::string& F,
   if(!Property.empty())
     t = Property + " " + t;
   if(label_type().count(t) != 1)
-    throw Exception("Label " + F + " is not found in file " + fname_);
+    throw Exception("Label " + F + " is not found in file " +
+                    fname_.description());
   if((*label_type().find(t)).second != VICAR_STRING)
-    throw Exception("Label " + F + " is not string type in file " + fname_);
+    throw Exception("Label " + F + " is not string type in file " +
+                    fname_.description());
   int nelem = (*label_nelement().find(t)).second;
   int ulen = (*label_maxlength_.find(t)).second + 1;
   std::vector<char> buf(static_cast<size_t>(nelem) *
@@ -603,8 +631,8 @@ VicarFile::label<std::vector<std::string>>(const std::string& F,
                                 reinterpret_cast<char*>(buf.data()), ulen);
   }
   if(status != 1)
-    throw VicarException(status,
-                         "zlget failed for label " + F + " of file " + fname_);
+    throw VicarException(status, "zlget failed for label " + F + " of file " +
+                                     fname_.description());
   std::vector<std::string> res(static_cast<std::size_t>(nelem));
   for(int i = 0; i < nelem; ++i)
     res[static_cast<std::size_t>(i)] = std::string(

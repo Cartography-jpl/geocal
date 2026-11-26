@@ -1,5 +1,6 @@
 #pragma once
 #include "tiled_file.h"
+#include "archive_path.h"
 #include "string_to_number.h"
 #include "map_info.h"
 #include "geocal_rpc.h"
@@ -193,6 +194,11 @@ public:
   }
 
   std::vector<std::string> file_names() const;
+  std::vector<std::string> resolved_file_names() const;
+  //-----------------------------------------------------------------------
+  /// The file names, as written and resolved (see ArchivePath).
+  //-----------------------------------------------------------------------
+  const std::vector<ArchivePath>& archive_paths() const { return fpaths_; }
   virtual bool has_map_info() const;
   virtual bool has_rpc() const { return gdal_has_rpc(*data_set()); }
   virtual MapInfo map_info() const;
@@ -293,10 +299,8 @@ public:
   }
   virtual void print(std::ostream& Os) const;
 protected:
-  std::vector<std::string> fnames_; ///< We'll replace this with
-                                    ///directly getting this from GDAL
-                                    ///once the GDAL library supports
-                                    ///this.
+  // The files we opened, as written and resolved (ArchivePath).
+  std::vector<ArchivePath> fpaths_;
   //-----------------------------------------------------------------------
   /// Underlying dataset.
   //-----------------------------------------------------------------------
@@ -406,15 +410,27 @@ public:
   explicit Gdal(const std::string& Fname, int Band_id = 1, int Number_tile = 4,
                 bool Update = false, int Tile_number_line = -1,
                 int Tile_number_sample = -1)
+    : Gdal(ArchivePath(Fname), Band_id, Number_tile, Update, Tile_number_line,
+           Tile_number_sample)
   {
-    fnames_.push_back(Fname);
+  }
+
+  //-----------------------------------------------------------------------
+  /// The same, for a name as written and resolved (e.g. read from an
+  /// archive). Opens the resolved name.
+  //-----------------------------------------------------------------------
+
+  Gdal(const ArchivePath& Fname, int Band_id, int Number_tile, bool Update,
+       int Tile_number_line, int Tile_number_sample)
+  {
+    fpaths_.push_back(Fname);
     GdalRegister::gdal_register();
-    data_set_ = gdal_dataset_ptr(GDALDataset::FromHandle(
-        GDALOpen(Fname.c_str(), (Update ? GA_Update : GA_ReadOnly))));
+    data_set_ = gdal_dataset_ptr(GDALDataset::FromHandle(GDALOpen(
+        Fname.resolved().c_str(), (Update ? GA_Update : GA_ReadOnly))));
     // With Update, a `*.img` file can fail here because of GDAL's
     // MiraMonRaster driver (see the comment above).
     if(!data_set_.get())
-      throw Exception("Trouble opening file " + Fname);
+      throw Exception("Trouble opening file " + Fname.description());
     initialize(Band_id, Number_tile, Tile_number_line, Tile_number_sample);
   }
 
@@ -429,10 +445,10 @@ public:
        bool Update = false, int Tile_number_line = -1,
        int Tile_number_sample = -1)
   {
-    fnames_.push_back(Fname);
+    fpaths_.emplace_back(Fname);
     GdalRegister::gdal_register();
-    data_set_ = gdal_openex(Fname, Update, Allowed_drivers, Open_options,
-                            Sibling_files);
+    data_set_ = gdal_openex(fpaths_.back().resolved(), Update, Allowed_drivers,
+                            Open_options, Sibling_files);
     initialize(Band_id, Number_tile, Tile_number_line, Tile_number_sample);
   }
   Gdal(const Gdal&) = delete;

@@ -505,6 +505,22 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
 
 ## Other changes
 
+- Relative file names in archives (`.xml`/`.bin`, and pickles) are relative to the archive's directory, without
+  changing the current directory (which affected every thread). Loaded objects keep both names:
+  `file_name()` (or `file_names`) returns the name as written, and the new `resolved_file_name()` (or
+  `resolved_file_names`) what was opened. Saving keeps a relative name if it still names the same file from the
+  archive's directory (so loading and saving in place gives the same names); otherwise it writes the name relative
+  to the directory of the archive being written, comparing physical paths, so an object loaded from `run1/` and
+  saved into `run2/` writes `../run1/img.tif` (1.x wrote `img.tif`, which then didn't load), and an archive moved
+  together with its files still loads. Writing to a string at the top level, including pickling and so `.json`
+  shelves, writes the absolute path, as does a relative path that would have only `/` in common. Names aren't
+  normalized (a `..` is left to the operating system, which follows symlinks). For GDAL names, the file in
+  `DRIVER:"file"rest` (e.g. `HDF5:"f.h5"://x`) is resolved the same way; other names with a `:` (e.g.
+  `NETCDF:f.nc:var`) are kept as they are unless a file of that name exists, and inline VRT XML is kept as it is.
+  The archive format is unchanged. A name given to a constructor is resolved against the current directory when
+  the object is made (or the archive's directory, during a load), so changing the directory later no longer
+  changes which file a reopen finds. Converted so far: `GdalRasterImage`, `GdalDem`, `GeotiffFile`, `VicarFile`,
+  `VicarLiteFile`, `IbisFile` (Phase 8 step 8.7, in progress).
 - From python: an array returned by a C++ object that is a view of memory
   the object frees itself (`MemoryMapArray`,
   `RsmLowOrderPolynomial`'s coefficients) keeps the object alive, so it stays

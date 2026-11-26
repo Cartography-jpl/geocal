@@ -330,24 +330,34 @@ carried over; the upstream part (the `DirChange` lines are marked "GEOCAL ONLY" 
 **Decided (maintainer, 2026-11-25): keep both names.** A loaded object keeps the file name as written and the
 path it resolved, as follows:
 * `ArchivePath` (geocal, `Support/`): one member per file name, holding `written()` (as given to the
-  constructor or read from the archive) and `resolved()` (absolute: `resolve_archive_path` at load, the current
-  directory at construction). Classes open and reopen `resolved()` only; `file_name()` keeps returning the name as
-  written (as today), with `resolved_file_name()` beside it, also in python.
-* Saving: a relative written name is written relative to the directory of the archive being written
-  (`std::filesystem::relative(resolved, dir)`), so an object loaded from `run1/` and saved into `run2/` writes
-  `../run1/img.tif`, and a moved archive with its data still loads. An absolute written name is written as it is.
-  Writing to a string (no directory; this is how `per_thread_copy` clones) writes the resolved, absolute path, so
-  the copy finds its files without a separate clone mode. The rules library gets the write side, a per thread
-  "archive write directory" set by `write_file` (and empty for strings), like the read side's base directory: an
-  upstream change, §12 reminder.
+  constructor or read from the archive) and `resolved()` (what is opened: an absolute name as it is, a relative
+  one joined to the directory of the archive being read on this thread, or the current directory when none is;
+  not normalized, so `..` is left to the OS and `/vsizip//abs` keeps its `//`). So any object made during a load,
+  including one a `load()` builds from a name, finds its files as DirChange did. Classes open and reopen
+  `resolved()` only; `file_name()` keeps returning the name as written (as today), with `resolved_file_name()`
+  beside it, also in python. GDAL names: `DRIVER:"file"rest` resolves the quoted file; other `:` names aren't
+  paths unless a file of that name exists; `<...` (inline VRT) isn't. Libraries that take only files (libtiff,
+  VICAR, IBIS) pass `Always_path`. Error messages use `description()` (both names).
+* Saving (`archive_save_path`, rules library): an absolute written name as it is; a relative one as it is if it
+  still names the same file from the directory being written (load and save in place gives the same names);
+  otherwise relative to that directory comparing physical paths (`weakly_canonical`, so a symlinked directory
+  doesn't give a name climbing to the root), or absolute when there is no write directory, the paths can't be
+  resolved, or only `/` is in common. The rules library has a per thread "archive write directory" set by
+  `write_file`; string writes leave it as it is (empty at the top level, so copies and pickles get absolute names;
+  a nested string write inside a file write, e.g. a python subclass part, gets the file's directory, so it moves
+  with the file). `per_thread_copy` clears it explicitly. An upstream change, §12 reminder.
 * The archive format is unchanged (still one string per name), so old archives load, and archives written by the
-  new code load in old code when they don't move.
-* `ArchivePath`'s serialization does the save rule, so a class only changes its member type and its open calls.
-  Tests: load from another directory (relative name), save into a third, load that; a string clone; reopen after
-  `chdir`; a golden archive with relative names.
+  new code load in old code when they don't move. The golden archives hold absolute names; the ECOSTRESS ones use
+  `HDF5:"/abs/f.h5"://...` (checked 2026-11-25, a6's review of groups 0-1).
+* Tests (`archive_path_test.cc`): resolution, kinds, save names (another directory, in place, root only, a cleared
+  write directory, per thread), symlinks, and GDAL/GdalDem round trips (same directory, another, a string, a moved
+  archive).
 * Python: `cxx_shelve.py` sets the base directory (bound in python) instead of `os.chdir`; find the python
   classes that open files when unpickled (in `.xml`/`.bin` python subclass parts and `.json`), and resolve their
-  names the same way. `extra_python_init.py` is read from the archive's directory explicitly.
+  names the same way. `extra_python_init.py` is read from the archive's directory explicitly. Bind the write
+  directory, and have `write_shelve` set it for a `.json` (which goes through pickle), so `.json` shelves stay
+  movable like `.xml` ones (a6). A test: a python subclass holding a `GdalRasterImage`, written to `.xml` in
+  another directory, then moved.
 
 ### 8.8 Tile store (L, 1–2 weeks)
 

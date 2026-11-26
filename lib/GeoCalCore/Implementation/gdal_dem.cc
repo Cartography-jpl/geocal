@@ -11,7 +11,9 @@ void GdalDem::save(Archive& ar,
   unsigned int ntile = number_tile();
   int tile_number_line = number_line_per_tile();
   int tile_number_sample = number_sample_per_tile();
-  ar& GEOCAL_BASE_OBJECT_NVP(DemMapInfo) & GEOCAL_NVP(fname) &
+  // The name to write for this archive (ArchivePath::save_name).
+  std::string fname_save = fname.save_name();
+  ar& GEOCAL_BASE_OBJECT_NVP(DemMapInfo) & GEOCAL_NVP2("fname", fname_save) &
       GEOCAL_NVP_(band_id) & GEOCAL_NVP2("number_tile", ntile) &
       GEOCAL_NVP(tile_number_line) & GEOCAL_NVP(tile_number_sample);
 }
@@ -22,10 +24,12 @@ void GdalDem::load(Archive& ar, [[maybe_unused]] const unsigned int version)
   unsigned int ntile;
   int tile_number_line;
   int tile_number_sample;
-  ar& GEOCAL_BASE_OBJECT_NVP(DemMapInfo) & GEOCAL_NVP(fname) &
+  std::string fname_read;
+  ar& GEOCAL_BASE_OBJECT_NVP(DemMapInfo) & GEOCAL_NVP2("fname", fname_read) &
       GEOCAL_NVP_(band_id) & GEOCAL_NVP2("number_tile", ntile) &
       GEOCAL_NVP(tile_number_line) & GEOCAL_NVP(tile_number_sample);
-  initialize(fname, datum_, band_id_, outside_dem_is_error_,
+  // Relative to the archive's directory, not the current one.
+  initialize(ArchivePath(fname_read), datum_, band_id_, outside_dem_is_error_,
              static_cast<int>(ntile), tile_number_line, tile_number_sample);
 }
 
@@ -48,7 +52,7 @@ GdalDem::GdalDem(const std::string& Fname, const std::shared_ptr<Datum>& D,
                  int Band_id, bool Outside_dem_is_error, int Number_tile,
                  int Tile_number_line, int Tile_number_sample)
 {
-  initialize(Fname, D, Band_id, Outside_dem_is_error, Number_tile,
+  initialize(ArchivePath(Fname), D, Band_id, Outside_dem_is_error, Number_tile,
              Tile_number_line, Tile_number_sample);
 }
 
@@ -56,14 +60,14 @@ GdalDem::GdalDem(const std::string& Fname, const std::shared_ptr<Datum>& D,
 /// Initialize data.
 //-----------------------------------------------------------------------
 
-void GdalDem::initialize(const std::string& Fname,
+void GdalDem::initialize(const ArchivePath& Fname,
                          const std::shared_ptr<Datum>& D, int Band_id,
                          bool Outside_dem_is_error, int Number_tile,
                          int Tile_number_line, int Tile_number_sample)
 {
   fname = Fname;
   band_id_ = Band_id;
-  switch(gdal_band_type(Fname, Band_id)) {
+  switch(gdal_band_type(Fname.resolved(), Band_id)) {
   case GDT_Byte:
     initialize_type<GByte>(Fname, D, Band_id, Number_tile, Outside_dem_is_error,
                            Tile_number_line, Tile_number_sample);

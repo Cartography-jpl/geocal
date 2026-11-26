@@ -56,6 +56,8 @@ void init_vicar_lite_file(nb::module_& m)
     c.def_prop_ro("file_name",
                   nb::overload_cast<>(&VicarLiteFile::file_name, nb::const_),
                   doc("file_name"));
+    c.def_prop_ro("resolved_file_name", &VicarLiteFile::resolved_file_name,
+                  doc("resolved_file_name"));
     c.def_prop_ro(
         "has_igc_glas_gfm",
         nb::overload_cast<>(&VicarLiteFile::has_igc_glas_gfm, nb::const_),

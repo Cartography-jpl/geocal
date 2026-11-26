@@ -634,6 +634,19 @@ parent's. Group 2 done.
    - block reads with `GDALGetThreadSafeDataset`;
    - optional: `last_serial_reason`.
 
+   **Done (2026-11-26), measured without a profiler** (none on frenchpeas): `igcmp_thread_bench.cc` (a threaded
+   `IgcMapProjected::read_double_parallel` over a marked `OrbitDataImageGroundConnection` on the USGS `GdalDem` and a
+   `GdalRasterImage`, with variants that swap in a `SimpleDem`, a memory image or a geodetic map) and
+   `igc_part_bench.cc` (each per pixel call alone, 1, 2, 4 threads). The machine scales 1.97x at 2 threads
+   (`cpu_scale.cc`). Two contention points found and fixed, neither on the list: `IgcMapProjected`'s loops took
+   `igc_->image()`, `image_mask()` and `ground_mask()` (shared_ptr by value) per pixel, and `QuaternionOrbitData`
+   took `position_cf()` (shared_ptr by value) several times per pixel, an atomic count on a control block every
+   thread shares: `image_coordinate` went from 1.10x to 1.95x at 2 threads (3.72x at 4). The light variant (no GDAL)
+   now scales 1.93x at 2 threads, 4.66x at 8; with the GDAL files and the UTM map, 1.3 to 1.6x at 2 threads, 3.7x at
+   8, not from tile misses (64 line tiles made no difference); the runs are noisy. The listed items weren't measured
+   one by one: for 8.9, with a profiler (`perf`, to install), and look for more per pixel shared_ptr copies of shared
+   members (a grep for accessors returning shared_ptr by value used in loops).
+
 For 8.10's fork list: the store mutexes and loading entries, the dataset lock table, the `VicarLiteFile` mutexes.
 
 ### 8.9 Algorithms (1–3 days each)

@@ -98,21 +98,23 @@ std::shared_ptr<CartesianFixed> OrbitData::surface_intersect(
     int Band, double Max_height, const std::shared_ptr<Refraction>& Ref,
     const std::shared_ptr<VelocityAberration>& Vabb) const
 {
+  // One copy for the call (position_cf returns shared_ptr by value: an
+  // atomic count on a pointer every thread reading this OrbitData
+  // shares).
+  const std::shared_ptr<CartesianFixed> pcf = position_cf();
   bool include_aberration = (Vabb ? false : true);
   auto gc_uncorr = D.intersect(
-      *position_cf(),
-      cf_look_vector(C.sc_look_vector(Fc, Band), include_aberration),
+      *pcf, cf_look_vector(C.sc_look_vector(Fc, Band), include_aberration),
       Resolution, Max_height);
   if(Vabb) {
-    CartesianFixedLookVector lv_vabb = Vabb->velocity_aberration_apply(
-        *position_cf(), *gc_uncorr, velocity_cf());
-    gc_uncorr = D.intersect(*position_cf(), lv_vabb, Resolution, Max_height);
+    CartesianFixedLookVector lv_vabb =
+        Vabb->velocity_aberration_apply(*pcf, *gc_uncorr, velocity_cf());
+    gc_uncorr = D.intersect(*pcf, lv_vabb, Resolution, Max_height);
   }
   if(!Ref)
     return gc_uncorr;
-  CartesianFixedLookVector lv =
-      Ref->refraction_apply(*position_cf(), *gc_uncorr);
-  return D.intersect(*position_cf(), lv, Resolution, Max_height);
+  CartesianFixedLookVector lv = Ref->refraction_apply(*pcf, *gc_uncorr);
+  return D.intersect(*pcf, lv, Resolution, Max_height);
 }
 
 //-----------------------------------------------------------------------
@@ -196,22 +198,26 @@ OrbitData::reference_surface_intersect_approximate(
     double Height_reference_surface, const std::shared_ptr<Refraction>& Ref,
     const std::shared_ptr<VelocityAberration>& Vabb) const
 {
+  // One copy for the call (position_cf returns shared_ptr by value: an
+  // atomic count on a pointer every thread reading this OrbitData
+  // shares).
+  const std::shared_ptr<CartesianFixed> pcf = position_cf();
   bool include_aberration = (Vabb ? false : true);
   ScLookVector sl = C.sc_look_vector(Fc, Band);
   CartesianFixedLookVector lv = cf_look_vector(sl, include_aberration);
-  auto gc_uncorr = position_cf()->reference_surface_intersect_approximate(
+  auto gc_uncorr = pcf->reference_surface_intersect_approximate(
       lv, Height_reference_surface);
   if(Vabb) {
-    CartesianFixedLookVector lv_vabb = Vabb->velocity_aberration_apply(
-        *position_cf(), *gc_uncorr, velocity_cf());
-    gc_uncorr = position_cf()->reference_surface_intersect_approximate(
+    CartesianFixedLookVector lv_vabb =
+        Vabb->velocity_aberration_apply(*pcf, *gc_uncorr, velocity_cf());
+    gc_uncorr = pcf->reference_surface_intersect_approximate(
         lv_vabb, Height_reference_surface);
   }
   if(!Ref)
     return gc_uncorr;
-  lv = Ref->refraction_apply(*position_cf(), *gc_uncorr);
-  return position_cf()->reference_surface_intersect_approximate(
-      lv, Height_reference_surface);
+  lv = Ref->refraction_apply(*pcf, *gc_uncorr);
+  return pcf->reference_surface_intersect_approximate(lv,
+                                                      Height_reference_surface);
 }
 
 //-----------------------------------------------------------------------
@@ -950,10 +956,10 @@ ScLookVector QuaternionOrbitData::sc_look_vector(
   // velocity aberration (Vabb, or our own first order correction).
   std::shared_ptr<CartesianFixed> gc_uncorr = uncorrected_point(Gc, Ref);
   if(Vabb)
-    return sc_look_vector(Vabb->velocity_aberration_reverse(
-                              *position_cf(), *gc_uncorr, velocity_cf()),
-                          false);
-  return sc_look_vector(CartesianFixedLookVector(*position_cf(), *gc_uncorr));
+    return sc_look_vector(
+        Vabb->velocity_aberration_reverse(*pos, *gc_uncorr, velocity_cf()),
+        false);
+  return sc_look_vector(CartesianFixedLookVector(*pos, *gc_uncorr));
 }
 
 //-----------------------------------------------------------------------
@@ -974,11 +980,11 @@ ScLookVectorWithDerivative QuaternionOrbitData::sc_look_vector_with_derivative(
   if(Vabb) {
     // The point that the Vabb corrected look vector sees, at the same
     // distance as gc_uncorr.
-    CartesianFixedLookVector lv = Vabb->velocity_aberration_reverse(
-        *position_cf(), *gc_uncorr, velocity_cf());
-    double d = distance(*position_cf(), *gc_uncorr) / lv.length();
+    CartesianFixedLookVector lv =
+        Vabb->velocity_aberration_reverse(*pos, *gc_uncorr, velocity_cf());
+    double d = distance(*pos, *gc_uncorr) / lv.length();
     for(std::size_t i = 0; i < 3; ++i)
-      p1[i] = position_cf()->position[i] + lv.look_vector[i] * d;
+      p1[i] = pos->position[i] + lv.look_vector[i] * d;
     include_aberration = false;
   }
   std::array<AutoDerivative<double>, 3> p2 = position_cf_with_derivative();
@@ -1000,8 +1006,7 @@ std::shared_ptr<CartesianFixed> QuaternionOrbitData::uncorrected_point(
   if(!Ref)
     return Gc.create(Gc.position);
   return SimpleDem(Gc.height_reference_surface())
-      .intersect(*position_cf(), Ref->refraction_reverse(*position_cf(), Gc),
-                 1);
+      .intersect(*pos, Ref->refraction_reverse(*pos, Gc), 1);
 }
 
 //-----------------------------------------------------------------------

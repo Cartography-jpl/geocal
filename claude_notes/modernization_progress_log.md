@@ -4090,3 +4090,23 @@ Blitz configure warning says the THREAD_SAFE tests fail without `BZ_THREADSAFE` 
   makes update opens of ENVI `*.img` files fail (found in emit; documented, not worked around).
 * 8.7's design is decided (maintainer): a loaded object keeps both the file name as written and the resolved path;
   see the plan.
+
+## Phase 8 step 8.7 groups 0 to 2: ArchivePath (2026-11-25)
+
+`2258612be`. `ArchivePath` (Support) keeps a file name as written and as resolved: a relative name is joined to the
+directory of the archive being read on this thread (or the current directory), not normalized. Saving writes
+`archive_save_path` (cxx_python_rules, §12): the written name if it still names the file from the directory of the
+archive being written, else a relative name (weakly_canonical, so symlinks are followed), or the absolute path for a
+top-level string write. GDAL names: `DRIVER:"file"rest` resolves the file part; `<` (VRT XML) and other `:` names
+aren't paths unless the file exists. Converted: GdalRasterImage, GdalDem, GeotiffFile, VicarFile, VicarLiteFile,
+IbisFile (`resolved_file_name(s)` bound). The archive format is unchanged; a string copy now holds absolute names
+(test expectations updated). a6's review of the first version (normalization, symlinks, the `:` rule, errors
+naming both names, string writes keeping the write directory) is folded in.
+* `make update-test-suites` keeps the order (`--no-time`); `update-test-suites-timed` re-sorts.
+* Full `--clean` check: clean on pixi, gcc14, clang, werror and noser, ECOSTRESS 9 ok, installcheck 2129 passed,
+  ASan 219 passed, TSan clean; format and lint (eight `contains`, one const& parameter) fixed afterwards and
+  rechecked.
+* `multiprocess_cxx_test[spawn]` failed once during development and then passed twice and in this check:
+  intermittent, like the SPICE-state ordering failure seen before; watch for it.
+* The DirChange in read_file is still there until group 5 (python side). Next: groups 3 and 4 (datums, CartLab text
+  file classes, HDF, SPICE, CartLabMultifile, AirMSPI), prepared as a patch.

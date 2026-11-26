@@ -4216,3 +4216,22 @@ thread's front in the object, found by the thread pointer register) and `RunSeri
 * Checks: `make check` 222 passed, installcheck 2144 passed, TSan clean on the GDAL, VicarLite, tile and marking
   suites, lint clean.
 * Next: a6's review of group 2; group 3 (`RasterMultifile`).
+
+## Phase 8 step 8.8 group 3: RasterMultifile (2026-11-26)
+
+`2045a5abe` and the follow-up `7a17f2343` (a6's review), after `9ace14bfc` (VicarOgr's conversions under one mutex,
+a6's last group 2 point). `ThreadFronts<F>` taken out of `SharedTileCache`; `RasterMultifile` keeps open files in a
+store shared by the threads (opened once, keyed by the file's cell from `file_cell`, which CartLab gives from
+`LocationToFile` without opening) and each thread's last files and empty cells in a front. Every open, and the reads of
+a file that isn't thread safe in a marked multifile, hold the process wide `serial_io_mutex()`. Marked: the CartLab data
+classes by exact class (GDAL always, VICAR when memory mapped), the DEM wrappers, `LocationToFile`,
+`ConstantRasterImage`.
+* Found on the way: `ConstantRasterImage` unmarked made CartLab's fill tiles serial (+39 % where there was no file, by
+  timing); `get_file`'s fill tile shadowing a real file it overlapped, depending on read order (threads disagreeing with
+  a serial read on the synthetic SRTM tiles; the old code had it too), so the keyed path opens the cell's own file and
+  tries each cell in turn; a6 found a `NoCoverage` regression and the coast (one pixel overlap) slow path.
+* Timing (built alike against `921874044`): SRTM about the same serially (-1 %, no file -4 %); threaded 46 to 84 ns
+  per height from 1 to 8 threads on 6 cores.
+* Checks: `make check` 222 passed, installcheck 2144 passed, TSan clean on the multifile, SRTM, CartLab, Copernicus,
+  TREx and tile suites, lint clean.
+* Next: a6's re-review; group 4 (`CalcRaster`, an API change reaching ECOSTRESS).

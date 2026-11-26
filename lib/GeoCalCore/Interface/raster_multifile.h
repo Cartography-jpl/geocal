@@ -155,13 +155,16 @@ std::recursive_mutex& serial_io_mutex();
   other files; one that can't has its opens made one at a time. The
   store holds Number_tile files plus one per other thread using the
   object, and drops the one opened longest ago. A cell with no file is
-  remembered too (in a small table of its own), so a pixel there
-  doesn't look for the file again.
+  remembered too (a few per front), so a pixel there doesn't look for
+  the file again.
 
   Every open holds serial_io_mutex() (an open may go through the VICAR
-  RTL), and so does every read of a file that isn't thread safe when
-  opened (a VicarRasterImage fallback, or a GDAL driver on the deny
-  list), so those are read one at a time across the process.
+  RTL, and the driver or fallback is only known after it), and in a
+  multifile marked thread safe so does every read of a file that isn't
+  (a VicarRasterImage fallback, or a GDAL driver on the deny list), so
+  those are read one at a time across the process. Opens are rare
+  next to reads; a store too small for the access pattern, so threads
+  reopen files all the time, is a Number_tile problem.
 
   Limits: at most the store plus (threads x Number_tile) files are
   open, and each open GdalRasterImage has its own tile store and
@@ -341,6 +344,56 @@ protected:
   }
 
   //-----------------------------------------------------------------------
+  /// The next cell with a file that covers Line and Sample after cell
+  /// After_key (in file_cell's order), for a pixel in several cells
+  /// (overlapping files, or a file smaller than its cell); false if
+  /// there are no more. The default has none.
+  //-----------------------------------------------------------------------
+
+  virtual bool other_file_cell(int UNUSED(Line), int UNUSED(Sample),
+                               long UNUSED(After_key),
+                               RasterMultifileCell& UNUSED(C)) const
+  {
+    return false;
+  }
+
+  //-----------------------------------------------------------------------
+  /// Open the file of the cell Key (from file_cell; Line and Sample are
+  /// a pixel in the cell), even if the pixel turns out to be outside the
+  /// file (a file smaller than its cell): no fill tiles. The default is
+  /// get_file. Called like get_file.
+  //-----------------------------------------------------------------------
+
+  virtual RasterMultifileTile get_cell_file(long UNUSED(Key), int Line,
+                                            int Sample) const
+  {
+    return get_file(Line, Sample);
+  }
+
+  //-----------------------------------------------------------------------
+  /// Cut the rectangle [L0, L1) x [S0, S1), which contains Line and
+  /// Sample, so no file overlaps it other than ones that contain the
+  /// pixel (for a cell with no file around the pixel). The default does
+  /// nothing.
+  //-----------------------------------------------------------------------
+
+  virtual void clip_no_file(int UNUSED(Line), int UNUSED(Sample),
+                            int& UNUSED(L0), int& UNUSED(S0), int& UNUSED(L1),
+                            int& UNUSED(S1)) const
+  {
+  }
+
+  //-----------------------------------------------------------------------
+  /// Cut the rectangle [L0, L1) x [S0, S1) around the pixel so it misses
+  /// the range [X1, X2) x [Y1, Y2) (lines, samples), which doesn't
+  /// contain the pixel: on a side where the pixel is outside it, the
+  /// side keeping the most area. Nothing if they don't overlap.
+  //-----------------------------------------------------------------------
+
+  static void cut_around(int Line, int Sample, int& L0, int& S0, int& L1,
+                         int& S1, int X1, int Y1, int X2, int Y2);
+
+  //-----------------------------------------------------------------------
   /// If true, we throw an error if we try to read an area with no data.
   //-----------------------------------------------------------------------
 
@@ -384,7 +437,6 @@ private:
     }
   };
   static constexpr std::size_t number_empty_front = 4;
-  static constexpr std::size_t number_empty_store = 64;
   struct Front {
     explicit Front(std::size_t N) : entry(N) {}
     std::vector<Entry> entry;
@@ -402,6 +454,7 @@ private:
     }
   };
   struct Slot {
+    bool keyed = true; ///< False: found by its bounds (no file_cell key).
     long key = 0;
     Entry entry; // entry.data null while it is being opened.
     std::uint64_t seq = 0;
@@ -422,7 +475,10 @@ private:
   const Entry* miss_unkeyed(Front& F, int Line, int Sample) const;
   const Entry* put_in_front(Front& F, std::size_t K, const Entry& E) const;
   void put_empty_in_front(Front& F, const Empty& E) const;
-  Entry open(int Line, int Sample) const;
+  Entry open(int Line, int Sample, const long* Key = nullptr) const;
+  Entry keyed_entry(Front& F, const RasterMultifileCell& C, int Line,
+                    int Sample, std::size_t& K) const;
+  void add_unkeyed(const Entry& E) const;
   int no_coverage(int Line, int Sample, const char* What) const;
   [[noreturn]] void no_coverage_write(int Line, int Sample) const;
 
@@ -435,7 +491,6 @@ private:
     std::condition_variable cv;
     std::size_t nwait = 0;
     std::vector<Slot> slot;
-    std::vector<Empty> empty;
     std::uint64_t seq = 0;
     std::mutex open_m; // Opens one at a time when file_cell can't say.
   };

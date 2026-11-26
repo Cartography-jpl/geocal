@@ -123,6 +123,19 @@ protected:
   void init_loc_to_file();
   void init_loc_to_file_360();
   bool file_cell(int Line, int Sample, RasterMultifileCell& C) const override;
+  bool other_file_cell(int Line, int Sample, long After_key,
+                       RasterMultifileCell& C) const override;
+  RasterMultifileTile get_cell_file(long Key, int Line,
+                                    int Sample) const override;
+  void clip_no_file(int Line, int Sample, int& L0, int& S0, int& L1,
+                    int& S1) const override;
+
+  //-----------------------------------------------------------------------
+  /// Open the file Fname, with its offsets in this image. Derived
+  /// classes say how (GDAL or VICAR).
+  //-----------------------------------------------------------------------
+
+  virtual RasterMultifileTile open_one(const std::string& Fname) const = 0;
 
   //-----------------------------------------------------------------------
   /// True if the files get_file opens can be read from several threads
@@ -189,6 +202,7 @@ protected:
   {
   }
   RasterMultifileTile get_file(int Line, int Sample) const override;
+  RasterMultifileTile open_one(const std::string& Fname) const override;
   // Read only GDAL files (one on a driver that isn't thread safe is read
   // under serial_io_mutex()).
   bool files_thread_safe() const override { return true; }
@@ -257,6 +271,7 @@ protected:
   {
   }
   RasterMultifileTile get_file(int Line, int Sample) const override;
+  RasterMultifileTile open_one(const std::string& Fname) const override;
   // VicarLite (memory mapped) files are thread safe; the RTL isn't.
   bool files_thread_safe() const override { return favor_memory_mapped; }
   bool favor_memory_mapped{}; ///< Whether we use memory mapping or

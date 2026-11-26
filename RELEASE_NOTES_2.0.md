@@ -508,7 +508,9 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
 - `RasterMultifile` (and so `SrtmDem`, `CopernicusDem`, `TrexDem`, `Srtm90mDem`, `UsgsDem` and the Landsat 7 mosaics)
   can be read from several threads: the open files are kept in a store shared by the threads, each thread keeps its
   last `Number_tile` files, and a file is opened once. Cells with no file are remembered, so reading where there is no
-  data no longer looks for a file each time (serially, SRTM heights about 12 % faster, where there is no file 18 %).
+  data doesn't look for a file each time. Serially it is as fast as before. A pixel inside a file's range but outside
+  the file itself (a file smaller than its range) is no coverage, as before, and never reads a fill tile that
+  overlaps a real file (which could happen before, depending on the order of reads).
   Marked thread safe: the GDAL based ones, and the VICAR based ones when `Favor_memory_mapped` (the default). A file
   that can't be read from several threads (a VICAR RTL fallback, or a GDAL driver that isn't thread safe) is read
   under one process wide lock (`serial_io_mutex`). Each thread keeps `Number_tile` files open, so with many threads a

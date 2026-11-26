@@ -432,4 +432,22 @@ BOOST_AUTO_TEST_CASE(synthetic_threads)
   BOOST_CHECK_EQUAL(bad.load(), 0);
 }
 
+BOOST_AUTO_TEST_CASE(synthetic_no_coverage_in_cell)
+{
+  // A pixel inside a narrow tile's cell but outside its file, with
+  // No_coverage_is_error: NoCoverage, as for a pixel with no file at all.
+  SrtmDemData d(test_data_dir() + "srtm_synthetic", true);
+  ImageCoordinate ic = d.coordinate(Geodetic(34.5, -118.5));
+  BOOST_CHECK_THROW(
+      (void)d.read(static_cast<int>(ic.line), static_cast<int>(ic.sample)),
+      NoCoverage);
+  // And again (remembered as no coverage).
+  BOOST_CHECK_THROW(
+      (void)d.read(static_cast<int>(ic.line), static_cast<int>(ic.sample)),
+      NoCoverage);
+  // A pixel in the file still reads.
+  ImageCoordinate ic2 = d.coordinate(Geodetic(34.5, -118.99985));
+  (void)d.read(static_cast<int>(ic2.line), static_cast<int>(ic2.sample));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

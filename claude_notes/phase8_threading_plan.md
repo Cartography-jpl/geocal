@@ -591,6 +591,18 @@ parent's. Group 2 done.
    multifiles from threads, each file opened once, the store shrinks back, an unsafe file's reads serialized (a
    racy counter TSan would report), SRTM synthetic heights from 8 threads.
 
+   **Follow-up (a6's review, 2026-11-26):** the keyed path opens the cell's own file (`get_cell_file`, CartLab's
+   `open_one` by index), never a fill tile, and tries every cell covering the pixel in order (`other_file_cell`), as
+   the old `get_file` tried every candidate; a pixel no cell's file contains is no coverage (`NoCoverage` again, a6's
+   regression), remembered as the largest rectangle around it missing every file (`cut_around`, `clip_no_file`), also
+   where files overlap their neighbours by a pixel (a6's coast case). Unkeyed slots carry `keyed = false` (no key
+   collision); the store's empty table is gone (the fronts serve them); a flagged file is read under the serial mutex
+   only when the multifile itself is marked; an area read wholly in an empty cell is filled at once. Found on the way:
+   storing `get_file`'s fill tile for a cell let it shadow a real file it overlapped (the synthetic SRTM tiles,
+   threads disagreeing with a serial read, depending on order; the old code had it too). Timing against `921874044`
+   (built alike): SRTM -1 %, no file -4 % (the earlier -12 % and -18 % partly came from sharing those fill tiles),
+   other cases within +-3 %; threaded 46, 52, 54, 84 ns in tiles, 68, 87, 86, 144 no file (1, 2, 4, 8 threads).
+
 4. **`CalcRaster` and `CalcRasterMultiBand`, on the group 1 store.**
 
    **API change:** `calc` takes the output array instead of writing the protected `data`, and `read_double`

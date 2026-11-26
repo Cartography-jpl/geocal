@@ -68,13 +68,14 @@ std::size_t RasterMultifile::number_file_in_store() const
 /// Without a file, the entry's data is null.
 //-----------------------------------------------------------------------
 
-RasterMultifile::Entry RasterMultifile::open(int Line, int Sample) const
+RasterMultifile::Entry RasterMultifile::open(int Line, int Sample,
+                                             const long* Key) const
 {
   RasterMultifileTile t;
   {
     const std::scoped_lock lk(serial_io_mutex());
     const RunSerially serial;
-    t = get_file(Line, Sample);
+    t = Key ? get_cell_file(*Key, Line, Sample) : get_file(Line, Sample);
   }
   number_file_read_.fetch_add(1, std::memory_order_relaxed);
   Entry e;
@@ -84,7 +85,10 @@ RasterMultifile::Entry RasterMultifile::open(int Line, int Sample) const
   e.sample_offset = t.sample_offset;
   e.number_line = t.data->number_line();
   e.number_sample = t.data->number_sample();
-  e.serial = t.data->thread_safety() != ThreadSafety::THREAD_SAFE;
+  // Only a multifile marked thread safe is read from several threads;
+  // an unmarked one makes a parallel call serial, so it needn't lock.
+  e.serial = thread_safety_self() == ThreadSafety::THREAD_SAFE &&
+             t.data->thread_safety() != ThreadSafety::THREAD_SAFE;
   e.data = std::move(t.data);
   return e;
 }
@@ -108,6 +112,9 @@ void RasterMultifile::put_empty_in_front(Front& F, const Empty& E) const
 
 //-----------------------------------------------------------------------
 /// Not in this thread's front: find the file in the store, or open it.
+/// A pixel can be in the cells of several files (overlapping files, or a
+/// file smaller than its cell); they are tried in file_cell's order, and
+/// the first whose file really contains the pixel is used.
 //-----------------------------------------------------------------------
 
 const RasterMultifile::Entry* RasterMultifile::miss(Front& F, int Line,
@@ -118,29 +125,57 @@ const RasterMultifile::Entry* RasterMultifile::miss(Front& F, int Line,
   RasterMultifileCell c;
   if(!file_cell(Line, Sample, c))
     return miss_unkeyed(F, Line, Sample);
-  Store& st = *store_;
   if(!c.has_file) {
-    const Empty e{.line_offset = c.line_offset,
-                  .sample_offset = c.sample_offset,
-                  .number_line = c.number_line,
-                  .number_sample = c.number_sample};
-    {
-      const std::scoped_lock lk(st.m);
-      if(std::ranges::none_of(st.empty, [&](const Empty& X) {
-           return X.line_offset == e.line_offset &&
-                  X.sample_offset == e.sample_offset;
-         })) {
-        if(st.empty.size() >= number_empty_store)
-          st.empty.erase(st.empty.begin());
-        st.empty.push_back(e);
-      }
-    }
-    put_empty_in_front(F, e);
+    put_empty_in_front(F, Empty{.line_offset = c.line_offset,
+                                .sample_offset = c.sample_offset,
+                                .number_line = c.number_line,
+                                .number_sample = c.number_sample});
     return nullptr;
   }
+  // No file contains the pixel: the largest rectangle around it in the
+  // first cell that misses the files tried and any other file.
+  int l0 = c.line_offset, s0 = c.sample_offset;
+  int l1 = l0 + c.number_line, s1 = s0 + c.number_sample;
+  bool first = true;
+  for(;;) {
+    std::size_t k = 0;
+    const Entry e = keyed_entry(F, c, Line, Sample, k);
+    if(e.data && e.contains(Line, Sample))
+      return put_in_front(F, k, e);
+    if(e.data) {
+      if(first)
+        put_in_front(F, k, e); // For its own pixels.
+      cut_around(Line, Sample, l0, s0, l1, s1, e.line_offset, e.sample_offset,
+                 e.line_offset + e.number_line,
+                 e.sample_offset + e.number_sample);
+    }
+    first = false;
+    if(!other_file_cell(Line, Sample, c.key, c))
+      break;
+  }
+  clip_no_file(Line, Sample, l0, s0, l1, s1);
+  put_empty_in_front(F, Empty{.line_offset = l0,
+                              .sample_offset = s0,
+                              .number_line = l1 - l0,
+                              .number_sample = s1 - s0});
+  return nullptr;
+}
+
+//-----------------------------------------------------------------------
+/// The file of cell C, from the store or opened (once, while other
+/// threads asking for it wait). K is set to the front entry to put it
+/// in (where a file the store dropped was, if this front has it).
+/// The entry's data is null if the cell has no file after all.
+//-----------------------------------------------------------------------
+
+RasterMultifile::Entry
+RasterMultifile::keyed_entry(Front& F, const RasterMultifileCell& C, int Line,
+                             int Sample, std::size_t& K) const
+{
+  Store& st = *store_;
   auto find = [&] {
-    return std::ranges::find_if(st.slot,
-                                [&](const Slot& S) { return S.key == c.key; });
+    return std::ranges::find_if(
+        st.slot, [&](const Slot& S) { return S.keyed && S.key == C.key; });
   };
   std::unique_lock lk(st.m);
   fronts_->note_owner(F);
@@ -149,13 +184,10 @@ const RasterMultifile::Entry* RasterMultifile::miss(Front& F, int Line,
     if(it == st.slot.end())
       break;
     if(it->entry.data) {
-      const Entry e = it->entry;
+      Entry e = it->entry;
       lk.unlock();
-      // The file's own bounds should match its cell; if not, find it
-      // by its bounds.
-      if(!e.contains(Line, Sample))
-        return miss_unkeyed(F, Line, Sample);
-      return put_in_front(F, F.free_slot(), e);
+      K = F.free_slot();
+      return e;
     }
     // Another thread is opening it. If its open throws, the entry is
     // gone when we wake, and we open it ourselves.
@@ -178,31 +210,29 @@ const RasterMultifile::Entry* RasterMultifile::miss(Front& F, int Line,
     evicted = std::move(old->entry.data);
     st.slot.erase(old);
   }
-  st.slot.push_back(Slot{.key = c.key, .entry = Entry(), .seq = ++st.seq});
+  st.slot.push_back(
+      Slot{.keyed = true, .key = C.key, .entry = Entry(), .seq = ++st.seq});
   lk.unlock();
   // Where the dropped file was, if this front has it (one thread's
   // front then matches the store), else a free entry.
-  std::size_t k = F.entry.size();
+  K = F.entry.size();
   if(evicted)
     for(std::size_t j = 0; j < F.entry.size(); ++j)
       if(F.entry[j].data == evicted) {
-        k = j;
+        K = j;
         F.entry[j] = Entry();
         break;
       }
-  if(k == F.entry.size())
-    k = F.free_slot();
+  if(K == F.entry.size())
+    K = F.free_slot();
   evicted.reset(); // Close it (outside the store's lock).
   Entry e;
   try {
-    e = open(Line, Sample);
-    if(!e.data)
-      throw Exception("RasterMultifile: file_cell says there is a file, but "
-                      "get_file found none");
+    e = open(Line, Sample, &C.key);
   } catch(...) {
     lk.lock();
     std::erase_if(st.slot, [&](const Slot& S) {
-      return S.key == c.key && !S.entry.data;
+      return S.keyed && S.key == C.key && !S.entry.data;
     });
     const bool notify = st.nwait > 0;
     lk.unlock();
@@ -211,16 +241,90 @@ const RasterMultifile::Entry* RasterMultifile::miss(Front& F, int Line,
     throw;
   }
   lk.lock();
-  // Only this thread removes or fills its opening entry, and the store
-  // never drops one, so it is still there.
-  find()->entry = e;
+  if(e.data)
+    find()->entry = e;
+  else
+    std::erase_if(st.slot, [&](const Slot& S) {
+      return S.keyed && S.key == C.key && !S.entry.data;
+    });
   const bool notify = st.nwait > 0;
   lk.unlock();
   if(notify)
     st.cv.notify_all();
-  if(!e.contains(Line, Sample))
-    return miss_unkeyed(F, Line, Sample);
-  return put_in_front(F, k, e);
+  return e;
+}
+
+void RasterMultifile::cut_around(int Line, int Sample, int& L0, int& S0,
+                                 int& L1, int& S1, int X1, int Y1, int X2,
+                                 int Y2)
+{
+  if(X1 >= L1 || X2 <= L0 || Y1 >= S1 || Y2 <= S0)
+    return;
+  std::array<std::array<int, 4>, 4> cand{};
+  std::array<long, 4> area{};
+  area.fill(-1);
+  if(Line < X1) {
+    cand[0] = {L0, S0, X1, S1};
+    area[0] = static_cast<long>(X1 - L0) * (S1 - S0);
+  }
+  if(Line >= X2) {
+    cand[1] = {X2, S0, L1, S1};
+    area[1] = static_cast<long>(L1 - X2) * (S1 - S0);
+  }
+  if(Sample < Y1) {
+    cand[2] = {L0, S0, L1, Y1};
+    area[2] = static_cast<long>(L1 - L0) * (Y1 - S0);
+  }
+  if(Sample >= Y2) {
+    cand[3] = {L0, Y2, L1, S1};
+    area[3] = static_cast<long>(L1 - L0) * (S1 - Y2);
+  }
+  const auto best =
+      static_cast<std::size_t>(std::ranges::max_element(area) - area.begin());
+  if(area[best] < 0)
+    return; // The range contains the pixel: nothing to cut.
+  L0 = cand[best][0];
+  S0 = cand[best][1];
+  L1 = cand[best][2];
+  S1 = cand[best][3];
+}
+
+//-----------------------------------------------------------------------
+/// Add E to the store as an unkeyed entry (found by its bounds), if
+/// it isn't there already, dropping the files opened longest ago until
+/// there is room.
+//-----------------------------------------------------------------------
+
+void RasterMultifile::add_unkeyed(const Entry& E) const
+{
+  Store& st = *store_;
+  std::shared_ptr<RasterImage> evicted;
+  const std::scoped_lock lk(st.m);
+  if(std::ranges::any_of(st.slot, [&](const Slot& S) {
+       return S.entry.data && S.entry.line_offset == E.line_offset &&
+              S.entry.sample_offset == E.sample_offset &&
+              S.entry.number_line == E.number_line &&
+              S.entry.number_sample == E.number_sample;
+     }))
+    return;
+  const std::size_t capacity =
+      static_cast<std::size_t>(number_tile_) +
+      std::max<std::size_t>(fronts_->number_front_locked(), 1) - 1;
+  // Loaded ones only: a keyed lookup in another thread may have an
+  // entry being opened.
+  while(st.slot.size() >= capacity) {
+    auto old = st.slot.end();
+    for(auto it = st.slot.begin(); it != st.slot.end(); ++it)
+      if(it->entry.data && (old == st.slot.end() || it->seq < old->seq))
+        old = it;
+    if(old == st.slot.end())
+      break;
+    evicted = std::move(old->entry.data);
+    st.slot.erase(old);
+  }
+  st.slot.push_back(
+      Slot{.keyed = false, .key = 0, .entry = E, .seq = ++st.seq});
+  // evicted closes after the lock is released (declared before it).
 }
 
 //-----------------------------------------------------------------------
@@ -249,31 +353,8 @@ const RasterMultifile::Entry* RasterMultifile::miss_unkeyed(Front& F, int Line,
   Entry e = open(Line, Sample);
   if(!e.data)
     return nullptr; // No file: not remembered without a cell to key it.
-  std::shared_ptr<RasterImage> evicted;
-  {
-    const std::scoped_lock lk(st.m);
-    const std::size_t capacity =
-        static_cast<std::size_t>(number_tile_) +
-        std::max<std::size_t>(fronts_->number_front_locked(), 1) - 1;
-    while(!st.slot.empty() && st.slot.size() >= capacity) {
-      auto old = std::ranges::min_element(
-          st.slot, [](const Slot& A, const Slot& B) { return A.seq < B.seq; });
-      evicted = std::move(old->entry.data);
-      st.slot.erase(old);
-    }
-    st.slot.push_back(Slot{.key = 0, .entry = e, .seq = ++st.seq});
-  }
-  std::size_t k = F.entry.size();
-  if(evicted)
-    for(std::size_t j = 0; j < F.entry.size(); ++j)
-      if(F.entry[j].data == evicted) {
-        k = j;
-        F.entry[j] = Entry();
-        break;
-      }
-  if(k == F.entry.size())
-    k = F.free_slot();
-  return put_in_front(F, k, e);
+  add_unkeyed(e);
+  return put_in_front(F, F.free_slot(), e);
 }
 
 //-----------------------------------------------------------------------
@@ -313,6 +394,19 @@ void RasterMultifile::read_into(int Lstart, int Sstart,
   // (The entry is used before any other lookup in this thread, which
   // could replace it.)
   const Entry* e = lookup(Lstart, Sstart);
+  if(!e) {
+    // All in one cell with no file: fill it (or throw) at once.
+    const Front& f = fronts_->get();
+    for(const Empty& x : f.empty)
+      if(x.contains(Lstart, Sstart) &&
+         x.contains(Lstart + Number_line - 1, Sstart + Number_sample - 1)) {
+        const int v = no_coverage(Lstart, Sstart, "read");
+        for(int i = 0; i < Number_line; ++i)
+          for(int j = 0; j < Number_sample; ++j)
+            Res[i, j] = v;
+        return;
+      }
+  }
   if(e && e->contains(Lstart + Number_line - 1, Sstart + Number_sample - 1)) {
     std::unique_lock<std::recursive_mutex> lk;
     if(e->serial)

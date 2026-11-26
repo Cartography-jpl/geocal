@@ -41,8 +41,16 @@ public:
   std::vector<std::string> find_region(int x, int y, int num_x_pixel,
                                        int num_y_pixel) const;
   bool find_index(int x, int y, std::size_t& Index, int& X1, int& Y1, int& X2,
-                  int& Y2) const;
+                  int& Y2, std::size_t Min_index = 0) const;
   bool any_in_region(int x, int y, int num_x_pixel, int num_y_pixel) const;
+
+  //-----------------------------------------------------------------------
+  /// The name of file I (the I-th added, as find_index gives it).
+  //-----------------------------------------------------------------------
+
+  const std::string& file_name(std::size_t I) const { return filename.at(I); }
+  std::vector<std::array<int, 4>>
+  ranges_in_region(int x, int y, int num_x_pixel, int num_y_pixel) const;
   void print(std::ostream& Os) const;
 private:
   struct Impl;

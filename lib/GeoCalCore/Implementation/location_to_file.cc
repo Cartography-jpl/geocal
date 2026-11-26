@@ -92,17 +92,20 @@ void LocationToFile::add(int x1, int y1, int x2, int y2,
 }
 
 //-----------------------------------------------------------------------
-/// The first file (in the order added) whose range covers (x, y): its
-/// index and range x1 <= x < x2, y1 <= y < y2. False if none does.
+/// The first file (in the order added) whose range covers (x, y), of
+/// those with index Min_index or more: its index and range x1 <= x <
+/// x2, y1 <= y < y2. False if none does.
 //-----------------------------------------------------------------------
 
 bool LocationToFile::find_index(int x, int y, std::size_t& Index, int& X1,
-                                int& Y1, int& X2, int& Y2) const
+                                int& Y1, int& X2, int& Y2,
+                                std::size_t Min_index) const
 {
   std::vector<std::size_t> ind = query(x, y, 1, 1);
-  if(ind.empty())
+  auto it = std::ranges::lower_bound(ind, Min_index);
+  if(it == ind.end())
     return false;
-  Index = ind.front();
+  Index = *it;
   const std::array<int, 4>& b = bound[Index];
   X1 = b[0];
   Y1 = b[1];
@@ -120,6 +123,21 @@ bool LocationToFile::any_in_region(int x, int y, int num_x_pixel,
                                    int num_y_pixel) const
 {
   return !query(x, y, num_x_pixel, num_y_pixel).empty();
+}
+
+//-----------------------------------------------------------------------
+/// The ranges (x1, y1, x2, y2) of the files that overlap the region x
+/// <= x' < x + num_x_pixel, y <= y' < y + num_y_pixel.
+//-----------------------------------------------------------------------
+
+std::vector<std::array<int, 4>>
+LocationToFile::ranges_in_region(int x, int y, int num_x_pixel,
+                                 int num_y_pixel) const
+{
+  std::vector<std::array<int, 4>> res;
+  for(std::size_t i : query(x, y, num_x_pixel, num_y_pixel))
+    res.push_back(bound[i]);
+  return res;
 }
 
 //-----------------------------------------------------------------------

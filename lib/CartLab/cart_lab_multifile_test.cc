@@ -316,4 +316,29 @@ BOOST_AUTO_TEST_CASE(load_missing_directory)
   }
 }
 
+BOOST_AUTO_TEST_CASE(empty_area_next_to_files)
+{
+  // Files only in the top half (their ranges overlap by a pixel); the
+  // bottom half has no file. Reads there give the fill value (or
+  // NoCoverage) without opening anything, and an area read there is
+  // filled at once.
+  auto mi = std::make_shared<MapInfo>(std::make_shared<GeodeticConverter>(), 10,
+                                      20, 11, 19, 40, 40);
+  for(bool err : {false, true}) {
+    VicarCartLabMultifileSetup m(mi, 100, -1, 4, 4, true, err, -5);
+    m.file_add(0, 0, 21, 21, "no_such_file_a.img");
+    m.file_add(0, 20, 21, 40, "no_such_file_b.img");
+    if(!err) {
+      BOOST_CHECK_EQUAL(m(30, 5), -5);
+      BOOST_CHECK_EQUAL(m(21, 39), -5);
+      blitz::Array<int, 2> a = m.read(22, 1, 15, 35);
+      BOOST_CHECK(blitz::all(a == -5));
+    } else {
+      BOOST_CHECK_THROW((void)m(30, 5), NoCoverage);
+      BOOST_CHECK_THROW((void)m.read(22, 1, 15, 35), NoCoverage);
+    }
+    BOOST_CHECK_EQUAL(m.number_file_read(), 0);
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -1,4 +1,5 @@
 #include "cart_lab_multifile.h"
+#include <array>
 #include "gdal_raster_image.h"
 #include "constant_raster_image.h"
 #include "geocal_serialize_support.h"
@@ -409,42 +410,81 @@ bool CartLabMultifile::file_cell(int Line, int Sample,
                             .has_file = true};
     return true;
   }
+  // No file: the largest rectangle we can cheaply find around the pixel
+  // that no file overlaps. Start from the cell of the file grid
+  // (mi_ref's size), or the whole image without one, and cut it back
+  // around the files (clip_no_file). Files often overlap their
+  // neighbours by a pixel, so a cell next to a file loses an edge strip
+  // rather than becoming one pixel.
+  int l0 = 0, s0 = 0, l1 = number_line(), s1 = number_sample();
   const int nl = mi_ref.number_y_pixel();
   const int ns = mi_ref.number_x_pixel();
   if(nl > 0 && ns > 0) {
-    const int l0 = (Line / nl) * nl;
-    const int s0 = (Sample / ns) * ns;
-    if(!loc_to_file.any_in_region(l0, s0, nl, ns)) {
-      C = RasterMultifileCell{.key = -1,
-                              .line_offset = l0,
-                              .sample_offset = s0,
-                              .number_line = nl,
-                              .number_sample = ns,
-                              .has_file = false};
-      return true;
-    }
+    l0 = (Line / nl) * nl;
+    s0 = (Sample / ns) * ns;
+    l1 = std::min(l0 + nl, number_line());
+    s1 = std::min(s0 + ns, number_sample());
   }
+  clip_no_file(Line, Sample, l0, s0, l1, s1);
   C = RasterMultifileCell{.key = -1,
-                          .line_offset = Line,
-                          .sample_offset = Sample,
-                          .number_line = 1,
-                          .number_sample = 1,
+                          .line_offset = l0,
+                          .sample_offset = s0,
+                          .number_line = l1 - l0,
+                          .number_sample = s1 - s0,
                           .has_file = false};
   return true;
+}
+
+//-----------------------------------------------------------------------
+/// The next file loc_to_file has for the pixel after file After_key.
+//-----------------------------------------------------------------------
+
+bool CartLabMultifile::other_file_cell(int Line, int Sample, long After_key,
+                                       RasterMultifileCell& C) const
+{
+  std::size_t index;
+  int x1, y1, x2, y2;
+  if(!loc_to_file.find_index(Line, Sample, index, x1, y1, x2, y2,
+                             static_cast<std::size_t>(After_key) + 1))
+    return false;
+  C = RasterMultifileCell{.key = static_cast<long>(index),
+                          .line_offset = x1,
+                          .sample_offset = y1,
+                          .number_line = x2 - x1,
+                          .number_sample = y2 - y1,
+                          .has_file = true};
+  return true;
+}
+
+//-----------------------------------------------------------------------
+/// The file of cell Key (a loc_to_file index), opened whatever the
+/// pixel.
+//-----------------------------------------------------------------------
+
+RasterMultifileTile CartLabMultifile::get_cell_file(long Key, int UNUSED(Line),
+                                                    int UNUSED(Sample)) const
+{
+  return open_one(loc_to_file.file_name(static_cast<std::size_t>(Key)));
+}
+
+//-----------------------------------------------------------------------
+/// Cut the rectangle around the pixel back so no file range overlaps
+/// it, other than ranges containing the pixel (each cut is on a side
+/// where the pixel is outside the range, keeping the most area).
+//-----------------------------------------------------------------------
+
+void CartLabMultifile::clip_no_file(int Line, int Sample, int& L0, int& S0,
+                                    int& L1, int& S1) const
+{
+  for(const auto& r : loc_to_file.ranges_in_region(L0, S0, L1 - L0, S1 - S0))
+    cut_around(Line, Sample, L0, S0, L1, S1, r[0], r[1], r[2], r[3]);
 }
 
 RasterMultifileTile GdalCartLabMultifile::get_file(int Line, int Sample) const
 {
   auto fname_list = loc_to_file.find_region(Line, Sample, 1, 1);
   for(auto& fname : fname_list) {
-    std::shared_ptr<GdalRasterImage> f = std::make_shared<GdalRasterImage>(
-        fname, 1, number_tile_each_file, false, number_line_per_tile,
-        number_sample_per_tile);
-    ImageCoordinate ic =
-        coordinate(*(f->ground_coordinate(ImageCoordinate(0, 0))));
-    int ln = static_cast<int>(round(ic.line));
-    int smp = static_cast<int>(round(ic.sample));
-    RasterMultifileTile res(f, ln, smp);
+    RasterMultifileTile res = open_one(fname);
     if(res.in_tile(Line, Sample))
       return res;
   }
@@ -463,23 +503,46 @@ RasterMultifileTile GdalCartLabMultifile::get_file(int Line, int Sample) const
   }
 }
 
+//-----------------------------------------------------------------------
+/// Open one file through GDAL, with its offsets in this image.
+//-----------------------------------------------------------------------
+
+RasterMultifileTile
+GdalCartLabMultifile::open_one(const std::string& Fname) const
+{
+  std::shared_ptr<GdalRasterImage> f = std::make_shared<GdalRasterImage>(
+      Fname, 1, number_tile_each_file, false, number_line_per_tile,
+      number_sample_per_tile);
+  ImageCoordinate ic =
+      coordinate(*(f->ground_coordinate(ImageCoordinate(0, 0))));
+  return RasterMultifileTile(f, static_cast<int>(round(ic.line)),
+                             static_cast<int>(round(ic.sample)));
+}
+
+//-----------------------------------------------------------------------
+/// Open one VICAR file, with its offsets in this image. If we are using
+/// memory mapped io by preference, try that first. We allow this to
+/// fail, the file might be too large to do memory mapped io (particular
+/// on the mac, which is limited to 2G).
+//-----------------------------------------------------------------------
+
+RasterMultifileTile
+VicarCartLabMultifile::open_one(const std::string& Fname) const
+{
+  std::shared_ptr<RasterImage> f =
+      vicar_open(Fname, 1, VicarFile::READ, favor_memory_mapped,
+                 number_line_per_tile, number_tile_each_file, force_area_pixel);
+  ImageCoordinate ic =
+      coordinate(*(f->ground_coordinate(ImageCoordinate(0, 0))));
+  return RasterMultifileTile(f, static_cast<int>(round(ic.line)),
+                             static_cast<int>(round(ic.sample)));
+}
+
 RasterMultifileTile VicarCartLabMultifile::get_file(int Line, int Sample) const
 {
   auto fname_list = loc_to_file.find_region(Line, Sample, 1, 1);
   for(auto& fname : fname_list) {
-    //-----------------------------------------------------------------------
-    // If we are using memory mapped io by preference, try that first.
-    // We allow this to fail, the file might be too large to do memory
-    // mapped io (particular on the mac, which is limited to 2G).
-    //-----------------------------------------------------------------------
-    std::shared_ptr<RasterImage> f = vicar_open(
-        fname, 1, VicarFile::READ, favor_memory_mapped, number_line_per_tile,
-        number_tile_each_file, force_area_pixel);
-    ImageCoordinate ic =
-        coordinate(*(f->ground_coordinate(ImageCoordinate(0, 0))));
-    int ln = static_cast<int>(round(ic.line));
-    int smp = static_cast<int>(round(ic.sample));
-    RasterMultifileTile res(f, ln, smp);
+    RasterMultifileTile res = open_one(fname);
     if(res.in_tile(Line, Sample))
       return res;
   }

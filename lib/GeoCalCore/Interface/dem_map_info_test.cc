@@ -211,6 +211,37 @@ BOOST_AUTO_TEST_CASE(outside_dem)
   BOOST_CHECK(maxh < 10 + 2 * 3 + 4);
 }
 
+BOOST_AUTO_TEST_CASE(surface_point_in_dem_projection)
+{
+  // A point already in the DEM's map projection (UTM here) gets its
+  // height from its own map coordinates; the result is the same as for
+  // the point given as a Geodetic.
+  GdalDem d(test_data_dir() + "usgs_dem/n44w069_10m.tif");
+  const MapInfo& mi = d.map_info();
+  for(auto [xi, yi] : {std::pair{10.3, 20.7}, std::pair{500.5, 300.25},
+                       std::pair{mi.number_x_pixel() - 3.5, 2.5}}) {
+    std::shared_ptr<GroundCoordinate> gp = mi.ground_coordinate(xi, yi);
+    double x, y, z;
+    BOOST_REQUIRE(mi.coordinate_converter().native_coordinate(*gp, x, y, z));
+    std::shared_ptr<GroundCoordinate> sp = d.surface_point(*gp);
+    std::shared_ptr<GroundCoordinate> sp_expect =
+        d.surface_point(Geodetic(*gp));
+    BOOST_CHECK_CLOSE(sp->latitude(), sp_expect->latitude(), 1e-10);
+    BOOST_CHECK_CLOSE(sp->longitude(), sp_expect->longitude(), 1e-10);
+    BOOST_CHECK_CLOSE(sp->height_reference_surface(),
+                      sp_expect->height_reference_surface(), 1e-6);
+    BOOST_CHECK_CLOSE(sp->height_reference_surface(),
+                      d.height_reference_surface(*gp), 1e-6);
+  }
+  // Outside the DEM, the same as before: an error, or height 0.
+  std::shared_ptr<GroundCoordinate> out = mi.ground_coordinate(-100.0, -100.0);
+  BOOST_CHECK_SMALL(d.surface_point(*out)->height_reference_surface(), 1e-8);
+  GdalDem derr(test_data_dir() + "usgs_dem/n44w069_10m.tif",
+               std::make_shared<NoDatum>(), 1, true);
+  out = derr.map_info().ground_coordinate(-100.0, -100.0);
+  BOOST_CHECK_THROW(derr.surface_point(*out), Exception);
+}
+
 BOOST_AUTO_TEST_CASE(dem_intersect)
 {
   DemMapInfoPlane d(true);

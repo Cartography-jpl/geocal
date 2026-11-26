@@ -78,6 +78,24 @@ public:
                                      double& Z) const = 0;
 
   //-----------------------------------------------------------------------
+  /// If Gc is already in this coordinate system (so no conversion is
+  /// needed), set X, Y and Z as convert_to_coordinate would and return
+  /// true. Otherwise return false, leaving them alone. Lets a caller
+  /// that also needs another coordinate system (e.g., the latitude and
+  /// longitude) skip a conversion. The default always returns false.
+  //-----------------------------------------------------------------------
+
+  virtual bool native_coordinate(const GroundCoordinate& Gc, double& X,
+                                 double& Y, double& Z) const
+  {
+    (void)Gc;
+    (void)X;
+    (void)Y;
+    (void)Z;
+    return false;
+  }
+
+  //-----------------------------------------------------------------------
   /// Test if two CoordinateConverters are the same coordinate system.
   //-----------------------------------------------------------------------
 

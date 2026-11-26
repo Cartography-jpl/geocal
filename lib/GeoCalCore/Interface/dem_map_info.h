@@ -199,6 +199,8 @@ protected:
 
   bool outside_is_error() const;
 private:
+  template<class G>
+  double height_datum_at(double X, double Y, const G& Gp) const;
   GEOCAL_SERIALIZABLE();
 };
 }

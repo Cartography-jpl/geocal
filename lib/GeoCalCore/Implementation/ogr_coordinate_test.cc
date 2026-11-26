@@ -160,6 +160,20 @@ BOOST_AUTO_TEST_CASE(ogr_coordinate_converter)
   BOOST_CHECK_CLOSE(x, 719870.729943312, 1e-6);
   BOOST_CHECK_CLOSE(y, 995452.6722696, 1e-6);
   BOOST_CHECK_CLOSE(z, 0.0, 1e-6);
+  // native_coordinate: only a coordinate with this converter's
+  // OgrWrapper needs no conversion.
+  x = y = z = -1;
+  BOOST_CHECK(cv.native_coordinate(*c, x, y, z));
+  BOOST_CHECK_EQUAL(x, 10000.0);
+  BOOST_CHECK_EQUAL(y, 20000.0);
+  BOOST_CHECK_EQUAL(z, 100.0);
+  x = y = z = -1;
+  BOOST_CHECK(!cv.native_coordinate(g, x, y, z));
+  BOOST_CHECK(!cv2.native_coordinate(*c, x, y, z));
+  BOOST_CHECK(!cv3.native_coordinate(*c, x, y, z));
+  BOOST_CHECK_EQUAL(x, -1.0);
+  BOOST_CHECK_EQUAL(y, -1.0);
+  BOOST_CHECK_EQUAL(z, -1.0);
 }
 
 BOOST_AUTO_TEST_CASE(known_coordinates)

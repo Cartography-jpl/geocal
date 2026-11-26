@@ -379,6 +379,75 @@ OgrWrapper::clone_transforms(const std::shared_ptr<Prototype>& P)
   return res;
 }
 //-----------------------------------------------------------------------
+/// Convert from Geodetic to this coordinate system.
+//-----------------------------------------------------------------------
+
+void OgrWrapper::coordinate(const Geodetic& G, double& X, double& Y,
+                            double& Z) const
+{
+  if(naif_code() != Ecr::EARTH_NAIF_CODE)
+    throw Exception("Can't convert from Geodetic");
+  OGRCoordinateTransformation* t = inverse_transform();
+  if(!t)
+    throw Exception("Not implemented yet");
+  X = G.longitude();
+  Y = G.latitude();
+  Z = G.height_reference_surface();
+  if(!t->Transform(1, &X, &Y, &Z))
+    throw Exception("Call to OGR Transform failed");
+}
+
+//-----------------------------------------------------------------------
+/// Convert from Planetocentric to this coordinate system.
+//-----------------------------------------------------------------------
+
+void OgrWrapper::coordinate(const Planetocentric& G, double& X, double& Y,
+                            double& Z) const
+{
+  if(naif_code() != G.naif_code())
+    throw Exception("Can't convert from Planetocentric");
+  OGRCoordinateTransformation* t = inverse_transform();
+  if(!t)
+    throw Exception("Not implemented yet");
+  X = G.longitude();
+  Y = G.latitude();
+  Z = G.height_reference_surface();
+  if(!t->Transform(1, &X, &Y, &Z))
+    throw Exception("Call to OGR Transform failed");
+}
+
+//-----------------------------------------------------------------------
+/// Convert from GroundCoordinate to this coordinate system.
+//-----------------------------------------------------------------------
+
+void OgrWrapper::coordinate(const GroundCoordinate& G, double& X, double& Y,
+                            double& Z) const
+{
+  // One lookup of this thread's transformations.
+  const Transforms& tr = transforms();
+  if(tr.cf_transform) {
+    std::shared_ptr<CartesianFixed> cf = G.convert_to_cf();
+    if(naif_code() != cf->naif_code()) {
+      Exception e;
+      e << "Inconsistent NAIF codes.\n"
+        << "  G:    " << cf->naif_code() << "\n"
+        << "  ogr_: " << naif_code();
+      throw e;
+    }
+    X = cf->position[0];
+    Y = cf->position[1];
+    Z = cf->position[2];
+    if(!tr.cf_inverse_transform->Transform(1, &X, &Y, &Z))
+      throw Exception("Call to OGR Transform failed");
+    return;
+  }
+  // y really is first, latitude is y
+  G.lat_lon_height(Y, X, Z);
+  if(!tr.inverse_transform->Transform(1, &X, &Y, &Z))
+    throw Exception("Call to OGR Transform failed");
+}
+
+//-----------------------------------------------------------------------
 /// Convert from Geodetic to the coordinate system given by Ogr.
 //-----------------------------------------------------------------------
 
@@ -386,18 +455,7 @@ OgrCoordinate::OgrCoordinate(const std::shared_ptr<OgrWrapper>& Ogr,
                              const Geodetic& G)
   : ogr_(Ogr)
 {
-  if(ogr_->naif_code() != Ecr::EARTH_NAIF_CODE)
-    throw Exception("Can't convert from Geodetic");
-  x = G.longitude();
-  y = G.latitude();
-  z = G.height_reference_surface();
-  if(ogr_->inverse_transform()) {
-    int status = ogr_->inverse_transform()->Transform(1, &x, &y, &z);
-    if(!status)
-      throw Exception("Call to OGR Transform failed");
-    return;
-  }
-  throw Exception("Not implemented yet");
+  ogr_->coordinate(G, x, y, z);
 }
 
 //-----------------------------------------------------------------------
@@ -408,18 +466,7 @@ OgrCoordinate::OgrCoordinate(const std::shared_ptr<OgrWrapper>& Ogr,
                              const Planetocentric& G)
   : ogr_(Ogr)
 {
-  if(ogr_->naif_code() != G.naif_code())
-    throw Exception("Can't convert from Planetocentric");
-  x = G.longitude();
-  y = G.latitude();
-  z = G.height_reference_surface();
-  if(ogr_->inverse_transform()) {
-    int status = ogr_->inverse_transform()->Transform(1, &x, &y, &z);
-    if(!status)
-      throw Exception("Call to OGR Transform failed");
-    return;
-  }
-  throw Exception("Not implemented yet");
+  ogr_->coordinate(G, x, y, z);
 }
 
 //-----------------------------------------------------------------------
@@ -430,28 +477,7 @@ OgrCoordinate::OgrCoordinate(const std::shared_ptr<OgrWrapper>& Ogr,
                              const GroundCoordinate& G)
   : ogr_(Ogr)
 {
-  if(ogr_->cf_transform()) {
-    std::shared_ptr<CartesianFixed> cf = G.convert_to_cf();
-    if(ogr_->naif_code() != cf->naif_code()) {
-      Exception e;
-      e << "Inconsistent NAIF codes.\n"
-        << "  G:    " << cf->naif_code() << "\n"
-        << "  ogr_: " << ogr_->naif_code();
-      throw e;
-    }
-    x = cf->position[0];
-    y = cf->position[1];
-    z = cf->position[2];
-    int status = ogr_->cf_inverse_transform()->Transform(1, &x, &y, &z);
-    if(!status)
-      throw Exception("Call to OGR Transform failed");
-    return;
-  }
-  // y really is first, latitude is y
-  G.lat_lon_height(y, x, z);
-  int status = ogr_->inverse_transform()->Transform(1, &x, &y, &z);
-  if(!status)
-    throw Exception("Call to OGR Transform failed");
+  ogr_->coordinate(G, x, y, z);
 }
 
 //-----------------------------------------------------------------------

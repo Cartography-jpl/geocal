@@ -562,6 +562,13 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   (each read used to decompress its 256 x 256 block again), on an uncompressed strip file about 20 times. `flush()`
   still flushes GDAL's cache, so call it (or close the image) before another program or another open of the same
   file reads what you wrote.
+- A DEM in a map projection (a UTM `GdalDem`, ...) looks the height of a point already in its projection up from the
+  point's own map coordinates, instead of converting its latitude and longitude back (`DemMapInfo::surface_point`,
+  found through the new `CoordinateConverter::native_coordinate`, which a C++ subclass may override; the default
+  says "convert"). Map projecting an image onto its DEM's projection (`IgcMapProjected`) is about 30 % faster, and
+  heights can differ from before in the last digits (no round trip through latitude and longitude). Converting to an
+  `OgrCoordinateConverter`'s projection no longer copies a `shared_ptr` per point, which slowed threads converting
+  with the same converter.
 - Relative file names in archives (`.xml`/`.bin`, and pickles) are relative to the archive's directory, without
   changing the current directory (which affected every thread). Loaded objects keep both names:
   `file_name()` (or `file_names`) returns the name as written, and the new `resolved_file_name()` (or

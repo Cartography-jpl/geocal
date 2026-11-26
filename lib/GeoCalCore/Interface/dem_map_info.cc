@@ -242,13 +242,15 @@ void DemMapInfo::slope_and_aspect(const GroundCoordinate& Gc, double& Slope_deg,
 }
 
 //-----------------------------------------------------------------------
-/// Height relative to datum
+/// Height relative to datum at the map coordinates X and Y (the
+/// projection's, not indexes) of the point Gp.
 //-----------------------------------------------------------------------
 
-double DemMapInfo::height_datum(const GroundCoordinate& Gp) const
+template<class G>
+double DemMapInfo::height_datum_at(double X, double Y, const G& Gp) const
 {
   double x, y;
-  map_info_.coordinate(Gp, x, y);
+  map_info_.coordinate_to_index(X, Y, x, y);
   int xi = static_cast<int>(floor(x));
   int yi = static_cast<int>(floor(y));
   if(xi < 0 || xi + 1 >= map_info_.number_x_pixel() || yi < 0 ||
@@ -272,31 +274,22 @@ double DemMapInfo::height_datum(const GroundCoordinate& Gp) const
   return t1 + (t2 - t1) * (y - yi);
 }
 
+//-----------------------------------------------------------------------
+/// Height relative to datum
+//-----------------------------------------------------------------------
+
+double DemMapInfo::height_datum(const GroundCoordinate& Gp) const
+{
+  double x, y, h;
+  map_info_.coordinate_converter().convert_to_coordinate(Gp, x, y, h);
+  return height_datum_at(x, y, Gp);
+}
+
 double DemMapInfo::height_datum(const Geodetic& Gp) const
 {
-  double x, y;
-  map_info_.coordinate(Gp, x, y);
-  int xi = static_cast<int>(floor(x));
-  int yi = static_cast<int>(floor(y));
-  if(xi < 0 || xi + 1 >= map_info_.number_x_pixel() || yi < 0 ||
-     yi + 1 >= map_info_.number_y_pixel()) {
-    if(outside_is_error()) {
-      Exception e;
-      e << "Height requested outside of the range of the Dem data "
-        << "xindex: " << xi << " (max " << map_info_.number_x_pixel() - 1
-        << ") yindex: " << yi << " (max " << map_info_.number_y_pixel() - 1
-        << ")";
-      throw e;
-    } else
-      return -datum().undulation(Gp);
-  }
-  double e1 = elevation(yi, xi);
-  double e2 = elevation(yi, xi + 1);
-  double e3 = elevation(yi + 1, xi);
-  double e4 = elevation(yi + 1, xi + 1);
-  double t1 = e1 + (e2 - e1) * (x - xi);
-  double t2 = e3 + (e4 - e3) * (x - xi);
-  return t1 + (t2 - t1) * (y - yi);
+  double x, y, h;
+  map_info_.coordinate_converter().convert_to_coordinate(Gp, x, y, h);
+  return height_datum_at(x, y, Gp);
 }
 
 //-----------------------------------------------------------------------
@@ -355,14 +348,24 @@ DemMapInfo::intersect(const CartesianFixed& Cf,
 std::shared_ptr<GroundCoordinate>
 DemMapInfo::surface_point(const GroundCoordinate& Gp) const
 {
+  // If Gp is already in the DEM's map projection (a map projected
+  // image on its DEM's projection), look the height up from its own
+  // coordinates rather than converting the latitude and longitude back
+  // (each conversion is a GDAL transform, which also takes a GDAL wide
+  // lock).
+  double x, y, h;
+  const bool native =
+      map_info_.coordinate_converter().native_coordinate(Gp, x, y, h);
   if(naif_code_ == Geodetic::EARTH_NAIF_CODE) {
     Geodetic g(Gp);
+    const double hd = native ? height_datum_at(x, y, g) : height_datum(g);
     return std::shared_ptr<GroundCoordinate>(
-        new Geodetic(g.latitude(), g.longitude(), height_reference_surface(g)));
+        new Geodetic(g.latitude(), g.longitude(), hd + datum().undulation(g)));
   }
   Planetocentric g(Gp);
+  const double hd = native ? height_datum_at(x, y, g) : height_datum(g);
   return std::shared_ptr<GroundCoordinate>(new Planetocentric(
-      g.latitude(), g.longitude(), height_reference_surface(g), g.naif_code()));
+      g.latitude(), g.longitude(), hd + datum().undulation(g), g.naif_code()));
 }
 
 //-----------------------------------------------------------------------

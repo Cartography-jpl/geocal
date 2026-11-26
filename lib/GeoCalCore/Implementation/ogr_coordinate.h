@@ -135,6 +135,20 @@ public:
     return transforms().cf_inverse_transform.get();
   }
 
+  //-----------------------------------------------------------------------
+  /// Convert a point to this coordinate system, giving X, Y and Z in
+  /// its units. This is what the OgrCoordinate constructors do,
+  /// without making an OgrCoordinate (which holds a shared_ptr to this
+  /// object; copying it on every point is a shared atomic count when
+  /// several threads convert with the same OgrWrapper).
+  //-----------------------------------------------------------------------
+
+  void coordinate(const Geodetic& G, double& X, double& Y, double& Z) const;
+  void coordinate(const Planetocentric& G, double& X, double& Y,
+                  double& Z) const;
+  void coordinate(const GroundCoordinate& G, double& X, double& Y,
+                  double& Z) const;
+
   std::string pretty_wkt() const;
   std::string wkt() const;
   void print(std::ostream& Os) const;
@@ -351,25 +365,24 @@ public:
     // Handle special case of GroundCoordinate already being in the
     // same coordinate system as ogr_. This is pretty common usage, so it is
     // worth checking.
-    const OgrCoordinate* ogr_c = dynamic_cast<const OgrCoordinate*>(&Gc);
-    if(ogr_c && ogr_c->ogr_ptr().get() == ogr_.get()) {
-      X = ogr_c->x;
-      Y = ogr_c->y;
-      Height = ogr_c->z;
-      return;
-    }
-    OgrCoordinate c(ogr_, Gc);
-    X = c.x;
-    Y = c.y;
-    Height = c.z;
+    if(!native_coordinate(Gc, X, Y, Height))
+      ogr_->coordinate(Gc, X, Y, Height);
+  }
+  bool native_coordinate(const GroundCoordinate& Gc, double& X, double& Y,
+                         double& Height) const override
+  {
+    const auto* ogr_c = dynamic_cast<const OgrCoordinate*>(&Gc);
+    if(!ogr_c || ogr_c->ogr_ptr().get() != ogr_.get())
+      return false;
+    X = ogr_c->x;
+    Y = ogr_c->y;
+    Height = ogr_c->z;
+    return true;
   }
   void convert_to_coordinate(const Geodetic& Gc, double& X, double& Y,
                              double& Height) const override
   {
-    OgrCoordinate c(ogr_, Gc);
-    X = c.x;
-    Y = c.y;
-    Height = c.z;
+    ogr_->coordinate(Gc, X, Y, Height);
   }
 
   void print(std::ostream& Os) const override;

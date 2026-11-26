@@ -5,8 +5,11 @@
 #include "geocal_serialize_support.h"
 #include "per_thread_copy.h"
 #include "serialize_function.h"
+#include <atomic>
+#include <chrono>
 #include <mutex>
 #include <set>
+#include <thread>
 
 using namespace GeoCal;
 
@@ -309,15 +312,27 @@ BOOST_AUTO_TEST_CASE(parallel_copied)
   ThreadPool& tp = ThreadPool::thread_pool();
   int nthread_save = tp.number_thread();
   tp.number_thread(4);
-  // The objects each task got, and the number of tasks.
+  // The objects each task got, and the number of tasks. Also checks that
+  // no two tasks running at once get the same object, unless it is
+  // thread safe.
+  bool overlap = false;
   auto run = [&](const auto& Obj, int Number_task = 8) {
     std::mutex m;
     std::vector<const GenericObject*> used;
-    parallel_row_blocks_copied(Obj, 100, Number_task,
-                               [&](const auto& O, int, int, int) {
-                                 std::scoped_lock lk(m);
-                                 used.push_back(&O);
-                               });
+    std::multiset<const GenericObject*> in_use;
+    parallel_row_blocks_copied(
+        Obj, 100, Number_task, [&](const auto& O, int, int, int) {
+          {
+            std::scoped_lock lk(m);
+            used.push_back(&O);
+            if(in_use.contains(&O))
+              overlap = true;
+            in_use.insert(&O);
+          }
+          std::this_thread::sleep_for(std::chrono::milliseconds(2));
+          std::scoped_lock lk(m);
+          in_use.erase(in_use.find(&O));
+        });
     return used;
   };
   auto distinct = [](const std::vector<const GenericObject*>& V) {
@@ -330,14 +345,17 @@ BOOST_AUTO_TEST_CASE(parallel_copied)
   BOOST_CHECK_EQUAL(u.size(), 8U);
   BOOST_CHECK_EQUAL(distinct(u), 1U);
   BOOST_CHECK(u[0] == safe.get());
-  // Copyable: a copy per task, none of them the original.
+  overlap = false;
+  // Copyable: at most one copy per pool thread (4 for 8 tasks), none of
+  // them the original, and a copy used by one task at a time.
   auto h = std::make_shared<TsHolder>();
   h->a = std::make_shared<TsLeaf>();
   h->b = std::make_shared<TsCopyable>();
   u = run(h);
+  BOOST_CHECK(!overlap);
   if(have_serialize_supported()) {
     BOOST_CHECK_EQUAL(u.size(), 8U);
-    BOOST_CHECK_EQUAL(distinct(u), 8U);
+    BOOST_CHECK(distinct(u) >= 1U && distinct(u) <= 4U);
     BOOST_CHECK(
         !std::set<const GenericObject*>(u.begin(), u.end()).contains(h.get()));
     BOOST_CHECK_EQUAL(ThreadPool::serial_run_count(), count);
@@ -359,6 +377,20 @@ BOOST_AUTO_TEST_CASE(parallel_copied)
   BOOST_CHECK_EQUAL(ThreadPool::serial_run_count(), count + 1);
   std::shared_ptr<TsLeaf> null;
   BOOST_CHECK_THROW(run(null), Exception);
+  // A task that throws gives its copy back, so the other tasks still
+  // run, and the exception reaches us.
+  if(have_serialize_supported()) {
+    std::atomic<int> nrun = 0;
+    BOOST_CHECK_THROW(
+        parallel_row_blocks_copied(h, 100, 8,
+                                   [&](const TsHolder&, int Task, int, int) {
+                                     ++nrun;
+                                     if(Task < 4)
+                                       throw Exception("Test");
+                                   }),
+        Exception);
+    BOOST_CHECK_EQUAL(nrun.load(), 8);
+  }
   tp.number_thread(nthread_save);
 }
 

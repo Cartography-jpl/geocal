@@ -127,6 +127,20 @@ enum class ThreadSafety {
     serializes everything it needs, and keeps no state outside the
     object that two copies would share (a file opened again by each copy
     is fine; a library that is serial, such as the VICAR RTL, isn't).
+    Check before marking a class:
+    - Results kept in the object: a copy is discarded after the loop,
+      so anything a const function records in mutable members (match
+      diagnostics, counters) is lost. A class whose callers read such
+      members afterwards isn't COPYABLE.
+    - Equal starting state: every copy starts the same, so a random
+      generator or sequence counter in the object gives each copy the
+      same stream.
+    - Owned files: an object that deletes a file in its destructor
+      (GeoCalTempFile) and serializes its name would have the first
+      copy destroyed delete it for the others.
+    - Files opened for update: a copy would open the file for update
+      again, so the class (or the run-time check of an open file
+      class) must report NOT_THREAD_SAFE for them.
     An object graph is as safe as its least safe object: THREAD_SAFE
     only if every object is, else COPYABLE if no object is
     NOT_THREAD_SAFE. COPYABLE counts as NOT_THREAD_SAFE in a library

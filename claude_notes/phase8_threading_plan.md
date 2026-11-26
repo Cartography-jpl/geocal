@@ -480,7 +480,9 @@ user sees why without knowing which objects the algorithm passed (a6's group 1 r
    - Classes: `GdalRasterImage`, `GdalDem`, `VicarLiteRasterImage`, `VicarLiteDem`, `MemoryDem`,
      `DemMapInfoOffset`, `GdalDatum`, `DidDatum`.
 
-   Hammer tests under TSan.
+   Hammer tests under TSan. A COPYABLE test class holding an update open `GdalRasterImage` must come out
+   NOT_THREAD_SAFE (a copy would open the file for update again; a6's 8.7 groups 6-7 review). The VicarLite and VICAR
+   update opens need the same check when they are marked.
 3. **`RasterMultifile`.**
    - The table of open files becomes the shared store, so each file is opened once and its `TiledFile` store is
      shared.
@@ -526,6 +528,13 @@ One at a time, each with a serial versus parallel test and a TSan run: `Resample
 IGC collection loops; tie point collection, whose loop is in python (`tie_point_collect.py`): moving it to C++
 with matchers cloned per thread is a step of its own; then what profiling suggests. Python
 docs: what can now run in threads.
+
+Before marking a class COPYABLE, go through `GEOCAL_COPYABLE`'s list (results in mutable members, equal starting
+state, owned temporary files, update opens). `GeoCalTempFile` is used in `cart_lab_multifile.cc`, `spice_helper.cc`
+and `vicar_ogr.cc`: check whether those names are serialized. `parallel_row_blocks_copied` makes its copies on every
+call (one write, min(tasks, threads) reads); if a loop calls it once per tile, add an overload taking copies the
+caller made once. A COPYABLE graph also duplicates its thread safe parts (a `MemoryRasterImage` next to a matcher);
+if that shows, keep those out of the copied object and capture them in f (a6's 8.7 groups 6-7 review).
 
 ### 8.10 Close
 

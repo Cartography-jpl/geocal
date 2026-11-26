@@ -4183,3 +4183,18 @@ list what to check before marking a class. TSan clean on the threaded suites.
   file, other cases unchanged. New test mixing pixel and area writes and reads on a compressed multi block file.
   `make check` 220 passed.
 * Next: 8.8 group 1 (the tile store on `TiledFile`).
+
+## Phase 8 step 8.8 group 1: shared tile cache (2026-11-26)
+
+`3118dad98`. `SharedTileCache` (store shared by threads, a loading entry per tile, a front per thread; the first
+thread's front in the object, found by the thread pointer register) and `RunSerially`; `TiledFile` takes
+`Shared_tiles`, `Gdal` sets it for read only bands. Nothing marked yet.
+* `make check` 221 passed (one fix on the way: a non const `Gdal` read through the writable `operator()`, which first
+  threw; now a read only reference), installcheck 2144 passed, TSan clean on the shared cache, tiled file, GDAL and
+  threading suites (a GDAL internal NITF lock order report suppressed, with the reason).
+* **Timing lesson:** comparing a build-pixi library with a separately built reference showed +11 % on cases the change
+  doesn't touch. Build both the same way (own prefixes, `ab.sh` alternating); even then layout noise is about +-6 %.
+  Lesson for §11.1.
+* **Open for the maintainer:** per pixel reads cost 2 to 8 % more against the 5 % criterion. The threading plan's 8.8
+  status has the steps and numbers; plan B (front per row) can come in 8.9.
+* Next: a6's review; group 2 (GDAL per dataset lock, run time marks).

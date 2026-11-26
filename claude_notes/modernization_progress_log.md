@@ -4254,3 +4254,17 @@ their own, and stay unmarked afterwards (a6). Marked: `IgcMapProjected`, `Raster
   tile load under `RunSerially` costs nothing; moving the serial read out of line cost +9.6 % until made inline again.
 * Checks: `make check` 222 passed (ECOSTRESS compiled), installcheck 2144 passed, TSan clean, lint clean.
 * Next: group 5 (profile items), then the 8.8 close (rifle list, §11.1, full clean check).
+
+## Phase 8 step 8.8 group 5 and the step close (2026-11-26)
+
+`d79f678ca`: timing a threaded `IgcMapProjected` (no profiler on frenchpeas; scaling with parts swapped for simple
+stand ins, then each per pixel call alone) found two per pixel `shared_ptr` copies of shared objects
+(`IgcMapProjected`'s IGC accessors, `QuaternionOrbitData::position_cf`), now taken once per call: `image_coordinate`
+1.10x to 1.95x at 2 threads. The listed profile items are left for 8.9 with `perf`. `90a1624ee`: §11.1 lesson (threading
+a per pixel path), the 8.8 rifle list and the fork list as built.
+* Step 8.8 in commits: `981c39200` (read_ptr flush), group 1 `3118dad98` and `d4d87ccfd`, `c05d5347b` (last hit,
+  inline front: the per pixel cost to about 0 on hits; up to 10 % accepted by the maintainer), group 2 `a009758d3`,
+  `c8aa77220`, `9ace14bfc`, group 3 `2045a5abe`, `7a17f2343`, `44f787e36`, group 4 `140b76aa9`, `4187dff04` (ECOSTRESS
+  `c2156b2`), group 5 `d79f678ca`.
+* Full `--clean` check for the step end running (`check_p88.sh`); results next entry.
+* Next: step 8.9 (algorithms; the maintainer asked to try a per row front and evaluate it).

@@ -4268,3 +4268,16 @@ a per pixel path), the 8.8 rifle list and the fork list as built.
   `c2156b2`), group 5 `d79f678ca`.
 * Full `--clean` check for the step end running (`check_p88.sh`); results next entry.
 * Next: step 8.9 (algorithms; the maintainer asked to try a per row front and evaluate it).
+
+## Phase 8 step 8.8 done (2026-11-26)
+
+`ec4c4314c` (a6's group 5 review: image size taken once per call in `IgcMapProjected`, a split line replacement the
+script had missed, an `Exception` on a null image or mask, the base `ImageGroundConnection::number_line` and
+`number_sample` one copy each, a comment on `QuaternionOrbitData`'s `position_cf` use). Full `--clean` check at
+`ec4c4314c` (`check_p88.sh`): the five builds (pixi, gcc14, clang, werror; noser C++ only) build and pass 222/222
+suites, warnings 0 new, golden and ECOSTRESS archive ok, format, names and lint ok; installcheck 2145 passed, 287
+skipped; ASan 222/222 with no sanitizer report; TSan ok on every threaded suite. Step 8.8 is done.
+* `perf` for 8.9: not on frenchpeas; conda-forge's `linux-perf` runs through `pixi exec --spec linux-perf perf`
+  (a temporary env, the geocal env untouched; user space only, `perf_event_paranoid` 2).
+* Next: step 8.9, first the per row reader the maintainer asked to try, and a `perf` profile of the threaded
+  `IgcMapProjected` (1.2-1.5x at 2 threads with GDAL files and the UTM map).

@@ -1,6 +1,13 @@
 #pragma once
 
 namespace GeoCal {
+//-----------------------------------------------------------------------
+/// True if this thread is running a ThreadPool task (the same as
+/// ThreadPool::inside_task, without including the thread pool).
+//-----------------------------------------------------------------------
+
+bool inside_thread_pool_task();
+
 /****************************************************************/ /**
   While an object of this class exists, the parallel functions
   (parallel_row_blocks and the ones built on it) run serially in this

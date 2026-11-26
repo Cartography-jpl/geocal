@@ -510,7 +510,9 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   thread it reads the same tiles as before (the same `number_swap`). This is the first step of reading one
   `GdalRasterImage` from several threads; it isn't marked thread safe yet (GDAL needs a lock per dataset first).
   Per pixel reads cost a few percent more (one comparison to find the thread's tiles). Writable opens keep their
-  own tiles as before.
+  own tiles as before. Writing to a read only `Gdal` (the `TiledFile` under a `GdalRasterImage` or `GdalDem`) now
+  throws at the write; before, the cached tile was changed and the error came when it was written back (at a flush
+  or when the tile was dropped).
 - Area reads and writes of a GDAL image (`read`, `read_double` and `write` of a block) no longer flush GDAL's block
   cache first; they write back only geocal's own changed tiles, which is all a read through the same dataset needs.
   Small overlapping area reads are much faster: 16 x 16 reads on a deflate compressed, tiled GeoTIFF about 500 times

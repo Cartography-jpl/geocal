@@ -421,6 +421,16 @@ before), update open write and read +7.5 %, untouched cases -4 % to +8 %. So per
 front once per row), which can come in 8.9 without changing this group. TSan: GDAL's NITF driver has a lock order
 inversion of its own (one thread), suppressed in `script/tsan.supp` with the reason.
 
+Group 1 follow-up (a6's review, 2026-11-26): a thread that isn't the owner no longer does a compare and exchange on
+every read (only while there is no owner); a ThreadPool task never becomes the owner; the store evicts down to its
+capacity, which counts the owner only while it runs (its alive flag), so it shrinks back after a threaded call;
+`number_swap_` is atomic; a front prefers an empty entry; `contains` is one unsigned compare per dimension; the
+read only write exception is out of line. Threaded timing (`thread_bench.cc`, one in memory shared file read per pixel
+by N threads at once): 4.5, 5.8, 6.0, 6.8 ns per pixel for 1, 2, 4, 8 threads, so no contention (the step from 1 to 2
+is the PerThread lookup of a non owner). Single thread, two more A/B runs: pixel hit +9.8 % and +15.1 %, 10 rasters
++12 % and +10 %, update write and read +9.4 % and +6.8 %, while untouched cases moved -8 % to +0.3 %: layout noise of
+about +-8 % between builds. Tuning stopped there; the criterion question stays with the maintainer.
+
 **Groups (2026-11-26, revised after a6's review):**
 
 0. **Baseline numbers, before any change.** A small timing program kept in the build directory's scratch (not the

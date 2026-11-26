@@ -3,6 +3,12 @@
 
 using namespace GeoCal;
 
+void GeoCal::tiled_file_throw_shared_write()
+{
+  throw Exception("This file is read only (its tiles are shared between "
+                  "threads), it can't be written to");
+}
+
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<std::size_t D>
 template<class Archive>

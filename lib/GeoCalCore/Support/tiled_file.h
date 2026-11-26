@@ -5,11 +5,19 @@
 #include "geocal_exception.h"
 #include "generic_object.h"
 #include "shared_tile_cache.h"
+#include <atomic>
 #include <memory>
 #include <iostream>
 #include <utility>
 
 namespace GeoCal {
+//-----------------------------------------------------------------------
+/// Throw the exception for a write to a file whose tiles are shared
+/// (read only). Out of line, so the write path stays small.
+//-----------------------------------------------------------------------
+
+[[noreturn]] void tiled_file_throw_shared_write();
+
 /****************************************************************/ /**
   This is a helper class for TiledFile. This allows access to a
   value, which can optionally be updated. If it is updated, we make
@@ -101,8 +109,7 @@ private:
   T& w()
   {
     if(!c)
-      throw Exception("This file is read only (its tiles are shared between "
-                      "threads), it can't be written to");
+      tiled_file_throw_shared_write();
     *c = true;
     return *v;
   }
@@ -133,13 +140,16 @@ public:
   /// Number of times we have swapped a tile since reset_number_swap called.
   //-----------------------------------------------------------------------
 
-  unsigned int number_swap() const { return number_swap_; }
+  unsigned int number_swap() const
+  {
+    return number_swap_.load(std::memory_order_relaxed);
+  }
 
   //-----------------------------------------------------------------------
   /// Reset number of swap counter to 0.
   //-----------------------------------------------------------------------
 
-  void reset_number_swap() { number_swap_ = 0; }
+  void reset_number_swap() { number_swap_.store(0, std::memory_order_relaxed); }
 
   //-----------------------------------------------------------------------
   /// Flush data to disk.
@@ -254,7 +264,9 @@ public:
 
 protected:
   std::array<index, D> size_{}; ///< File size
-  mutable unsigned int number_swap_{};
+  // Atomic: with shared tiles, threads count their reads while another
+  // may read the count.
+  mutable std::atomic<unsigned int> number_swap_{};
   ///< Number of swaps that have
   ///occured.
   unsigned int number_tile_{};
@@ -852,6 +864,18 @@ protected:
   virtual void write_tile(const std::array<index, D>& Min_index,
                           const std::array<index, D>& Max_index,
                           const T* V) const = 0;
+protected:
+  //-----------------------------------------------------------------------
+  /// The shared tiles (for tests and diagnostics). Throws if the tiles
+  /// aren't shared.
+  //-----------------------------------------------------------------------
+
+  const SharedTileCache<T, D>& shared_cache() const
+  {
+    if(!shared_)
+      throw Exception("This TiledFile's tiles aren't shared");
+    return *shared_;
+  }
 private:
   const_reference shared_get(const std::array<index, D>& Index) const
   {
@@ -863,8 +887,7 @@ private:
   }
   [[noreturn]] static void throw_shared_write()
   {
-    throw Exception("This file is read only (its tiles are shared between "
-                    "threads), it can't be written to");
+    tiled_file_throw_shared_write();
   }
   std::unique_ptr<SharedTileCache<T, D>> shared_;
   ///< Shared tiles, for a read only file. Null otherwise.

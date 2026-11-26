@@ -3,6 +3,7 @@
 #include "geocal_thread_pool.h"
 #include <atomic>
 #include <chrono>
+#include <latch>
 #include <random>
 #include <thread>
 #include <vector>
@@ -51,6 +52,11 @@ public:
         written.push_back(*V);
   }
   void clear() const { clear_tile(); }
+  std::size_t number_tile_in_store() const
+  {
+    return shared_cache().number_tile_in_store();
+  }
+  bool owned() const { return shared_cache().owned(); }
   mutable std::atomic<int> nread{0};
   mutable std::atomic<int> nread_first{0};
   mutable std::atomic<int> nthrow{0};
@@ -159,6 +165,65 @@ BOOST_AUTO_TEST_CASE(threads)
     } else
       BOOST_CHECK(f.nread.load() > 16);
   }
+}
+
+BOOST_AUTO_TEST_CASE(store_shrinks_back)
+{
+  // After a call with several threads the store holds a tile per extra
+  // thread; once only one thread reads again, it shrinks back to
+  // Number_tile.
+  CountingFile f({80, 80}, {10, 10}, 4, true);
+  const CountingFile& fc = f;
+  {
+    // The threads wait at the end until we have looked at the store
+    // (they count only while they run).
+    std::latch read_done(8);
+    std::latch may_exit(1);
+    std::vector<std::thread> th;
+    th.reserve(8);
+    for(int t = 0; t < 8; ++t)
+      th.emplace_back([&, t] {
+        for(int k = 0; k < 64; ++k) {
+          const int i = 10 * ((k + t) % 8) + 5;
+          const int j = 10 * (k / 8) + 5;
+          (void)fc(i, j);
+        }
+        read_done.count_down();
+        may_exit.wait();
+      });
+    read_done.wait();
+    BOOST_CHECK(f.number_tile_in_store() > 4U);
+    may_exit.count_down();
+    for(auto& t : th)
+      t.join();
+  }
+  for(int k = 0; k < 64; ++k)
+    BOOST_CHECK_EQUAL(fc(10 * (k % 8) + 1, 10 * (k / 8) + 2),
+                      100 * (10 * (k % 8) + 1) + 10 * (k / 8) + 2);
+  BOOST_CHECK_EQUAL(f.number_tile_in_store(), 4U);
+}
+
+BOOST_AUTO_TEST_CASE(pool_task_isnt_owner)
+{
+  // First read inside a parallel call: the pool thread doesn't become
+  // the owner, so the calling thread does when it reads afterwards.
+  ThreadPool& tp = ThreadPool::thread_pool();
+  const int nthread_save = tp.number_thread();
+  tp.number_thread(4);
+  CountingFile f({40, 40}, {10, 10}, 4, true);
+  const CountingFile& fc = f;
+  std::atomic<int> nbad{0};
+  parallel_row_blocks(40, 4, [&](int, int Istart, int Iend) {
+    for(int i = Istart; i < Iend; ++i)
+      for(int j = 0; j < 40; ++j)
+        if(fc(i, j) != 100 * i + j)
+          ++nbad;
+  });
+  BOOST_CHECK_EQUAL(nbad.load(), 0);
+  BOOST_CHECK(!f.owned());
+  BOOST_CHECK_EQUAL(fc(1, 1), 101);
+  BOOST_CHECK(f.owned());
+  tp.number_thread(nthread_save);
 }
 
 BOOST_AUTO_TEST_CASE(read_throws_with_waiters)

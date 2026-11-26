@@ -36,7 +36,12 @@ class PyOrbit(Orbit):
 
 
 def test_enum():
-    assert ThreadSafety.NOT_THREAD_SAFE != ThreadSafety.THREAD_SAFE
+    levels = {
+        ThreadSafety.NOT_THREAD_SAFE,
+        ThreadSafety.COPYABLE,
+        ThreadSafety.THREAD_SAFE,
+    }
+    assert len(levels) == 3
 
 
 def test_python_subclass_not_thread_safe():

@@ -1,6 +1,7 @@
 #include "generic_object.h"
 #include "geocal_serialize_support.h"
 #include "geocal_build_config.h"
+#include "serialize_function.h"
 #include <blitz/blitz.h>
 #include <boost/core/demangle.hpp>
 #include <unordered_map>
@@ -43,14 +44,43 @@ SerializeObjectRecord::~SerializeObjectRecord()
 }
 
 namespace {
+// An object's own level, with COPYABLE counting as NOT_THREAD_SAFE when
+// we can't copy (no boost serialization).
+ThreadSafety self_level(const GenericObject& Obj)
+{
+  ThreadSafety t = Obj.thread_safety_self();
+  if(t == ThreadSafety::COPYABLE && !have_serialize_supported())
+    return ThreadSafety::NOT_THREAD_SAFE;
+  return t;
+}
+
+// What thread_safety_walk found: the first object that is
+// NOT_THREAD_SAFE, and the first that is COPYABLE (either null if
+// none).
+struct WalkResult {
+  const GenericObject* first_unsafe = nullptr;
+  const GenericObject* first_copyable = nullptr;
+  ThreadSafety level() const
+  {
+    return first_unsafe     ? ThreadSafety::NOT_THREAD_SAFE
+           : first_copyable ? ThreadSafety::COPYABLE
+                            : ThreadSafety::THREAD_SAFE;
+  }
+  // The object that makes the level what it is.
+  const GenericObject* reason() const
+  {
+    return first_unsafe ? first_unsafe : first_copyable;
+  }
+};
+
 // Visit the objects reachable from Root through thread_safety_members,
 // each once (an object several others hold, such as one orbit under many
 // image ground connections, is visited once, and a cycle ends). Parent
 // gets each visited object, mapped to the object we reached it from
 // (null for Root). If Order isn't null, it gets the objects in the
-// order found, Root first. Returns the first object found that isn't
-// THREAD_SAFE, or null. If Stop_at_unsafe, we stop there.
-const GenericObject* thread_safety_walk(
+// order found, Root first. If Stop_at_unsafe, we stop at the first
+// object that is NOT_THREAD_SAFE.
+WalkResult thread_safety_walk(
     const GenericObject& Root, bool Stop_at_unsafe,
     std::unordered_map<const GenericObject*, const GenericObject*>& Parent,
     std::vector<const GenericObject*>* Order = nullptr)
@@ -60,16 +90,18 @@ const GenericObject* thread_safety_walk(
   Parent.emplace(&Root, nullptr);
   if(Order)
     Order->push_back(&Root);
-  const GenericObject* first_unsafe = nullptr;
+  WalkResult res;
   while(!to_visit.empty()) {
     const GenericObject* obj = to_visit.back();
     to_visit.pop_back();
-    if(!first_unsafe &&
-       obj->thread_safety_self() != ThreadSafety::THREAD_SAFE) {
-      first_unsafe = obj;
+    const ThreadSafety t = self_level(*obj);
+    if(t == ThreadSafety::NOT_THREAD_SAFE && !res.first_unsafe) {
+      res.first_unsafe = obj;
       if(Stop_at_unsafe)
         break;
     }
+    if(t == ThreadSafety::COPYABLE && !res.first_copyable)
+      res.first_copyable = obj;
     members.clear();
     obj->thread_safety_members(members);
     for(const GenericObject* m : members)
@@ -79,7 +111,7 @@ const GenericObject* thread_safety_walk(
           Order->push_back(m);
       }
   }
-  return first_unsafe;
+  return res;
 }
 
 std::string type_name(const GenericObject& Obj)
@@ -106,10 +138,13 @@ constexpr bool blitz_thread_safe = false;
 ///
 /// THREAD_SAFE if this object and every object it holds (through
 /// thread_safety_members, recursively) is marked thread safe for its
-/// exact class (see the GenericObject comment), else NOT_THREAD_SAFE.
-/// Threaded algorithms run serially for an object that isn't
-/// (parallel_row_blocks_if_safe). thread_unsafe_reason says why.
-/// Always NOT_THREAD_SAFE if Blitz++ wasn't built thread safe.
+/// exact class (see the GenericObject comment). Otherwise COPYABLE if
+/// each is marked thread safe or copyable (so a copy per thread,
+/// per_thread_copy, is safe; parallel_row_blocks_copied), else
+/// NOT_THREAD_SAFE. Threaded algorithms run serially for an object that
+/// is NOT_THREAD_SAFE (parallel_row_blocks_if_safe also for one that is
+/// only COPYABLE). thread_unsafe_reason says why. Always
+/// NOT_THREAD_SAFE if Blitz++ wasn't built thread safe.
 ///
 /// This can be called while other threads use the object's const
 /// functions.
@@ -120,13 +155,13 @@ ThreadSafety GenericObject::thread_safety() const
   if(!blitz_thread_safe)
     return ThreadSafety::NOT_THREAD_SAFE;
   std::unordered_map<const GenericObject*, const GenericObject*> parent;
-  return thread_safety_walk(*this, true, parent) ? ThreadSafety::NOT_THREAD_SAFE
-                                                 : ThreadSafety::THREAD_SAFE;
+  return thread_safety_walk(*this, true, parent).level();
 }
 
 //-----------------------------------------------------------------------
-/// Why thread_safety() is NOT_THREAD_SAFE: the class of the first
-/// object found that isn't marked thread safe, with the path to it from
+/// Why thread_safety() isn't THREAD_SAFE: the class of the first object
+/// found that isn't marked thread safe or copyable (or, if there is
+/// none, of the first that is only copyable), with the path to it from
 /// this object. Empty if thread_safety() is THREAD_SAFE.
 //-----------------------------------------------------------------------
 
@@ -136,11 +171,18 @@ std::string GenericObject::thread_unsafe_reason() const
     return "Blitz++ was built without thread safety (--enable-threadsafe), so "
            "nothing is thread safe";
   std::unordered_map<const GenericObject*, const GenericObject*> parent;
-  const GenericObject* obj = thread_safety_walk(*this, true, parent);
+  const WalkResult w = thread_safety_walk(*this, true, parent);
+  const GenericObject* obj = w.reason();
   if(!obj)
     return "";
   std::string res = type_name(*obj);
-  res += " isn't marked thread safe";
+  if(w.first_unsafe && obj->thread_safety_self() == ThreadSafety::COPYABLE)
+    res += " is copyable, but this library was built without boost "
+           "serialization, which copying needs";
+  else if(w.first_unsafe)
+    res += " isn't marked thread safe";
+  else
+    res += " is only copyable, not thread safe";
   if(obj != this) {
     // Parent gives the path backwards, from obj up to this.
     std::vector<const GenericObject*> path;

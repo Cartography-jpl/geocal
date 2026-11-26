@@ -320,7 +320,13 @@ clone or scale of an IGC. A grep for `add_observer` reached from const functions
 
 ### 8.7 Archive paths per thread, then the clone helper (M–L)
 
-Status (2026-11-25): the archive path part is done (groups 0 to 5, `2258612be` to group 5; DirChange and `cxx_shelve.py`'s `os.chdir` removed; ECOSTRESS `37c889e`). The MSPI-Shared parts of the AirMSPI classes, and `pickle_serialization_dir`'s new empty-directory case (only the Mspi classes use it), are still to compile and run on rifle's `build-mspi-shared`. Next: the clone helper (`per_thread_copy`).
+Status (2026-11-25): the archive path part is done (groups 0 to 5, `2258612be` to group 5; DirChange and `cxx_shelve.py`'s `os.chdir` removed; ECOSTRESS `37c889e`). The MSPI-Shared parts of the AirMSPI classes, and `pickle_serialization_dir`'s new empty-directory case (only the Mspi classes use it), are still to compile and run on rifle's `build-mspi-shared`. The clone helper is groups 6 and 7 (2026-11-25): group 6 is `per_thread_copy(obj, n)` (`Support/per_thread_copy.h`;
+one binary string write with the write directory cleared, `n` serial reads with the base directory cleared); group 7
+is the `COPYABLE` level (`GEOCAL_COPYABLE`, the walk takes the least safe object, `thread_unsafe_reason` names the
+first unsafe object or else the first copyable one, COPYABLE counts as unsafe without serialization) and
+`parallel_row_blocks_copied(obj, ...)` (the object for THREAD_SAFE, a copy per task for COPYABLE, serial otherwise).
+No class is marked COPYABLE: 8.9 marks what its loops use (the matchers). Copying several roots together is done by
+putting them in one holder; a helper for several roots waits until 8.9 needs one.
 
 About 25 classes that open a file named in an archive call `resolve_archive_path` (a6 §4.2 lists them); then the
 temporary `DirChange` comes out of `serialize_function.cc` and the `os.chdir` out of `cxx_shelve.py`. Golden
@@ -388,6 +394,131 @@ graph, which matters only if python calls a parallel function once per tile (a6'
 object passed separately, so shared parts are walked once per root; one walk over all roots with a shared
 visited map fixes that. Optional: keep the last serial run's reason (`ThreadPool::last_serial_reason()`), so a
 user sees why without knowing which objects the algorithm passed (a6's group 1 review).
+
+**Groups (2026-11-26, revised after a6's review):**
+
+0. **Baseline numbers, before any change.** A small timing program kept in the build directory's scratch (not the
+   repo), single thread, release build, round robin over 10 rounds on an idle machine (as in the 7a.3 timing).
+
+   The cases:
+   - `GdalRasterImage::unchecked_read_double` per pixel (hits and misses);
+   - `GdalDem::height_reference_surface`;
+   - `VicarLiteDem` (mapped);
+   - a per pixel `CalcRaster` read (`IgcMapProjected` or `RasterAveraged`), and an `IgcMapProjected` area read;
+   - a `RasterMultifile` DEM;
+   - a per pixel loop over more than 8 same type rasters (`PerThread`'s cache holds 8 per front type);
+   - repeated small overlapping area reads on a compressed, tiled GeoTIFF (see the `read_ptr` item in group 1);
+   - a per pixel write loop and a write then read on an update open (the bypass path must be unchanged).
+
+   **Pass criterion, stated before measuring:** the hit path gains a TLS lookup, so it may be slower. Accept up to
+   5 % on the per pixel cases. Past that, plan B is the evaluation's: an algorithm fetches its front once per row
+   and reads through it.
+1. **The store, on `TiledFile`.**
+
+   Read only and writable objects use different paths:
+   - **Read only opens:** a `TileStore<T, D>` of `shared_ptr<const Tile>` plus a `PerThread` front.
+   - **Writable objects:** bypass it completely and keep today's vector of tiles, with no `PerThread` (a6: in place
+     writes to shared tiles lose writes after an eviction, and leave stale tiles in other threads' fronts, even
+     single threaded).
+   - `const_reference` becomes `const T&`.
+   - If their callers allow it, `write_ptr` and `write` become non-const, so the "F calls only const functions"
+     promise needs no exception list.
+
+   Store details:
+   - **Per tile loading entry** (built in now, so group 4 reuses the store): a thread whose tile is already in the
+     store never waits behind another thread's slow load. A loader callback fills the tile. A load that throws
+     removes its entry, and each waiter retries the load itself (and gets the exception if it throws again).
+   - **Fronts:** each front entry carries the tile bounds and data pointer, so the hit path doesn't dereference
+     the `shared_ptr`. The evicting thread drops the evicted tile from its own front, so serial memory stays as
+     today.
+   - **Store size:** `Number_tile` plus the number of other live fronts (`PerThread::size() - 1`), not the pool
+     size, so serial use keeps 4 tiles.
+   - **Exclusive use:** `clear_tile()` clears the store and the fronts and needs exclusive use. AirMspiL1b1File
+     uses it, so it goes on the rifle list.
+   - **`number_swap`:** counted under the store mutex. The existing exact count assertions are the "single thread
+     unchanged" check.
+   - **`read_ptr`:** calls only the tile write back, and only when a tile has changed (never, for a read only
+     open), instead of the virtual `flush()`. `Gdal::flush` also calls `FlushCache`, which drops GDAL's block
+     cache on every area read (a6: suspected; the group 0 case measures it). It may be a fix of its own, before
+     the store.
+   - **No parallel calls from inside the store:** a thread_local "run serially" scope, set while a thread holds a
+     store mutex or a loading entry, makes `parallel_row_blocks` run serially (as it does inside a task). That
+     prevents a deadlock between a loading entry and the pool's turn (a6).
+
+   No class is marked in this group. Tests:
+   - the single thread tests unchanged;
+   - N threads reading random pixels match the serial values, and each tile is loaded once (a counting subclass);
+   - a loader that throws, with waiters;
+   - a writable object's write then read;
+   - TSan.
+2. **The backend locks and the first marks.**
+
+   **GDAL lock:** a mutex per dataset, as a side table keyed by `GDALDataset*`. Several geocal objects share one
+   dataset, `data_set()` is public, and the helpers that take only a `GDALDataset&` (`gdal_rpc`,
+   `gdal_map_info`, the metadata reads) can lock too. Rules:
+   - `gdal_dataset_ptr`'s deleter erases the entry. A dataset not made there gets an entry on first use. A reused
+     address sharing a mutex only adds waiting.
+   - `GdalBase` caches its mutex pointer at initialize, so reads don't take the table's lock.
+   - **Re-entry rule:** the public entry points lock and internal helpers don't. The internal helpers take an
+     already locked dataset, by a lock argument.
+   - `Gdal::initialize` reads band sizes under the lock, since the dataset may already be in use.
+   - The lock function is exported. Anything calling GDAL through the public `data_set()` takes the same lock
+     (documented).
+
+   **Other locks:**
+   - `VicarLiteFile` non mapped reads: a per file mutex.
+   - VICAR RTL and HDF5 (geocal's `HdfFile`) stay serial (not marked), so they get no global locks. GDAL's own
+     global mutexes in its HDF and netCDF drivers don't cover geocal's `HdfFile` calls; say so in the docs.
+
+   **`DemMapInfo::intersect`:** the flag goes down as an argument (evaluation §3.8), so `DemMapInfo` can be marked.
+
+   **Marks, by run time check** (a custom `thread_safety_self`, not `GEOCAL_THREAD_SAFE`):
+   - Read only datasets only. The check tests the dataset (`GetAccess()`), not the constructor flag, since a `Gdal`
+     can be handed a dataset another object opened for update. A created file counts as update.
+   - Not through a driver on a process wide library: a deny list starting with the VICAR plugin. A VRT is safe
+     only if its sources are (documented, not checked).
+   - Classes: `GdalRasterImage`, `GdalDem`, `VicarLiteRasterImage`, `VicarLiteDem`, `MemoryDem`,
+     `DemMapInfoOffset`, `GdalDatum`, `DidDatum`.
+
+   Hammer tests under TSan.
+3. **`RasterMultifile`.**
+   - The table of open files becomes the shared store, so each file is opened once and its `TiledFile` store is
+     shared.
+   - The front is the last few (bounds, file) entries, including "no file here". A missing file (ocean in SRTM) is
+     cached in the front, so a pixel there doesn't take the table lock and a `LocationToFile` query each time.
+   - `swap()` returns a reference or pointer into the front, not a `RasterMultifileTile` by value (a `shared_ptr`
+     copy per pixel is an atomic write on a shared control block).
+   - `mt_scratch` becomes a local.
+   - `LocationToFile`'s query: check whether it is const safe, else query under the lock.
+   - Mark `SrtmDem`, `CopernicusDem` and the others that only need this.
+4. **`CalcRaster` and `CalcRasterMultiBand`, on the group 1 store.**
+
+   **API change:** `calc` takes the output array instead of writing the protected `data`, and `read_double`
+   calculates straight into the array it returns (no `data.copy()`). It reaches every C++ subclass: 21 files in
+   geocal and ECOSTRESS (fixed on `geocal_2.0` in the same session), plus oco3, emit, and the python subclasses,
+   geocal's and downstream. The release note shows the before and after signatures. `DoughnutAverage::input_data`
+   goes with it.
+
+   Other points:
+   - A python subclass (a trampoline object) doesn't use the waiting entry at all; it is never thread safe anyway.
+     Otherwise a python calc holding an entry while releasing the GIL could deadlock with a python reader waiting
+     for that entry (a6).
+   - The `lstart`/`sstart` "last area read" memo: kept only for `CalcRasterMultiBand`, where the bands re-read the
+     same area, as a per thread front trimmed with the store.
+   - Mark `IgcMapProjected`, so `read_double_parallel` runs threaded on file images too, and `RasterAveraged` and
+     the like as their tests allow.
+5. **The profile items listed above.** Measured on a threaded `IgcMapProjected` over a `GdalDem`; each item changes
+   only if it shows:
+   - `OrbitQuaternionList`'s lock;
+   - `Ipi`'s `PerThread` gets;
+   - `AirMspiOrbit`;
+   - `OgrWrapper` clones;
+   - the walk per call (one walk over all roots);
+   - `ThreadPool` thread reuse;
+   - block reads with `GDALGetThreadSafeDataset`;
+   - optional: `last_serial_reason`.
+
+For 8.10's fork list: the store mutexes and loading entries, the dataset lock table, the `VicarLiteFile` mutexes.
 
 ### 8.9 Algorithms (1–3 days each)
 

@@ -1115,6 +1115,17 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   `thread_safety_members` (calling the base's) if it is ever marked.
   Everything reports `NOT_THREAD_SAFE` if Blitz++ wasn't built thread safe
   (`configure` warns about that).
+- A third level, `ThreadSafety.COPYABLE` (Phase 8 step 8.7): an object that
+  can't be shared between threads, but of which each thread can use its own
+  copy. An object graph is as safe as its least safe object. In C++:
+  `GEOCAL_COPYABLE(Class)` marks a class, `per_thread_copy(obj, n)` makes `n`
+  deep copies through serialization (sharing inside the object is kept in
+  each copy; file names are copied as absolute paths), and
+  `parallel_row_blocks_copied(obj, ...)` gives each task the object itself
+  if it is thread safe, its own copy if it is copyable, or runs serially.
+  `parallel_row_blocks_if_safe` still runs a copyable object serially. Built
+  without boost serialization, a copyable object counts as
+  `NOT_THREAD_SAFE`. No class is marked copyable yet.
 - `IgcMapProjected.read_double_parallel(Lstart, Sstart, Number_line,
   Number_sample, Number_task=-1)` calculates an area of the map projected
   image in parallel with the `ThreadPool` (blocks of rows), when the

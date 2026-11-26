@@ -83,6 +83,10 @@ std::string geocal_version();
 enum class ThreadSafety {
   /// Only one thread may use the object at a time.
   NOT_THREAD_SAFE,
+  /// Only one thread may use the object at a time, but each thread can
+  /// use its own copy made by per_thread_copy (parallel_row_blocks_copied
+  /// does that): the copies share nothing that isn't thread safe.
+  COPYABLE,
   /// The const functions can be called from several threads at once
   /// (apart from any the class documents as needing exclusive use).
   THREAD_SAFE
@@ -117,6 +121,16 @@ enum class ThreadSafety {
     itself, since nobody has checked it. A class with two marked bases
     must say which it is (the compiler reports no unique final
     overrider).
+  - GEOCAL_COPYABLE(Class) instead marks a class that isn't thread
+    safe (a cache or scratch space in its const functions), but whose
+    copies made by per_thread_copy can be used by one thread each: it
+    serializes everything it needs, and keeps no state outside the
+    object that two copies would share (a file opened again by each copy
+    is fine; a library that is serial, such as the VICAR RTL, isn't).
+    An object graph is as safe as its least safe object: THREAD_SAFE
+    only if every object is, else COPYABLE if no object is
+    NOT_THREAD_SAFE. COPYABLE counts as NOT_THREAD_SAFE in a library
+    built without boost serialization.
   - A class that holds other geocal objects overrides
     thread_safety_members to list them: it calls its base classes'
     version, then appends its own members (shared_ptr members with
@@ -237,6 +251,19 @@ private:
   {                                                                            \
     return typeid(*this) == typeid(C)                                          \
                ? ::GeoCal::ThreadSafety::THREAD_SAFE                           \
+               : ::GeoCal::ThreadSafety::NOT_THREAD_SAFE;                      \
+  }
+
+//-----------------------------------------------------------------------
+/// Mark class C as copyable (see GenericObject and
+/// ThreadSafety::COPYABLE), in the public part of its declaration.
+//-----------------------------------------------------------------------
+
+#define GEOCAL_COPYABLE(C)                                                     \
+  ::GeoCal::ThreadSafety thread_safety_self() const override                   \
+  {                                                                            \
+    return typeid(*this) == typeid(C)                                          \
+               ? ::GeoCal::ThreadSafety::COPYABLE                              \
                : ::GeoCal::ThreadSafety::NOT_THREAD_SAFE;                      \
   }
 

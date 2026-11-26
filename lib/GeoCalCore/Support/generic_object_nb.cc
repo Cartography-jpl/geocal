@@ -15,6 +15,7 @@ void init_generic_object(nb::module_& m)
   nb::enum_<ThreadSafety>(m, "ThreadSafety",
                           cxx_python_rules_nb::doc("GeoCal::ThreadSafety"))
       .value("NOT_THREAD_SAFE", ThreadSafety::NOT_THREAD_SAFE)
+      .value("COPYABLE", ThreadSafety::COPYABLE)
       .value("THREAD_SAFE", ThreadSafety::THREAD_SAFE);
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::GenericObject");

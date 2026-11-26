@@ -3,6 +3,8 @@
 #include "printable.h"
 #include "geocal_thread_pool.h"
 #include "geocal_serialize_support.h"
+#include "per_thread_copy.h"
+#include "serialize_function.h"
 #include <mutex>
 #include <set>
 
@@ -31,6 +33,17 @@ private:
 class TsUnsafe : public Printable<TsUnsafe> {
 public:
   virtual void print(std::ostream& Os) const { Os << "TsUnsafe"; }
+private:
+  GEOCAL_SERIALIZABLE();
+};
+
+// Not thread safe, but a copy per thread is (a counter standing in for
+// a cache or scratch space).
+class TsCopyable : public Printable<TsCopyable> {
+public:
+  GEOCAL_COPYABLE(TsCopyable)
+  mutable int scratch = 0;
+  virtual void print(std::ostream& Os) const { Os << "TsCopyable"; }
 private:
   GEOCAL_SERIALIZABLE();
 };
@@ -87,6 +100,13 @@ void TsUnsafe::serialize([[maybe_unused]] Archive& ar,
 }
 
 template<class Archive>
+void TsCopyable::serialize([[maybe_unused]] Archive& ar,
+                           const unsigned int /* version */)
+{
+  GEOCAL_GENERIC_BASE(TsCopyable);
+}
+
+template<class Archive>
 void TsHolder::serialize(Archive& ar, const unsigned int /* version */)
 {
   GEOCAL_GENERIC_BASE(TsHolder);
@@ -103,11 +123,13 @@ void TsHolderSub::serialize(Archive& ar, const unsigned int /* version */)
 GEOCAL_EXPORT_KEY(TsLeaf);
 GEOCAL_EXPORT_KEY(TsLeafSub);
 GEOCAL_EXPORT_KEY(TsUnsafe);
+GEOCAL_EXPORT_KEY(TsCopyable);
 GEOCAL_EXPORT_KEY(TsHolder);
 GEOCAL_EXPORT_KEY(TsHolderSub);
 GEOCAL_IMPLEMENT(TsLeaf);
 GEOCAL_IMPLEMENT(TsLeafSub);
 GEOCAL_IMPLEMENT(TsUnsafe);
+GEOCAL_IMPLEMENT(TsCopyable);
 GEOCAL_IMPLEMENT(TsHolder);
 GEOCAL_IMPLEMENT(TsHolderSub);
 #endif
@@ -247,6 +269,96 @@ BOOST_AUTO_TEST_CASE(parallel_if_safe)
   BOOST_CHECK_EQUAL(ThreadPool::serial_run_count(), count);
   BOOST_CHECK_EQUAL(run(unsafe.get()), 1);
   BOOST_CHECK_EQUAL(ThreadPool::serial_run_count(), count + 1);
+  tp.number_thread(nthread_save);
+}
+
+BOOST_AUTO_TEST_CASE(copyable_level)
+{
+  // Without boost serialization, a copyable object counts as unsafe.
+  const ThreadSafety copyable = have_serialize_supported()
+                                    ? ThreadSafety::COPYABLE
+                                    : ThreadSafety::NOT_THREAD_SAFE;
+  BOOST_CHECK(TsCopyable().thread_safety() == copyable);
+  TsHolder h;
+  h.a = std::make_shared<TsLeaf>();
+  h.b = std::make_shared<TsCopyable>();
+  BOOST_CHECK(h.thread_safety() == copyable);
+  BOOST_CHECK_EQUAL(
+      h.thread_unsafe_reason(),
+      have_serialize_supported()
+          ? "GeoCal::TsCopyable is only copyable, not thread safe (reached "
+            "through GeoCal::TsHolder -> GeoCal::TsCopyable)"
+          : "GeoCal::TsCopyable is copyable, but this library was built "
+            "without boost serialization, which copying needs (reached "
+            "through GeoCal::TsHolder -> GeoCal::TsCopyable)");
+  // One unsafe object makes it all unsafe, whatever order the walk
+  // finds them in, and is the reason given.
+  h.a = std::make_shared<TsUnsafe>();
+  BOOST_CHECK(h.thread_safety() == ThreadSafety::NOT_THREAD_SAFE);
+  if(have_serialize_supported())
+    BOOST_CHECK_EQUAL(h.thread_unsafe_reason(),
+                      "GeoCal::TsUnsafe isn't marked thread safe (reached "
+                      "through GeoCal::TsHolder -> GeoCal::TsUnsafe)");
+  // The mark isn't inherited, as for GEOCAL_THREAD_SAFE.
+  class TsCopyableSub : public TsCopyable {};
+  BOOST_CHECK(TsCopyableSub().thread_safety() == ThreadSafety::NOT_THREAD_SAFE);
+}
+
+BOOST_AUTO_TEST_CASE(parallel_copied)
+{
+  ThreadPool& tp = ThreadPool::thread_pool();
+  int nthread_save = tp.number_thread();
+  tp.number_thread(4);
+  // The objects each task got, and the number of tasks.
+  auto run = [&](const auto& Obj, int Number_task = 8) {
+    std::mutex m;
+    std::vector<const GenericObject*> used;
+    parallel_row_blocks_copied(Obj, 100, Number_task,
+                               [&](const auto& O, int, int, int) {
+                                 std::scoped_lock lk(m);
+                                 used.push_back(&O);
+                               });
+    return used;
+  };
+  auto distinct = [](const std::vector<const GenericObject*>& V) {
+    return std::set<const GenericObject*>(V.begin(), V.end()).size();
+  };
+  std::uint64_t count = ThreadPool::serial_run_count();
+  // Thread safe: the object itself, in every task.
+  auto safe = std::make_shared<TsLeaf>();
+  std::vector<const GenericObject*> u = run(safe);
+  BOOST_CHECK_EQUAL(u.size(), 8U);
+  BOOST_CHECK_EQUAL(distinct(u), 1U);
+  BOOST_CHECK(u[0] == safe.get());
+  // Copyable: a copy per task, none of them the original.
+  auto h = std::make_shared<TsHolder>();
+  h->a = std::make_shared<TsLeaf>();
+  h->b = std::make_shared<TsCopyable>();
+  u = run(h);
+  if(have_serialize_supported()) {
+    BOOST_CHECK_EQUAL(u.size(), 8U);
+    BOOST_CHECK_EQUAL(distinct(u), 8U);
+    BOOST_CHECK(
+        !std::set<const GenericObject*>(u.begin(), u.end()).contains(h.get()));
+    BOOST_CHECK_EQUAL(ThreadPool::serial_run_count(), count);
+  } else {
+    BOOST_CHECK_EQUAL(u.size(), 1U);
+    BOOST_CHECK(u[0] == h.get());
+    BOOST_CHECK_EQUAL(ThreadPool::serial_run_count(), ++count);
+  }
+  // No threads anyway: the object itself, not checked or counted.
+  u = run(h, 1);
+  BOOST_CHECK_EQUAL(u.size(), 1U);
+  BOOST_CHECK(u[0] == h.get());
+  BOOST_CHECK_EQUAL(ThreadPool::serial_run_count(), count);
+  // Not thread safe: serially, with the object itself, counted.
+  auto unsafe = std::make_shared<TsUnsafe>();
+  u = run(unsafe);
+  BOOST_CHECK_EQUAL(u.size(), 1U);
+  BOOST_CHECK(u[0] == unsafe.get());
+  BOOST_CHECK_EQUAL(ThreadPool::serial_run_count(), count + 1);
+  std::shared_ptr<TsLeaf> null;
+  BOOST_CHECK_THROW(run(null), Exception);
   tp.number_thread(nthread_save);
 }
 

@@ -275,7 +275,9 @@ template<class F> void parallel_row_blocks(int Number_row, int Number_task, F f)
 //-----------------------------------------------------------------------
 /// Like parallel_row_blocks, but with one task (so serially, in this
 /// thread) unless every object in Objs is THREAD_SAFE (see
-/// GenericObject::thread_safety; a null pointer counts as safe). A
+/// GenericObject::thread_safety; a null pointer counts as safe; a
+/// COPYABLE object runs serially here, parallel_row_blocks_copied in
+/// per_thread_copy.h gives each task a copy instead). A
 /// call that runs serially for that reason is counted,
 /// ThreadPool::serial_run_count. The objects are checked before
 /// waiting for the pool, and only if the call would use it.

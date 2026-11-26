@@ -395,6 +395,16 @@ object passed separately, so shared parts are walked once per root; one walk ove
 visited map fixes that. Optional: keep the last serial run's reason (`ThreadPool::last_serial_reason()`), so a
 user sees why without knowing which objects the algorithm passed (a6's group 1 review).
 
+Status (2026-11-26): group 0 done. The timing program is `../geocal-build/phase7/tile_bench/` (`tile_bench.cc`,
+`run_bench.sh <label> [rounds]`, results in `result_<label>.txt`; it links the installed `libgeocal`, so run
+`make install` first). Baseline (`e859f21b7`, 10 rounds, medians, repeated within 1.5 %): pixel hit 0.090 s, pixel
+miss 0.116, `GdalDem` 0.139, `VicarLiteDem` 0.107, `RasterAveraged` per pixel 0.062, `IgcMapProjected` per pixel
+0.101 and area 0.105, SRTM multifile 0.094, 10 rasters per pixel 0.075, update write and read 0.058. The `read_ptr`
+FlushCache cost was real: small overlapping area reads took 0.34 ms each on a deflate tiled GeoTIFF; fixed first
+(`981c39200`, area reads 500 times faster there, 20 times on the strip image, `RasterAveraged` 9 %), and the two
+area read cases were then made larger. Compare group 1 with `result_after_readptr.txt` (taken again on an idle
+machine before the comparison).
+
 **Groups (2026-11-26, revised after a6's review):**
 
 0. **Baseline numbers, before any change.** A small timing program kept in the build directory's scratch (not the

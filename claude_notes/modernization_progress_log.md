@@ -4169,3 +4169,17 @@ cleared so names are absolute, and reads it back N times; sharing is kept within
 * Clean full check (`--clean`): pixi, gcc14, clang, werror and noser clean, format and lint ok, installcheck 2144
   passed, ASan 220 passed, TSan clean. `per_thread_copy` was then added to the TSan suite list and is clean.
 * Next: step 8.8, group 0 (baseline timing).
+
+## Phase 8.7 follow-up; step 8.8 group 0: baseline and the read_ptr flush (2026-11-26)
+
+`e859f21b7`: a6's review of groups 6-7 (no bugs). `parallel_row_blocks_copied` makes min(tasks, threads) copies in a
+free list (a task borrows one and gives it back, also on a throw), rejects `const T`, and the `GEOCAL_COPYABLE` docs
+list what to check before marking a class. TSan clean on the threaded suites.
+* 8.8 group 0: a timing program outside the repo (`../geocal-build/phase7/tile_bench/`), 12 cases, 10 rounds, medians
+  repeat within 1.5 %. Numbers in the threading plan's 8.8 status.
+* It confirmed the suspected `read_ptr` cost: `TiledFile::read_ptr` and `write_ptr` called the virtual `flush()`,
+  which for `Gdal` is also `FlushCache`, so every area read dropped GDAL's block cache (a deflate block decompressed
+  again per 16 x 16 read). `981c39200` writes back only geocal's tiles: 500 times faster there, 20 times on a strip
+  file, other cases unchanged. New test mixing pixel and area writes and reads on a compressed multi block file.
+  `make check` 220 passed.
+* Next: 8.8 group 1 (the tile store on `TiledFile`).

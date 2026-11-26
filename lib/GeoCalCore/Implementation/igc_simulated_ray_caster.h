@@ -41,7 +41,8 @@ public:
     return img_;
   }
 protected:
-  void calc(int Lstart, int Sstart) const override;
+  void calc(int Lstart, int Sstart,
+            blitz::Array<double, 2>& Res) const override;
   IgcSimulatedRayCaster() = default;
 private:
   std::shared_ptr<ImageGroundConnection> igc_;

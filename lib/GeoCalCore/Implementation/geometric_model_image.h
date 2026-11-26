@@ -47,7 +47,8 @@ public:
                                       int Number_line, int Number_sample,
                                       double Fill_value = 0.0) const override;
 protected:
-  void calc(int Lstart, int Sstart) const override;
+  void calc(int Lstart, int Sstart,
+            blitz::Array<double, 2>& Res) const override;
   GeometricModelImage() = default;
 private:
   double fill_value_{};

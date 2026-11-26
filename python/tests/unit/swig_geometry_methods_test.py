@@ -111,12 +111,13 @@ def test_is_geodetic_360_no_map_info():
 
 def test_calc_raster_data_on_cxx_class():
     # The data property on a C++ CalcRaster (not derived in python) used to
-    # segfault. It is the scratch array that calc fills in.
+    # segfault. It is the array a python subclass's calc fills, during the
+    # call; a C++ class fills the array calc is given, so data stays empty.
     img = geocal.MemoryRasterImage(10, 12)
     s = geocal.ScaleImage(img, 2.0)
     assert s.data.shape == (0, 0)
     s.read(0, 0, 2, 3)
-    assert s.data.shape[0] > 0
+    assert s.data.shape == (0, 0)
     # Same for CalcRasterMultiBand
     mb = geocal.RasterImageMultiBandVariable()
     mb.add_raster_image(img)

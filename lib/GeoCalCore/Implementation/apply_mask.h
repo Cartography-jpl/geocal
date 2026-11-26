@@ -39,12 +39,12 @@ public:
   std::shared_ptr<RasterImage> raw_data() const { return raw_data_; }
   std::shared_ptr<RasterImage> mask() const { return mask_; }
 protected:
-  void calc(int Lstart, int Sstart) const override
+  void calc(int Lstart, int Sstart, blitz::Array<double, 2>& Res) const override
   {
-    data = raw_data_->read_double(Lstart, Sstart, data.rows(), data.cols());
-    data = blitz::where(mask_->read(Lstart, Sstart, data.rows(), data.cols()) ==
-                            good_value_,
-                        data, 0.0);
+    Res = raw_data_->read_double(Lstart, Sstart, Res.rows(), Res.cols());
+    Res = blitz::where(mask_->read(Lstart, Sstart, Res.rows(), Res.cols()) ==
+                           good_value_,
+                       Res, 0.0);
   }
 private:
   std::shared_ptr<RasterImage> raw_data_, mask_;

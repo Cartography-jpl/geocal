@@ -48,14 +48,15 @@ IgcSimulatedRayCaster::IgcSimulatedRayCaster(
 }
 
 // See base class for description
-void IgcSimulatedRayCaster::calc(int Lstart, int Sstart) const
+void IgcSimulatedRayCaster::calc(int Lstart, int Sstart,
+                                 blitz::Array<double, 2>& Res) const
 {
-  IgcRayCaster rcast(igc_, 1, Lstart, data.rows(), number_integration_step_,
-                     raycast_resolution_, max_height_, Sstart, data.cols());
+  IgcRayCaster rcast(igc_, 1, Lstart, Res.rows(), number_integration_step_,
+                     raycast_resolution_, max_height_, Sstart, Res.cols());
   while(!rcast.last_position()) {
     blitz::Array<double, 2> r = rcast.next_radiance(*img_, fill_value_);
     blitz::Array<double, 1> t(
-        data(rcast.current_position() - rcast.start_position(), Range::all()));
+        Res(rcast.current_position() - rcast.start_position(), Range::all()));
     t = r(0, Range::all());
   }
 }

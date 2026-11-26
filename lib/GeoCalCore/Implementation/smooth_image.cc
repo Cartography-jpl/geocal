@@ -66,10 +66,11 @@ A = (B(-1, -1) + B(-1, 0) + B(-1, 1) + B(0, -1) + B(0, 0) + B(0, 1) + B(1, -1) +
 BZ_END_STENCIL
 
 // See base class for description
-void SmoothImage::calc(int Lstart, int Sstart) const
+void SmoothImage::calc(int Lstart, int Sstart,
+                       blitz::Array<double, 2>& Res) const
 {
-  int nline = data.rows();
-  int nsamp = data.cols();
+  int nline = Res.rows();
+  int nsamp = Res.cols();
   Array<double, 2> rawd = raw_data->read_double(
       Lstart + nhs - nhs, Sstart + nhs - nhs, nline + 2 * nhs, nsamp + 2 * nhs);
   Array<double, 2> res(rawd.shape());
@@ -89,5 +90,5 @@ void SmoothImage::calc(int Lstart, int Sstart) const
   default:
     throw Exception("nhs is an unallowed value");
   }
-  data = res(Range(nhs, nhs + nline - 1), Range(nhs, nhs + nsamp - 1));
+  Res = res(Range(nhs, nhs + nline - 1), Range(nhs, nhs + nsamp - 1));
 }

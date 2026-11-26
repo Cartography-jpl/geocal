@@ -26,7 +26,8 @@ public:
                       int Min_cloud_size, double Cloud_threshold,
                       double Shadow_threshold);
 protected:
-  void calc(int Lstart, int Sstart) const override;
+  void calc(int Lstart, int Sstart,
+            blitz::Array<double, 2>& Res) const override;
   WorldView2CloudMask() = default;
 private:
   std::shared_ptr<RasterImage> cloud_data;

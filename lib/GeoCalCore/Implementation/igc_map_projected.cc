@@ -257,9 +257,10 @@ void IgcMapProjectedMultiBand::print(std::ostream& Os) const
 }
 
 // See base class for description
-void IgcMapProjected::calc(int Lstart, int Sstart) const
+void IgcMapProjected::calc(int Lstart, int Sstart,
+                           blitz::Array<double, 2>& Res) const
 {
-  calc_region(data, Lstart, Sstart);
+  calc_region(Res, Lstart, Sstart);
 }
 
 //-----------------------------------------------------------------------
@@ -334,12 +335,13 @@ IgcMapProjected::read_double_parallel(int Lstart, int Sstart, int Number_line,
 }
 
 // See base class for description
-void IgcMapProjectedMultiBand::calc(int Lstart, int Sstart) const
+void IgcMapProjectedMultiBand::calc(int Lstart, int Sstart,
+                                    blitz::Array<double, 3>& Res) const
 {
   if(grid_spacing_ == 1)
-    calc_no_grid(Lstart, Sstart);
+    calc_no_grid(Res, Lstart, Sstart);
   else
-    calc_grid(Lstart, Sstart);
+    calc_grid(Res, Lstart, Sstart);
 }
 
 //-----------------------------------------------------------------------
@@ -375,25 +377,26 @@ void IgcMapProjected::calc_no_grid(blitz::Array<double, 2>& Res, int Lstart,
 /// interpolation.
 //-----------------------------------------------------------------------
 
-void IgcMapProjectedMultiBand::calc_no_grid(int Lstart, int Sstart) const
+void IgcMapProjectedMultiBand::calc_no_grid(blitz::Array<double, 3>& Res,
+                                            int Lstart, int Sstart) const
 {
   ImageCoordinate ic;
   bool status;
-  for(int i = 0; i < data.cols(); ++i)
-    for(int j = 0; j < data.depth(); ++j) {
+  for(int i = 0; i < Res.cols(); ++i)
+    for(int j = 0; j < Res.depth(); ++j) {
       std::shared_ptr<GroundCoordinate> gc =
           mi.ground_coordinate(Sstart + j, Lstart + i, igc_->dem());
       igc_->image_coordinate_with_status(*gc, ic, status);
       if(igc_->ground_mask()->mask(*gc))
-        data(Range::all(), i, j) = fill_value_;
+        Res(Range::all(), i, j) = fill_value_;
       else {
         if(!status || ic.line < 0 || ic.line >= igc_->number_line() - 1 ||
            ic.sample < 0 || ic.sample >= igc_->number_sample() - 1 ||
            igc_->image_mask()->mask_ic(ic))
-          data(Range::all(), i, j) = fill_value_;
+          Res(Range::all(), i, j) = fill_value_;
         else
-          for(int k = 0; k < data.rows(); ++k)
-            data(k, i, j) =
+          for(int k = 0; k < Res.rows(); ++k)
+            Res(k, i, j) =
                 igc_->image_multi_band()->raster_image(k).unchecked_interpolate(
                     ic.line, ic.sample);
       }
@@ -463,34 +466,35 @@ void IgcMapProjected::calc_grid(blitz::Array<double, 2>& Res, int Lstart,
 /// Calculation when we do have grid interpolation.
 //-----------------------------------------------------------------------
 
-void IgcMapProjectedMultiBand::calc_grid(int Lstart, int Sstart) const
+void IgcMapProjectedMultiBand::calc_grid(blitz::Array<double, 3>& Res,
+                                         int Lstart, int Sstart) const
 {
   Array<double, 2> ic_line(grid_spacing_, grid_spacing_);
   Array<double, 2> ic_sample(grid_spacing_, grid_spacing_);
-  for(int i = -(Lstart % grid_spacing_); i < data.cols(); i += grid_spacing_)
-    for(int j = -(Sstart % grid_spacing_); j < data.depth();
+  for(int i = -(Lstart % grid_spacing_); i < Res.cols(); i += grid_spacing_)
+    for(int j = -(Sstart % grid_spacing_); j < Res.depth();
         j += grid_spacing_) {
       if(interpolate_ic(Lstart + i, Sstart + j, ic_line, ic_sample)) {
         for(int ii = std::max(i, 0);
-            ii < std::min(i + grid_spacing_, data.cols()); ++ii)
+            ii < std::min(i + grid_spacing_, Res.cols()); ++ii)
           for(int jj = std::max(j, 0);
-              jj < std::min(j + grid_spacing_, data.depth()); ++jj) {
+              jj < std::min(j + grid_spacing_, Res.depth()); ++jj) {
             std::shared_ptr<GroundCoordinate> gc =
                 mi.ground_coordinate(Sstart + jj, Lstart + ii, igc_->dem());
             if(igc_->ground_mask()->mask(*gc)) {
-              data(Range::all(), ii, jj) = fill_value_;
+              Res(Range::all(), ii, jj) = fill_value_;
             } else {
               double ln = ic_line(ii + Lstart, jj + Sstart);
               double smp = ic_sample(ii + Lstart, jj + Sstart);
               if(ln < 0 || ln >= igc_->number_line() - 1 || smp < 0 ||
                  smp >= igc_->number_sample() - 1 ||
                  igc_->image_mask()->mask_ic(ImageCoordinate(ln, smp)))
-                data(Range::all(), ii, jj) = fill_value_;
+                Res(Range::all(), ii, jj) = fill_value_;
               else
-                for(int k = 0; k < data.rows(); ++k)
-                  data(k, ii, jj) = igc_->image_multi_band()
-                                        ->raster_image(k)
-                                        .unchecked_interpolate(ln, smp);
+                for(int k = 0; k < Res.rows(); ++k)
+                  Res(k, ii, jj) = igc_->image_multi_band()
+                                       ->raster_image(k)
+                                       .unchecked_interpolate(ln, smp);
             }
           }
       } else {
@@ -501,22 +505,22 @@ void IgcMapProjectedMultiBand::calc_grid(int Lstart, int Sstart) const
         ImageCoordinate ic;
         bool status;
         for(int ii = std::max(i, 0);
-            ii < std::min(i + grid_spacing_, data.cols()); ++ii)
+            ii < std::min(i + grid_spacing_, Res.cols()); ++ii)
           for(int jj = std::max(j, 0);
-              jj < std::min(j + grid_spacing_, data.depth()); ++jj) {
+              jj < std::min(j + grid_spacing_, Res.depth()); ++jj) {
             std::shared_ptr<GroundCoordinate> gc =
                 mi.ground_coordinate(Sstart + jj, Lstart + ii, igc_->dem());
             igc_->image_coordinate_with_status(*gc, ic, status);
             if(igc_->ground_mask()->mask(*gc)) {
-              data(Range::all(), ii, jj) = fill_value_;
+              Res(Range::all(), ii, jj) = fill_value_;
             } else {
               if(!status || ic.line < 0 || ic.line >= igc_->number_line() - 1 ||
                  ic.sample < 0 || ic.sample >= igc_->number_sample() - 1 ||
                  igc_->image_mask()->mask_ic(ic))
-                data(Range::all(), ii, jj) = fill_value_;
+                Res(Range::all(), ii, jj) = fill_value_;
               else
-                for(int k = 0; k < data.rows(); ++k)
-                  data(k, ii, jj) =
+                for(int k = 0; k < Res.rows(); ++k)
+                  Res(k, ii, jj) =
                       igc_->image_multi_band()
                           ->raster_image(k)
                           .unchecked_interpolate(ic.line, ic.sample);

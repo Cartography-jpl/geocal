@@ -454,6 +454,30 @@ of problem (it stretches rather than shifts: up to (nsub - 1) / (2 nsub)
 raw pixels off at the edges of the swath, and correct in the middle). That
 is unchanged, and the constructor documentation describes it.
 
+### `CalcRaster::calc` and `CalcRasterMultiBand::calc` take the output array
+
+A C++ subclass of `CalcRaster` or `CalcRasterMultiBand` fills the array it is given, instead of the protected member
+`data` (removed), so tiles can be calculated in several threads at once:
+
+```c++
+// GeoCal 1.x
+void calc(int Lstart, int Sstart) const override;          // fills data
+// GeoCal 2.0
+void calc(int Lstart, int Sstart,
+          blitz::Array<double, 2>& Res) const override;    // fills Res
+// CalcRasterMultiBand: blitz::Array<double, 3>& Res (band, line, sample)
+```
+
+`Res` has the area's size (`Res.rows()` lines, `Res.cols()` samples), indexed from 0, as `data` was; usually the change
+is the signature and `data` to `Res` in the body. `read_double` returns the array `calc` filled (no copy).
+A python subclass is unchanged: its `calc(self, lstart, sstart)` still fills `self.data`. On a C++ class `data` stays
+empty (it used to hold the last area calculated). A class marked thread safe
+(`IgcMapProjected` and `RasterAveraged` when what they read is) shares its tiles between threads, each calculated once,
+so its `calc` is called from several threads at once; other classes, python subclasses included, keep their own tiles
+and are read from one thread. `CalcRasterMultiBand::read_double` returns a new array each time (it used to return its
+`data` member, which the next read overwrote). ECOSTRESS's three subclasses are changed on its `geocal_2.0` branch;
+oco3 and emit C++ subclasses need the same change.
+
 ### `test_support` removed
 
 The old `python/test_support/test_support.py` module was removed. Test

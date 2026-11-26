@@ -25,10 +25,10 @@ public:
   const std::shared_ptr<RasterImage>& raw_data() const { return raw_data_; }
   double scale_factor() const { return scale_; }
 protected:
-  void calc(int Lstart, int Sstart) const override
+  void calc(int Lstart, int Sstart, blitz::Array<double, 2>& Res) const override
   {
-    data = scale_ *
-           raw_data_->read_double(Lstart, Sstart, data.rows(), data.cols());
+    Res =
+        scale_ * raw_data_->read_double(Lstart, Sstart, Res.rows(), Res.cols());
   }
   ScaleImage() = default;
 private:
@@ -63,10 +63,10 @@ public:
   }
   double scale_factor() const { return scale_; }
 protected:
-  void calc(int Lstart, int Sstart) const override
+  void calc(int Lstart, int Sstart, blitz::Array<double, 3>& Res) const override
   {
-    data = scale_ *
-           raw_data_->read_double(Lstart, Sstart, data.cols(), data.depth());
+    Res = scale_ *
+          raw_data_->read_double(Lstart, Sstart, Res.cols(), Res.depth());
   }
   ScaleImageMultiBand() = default;
 private:

@@ -82,6 +82,18 @@ protected:
 
 class IgcMapProjected : public CalcRaster, public IgcMapProjectedBase {
 public:
+  // Thread safe when its image ground connections are (calc only reads
+  // them); then its tiles are shared by the threads, and
+  // read_double_parallel runs in threads.
+  GEOCAL_THREAD_SAFE(IgcMapProjected)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    CalcRaster::thread_safety_members(Res);
+    thread_safety_add(Res, igc_original_);
+    thread_safety_add(Res, igc_);
+    Res.push_back(&mi);
+  }
   IgcMapProjected(const MapInfo& Mi,
                   const std::shared_ptr<ImageGroundConnection>& Igc,
                   int Grid_spacing = 1, int Avg_fact = -1,
@@ -93,7 +105,8 @@ public:
                                                int Number_task = -1) const;
   void print(std::ostream& Os) const override;
 protected:
-  void calc(int Lstart, int Sstart) const override;
+  void calc(int Lstart, int Sstart,
+            blitz::Array<double, 2>& Res) const override;
   IgcMapProjected() = default;
 private:
   void calc_region(blitz::Array<double, 2>& Res, int Lstart, int Sstart) const;
@@ -144,11 +157,12 @@ public:
                            double Fill_value = 0.0);
   void print(std::ostream& Os) const override;
 protected:
-  void calc(int Lstart, int Sstart) const override;
+  void calc(int Lstart, int Sstart,
+            blitz::Array<double, 3>& Res) const override;
   IgcMapProjectedMultiBand() = default;
 private:
-  void calc_no_grid(int Lstart, int Sstart) const;
-  void calc_grid(int Lstart, int Sstart) const;
+  void calc_no_grid(blitz::Array<double, 3>& Res, int Lstart, int Sstart) const;
+  void calc_grid(blitz::Array<double, 3>& Res, int Lstart, int Sstart) const;
   GEOCAL_SERIALIZABLE();
 };
 

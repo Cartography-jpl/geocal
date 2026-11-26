@@ -24,6 +24,14 @@ namespace GeoCal {
 
 class RasterAveraged : public CalcRaster {
 public:
+  // Thread safe when the image it averages is.
+  GEOCAL_THREAD_SAFE(RasterAveraged)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    CalcRaster::thread_safety_members(Res);
+    thread_safety_add(Res, raw_data_);
+  }
   RasterAveraged(const std::shared_ptr<RasterImage>& Data,
                  int Number_line_per_pixel, int Number_sample_per_pixel,
                  bool Ignore_zero = false);
@@ -64,7 +72,8 @@ public:
   bool ignore_zero() const { return ignore_zero_; }
   void print(std::ostream& Os) const override;
 protected:
-  void calc(int Lstart, int Sstart) const override;
+  void calc(int Lstart, int Sstart,
+            blitz::Array<double, 2>& Res) const override;
   RasterAveraged() = default;
 private:
   std::shared_ptr<RasterImage> raw_data_;
@@ -138,7 +147,8 @@ public:
   bool ignore_zero() const { return ignore_zero_; }
   void print(std::ostream& Os) const override;
 protected:
-  void calc(int Lstart, int Sstart) const override;
+  void calc(int Lstart, int Sstart,
+            blitz::Array<double, 3>& Res) const override;
   RasterAveragedMultiBand() = default;
 private:
   std::shared_ptr<RasterImageMultiBand> raw_data_;
@@ -156,6 +166,13 @@ private:
 
 class ImageMaskAveraged : public ImageMask {
 public:
+  GEOCAL_THREAD_SAFE(ImageMaskAveraged)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    ImageMask::thread_safety_members(Res);
+    thread_safety_add(Res, data_);
+  }
   ImageMaskAveraged(const std::shared_ptr<ImageMask>& Data,
                     int Number_line_per_pixel, int Number_sample_per_pixel)
     : data_(Data), number_line_per_pixel_(Number_line_per_pixel),
@@ -214,6 +231,15 @@ private:
 
 class AveragedImageGroundConnection : public virtual ImageGroundConnection {
 public:
+  // Forwards to the image ground connection it averages, whose image
+  // and mask it reads through RasterAveraged and ImageMaskAveraged.
+  GEOCAL_THREAD_SAFE(AveragedImageGroundConnection)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    ImageGroundConnection::thread_safety_members(Res);
+    thread_safety_add(Res, ig_);
+  }
   AveragedImageGroundConnection(
       const std::shared_ptr<ImageGroundConnection>& Igc,
       int Number_line_per_pixel, int Number_sample_per_pixel,

@@ -41,18 +41,19 @@ IgcSimulated::IgcSimulated(
 }
 
 // See base class for description
-void IgcSimulated::calc(int Lstart, int Sstart) const
+void IgcSimulated::calc(int Lstart, int Sstart,
+                        blitz::Array<double, 2>& Res) const
 {
-  for(int i = 0; i < data.rows(); ++i)
-    for(int j = 0; j < data.cols(); ++j) {
+  for(int i = 0; i < Res.rows(); ++i)
+    for(int j = 0; j < Res.cols(); ++j) {
       std::shared_ptr<GroundCoordinate> gc =
           igc_->ground_coordinate(ImageCoordinate(Lstart + i, Sstart + j));
       ImageCoordinate ic = img_avg_->coordinate(*gc);
       if(ic.line < 0 || ic.line > img_avg_->number_line() - 1 ||
          ic.sample < 0 || ic.sample > img_avg_->number_sample() - 1)
-        data(i, j) = fill_value_;
+        Res(i, j) = fill_value_;
       else
-        data(i, j) = img_avg_->unchecked_interpolate(ic.line, ic.sample);
+        Res(i, j) = img_avg_->unchecked_interpolate(ic.line, ic.sample);
     }
 }
 

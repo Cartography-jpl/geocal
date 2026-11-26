@@ -33,9 +33,9 @@ public:
   {
   }
 protected:
-  void calc(int Lstart, int Sstart) const override
+  void calc(int Lstart, int Sstart, blitz::Array<double, 2>& Res) const override
   {
-    data = m.closest_material_dif(Lstart, Sstart, data.rows(), data.cols());
+    Res = m.closest_material_dif(Lstart, Sstart, Res.rows(), Res.cols());
   }
 private:
   std::shared_ptr<const MaterialDetect> owner;
@@ -50,9 +50,9 @@ public:
   {
   }
 protected:
-  void calc(int Lstart, int Sstart) const override
+  void calc(int Lstart, int Sstart, blitz::Array<double, 2>& Res) const override
   {
-    data = m.material_dif(Lstart, Sstart, data.rows(), data.cols(), class_id);
+    Res = m.material_dif(Lstart, Sstart, Res.rows(), Res.cols(), class_id);
   }
 private:
   std::shared_ptr<const MaterialDetect> owner;
@@ -314,18 +314,19 @@ blitz::Array<double, 2> MaterialDetect::material_dif(int Lstart, int Sstart,
   return res;
 }
 
-void MaterialDetect::calc(int Lstart, int Sstart) const
+void MaterialDetect::calc(int Lstart, int Sstart,
+                          blitz::Array<double, 2>& Res) const
 {
   // We may be able to do something more intelligent in the future, but
-  // for now just read in all the data at the beginning.
+  // for now just read in all the Res at the beginning.
   Array<double, 2> pand =
-      pan_data->read_double(Lstart, Sstart, data.rows(), data.cols());
+      pan_data->read_double(Lstart, Sstart, Res.rows(), Res.cols());
   Array<double, 2> pandiffd =
-      pan_diff->read_double(Lstart, Sstart, data.rows(), data.cols());
+      pan_diff->read_double(Lstart, Sstart, Res.rows(), Res.cols());
   Array<double, 3> msd =
-      mulspect->read_double(Lstart, Sstart, data.rows(), data.cols());
-  for(int ln = 0; ln < data.rows(); ++ln)
-    for(int smp = 0; smp < data.cols(); ++smp) {
+      mulspect->read_double(Lstart, Sstart, Res.rows(), Res.cols());
+  for(int ln = 0; ln < Res.rows(); ++ln)
+    for(int smp = 0; smp < Res.cols(); ++smp) {
       int best_match = 0;
       int best_priority = -999;
       double best_sdist = 1e20;
@@ -354,6 +355,6 @@ void MaterialDetect::calc(int Lstart, int Sstart) const
           }
         }
       }
-      data(ln, smp) = best_match;
+      Res(ln, smp) = best_match;
     }
 }

@@ -62,7 +62,8 @@ public:
     double pdiff_thresh{}, sdiff_thresh{};
   };
 protected:
-  void calc(int Lstart, int Sstart) const override;
+  void calc(int Lstart, int Sstart,
+            blitz::Array<double, 2>& Res) const override;
 private:
   std::shared_ptr<RasterImage> pan_data;
   std::shared_ptr<RasterImage> pan_diff;

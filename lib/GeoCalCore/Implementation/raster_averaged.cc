@@ -130,14 +130,15 @@ RasterAveragedMultiBand::RasterAveragedMultiBand(
                1));
 }
 
-void RasterAveraged::calc(int Lstart, int Sstart) const
+void RasterAveraged::calc(int Lstart, int Sstart,
+                          blitz::Array<double, 2>& Res) const
 {
   blitz::Array<double, 2> res_high = raw_data_->read_double(
       Lstart * number_line_per_pixel(), Sstart * number_sample_per_pixel(),
-      data.rows() * number_line_per_pixel(),
-      data.cols() * number_sample_per_pixel());
-  for(int i = 0; i < data.rows(); ++i)
-    for(int j = 0; j < data.cols(); ++j) {
+      Res.rows() * number_line_per_pixel(),
+      Res.cols() * number_sample_per_pixel());
+  for(int i = 0; i < Res.rows(); ++i)
+    for(int j = 0; j < Res.cols(); ++j) {
       blitz::Range r1(i * number_line_per_pixel(),
                       (i + 1) * number_line_per_pixel() - 1);
       blitz::Range r2(j * number_sample_per_pixel(),
@@ -146,28 +147,29 @@ void RasterAveraged::calc(int Lstart, int Sstart) const
       int cnt = static_cast<int>(
           ignore_zero_ ? static_cast<std::size_t>(count(res_high_sub != 0))
                        : res_high_sub.size());
-      data(i, j) = (cnt == 0 ? 0 : sum(res_high_sub) / cnt);
+      Res(i, j) = (cnt == 0 ? 0 : sum(res_high_sub) / cnt);
     }
 }
 
-void RasterAveragedMultiBand::calc(int Lstart, int Sstart) const
+void RasterAveragedMultiBand::calc(int Lstart, int Sstart,
+                                   blitz::Array<double, 3>& Res) const
 {
   blitz::Array<double, 3> res_high = raw_data_->read_double(
       Lstart * number_line_per_pixel(), Sstart * number_sample_per_pixel(),
-      data.cols() * number_line_per_pixel(),
-      data.depth() * number_sample_per_pixel());
-  for(int i = 0; i < data.cols(); ++i)
-    for(int j = 0; j < data.depth(); ++j) {
+      Res.cols() * number_line_per_pixel(),
+      Res.depth() * number_sample_per_pixel());
+  for(int i = 0; i < Res.cols(); ++i)
+    for(int j = 0; j < Res.depth(); ++j) {
       blitz::Range r1(i * number_line_per_pixel(),
                       (i + 1) * number_line_per_pixel() - 1);
       blitz::Range r2(j * number_sample_per_pixel(),
                       (j + 1) * number_sample_per_pixel() - 1);
-      for(int k = 0; k < data.rows(); ++k) {
+      for(int k = 0; k < Res.rows(); ++k) {
         blitz::Array<double, 2> res_high_sub(res_high(k, r1, r2));
         int cnt = static_cast<int>(
             ignore_zero_ ? static_cast<std::size_t>(count(res_high_sub != 0))
                          : res_high_sub.size());
-        data(k, i, j) = (cnt == 0 ? 0 : sum(res_high_sub) / cnt);
+        Res(k, i, j) = (cnt == 0 ? 0 : sum(res_high_sub) / cnt);
       }
     }
 }

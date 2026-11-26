@@ -15,11 +15,11 @@ public:
   }
   void print(std::ostream& Os) const override { Os << "DemToRaster\n"; }
 protected:
-  void calc(int Lstart, int Sstart) const override
+  void calc(int Lstart, int Sstart, blitz::Array<double, 2>& Res) const override
   {
-    for(int i = 0; i < data.rows(); ++i)
-      for(int j = 0; j < data.cols(); ++j)
-        data(i, j) = dem->height_reference_surface(
+    for(int i = 0; i < Res.rows(); ++i)
+      for(int j = 0; j < Res.cols(); ++j)
+        Res(i, j) = dem->height_reference_surface(
             *ground_coordinate(Lstart + i, Sstart + j));
   }
   DemToRaster() = default;

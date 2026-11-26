@@ -65,26 +65,27 @@ GeometricModelImage::interpolate(double Line, double Sample, int Number_line,
 }
 
 // See base class for description
-void GeometricModelImage::calc(int Lstart, int Sstart) const
+void GeometricModelImage::calc(int Lstart, int Sstart,
+                               blitz::Array<double, 2>& Res) const
 {
-  for(int i = 0; i < data.rows(); ++i)
-    for(int j = 0; j < data.cols(); ++j) {
+  for(int i = 0; i < Res.rows(); ++i)
+    for(int j = 0; j < Res.cols(); ++j) {
       ImageCoordinate ic = model->original_image_coordinate(
           ImageCoordinate(i + Lstart, j + Sstart));
       if(itype_ == BILINEAR) {
         if(ic.line < 0 || ic.line >= raw_data_->number_line() - 1 ||
            ic.sample < 0 || ic.sample >= raw_data_->number_sample() - 1)
-          data(i, j) = fill_value_;
+          Res(i, j) = fill_value_;
         else
-          data(i, j) = raw_data_->unchecked_interpolate(ic.line, ic.sample);
+          Res(i, j) = raw_data_->unchecked_interpolate(ic.line, ic.sample);
       } else if(itype_ == NEAREST_NEIGHBOR) {
         int ln = static_cast<int>(floor(ic.line + 0.5));
         int smp = static_cast<int>(floor(ic.sample + 0.5));
         if(ln < 0 || ln >= raw_data_->number_line() || smp < 0 ||
            smp >= raw_data_->number_sample())
-          data(i, j) = fill_value_;
+          Res(i, j) = fill_value_;
         else
-          data(i, j) = raw_data_->unchecked_read_double(ln, smp);
+          Res(i, j) = raw_data_->unchecked_read_double(ln, smp);
       } else
         throw Exception("Unknown itype_");
     }

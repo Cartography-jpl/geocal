@@ -71,7 +71,8 @@ public:
   }
   void print(std::ostream& Os) const override { Os << "DoughnutAverage"; }
 protected:
-  void calc(int Lstart, int Sstart) const override;
+  void calc(int Lstart, int Sstart,
+            blitz::Array<double, 3>& Res) const override;
   DoughnutAverage() = default;
 private:
   std::shared_ptr<RasterImageMultiBand> rimg;
@@ -102,9 +103,9 @@ public:
     Os << "RasterImageWrapCvdNorm";
   }
 protected:
-  void calc(int Lstart, int Sstart) const override
+  void calc(int Lstart, int Sstart, blitz::Array<double, 2>& Res) const override
   {
-    data = davg_->cvdnorm(band_, Lstart, Sstart, data.rows(), data.cols());
+    Res = davg_->cvdnorm(band_, Lstart, Sstart, Res.rows(), Res.cols());
   }
   RasterImageWrapCvdNorm() = default;
 private:
@@ -122,9 +123,9 @@ public:
   const std::shared_ptr<DoughnutAverage>& davg() const { return davg_; }
   void print(std::ostream& Os) const override { Os << "RasterImageWrapPandif"; }
 protected:
-  void calc(int Lstart, int Sstart) const override
+  void calc(int Lstart, int Sstart, blitz::Array<double, 2>& Res) const override
   {
-    data = davg_->pandif(Lstart, Sstart, data.rows(), data.cols());
+    Res = davg_->pandif(Lstart, Sstart, Res.rows(), Res.cols());
   }
   RasterImageWrapPandif() = default;
 private:

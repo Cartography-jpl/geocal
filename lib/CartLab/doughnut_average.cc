@@ -112,17 +112,18 @@ DoughnutAverage::DoughnutAverage(
 }
 
 // See base class for description.
-void DoughnutAverage::calc(int Lstart, int Sstart) const
+void DoughnutAverage::calc(int Lstart, int Sstart,
+                           blitz::Array<double, 3>& Res) const
 {
   firstIndex i1;
   secondIndex i2;
   thirdIndex i3;
-  int number_line = data.cols();
-  int number_sample = data.depth();
-  // Read in all the data we will be working with. Because it is
+  int number_line = Res.cols();
+  int number_sample = Res.depth();
+  // Read in all the Res we will be working with. Because it is
   // convenient, shuffle the array bounds so they go from -whsize,
   // -whsize to Number_line + whsize, Number_sample + whsize. Be
-  // careful not to go past the edge of the underlying data, we add
+  // careful not to go past the edge of the underlying Res, we add
   // zero padding if needed.
   input_data.resize(Range(0, number_band() - 1),
                     Range(-whsize, number_line + 2 * whsize - 1),
@@ -139,7 +140,7 @@ void DoughnutAverage::calc(int Lstart, int Sstart) const
   Range rs(rsstart - Sstart, rsend - Sstart - 1);
   input_data(ra, rl, rs) =
       rimg->read_double(rlstart, rsstart, rlend - rlstart, rsend - rsstart);
-  // Translate any 0's to all the data.
+  // Translate any 0's to all the Res.
   for(int i = rl.first(); i <= rl.last(); ++i)
     for(int j = rs.first(); j <= rs.last(); ++j)
       if(any(input_data(ra, i, j) == 0))
@@ -157,9 +158,9 @@ void DoughnutAverage::calc(int Lstart, int Sstart) const
                                std::min(i + whsize, rl.last())),
                          Range(std::max(j - whsize, rs.first()),
                                std::min(j + whsize, rs.last()))) == 0))) {
-        data(ra, i, j) = 0;
+        Res(ra, i, j) = 0;
       } else {
-        // Get the data around the doughnut. We get this is four pieces,
+        // Get the Res around the doughnut. We get this is four pieces,
         // the value above, below, left, and right of the doughnut.
         Array<double, 3> dabove(input_data(ra,
                                            Range(i - whsize, i - dhsize - 1),
@@ -172,18 +173,18 @@ void DoughnutAverage::calc(int Lstart, int Sstart) const
         Array<double, 3> dright(input_data(ra, Range(i - dhsize, i + dhsize),
                                            Range(j + dhsize + 1, j + whsize)));
 
-        // Average all the data, excluding 0's
+        // Average all the Res, excluding 0's
 
         int cnt = count(dabove(0, ra, ra) != 0) +
                   count(dbelow(0, ra, ra) != 0) + count(dleft(0, ra, ra) != 0) +
                   count(dright(0, ra, ra) != 0);
         if(cnt > 0) {
-          data(ra, i, j) = sum(sum(dabove, i3), i2);
-          data(ra, i, j) += sum(sum(dbelow, i3), i2);
-          data(ra, i, j) += sum(sum(dleft, i3), i2);
-          data(ra, i, j) += sum(sum(dright, i3), i2);
-          data(ra, i, j) /= cnt;
+          Res(ra, i, j) = sum(sum(dabove, i3), i2);
+          Res(ra, i, j) += sum(sum(dbelow, i3), i2);
+          Res(ra, i, j) += sum(sum(dleft, i3), i2);
+          Res(ra, i, j) += sum(sum(dright, i3), i2);
+          Res(ra, i, j) /= cnt;
         } else
-          data(ra, i, j) = 0;
+          Res(ra, i, j) = 0;
       }
 }

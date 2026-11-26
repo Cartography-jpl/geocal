@@ -11,8 +11,13 @@ namespace GeoCal {
   the difference is that for this class it makes sense to calculate
   all the bands at once.
 
+  A derived class supplies calc, which fills the array it is given
+  (before GeoCal 2.0, calc(Lstart, Sstart) filled the protected member
+  data). The last area calculated is kept, since each band reads the
+  same area in turn.
+
   Thread safety: not safe to read from several threads at once, even
-  through the const functions: reading fills the cached data (data,
+  through the const functions: reading keeps the last area (last_,
   lstart, sstart) without a lock. Use one object per thread, or read
   the data in one thread.
 *******************************************************************/
@@ -30,21 +35,26 @@ public:
   bool copy_needs_double() const override { return true; }
 
   //-----------------------------------------------------------------------
-  /// The array that calc fills in. Public so python ("data") can use it
-  /// on any CalcRasterMultiBand, see CalcRaster::data_ptr.
+  /// The array a python subclass's calc fills (its data attribute),
+  /// during the call. Not used by C++ subclasses, which get the array
+  /// as calc's argument.
   //-----------------------------------------------------------------------
 
-  blitz::Array<double, 3>& data_ptr() { return data; }
+  blitz::Array<double, 3>& data_ptr() { return python_data_; }
 protected:
-  mutable blitz::Array<double, 3> data;
-
   //-----------------------------------------------------------------------
-  /// Calculate data for given array. Data will be written in data
-  /// member variable, which has already been resize to the correct
-  /// dimension.
+  /// Calculate the data for the area starting at Lstart, Sstart into
+  /// Res, which is number_band() x lines x samples, indexed from 0.
   //-----------------------------------------------------------------------
 
-  virtual void calc(int Lstart, int Sstart) const = 0;
+  virtual void calc(int Lstart, int Sstart,
+                    blitz::Array<double, 3>& Res) const = 0;
+
+  //-----------------------------------------------------------------------
+  /// For a python subclass's calc (see data_ptr).
+  //-----------------------------------------------------------------------
+
+  mutable blitz::Array<double, 3> python_data_;
 
   //-----------------------------------------------------------------------
   /// Default constructor, derived classes should fill in protected
@@ -90,8 +100,9 @@ protected:
   void initialize(const MapInfo&, int Nband, int Number_tile_line = -1,
                   int Number_tile_sample = -1, int Number_tile = 4);
 private:
-  mutable int lstart{};
-  mutable int sstart{};
+  mutable int lstart{-1};
+  mutable int sstart{-1};
+  mutable blitz::Array<double, 3> last_; ///< The last area calculated.
   GEOCAL_SERIALIZABLE_SPLIT();
 };
 }

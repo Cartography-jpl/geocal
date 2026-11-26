@@ -35,6 +35,8 @@
 #ifdef HAVE_HDF5
 #include "eci_tod.h"
 #include "hdf_orbit.h"
+#include "igc_map_projected.h"
+#include "raster_averaged.h"
 #endif
 #include <atomic>
 #include <thread>
@@ -556,6 +558,51 @@ BOOST_AUTO_TEST_CASE(hammer)
   for(auto& th : threads)
     th.join();
   BOOST_CHECK_EQUAL(bad.load(), 0);
+}
+
+BOOST_AUTO_TEST_CASE(calc_raster_shared_tiles)
+{
+  // A CalcRaster marked thread safe shares its tiles between threads:
+  // per pixel reads from 8 threads of a fresh object match a serial
+  // read.
+  auto igc = full_od_igc();
+  MapInfo mi = igc->cover(*geodetic_map_info());
+  mi = mi.subset(0, 0, std::min(mi.number_x_pixel(), 40),
+                 std::min(mi.number_y_pixel(), 40));
+  auto avg_img = std::make_shared<MemoryRasterImage>(100, 100);
+  for(int i = 0; i < 100; ++i)
+    for(int j = 0; j < 100; ++j)
+      avg_img->write(i, j, (i * 7 + j * 3) % 101);
+  std::vector<std::shared_ptr<CalcRaster>> objs = {
+      std::make_shared<IgcMapProjected>(mi, igc, 1, -1, false, 8, 8),
+      std::make_shared<IgcMapProjected>(mi, igc, 3, -1, false, 8, 8),
+      std::make_shared<RasterAveraged>(avg_img, 2, 2)};
+  for(const auto& obj : objs) {
+    BOOST_CHECK_MESSAGE(obj->thread_safety() == ThreadSafety::THREAD_SAFE,
+                        obj->thread_unsafe_reason());
+    // The orbit data's pos_ci is filled lazily (see
+    // kepler_orbit_and_orbit_data), so it isn't listed.
+    check_thread_safety_members(obj, {"Eci"});
+    const int nl = obj->number_line();
+    const int ns = obj->number_sample();
+    Array<double, 2> expect = obj->read_double(0, 0, nl, ns);
+    std::atomic<int> bad{0};
+    std::vector<std::thread> th;
+    th.reserve(8);
+    for(int t = 0; t < 8; ++t)
+      th.emplace_back([&, t] {
+        for(int k = 0; k < nl * ns; ++k) {
+          const int u = (k * 7 + t * 13) % (nl * ns);
+          const int i = u / ns;
+          const int j = u % ns;
+          if(obj->unchecked_read_double(i, j) != expect(i, j))
+            ++bad;
+        }
+      });
+    for(auto& x : th)
+      x.join();
+    BOOST_CHECK_EQUAL(bad.load(), 0);
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

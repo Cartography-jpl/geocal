@@ -53,7 +53,8 @@ MagnifyReplicate::MagnifyReplicate(const std::shared_ptr<RasterImage>& Data,
   //  throw Exception("Don't support RSM yet");
 }
 
-void MagnifyReplicate::calc(int Lstart, int Sstart) const
+void MagnifyReplicate::calc(int Lstart, int Sstart,
+                            blitz::Array<double, 2>& Res) const
 {
   int data_lstart =
       static_cast<int>(floor(Lstart / static_cast<double>(magfactor_)));
@@ -62,9 +63,9 @@ void MagnifyReplicate::calc(int Lstart, int Sstart) const
   int res_lstart = Lstart - data_lstart * magfactor_;
   int res_sstart = Sstart - data_sstart * magfactor_;
   int nl = static_cast<int>(
-      ceil((data.rows() + res_lstart) / static_cast<double>(magfactor_)));
+      ceil((Res.rows() + res_lstart) / static_cast<double>(magfactor_)));
   int ns = static_cast<int>(
-      ceil((data.cols() + res_sstart) / static_cast<double>(magfactor_)));
+      ceil((Res.cols() + res_sstart) / static_cast<double>(magfactor_)));
   Array<double, 2> d = raw_data->read_double(data_lstart, data_sstart, nl, ns);
   Array<double, 2> res(d.rows() * magfactor_, d.cols() * magfactor_);
   for(int i = 0; i < magfactor_; ++i) {
@@ -74,7 +75,7 @@ void MagnifyReplicate::calc(int Lstart, int Sstart) const
       res(r1, r2) = d;
     }
   }
-  Range r1(res_lstart, res_lstart + data.rows() - 1);
-  Range r2(res_sstart, res_sstart + data.cols() - 1);
-  data = res(r1, r2);
+  Range r1(res_lstart, res_lstart + Res.rows() - 1);
+  Range r2(res_sstart, res_sstart + Res.cols() - 1);
+  Res = res(r1, r2);
 }

@@ -26,7 +26,8 @@ public:
     Os << "ContextSqrtDecodeImage";
   }
 protected:
-  void calc(int Lstart, int Sstart) const override;
+  void calc(int Lstart, int Sstart,
+            blitz::Array<double, 2>& Res) const override;
   ContextSqrtDecodeImage() = default;
 private:
   std::shared_ptr<RasterImage> raw_data_;

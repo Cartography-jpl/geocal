@@ -33,17 +33,17 @@ public:
       cloud_threshold(Cloud_threshold), shadow_threshold(Shadow_threshold)
   {
   }
-  void calc(int Lstart, int Sstart) const override
+  void calc(int Lstart, int Sstart, blitz::Array<double, 2>& Res) const override
   {
     Array<double, 2> b1(
-        band_1->read_double(Lstart, Sstart, data.rows(), data.cols()));
+        band_1->read_double(Lstart, Sstart, Res.rows(), Res.cols()));
     Array<double, 2> b8(
-        band_8->read_double(Lstart, Sstart, data.rows(), data.cols()));
-    data = where(b1 > cloud_threshold,
-                 static_cast<double>(WorldView2CloudMask::CLOUDY),
-                 where(b1 > 0 && (b8 - b1) / b1 < shadow_threshold,
-                       static_cast<double>(WorldView2CloudMask::SHADOW),
-                       static_cast<double>(WorldView2CloudMask::CLEAR)));
+        band_8->read_double(Lstart, Sstart, Res.rows(), Res.cols()));
+    Res = where(b1 > cloud_threshold,
+                static_cast<double>(WorldView2CloudMask::CLOUDY),
+                where(b1 > 0 && (b8 - b1) / b1 < shadow_threshold,
+                      static_cast<double>(WorldView2CloudMask::SHADOW),
+                      static_cast<double>(WorldView2CloudMask::CLEAR)));
   }
 protected:
   WorldView2CloudMaskHelper() = default;
@@ -86,16 +86,17 @@ WorldView2CloudMask::WorldView2CloudMask(
   cloud_data = std::make_shared<MagnifyReplicate>(h, Min_cloud_size);
 }
 
-void WorldView2CloudMask::calc(int Lstart, int Sstart) const
+void WorldView2CloudMask::calc(int Lstart, int Sstart,
+                               blitz::Array<double, 2>& Res) const
 {
   // Need to be careful of edges, because when we average and then
   // magnify the image it can be smaller than the original image.
-  data = CLEAR;
+  Res = CLEAR;
   if(Lstart >= cloud_data->number_line() ||
      Sstart >= cloud_data->number_sample())
     return;
-  Range r1(0, std::min(data.rows(), cloud_data->number_line() - Lstart) - 1);
-  Range r2(0, std::min(data.cols(), cloud_data->number_sample() - Sstart) - 1);
-  data(r1, r2) =
+  Range r1(0, std::min(Res.rows(), cloud_data->number_line() - Lstart) - 1);
+  Range r2(0, std::min(Res.cols(), cloud_data->number_sample() - Sstart) - 1);
+  Res(r1, r2) =
       cloud_data->read_double(Lstart, Sstart, r1.length(), r2.length());
 }

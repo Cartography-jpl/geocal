@@ -41,31 +41,32 @@ MagnifyBilinear::MagnifyBilinear(const std::shared_ptr<RasterImage>& Data,
   //  throw Exception("Don't support RSM yet");
 }
 
-void MagnifyBilinear::calc(int Lstart, int Sstart) const
+void MagnifyBilinear::calc(int Lstart, int Sstart,
+                           blitz::Array<double, 2>& Res) const
 {
   int nl_raw = raw_data->number_line();
   int ns_raw = raw_data->number_sample();
-  std::vector<int> lcell(static_cast<std::size_t>(data.rows()));
-  std::vector<int> scell(static_cast<std::size_t>(data.cols()));
+  std::vector<int> lcell(static_cast<std::size_t>(Res.rows()));
+  std::vector<int> scell(static_cast<std::size_t>(Res.cols()));
   std::vector<double> lfrac(lcell.size());
   std::vector<double> sfrac(scell.size());
-  for(int i = 0; i < data.rows(); ++i)
+  for(int i = 0; i < Res.rows(); ++i)
     centered_cell(Lstart + i, nl_raw, magfactor,
                   lcell[static_cast<std::size_t>(i)],
                   lfrac[static_cast<std::size_t>(i)]);
-  for(int j = 0; j < data.cols(); ++j)
+  for(int j = 0; j < Res.cols(); ++j)
     centered_cell(Sstart + j, ns_raw, magfactor,
                   scell[static_cast<std::size_t>(j)],
                   sfrac[static_cast<std::size_t>(j)]);
-  // Raw data covering all the cells (the cell and the one after it).
+  // Raw Res covering all the cells (the cell and the one after it).
   int lstart_raw = lcell.front();
   int sstart_raw = scell.front();
   int nl = std::min(lcell.back() + 2, nl_raw) - lstart_raw;
   int ns = std::min(scell.back() + 2, ns_raw) - sstart_raw;
   Array<double, 2> d = raw_data->read_double(lstart_raw, sstart_raw, nl, ns);
-  for(int i = 0; i < data.rows(); ++i)
-    for(int j = 0; j < data.cols(); ++j)
-      data(i, j) =
+  for(int i = 0; i < Res.rows(); ++i)
+    for(int j = 0; j < Res.cols(); ++j)
+      Res(i, j) =
           interpolate_cell(d, lcell[static_cast<std::size_t>(i)] - lstart_raw,
                            scell[static_cast<std::size_t>(j)] - sstart_raw,
                            lfrac[static_cast<std::size_t>(i)],

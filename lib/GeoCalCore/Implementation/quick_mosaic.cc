@@ -53,10 +53,11 @@ void QuickMosaic::print(std::ostream& Os) const
 }
 
 // See base class for description
-void QuickMosaic::calc(int Lstart, int Sstart) const
+void QuickMosaic::calc(int Lstart, int Sstart,
+                       blitz::Array<double, 2>& Res) const
 {
-  MapInfo calc_mi = map_info().subset(Sstart, Lstart, data.cols(), data.rows());
-  data = fill_value_;
+  MapInfo calc_mi = map_info().subset(Sstart, Lstart, Res.cols(), Res.rows());
+  Res = fill_value_;
   std::vector<blitz::Array<double, 2>> img_data;
   for(const std::shared_ptr<RasterImage>& img : img_list_) {
     MapInfo mintersect = img->map_info().intersection(calc_mi);
@@ -65,13 +66,13 @@ void QuickMosaic::calc(int Lstart, int Sstart) const
       int img_lstart = static_cast<int>(floor(ic.line + 0.5));
       int img_sstart = static_cast<int>(floor(ic.sample + 0.5));
       img_data.push_back(img->read_double_with_pad(
-          img_lstart, img_sstart, data.rows(), data.cols(), fill_value_));
+          img_lstart, img_sstart, Res.rows(), Res.cols(), fill_value_));
     }
   }
-  for(int i = 0; i < data.rows(); ++i)
-    for(int j = 0; j < data.cols(); ++j)
+  for(int i = 0; i < Res.rows(); ++i)
+    for(int j = 0; j < Res.cols(); ++j)
       for(int k = 0;
-          k < static_cast<int>(img_data.size()) && data(i, j) == fill_value_;
+          k < static_cast<int>(img_data.size()) && Res(i, j) == fill_value_;
           ++k)
-        data(i, j) = img_data[static_cast<std::size_t>(k)](i, j);
+        Res(i, j) = img_data[static_cast<std::size_t>(k)](i, j);
 }

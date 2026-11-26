@@ -86,7 +86,8 @@ public:
   }
   int magnification_factor() const { return magfactor; }
 protected:
-  void calc(int Lstart, int Sstart) const override;
+  void calc(int Lstart, int Sstart,
+            blitz::Array<double, 2>& Res) const override;
 private:
   std::shared_ptr<RasterImage> raw_data;
   int magfactor;

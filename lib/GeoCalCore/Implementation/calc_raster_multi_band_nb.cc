@@ -34,9 +34,21 @@ public:
                           Number_tile)
   {
   }
-  void calc(int Lstart, int Sstart) const override
+  // A python subclass keeps the old protocol: calc(lstart, sstart)
+  // fills self.data, which is the array to fill during the call.
+  void calc(int Lstart, int Sstart, blitz::Array<double, 3>& Res) const override
   {
-    NB_OVERRIDE_PURE_NAME("calc", calc, Lstart, Sstart);
+    python_data_.reference(Res);
+    // Drop the reference to Res (a tile) when the call ends.
+    try {
+      constexpr uint64_t nb_hash = nanobind::detail::str_hash("calc");
+      nanobind::detail::ticket nb_ticket(nb_trampoline, "calc", nb_hash, true);
+      nb_trampoline.base().attr(nb_ticket.key)(Lstart, Sstart);
+    } catch(...) {
+      python_data_.free();
+      throw;
+    }
+    python_data_.free();
   }
   std::string desc() const override { NB_OVERRIDE_NAME("desc", desc); }
   std::shared_ptr<RasterImage> raster_image_ptr(int band) const override

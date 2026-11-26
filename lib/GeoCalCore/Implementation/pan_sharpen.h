@@ -33,14 +33,16 @@ public:
   Statistic psq_stat;
   Statistic isq_stat;
 protected:
-  void calc(int Start_line, int Start_sample) const override;
+  void calc(int Start_line, int Start_sample,
+            blitz::Array<double, 3>& Res) const override;
 private:
   void initialize(const std::shared_ptr<ImageGroundConnection>& Pan_ig,
                   const std::shared_ptr<ImageGroundConnection>& Ms_ig,
                   bool Remove_rpc, bool Log_progress);
   std::shared_ptr<PanSharpenHelper> phelp;
   blitz::Array<double, 3> to_hcs(const blitz::Array<double, 3>& ncs) const;
-  void to_ncs(const blitz::Array<double, 3>& hcs) const;
+  void to_ncs(const blitz::Array<double, 3>& hcs,
+              blitz::Array<double, 3>& Res) const;
   void iadj(blitz::Array<double, 2> i, const blitz::Array<double, 2>& pan_data,
             const blitz::Array<double, 2>& pansmooth_data) const;
   double sig0() const { return isq_stat.sigma(); }

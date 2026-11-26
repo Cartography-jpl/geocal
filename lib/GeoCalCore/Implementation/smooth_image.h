@@ -24,7 +24,8 @@ public:
   const std::shared_ptr<RasterImage>& raw_data_ptr() const { return raw_data; }
   int number_half_size() const { return nhs; }
 protected:
-  void calc(int Lstart, int Sstart) const override;
+  void calc(int Lstart, int Sstart,
+            blitz::Array<double, 2>& Res) const override;
 private:
   std::shared_ptr<RasterImage> raw_data;
   int nhs;

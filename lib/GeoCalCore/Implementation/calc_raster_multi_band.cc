@@ -55,10 +55,10 @@ public:
     number_tile_sample_ = Number_tile_sample;
   }
 protected:
-  void calc(int Lstart, int Sstart) const override
+  void calc(int Lstart, int Sstart, blitz::Array<double, 2>& Res) const override
   {
-    data = mband->read_double(Lstart, Sstart, data.rows(),
-                              data.cols())(band, Range::all(), Range::all());
+    Res = mband->read_double(Lstart, Sstart, Res.rows(),
+                             Res.cols())(band, Range::all(), Range::all());
   }
 private:
   RasterImageWrap() = default;
@@ -86,17 +86,21 @@ Array<double, 3> CalcRasterMultiBand::read_double(int Lstart, int Sstart,
                                                   int Nline, int Nsamp) const
 {
   RasterImage::check_read_size(Nline, Nsamp);
-  if(Lstart == lstart && Sstart == sstart && data.cols() == Nline &&
-     data.depth() == Nsamp)
-    return data;
-  lstart = Lstart;
-  sstart = Sstart;
+  // The bands read the same area in turn, so keep the last one. It is
+  // a new array each time (never written after it is returned), so the
+  // arrays we returned before don't change.
+  if(Lstart == lstart && Sstart == sstart && last_.cols() == Nline &&
+     last_.depth() == Nsamp)
+    return last_;
   if(Lstart < 0 || Lstart + Nline > raster_image(0).number_line() ||
      Sstart < 0 || Sstart + Nsamp > raster_image(0).number_sample())
     throw Exception("Data out of range in CalcRasterMultiBand::read_double");
-  data.resize(number_band(), Nline, Nsamp);
-  calc(Lstart, Sstart);
-  return data;
+  Array<double, 3> res(number_band(), Nline, Nsamp);
+  calc(Lstart, Sstart, res);
+  last_.reference(res);
+  lstart = Lstart;
+  sstart = Sstart;
+  return res;
 }
 
 //-----------------------------------------------------------------------

@@ -42,18 +42,19 @@ const std::array<int, 256> ContextSqrtDecodeImage::data_value = {
     3630, 3660, 3689, 3718, 3748, 3777, 3807, 3837, 3867, 3897, 3927, 3958,
     3988, 4019, 4049, 4080};
 
-void ContextSqrtDecodeImage::calc(int Lstart, int Sstart) const
+void ContextSqrtDecodeImage::calc(int Lstart, int Sstart,
+                                  blitz::Array<double, 2>& Res) const
 {
   blitz::Array<int, 2> rd =
-      raw_data_->read(Lstart, Sstart, data.rows(), data.cols());
-  for(int i = 0; i < data.rows(); ++i)
-    for(int j = 0; j < data.cols(); ++j) {
+      raw_data_->read(Lstart, Sstart, Res.rows(), Res.cols());
+  for(int i = 0; i < Res.rows(); ++i)
+    for(int j = 0; j < Res.cols(); ++j) {
       if(rd(i, j) < 0 || rd(i, j) > 255) {
         Exception e;
-        e << "Out of range data found at (" << i + Lstart << ", " << j + Sstart
+        e << "Out of range Res found at (" << i + Lstart << ", " << j + Sstart
           << "), value " << rd(i, j);
         throw e;
       }
-      data(i, j) = data_value[static_cast<std::size_t>(rd(i, j))];
+      Res(i, j) = data_value[static_cast<std::size_t>(rd(i, j))];
     }
 }

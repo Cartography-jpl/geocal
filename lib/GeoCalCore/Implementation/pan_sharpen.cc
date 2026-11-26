@@ -15,11 +15,12 @@ using namespace blitz;
 /// This actually calculates the Pansharpened data. We do all bands at once.
 //-----------------------------------------------------------------------
 
-void PanSharpen::calc(int Start_line, int Start_sample) const
+void PanSharpen::calc(int Start_line, int Start_sample,
+                      blitz::Array<double, 3>& Res) const
 {
   Range ra(Range::all());
-  int number_line = data.cols();
-  int number_sample = data.depth();
+  int number_line = Res.cols();
+  int number_sample = Res.depth();
   Array<double, 3> ncs =
       mag->read_double(Start_line, Start_sample, number_line, number_sample);
   Array<double, 2> pan_data =
@@ -28,12 +29,12 @@ void PanSharpen::calc(int Start_line, int Start_sample) const
       Start_line, Start_sample, number_line, number_sample);
   Array<double, 3> hcs = to_hcs(ncs);
   iadj(hcs(0, ra, ra), pan_data, pansmooth_data);
-  to_ncs(hcs);
+  to_ncs(hcs, Res);
   // Any Nan gets set to the fill value of 0. These Nan may naturally
   // arise if the image pixels are 0 (which happens, and it ok), or just
   // because of some odd condition. We allow this, and then set this to
   // 0 if it occurs.
-  data = where(blitz_isnan(data), 0.0, data);
+  Res = where(blitz_isnan(Res), 0.0, Res);
 }
 
 //-----------------------------------------------------------------------
@@ -65,16 +66,17 @@ Array<double, 3> PanSharpen::to_hcs(const Array<double, 3>& ncs) const
 /// this and will check for this later.
 //-----------------------------------------------------------------------
 
-void PanSharpen::to_ncs(const Array<double, 3>& hcs) const
+void PanSharpen::to_ncs(const Array<double, 3>& hcs,
+                        Array<double, 3>& Res) const
 {
   Range ra(Range::all());
-  Array<double, 2> t(data.cols(), data.depth());
+  Array<double, 2> t(Res.cols(), Res.depth());
   t = hcs(0, ra, ra);
-  for(int i = 0; i < data.rows() - 1; ++i) {
-    data(i, ra, ra) = t * cos(hcs(i + 1, ra, ra));
+  for(int i = 0; i < Res.rows() - 1; ++i) {
+    Res(i, ra, ra) = t * cos(hcs(i + 1, ra, ra));
     t *= sin(hcs(i + 1, ra, ra));
   }
-  data(data.rows() - 1, ra, ra) = t;
+  Res(Res.rows() - 1, ra, ra) = t;
 }
 
 //-----------------------------------------------------------------------

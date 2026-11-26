@@ -38,7 +38,8 @@ public:
   double fill_value() const { return fill_value_; }
   void print(std::ostream& Os) const override;
 protected:
-  void calc(int Lstart, int Sstart) const override;
+  void calc(int Lstart, int Sstart,
+            blitz::Array<double, 2>& Res) const override;
   QuickMosaic() = default;
 private:
   double fill_value_{};

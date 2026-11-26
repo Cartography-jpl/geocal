@@ -19,7 +19,8 @@ public:
   const std::shared_ptr<RasterImage>& raw_data_ptr() const { return raw_data; }
   int magfactor() const { return magfactor_; }
 protected:
-  void calc(int Lstart, int Sstart) const override;
+  void calc(int Lstart, int Sstart,
+            blitz::Array<double, 2>& Res) const override;
   MagnifyReplicate() = default;
 private:
   std::shared_ptr<RasterImage> raw_data;

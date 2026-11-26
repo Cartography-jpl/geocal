@@ -6,6 +6,7 @@
 #include "gdal_dem.h"
 #include "srtm_dem.h"
 #include "ecr.h"
+#include "planet_coordinate.h"
 #include <filesystem>
 #include <cmath>
 
@@ -240,6 +241,44 @@ BOOST_AUTO_TEST_CASE(surface_point_in_dem_projection)
                std::make_shared<NoDatum>(), 1, true);
   out = derr.map_info().ground_coordinate(-100.0, -100.0);
   BOOST_CHECK_THROW(derr.surface_point(*out), Exception);
+}
+
+// A Mars DEM that overrides height_reference_surface, as MolaDemFile
+// does (its file has radii, less an offset).
+class DemMapInfoMars : public DemMapInfo {
+public:
+  DemMapInfoMars()
+    : DemMapInfo(std::make_shared<SimpleDatum>(0),
+                 MapInfo(std::make_shared<PlanetocentricConverter>(499), 50, 60,
+                         50 + 100, 60 + 25, 100, 25))
+  {
+  }
+  void print(std::ostream& Os) const override { Os << "DemMapInfoMars\n"; }
+  double elevation(int Y_index, int X_index) const override
+  {
+    return 2 * Y_index + X_index;
+  }
+  double height_reference_surface(const GroundCoordinate& Gp) const override
+  {
+    return DemMapInfo::height_reference_surface(Gp) + 1000;
+  }
+};
+
+BOOST_AUTO_TEST_CASE(surface_point_planet_override)
+{
+  // surface_point uses the overridden height_reference_surface (for a
+  // point in the DEM's map projection, and native_coordinate true, it is
+  // given that point; the same virtual call).
+  DemMapInfoMars d;
+  BOOST_CHECK_EQUAL(d.naif_code(), 499);
+  Planetocentric p(70.3, 100.7, 5, 499);
+  const double h_expect = 2 * (70.3 - 60 - 0.5) + (100.7 - 50 - 0.5) + 1000;
+  BOOST_CHECK_CLOSE(d.surface_point(p)->height_reference_surface(), h_expect,
+                    1e-6);
+  std::shared_ptr<GroundCoordinate> gp =
+      d.map_info().ground_coordinate(100.7 - 50 - 0.5, 70.3 - 60 - 0.5);
+  BOOST_CHECK_CLOSE(d.surface_point(*gp)->height_reference_surface(), h_expect,
+                    1e-6);
 }
 
 BOOST_AUTO_TEST_CASE(dem_intersect)

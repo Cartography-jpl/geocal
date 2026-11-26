@@ -565,7 +565,8 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
 - A DEM in a map projection (a UTM `GdalDem`, ...) looks the height of a point already in its projection up from the
   point's own map coordinates, instead of converting its latitude and longitude back (`DemMapInfo::surface_point`,
   found through the new `CoordinateConverter::native_coordinate`, which a C++ subclass may override; the default
-  says "convert"). Map projecting an image onto its DEM's projection (`IgcMapProjected`) is about 30 % faster, and
+  says "convert"; the same `OgrWrapper` object is needed, as for a map made from the DEM's own `map_info`, and a
+  point not in the DEM's projection is handled as before). Map projecting an image onto its DEM's projection (`IgcMapProjected`) is about 30 % faster, and
   heights can differ from before in the last digits (no round trip through latitude and longitude). Converting to an
   `OgrCoordinateConverter`'s projection no longer copies a `shared_ptr` per point, which slowed threads converting
   with the same converter.

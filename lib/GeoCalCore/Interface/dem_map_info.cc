@@ -362,10 +362,14 @@ DemMapInfo::surface_point(const GroundCoordinate& Gp) const
     return std::shared_ptr<GroundCoordinate>(
         new Geodetic(g.latitude(), g.longitude(), hd + datum().undulation(g)));
   }
+  // The virtual height_reference_surface, which a planetary DEM may
+  // override (MolaDemFile, whose file has radii). Given Gp itself when
+  // it is native, height_datum's conversion is the same shortcut.
   Planetocentric g(Gp);
-  const double hd = native ? height_datum_at(x, y, g) : height_datum(g);
-  return std::shared_ptr<GroundCoordinate>(new Planetocentric(
-      g.latitude(), g.longitude(), hd + datum().undulation(g), g.naif_code()));
+  const GroundCoordinate& gh = native ? Gp : g;
+  return std::shared_ptr<GroundCoordinate>(
+      new Planetocentric(g.latitude(), g.longitude(),
+                         height_reference_surface(gh), g.naif_code()));
 }
 
 //-----------------------------------------------------------------------

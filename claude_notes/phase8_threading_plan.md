@@ -680,6 +680,16 @@ call (one write, min(tasks, threads) reads); if a loop calls it once per tile, a
 caller made once. A COPYABLE graph also duplicates its thread safe parts (a `MemoryRasterImage` next to a matcher);
 if that shows, keep those out of the copied object and capture them in f (a6's 8.7 groups 6-7 review).
 
+**8.9 status (2026-11-26).** `b6e1f34eb` (and the a6 follow-up): a `perf` profile of the threaded `IgcMapProjected`
+(`pixi exec --spec linux-perf perf record --call-graph dwarf`; the library has no frame pointers) showed the per pixel
+cost in UTM conversions: a `shared_ptr<OgrWrapper>` copy per `OgrCoordinate` made only to read x, y, and
+`DemMapInfo::surface_point` going to latitude and longitude and back (two GDAL transforms, each taking GDAL's global
+mutex in `OSRGetProjTLSContext`). 1 thread 0.38 -> 0.26 s, 8 threads 0.10 -> 0.075 s. Left: (a) GDAL's per
+`Transform` lock, one transform per pixel; avoiding it means calling PROJ directly with a context per thread (and
+OGR's axis order and unit handling), not done. (b) The shortcut needs the same `OgrWrapper` object (pointer compare),
+as the old one did: a map read from another file in the same UTM zone still pays two transforms per pixel; if that
+matters, `IgcMapProjected` could check `is_same` once per calc and hand x, y to the DEM (a6).
+
 ### 8.10 Close
 
 - `VicarFile` reads should take `serial_io_mutex()` too (8.8 group 3), so a thread using a `VicarFile` is covered while

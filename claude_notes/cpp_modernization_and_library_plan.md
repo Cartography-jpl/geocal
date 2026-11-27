@@ -2880,6 +2880,9 @@ Phase 7a.2); macOS; PyPI; the C++ side for downstream projects.
   matplotlib first segfaults.
 * Step 8: README.md "The wheel". The conda package build is unchanged (it installs the python package with
   `--no-deps`).
+* Added after the phase (maintainer, 2026-11-27): python's stable ABI (`a3e760c08`). `--with-python-stable-abi`
+  against `env/abi3` (python 3.13 headers) gives one `cp313-abi3` wheel; the container test passes with python
+  3.13 and 3.14 (1958 passed each).
 * Not done, as the phase says: outside JPL, macOS, PyPI; `pynitf` from a JPL index; the C++ side.
 
 ### Phase 10: Find the remaining bugs (added 2026-11-19)

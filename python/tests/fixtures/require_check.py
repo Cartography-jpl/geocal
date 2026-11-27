@@ -137,9 +137,23 @@ require_vicarb = pytest.mark.skipif(
     not check_vicarb(), reason="need to have vicarb available to run"
 )
 
+
+def _have_carto() -> bool:
+    """True if geocal was built with the carto library. EciTodBurl is bound
+    either way; without carto its conversion throws (a --without-carto
+    build, such as the wheel's)."""
+    try:
+        geocal_cxx.EciTodBurl(7.0e6, 1.0e5, -2.0e5).convert_to_cf(
+            geocal_cxx.Time.time_acs(215077459.472)
+        )
+    except RuntimeError:
+        return False
+    return True
+
+
 # Marker that tests if we have Carto library available.
 require_carto = pytest.mark.skipif(
-    not hasattr(geocal_cxx, "EciTodBurl"),
+    not _have_carto(),
     reason="need a geocal build with carto library support to run",
 )
 

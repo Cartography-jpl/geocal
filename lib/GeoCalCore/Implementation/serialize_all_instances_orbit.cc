@@ -1,5 +1,6 @@
 // Table entries for orbits, orbit data, time tables and cameras
 #include "serialize_all_instances.h"
+#include "geocal_build_config.h"
 #include "camera_radial_distortion_and_transform.h"
 #include "eci_tod.h"
 #include "eci_tod_burl.h"
@@ -225,6 +226,15 @@ void GeoCal::add_serialize_instances_orbit(SerializeInstanceTable& t)
   add_object<HdfOrbit<EciTodBurl, TimeAcsCreator>>(
       t, "HdfOrbit<EciTodBurl,TimeAcsCreator>",
       []() { return hdf_orbit<EciTodBurl, TimeAcsCreator>(); },
-      check_orbit_array<EciTodBurl, TimeAcsCreator>, have_hdf_file);
+      check_orbit_array<EciTodBurl, TimeAcsCreator>,
+      // Converting EciTodBurl to Ecr needs carto (a --without-carto build,
+      // as for the wheel, throws).
+      [] {
+#ifdef HAVE_CARTO
+        return have_hdf_file();
+#else
+        return false;
+#endif
+      });
 #endif
 }

@@ -3,7 +3,7 @@
 #include "memory_raster_image.h"
 #include "orbit_data_image_ground_connection.h"
 #include "simple_dem.h"
-#include "rpc.h"
+#include "geocal_rpc.h"
 #include "vicar_lite_file.h"
 #include "ecr.h"
 #include "geodetic.h"

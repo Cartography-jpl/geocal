@@ -3,7 +3,7 @@
 #include "raster_subsample.h"
 #include "memory_raster_image.h"
 #include "vicar_lite_file.h"
-#include "rpc.h"
+#include "geocal_rpc.h"
 #include "geodetic.h"
 
 using namespace GeoCal;

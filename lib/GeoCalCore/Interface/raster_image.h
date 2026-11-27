@@ -6,6 +6,7 @@
 #include "geocal_rpc.h"
 #include "rsm.h"
 #include "blitz_mdspan.h"
+#include "bilinear_interpolate.h"
 #include <memory>
 #include <blitz/array.h>
 #include <vector>
@@ -164,15 +165,48 @@ public:
 
   double unchecked_interpolate(double Line, double Sample) const
   {
-    int i = static_cast<int>(Line);
-    int j = static_cast<int>(Sample);
-    double t1 = unchecked_read_double(i, j);
-    double t2 = unchecked_read_double(i, j + 1);
-    double t3 = unchecked_read_double(i + 1, j);
-    double t4 = unchecked_read_double(i + 1, j + 1);
-    double t5 = t1 + (t2 - t1) * (Sample - j);
-    double t6 = t3 + (t4 - t3) * (Sample - j);
-    return t5 + (t6 - t5) * (Line - i);
+    return bilinear_interpolate(
+        [this](int I, int J) { return unchecked_read_double(I, J); }, Line,
+        Sample);
+  }
+
+  /****************************************************************/ /**
+    Reads for one thread, for a run of reads (a row or tile of an
+    algorithm's output): unchecked_read_double and
+    unchecked_interpolate, the same values as the image's. An image
+    whose per pixel read has a per read cost a run can skip (finding
+    the thread's tiles in a file with shared tiles) overrides
+    RasterImage::reader; the default calls the image.
+
+    Use a Reader only in the thread that made it, only while the image
+    exists, and not across a write to the image.
+  *******************************************************************/
+
+  class Reader {
+  public:
+    explicit Reader(const RasterImage& Img) : img_(Img) {}
+    virtual ~Reader() = default;
+    Reader(const Reader&) = delete;
+    Reader& operator=(const Reader&) = delete;
+    virtual double unchecked_read_double(int Line, int Sample) const
+    {
+      return img_.unchecked_read_double(Line, Sample);
+    }
+    virtual double unchecked_interpolate(double Line, double Sample) const
+    {
+      return img_.unchecked_interpolate(Line, Sample);
+    }
+  private:
+    const RasterImage& img_;
+  };
+
+  //-----------------------------------------------------------------------
+  /// A Reader for the calling thread.
+  //-----------------------------------------------------------------------
+
+  virtual std::unique_ptr<Reader> reader() const
+  {
+    return std::make_unique<Reader>(*this);
   }
 
   //-----------------------------------------------------------------------

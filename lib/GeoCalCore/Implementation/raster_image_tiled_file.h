@@ -76,6 +76,17 @@ public:
   }
 
   //-----------------------------------------------------------------------
+  /// A Reader for the calling thread, reading through the file's own
+  /// (TiledFileBase::reader): with shared tiles, the thread's tiles are
+  /// found once.
+  //-----------------------------------------------------------------------
+
+  std::unique_ptr<RasterImage::Reader> reader() const override
+  {
+    return std::make_unique<TiledReader>(*this, data_->reader());
+  }
+
+  //-----------------------------------------------------------------------
   /// Number of tiles
   //-----------------------------------------------------------------------
 
@@ -206,6 +217,25 @@ protected:
   }
 
   std::shared_ptr<TiledFileBase<2>> data_; ///< Underlying data.
+private:
+  class TiledReader : public RasterImage::Reader {
+  public:
+    TiledReader(const RasterImage& Img,
+                std::unique_ptr<TiledFileBase<2>::Reader>&& R)
+      : RasterImage::Reader(Img), r_(std::move(R))
+    {
+    }
+    double unchecked_read_double(int Line, int Sample) const override
+    {
+      return r_->get_double(std::array<index, 2>{{Line, Sample}});
+    }
+    double unchecked_interpolate(double Line, double Sample) const override
+    {
+      return r_->interpolate(Line, Sample);
+    }
+  private:
+    std::unique_ptr<TiledFileBase<2>::Reader> r_;
+  };
   GEOCAL_SERIALIZABLE_SPLIT();
 };
 

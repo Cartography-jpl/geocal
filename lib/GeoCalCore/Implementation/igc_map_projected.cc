@@ -7,6 +7,7 @@
 #include "geocal_serialize_support.h"
 #include "geocal_thread_pool.h"
 #include <array>
+#include <vector>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -364,6 +365,9 @@ void IgcMapProjected::calc_no_grid(blitz::Array<double, 2>& Res, int Lstart,
   const GroundMask& gmask = *gmask_p;
   const ImageMask& imask = *imask_p;
   const RasterImage& image = *image_p;
+  // The image's reads for this call, in this thread (RasterImage::Reader:
+  // a tiled image finds the thread's tiles once, not per read).
+  const std::unique_ptr<RasterImage::Reader> rd = image.reader();
   // The image size, once (number_line copies the image's shared_ptr).
   const int img_nline = igc_->number_line();
   const int img_nsamp = igc_->number_sample();
@@ -382,7 +386,7 @@ void IgcMapProjected::calc_no_grid(blitz::Array<double, 2>& Res, int Lstart,
            ic.sample < 0 || ic.sample >= img_nsamp - 1 || imask.mask_ic(ic))
           Res(i, j) = fill_value_; // Data outside of image, so fill_value.
         else
-          Res(i, j) = image.unchecked_interpolate(ic.line, ic.sample);
+          Res(i, j) = rd->unchecked_interpolate(ic.line, ic.sample);
       }
     }
 }
@@ -408,6 +412,11 @@ void IgcMapProjectedMultiBand::calc_no_grid(blitz::Array<double, 3>& Res,
   const GroundMask& gmask = *gmask_p;
   const ImageMask& imask = *imask_p;
   const RasterImageMultiBand& image_mb = *image_mb_p;
+  // Each band's reads for this call, in this thread (RasterImage::Reader).
+  std::vector<std::unique_ptr<RasterImage::Reader>> rd;
+  rd.reserve(static_cast<std::size_t>(image_mb.number_band()));
+  for(int k = 0; k < image_mb.number_band(); ++k)
+    rd.push_back(image_mb.raster_image(k).reader());
   // The image size, once (number_line copies the image's shared_ptr).
   const int img_nline = igc_->number_line();
   const int img_nsamp = igc_->number_sample();
@@ -427,8 +436,9 @@ void IgcMapProjectedMultiBand::calc_no_grid(blitz::Array<double, 3>& Res,
           Res(Range::all(), i, j) = fill_value_;
         else
           for(int k = 0; k < Res.rows(); ++k)
-            Res(k, i, j) = image_mb.raster_image(k).unchecked_interpolate(
-                ic.line, ic.sample);
+            Res(k, i, j) =
+                rd[static_cast<std::size_t>(k)]->unchecked_interpolate(
+                    ic.line, ic.sample);
       }
     }
 }
@@ -452,6 +462,9 @@ void IgcMapProjected::calc_grid(blitz::Array<double, 2>& Res, int Lstart,
   const GroundMask& gmask = *gmask_p;
   const ImageMask& imask = *imask_p;
   const RasterImage& image = *image_p;
+  // The image's reads for this call, in this thread (RasterImage::Reader:
+  // a tiled image finds the thread's tiles once, not per read).
+  const std::unique_ptr<RasterImage::Reader> rd = image.reader();
   // The image size, once (number_line copies the image's shared_ptr).
   const int img_nline = igc_->number_line();
   const int img_nsamp = igc_->number_sample();
@@ -477,7 +490,7 @@ void IgcMapProjected::calc_grid(blitz::Array<double, 2>& Res, int Lstart,
                  imask.mask_ic(ImageCoordinate(ln, smp)))
                 Res(ii, jj) = fill_value_;
               else
-                Res(ii, jj) = image.unchecked_interpolate(ln, smp);
+                Res(ii, jj) = rd->unchecked_interpolate(ln, smp);
             }
           }
       } else {
@@ -501,7 +514,7 @@ void IgcMapProjected::calc_grid(blitz::Array<double, 2>& Res, int Lstart,
                  imask.mask_ic(ic))
                 Res(ii, jj) = fill_value_;
               else
-                Res(ii, jj) = image.unchecked_interpolate(ic.line, ic.sample);
+                Res(ii, jj) = rd->unchecked_interpolate(ic.line, ic.sample);
             }
           }
       }
@@ -527,6 +540,11 @@ void IgcMapProjectedMultiBand::calc_grid(blitz::Array<double, 3>& Res,
   const GroundMask& gmask = *gmask_p;
   const ImageMask& imask = *imask_p;
   const RasterImageMultiBand& image_mb = *image_mb_p;
+  // Each band's reads for this call, in this thread (RasterImage::Reader).
+  std::vector<std::unique_ptr<RasterImage::Reader>> rd;
+  rd.reserve(static_cast<std::size_t>(image_mb.number_band()));
+  for(int k = 0; k < image_mb.number_band(); ++k)
+    rd.push_back(image_mb.raster_image(k).reader());
   // The image size, once (number_line copies the image's shared_ptr).
   const int img_nline = igc_->number_line();
   const int img_nsamp = igc_->number_sample();
@@ -555,7 +573,8 @@ void IgcMapProjectedMultiBand::calc_grid(blitz::Array<double, 3>& Res,
               else
                 for(int k = 0; k < Res.rows(); ++k)
                   Res(k, ii, jj) =
-                      image_mb.raster_image(k).unchecked_interpolate(ln, smp);
+                      rd[static_cast<std::size_t>(k)]->unchecked_interpolate(
+                          ln, smp);
             }
           }
       } else {
@@ -582,8 +601,8 @@ void IgcMapProjectedMultiBand::calc_grid(blitz::Array<double, 3>& Res,
               else
                 for(int k = 0; k < Res.rows(); ++k)
                   Res(k, ii, jj) =
-                      image_mb.raster_image(k).unchecked_interpolate(ic.line,
-                                                                     ic.sample);
+                      rd[static_cast<std::size_t>(k)]->unchecked_interpolate(
+                          ic.line, ic.sample);
             }
           }
       }

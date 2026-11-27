@@ -5,8 +5,10 @@
 #include "geocal_exception.h"
 #include "generic_object.h"
 #include "shared_tile_cache.h"
+#include "bilinear_interpolate.h"
 #include <atomic>
 #include <memory>
+#include <optional>
 #include <iostream>
 #include <utility>
 
@@ -186,6 +188,63 @@ public:
   //-----------------------------------------------------------------------
 
   virtual double get_double(const std::array<index, D>& Index) const = 0;
+
+  /****************************************************************/ /**
+    Reads for one thread, for a run of reads (a row or tile of an
+    algorithm's output). For a file with shared tiles it finds the
+    thread's tiles once instead of on every read. The default just
+    calls get_double.
+
+    Use a Reader only in the thread that made it, only while the file
+    exists, and not across a write, flush or anything else that drops
+    the file's tiles.
+  *******************************************************************/
+
+  class Reader {
+  public:
+    explicit Reader(const TiledFileBase<D>& F) : f_(F) {}
+    virtual ~Reader() = default;
+    Reader(const Reader&) = delete;
+    Reader& operator=(const Reader&) = delete;
+
+    //-----------------------------------------------------------------------
+    /// As TiledFileBase::get_double.
+    //-----------------------------------------------------------------------
+
+    virtual double get_double(const std::array<index, D>& Index) const
+    {
+      return f_.get_double(Index);
+    }
+
+    //-----------------------------------------------------------------------
+    /// Bilinear interpolation (bilinear_interpolate) at I1, I2, for a 2
+    /// dimensional file. No range check.
+    //-----------------------------------------------------------------------
+
+    virtual double interpolate([[maybe_unused]] double I1,
+                               [[maybe_unused]] double I2) const
+    {
+      if constexpr(D == 2)
+        return bilinear_interpolate(
+            [this](int I, int J) {
+              return get_double(std::array<index, D>{{I, J}});
+            },
+            I1, I2);
+      else
+        throw Exception("interpolate is only for a 2 dimensional file");
+    }
+  private:
+    const TiledFileBase<D>& f_;
+  };
+
+  //-----------------------------------------------------------------------
+  /// A Reader for the calling thread.
+  //-----------------------------------------------------------------------
+
+  virtual std::unique_ptr<Reader> reader() const
+  {
+    return std::make_unique<Reader>(*this);
+  }
 
   //-----------------------------------------------------------------------
   /// Indicate if a file has MapInfo. Default is false, derived classes
@@ -637,6 +696,16 @@ public:
   }
 
   //-----------------------------------------------------------------------
+  /// A Reader for the calling thread (see TiledFileBase::Reader): with
+  /// shared tiles, the thread's tiles found once.
+  //-----------------------------------------------------------------------
+
+  std::unique_ptr<typename TiledFileBase<D>::Reader> reader() const override
+  {
+    return std::make_unique<TiledReader>(*this);
+  }
+
+  //-----------------------------------------------------------------------
   /// Read a subset of the data, and convert to int.
   //-----------------------------------------------------------------------
 
@@ -877,6 +946,42 @@ protected:
     return *shared_;
   }
 private:
+  class TiledReader : public TiledFileBase<D>::Reader {
+  public:
+    explicit TiledReader(const TiledFile<T, D>& F)
+      : TiledFileBase<D>::Reader(F), f_(F)
+    {
+      if(F.shared_)
+        shared_.emplace(*F.shared_);
+    }
+    double get_double(const std::array<index, D>& Index) const override
+    {
+      return static_cast<double>(at(Index));
+    }
+    double interpolate(double I1, double I2) const override
+    {
+      if constexpr(D == 2)
+        return bilinear_interpolate(
+            [this](int I, int J) {
+              return static_cast<double>(at(std::array<index, D>{{I, J}}));
+            },
+            I1, I2);
+      else
+        return TiledFileBase<D>::Reader::interpolate(I1, I2);
+    }
+  private:
+    const T& at(const std::array<index, D>& Index) const
+    {
+      if(!shared_)
+        return f_(Index);
+      return shared_->get(
+          Index, [this](const std::array<index, D>& Min_index,
+                        const std::array<index, D>& Max_index,
+                        T* Res) { f_.read_tile(Min_index, Max_index, Res); });
+    }
+    const TiledFile<T, D>& f_;
+    std::optional<typename SharedTileCache<T, D>::Reader> shared_;
+  };
   const_reference shared_get(const std::array<index, D>& Index) const
   {
     return shared_->get(Index,

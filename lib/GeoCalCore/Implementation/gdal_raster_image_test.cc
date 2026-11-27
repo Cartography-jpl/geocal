@@ -964,6 +964,39 @@ BOOST_FIXTURE_TEST_CASE(print_and_serialize_files, RpcFixture)
   BOOST_CHECK_EQUAL((*img2r)(3, 4), -304);
 }
 
+BOOST_AUTO_TEST_CASE(reader)
+{
+  // RasterImage::reader gives the image's values (unchecked_read_double
+  // and unchecked_interpolate), for a read only open (shared tiles,
+  // read through the thread's tiles), an update open and an image with
+  // the default reader. Small tiles, so the reads cross tiles.
+  {
+    GdalRasterImage out("test_out/gdal_reader.tif", "GTiff", 40, 50, 1,
+                        GdalRasterImage::Int16, "", 4, 8, 16);
+    for(int i = 0; i < 40; ++i)
+      for(int j = 0; j < 50; ++j)
+        out.write(i, j, (i * i + 3 * j) % 97);
+  }
+  GdalRasterImage ro("test_out/gdal_reader.tif", 1, 4, false, 8, 16);
+  GdalRasterImage up("test_out/gdal_reader.tif", 1, 4, true, 8, 16);
+  MemoryRasterImage mem(ro);
+  for(const RasterImage* img : {static_cast<const RasterImage*>(&ro),
+                                static_cast<const RasterImage*>(&up),
+                                static_cast<const RasterImage*>(&mem)}) {
+    auto rd = img->reader();
+    int nbad = 0;
+    for(int i = 0; i < 39; ++i)
+      for(int j = 0; j < 49; ++j) {
+        if(rd->unchecked_read_double(i, j) != img->unchecked_read_double(i, j))
+          ++nbad;
+        if(rd->unchecked_interpolate(i + 0.3, j + 0.6) !=
+           img->unchecked_interpolate(i + 0.3, j + 0.6))
+          ++nbad;
+      }
+    BOOST_CHECK_EQUAL(nbad, 0);
+  }
+}
+
 BOOST_AUTO_TEST_CASE(tile_size_arguments)
 {
   GdalRasterImage out("test_out/gdal_tile.tif", "GTiff", 64, 96, 1,

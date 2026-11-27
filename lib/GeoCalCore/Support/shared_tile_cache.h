@@ -89,19 +89,37 @@ public:
   template<class Load>
   const T& get(const std::array<index, D>& Index, Load&& L) const
   {
-    Front& f = fronts_.get();
-    FrontEntry* e = f.entry.data();
-    // Consecutive reads are almost always in the same tile.
-    const FrontEntry& l = e[f.last];
-    if(l.contains(Index))
-      return l.data[l.offset(Index)];
-    for(std::size_t j = 0; j < f.entry.size(); ++j)
-      if(e[j].contains(Index)) {
-        f.last = j;
-        return e[j].data[e[j].offset(Index)];
-      }
-    return miss(f, Index, L);
+    return get_front(fronts_.get(), Index, L);
   }
+
+private:
+  struct Front;
+public:
+  /****************************************************************/ /**
+    The calling thread's front, found once, for a run of reads (a row
+    of an algorithm's output, say) without the per read lookup.
+
+    Use a Reader only in the thread that made it, and only while the
+    SharedTileCache exists and isn't cleared.
+  *******************************************************************/
+
+  class Reader {
+  public:
+    explicit Reader(const SharedTileCache& C) : c_(&C), f_(&C.fronts_.get()) {}
+
+    //-----------------------------------------------------------------------
+    /// The value at Index, as SharedTileCache::get.
+    //-----------------------------------------------------------------------
+
+    template<class Load>
+    const T& get(const std::array<index, D>& Index, Load&& L) const
+    {
+      return c_->get_front(*f_, Index, L);
+    }
+  private:
+    const SharedTileCache* c_;
+    Front* f_;
+  };
 
   //-----------------------------------------------------------------------
   /// Drop all the tiles, so they are read again. Needs exclusive use.
@@ -217,6 +235,21 @@ private:
   mutable std::uint64_t seq_ = 0;
   mutable std::size_t nwait_ = 0; ///< Threads waiting for a tile read.
 
+  template<class Load>
+  const T& get_front(Front& F, const std::array<index, D>& Index, Load& L) const
+  {
+    FrontEntry* e = F.entry.data();
+    // Consecutive reads are almost always in the same tile.
+    const FrontEntry& l = e[F.last];
+    if(l.contains(Index))
+      return l.data[l.offset(Index)];
+    for(std::size_t j = 0; j < F.entry.size(); ++j)
+      if(e[j].contains(Index)) {
+        F.last = j;
+        return e[j].data[e[j].offset(Index)];
+      }
+    return miss(F, Index, L);
+  }
   template<class Load>
   const T& miss(Front& F, const std::array<index, D>& Index, Load& L) const
   {

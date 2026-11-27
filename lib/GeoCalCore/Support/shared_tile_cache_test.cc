@@ -2,6 +2,7 @@
 #include "tiled_file.h"
 #include "geocal_thread_pool.h"
 #include <atomic>
+#include <cmath>
 #include <chrono>
 #include <latch>
 #include <random>
@@ -300,6 +301,84 @@ BOOST_AUTO_TEST_CASE(read_runs_serially)
   BOOST_CHECK_EQUAL(static_cast<const CountingFile&>(f)(5, 5), 505);
   BOOST_CHECK(!f.parallel_in_read.load());
   tp.number_thread(nthread_save);
+}
+
+BOOST_AUTO_TEST_CASE(reader)
+{
+  // TiledFileBase::Reader: the same values as get_double, and the same
+  // number_swap as the same reads through the file (the reader uses the
+  // thread's own tiles), shared tiles or not; interpolate is the
+  // bilinear formula on the values.
+  for(bool shared : {false, true}) {
+    CountingFile a({57, 63}, {10, 8}, 4, shared);
+    CountingFile b({57, 63}, {10, 8}, 4, shared);
+    const CountingFile& ac = a;
+    auto rd = b.reader();
+    int nbad = 0;
+    for(int i = 0; i < 57; ++i)
+      for(int j = 0; j < 63; ++j)
+        if(rd->get_double(arr2{i, j}) != ac.get_double(arr2{i, j}))
+          ++nbad;
+    BOOST_CHECK_EQUAL(nbad, 0);
+    BOOST_CHECK_EQUAL(a.number_swap(), b.number_swap());
+    for(int i = 0; i < 56; ++i)
+      for(int j = 0; j < 62; ++j) {
+        const double l = i + 0.25, smp = j + 0.75;
+        // 100 * line + sample is linear, so interpolation is exact.
+        if(std::abs(rd->interpolate(l, smp) - (100 * l + smp)) > 1e-9)
+          ++nbad;
+      }
+    BOOST_CHECK_EQUAL(nbad, 0);
+  }
+  // A 1 dimensional file has no interpolate.
+  class File1d : public TiledFile<int, 1> {
+  public:
+    File1d() : TiledFile<int, 1>({{20}}, {{5}}, 2, true) {}
+    void read_tile(const std::array<std::ptrdiff_t, 1>& Min_index,
+                   const std::array<std::ptrdiff_t, 1>& Max_index,
+                   int* Res) const override
+    {
+      for(auto i = Min_index[0]; i < Max_index[0]; ++i, ++Res)
+        *Res = static_cast<int>(i);
+    }
+    void write_tile(const std::array<std::ptrdiff_t, 1>&,
+                    const std::array<std::ptrdiff_t, 1>&,
+                    const int*) const override
+    {
+    }
+  };
+  File1d f1;
+  auto r1 = f1.reader();
+  BOOST_CHECK_EQUAL(r1->get_double({{7}}), 7.0);
+  BOOST_CHECK_THROW(r1->interpolate(1.5, 0), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(reader_threads)
+{
+  // Each thread its own reader (one per row, as an algorithm uses
+  // them), all on one shared file, the main thread the owner: right
+  // values, and with every tile fitting each tile is read once.
+  CountingFile f({40, 40}, {10, 10}, 16, true);
+  const CountingFile& fc = f;
+  (void)fc(0, 0);
+  std::atomic<int> nbad{0};
+  std::vector<std::thread> th;
+  th.reserve(8);
+  for(int t = 0; t < 8; ++t)
+    th.emplace_back([&, t] {
+      for(int i = 0; i < 39; ++i) {
+        auto rd = fc.reader();
+        for(int j = 0; j < 39; ++j) {
+          const double l = (i + t) % 39 + 0.5, smp = j + 0.25;
+          if(std::abs(rd->interpolate(l, smp) - (100 * l + smp)) > 1e-9)
+            ++nbad;
+        }
+      }
+    });
+  for(auto& t : th)
+    t.join();
+  BOOST_CHECK_EQUAL(nbad.load(), 0);
+  BOOST_CHECK_EQUAL(f.nread.load(), 16);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -562,14 +562,20 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   (each read used to decompress its 256 x 256 block again), on an uncompressed strip file about 20 times. `flush()`
   still flushes GDAL's cache, so call it (or close the image) before another program or another open of the same
   file reads what you wrote.
+- `RasterImage::reader()` (C++): a `RasterImage::Reader` for a run of per pixel reads in one thread
+  (`unchecked_read_double`, `unchecked_interpolate`, the image's values). An image read through a `TiledFile`
+  (`GdalRasterImage`, `VicarRasterImage`, AirMSPI L1B1) finds the thread's tiles once instead of on every read: a
+  bilinear interpolation of a GDAL image is 2 to 3 times faster, in one thread or several. Other images get a reader
+  that calls the image. `IgcMapProjected` uses it. `TiledFileBase::reader()` and `SharedTileCache::Reader` are the
+  same at the file level. Use a reader only in the thread that made it, and not across a write to the image.
 - A DEM in a map projection (a UTM `GdalDem`, ...) looks the height of a point already in its projection up from the
   point's own map coordinates, instead of converting its latitude and longitude back (`DemMapInfo::surface_point`,
-  found through the new `CoordinateConverter::native_coordinate`, which a C++ subclass may override; the default
-  says "convert"; the same `OgrWrapper` object is needed, as for a map made from the DEM's own `map_info`, and a
-  point not in the DEM's projection is handled as before). Map projecting an image onto its DEM's projection (`IgcMapProjected`) is about 30 % faster, and
-  heights can differ from before in the last digits (no round trip through latitude and longitude). Converting to an
-  `OgrCoordinateConverter`'s projection no longer copies a `shared_ptr` per point, which slowed threads converting
-  with the same converter.
+  found through the new `CoordinateConverter::native_coordinate`, which a C++ subclass may override; the default says
+  "convert"; the same `OgrWrapper` object is needed, as for a map made from the DEM's own `map_info`, and a point not
+  in the DEM's projection is handled as before). Map projecting an image onto its DEM's projection (`IgcMapProjected`)
+  is about 30 % faster, and heights can differ from before in the last digits (no round trip through latitude and
+  longitude). Converting to an `OgrCoordinateConverter`'s projection no longer copies a `shared_ptr` per point, which
+  slowed threads converting with the same converter.
 - Relative file names in archives (`.xml`/`.bin`, and pickles) are relative to the archive's directory, without
   changing the current directory (which affected every thread). Loaded objects keep both names:
   `file_name()` (or `file_names`) returns the name as written, and the new `resolved_file_name()` (or

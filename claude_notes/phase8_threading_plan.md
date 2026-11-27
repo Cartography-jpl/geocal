@@ -690,6 +690,18 @@ OGR's axis order and unit handling), not done. (b) The shortcut needs the same `
 as the old one did: a map read from another file in the same UTM zone still pays two transforms per pixel; if that
 matters, `IgcMapProjected` could check `is_same` once per calc and hand x, y to the DEM (a6).
 
+**Per row reader (plan B, the maintainer's decision), tried.** `RasterImage::reader()` / `RasterImage::Reader`
+(`unchecked_read_double`, `unchecked_interpolate`), over `TiledFileBase::reader()` (an inline bilinear interpolation)
+and `SharedTileCache::Reader` (the thread's front found once); a `RasterImageTiledFile` overrides it, other images
+get one calling the image. `IgcMapProjected` makes one per calc. Timing (`tile_bench/reader_bench.cc`, a bilinear
+interpolation at every pixel of a read only `GdalRasterImage`, one reader per row): plain GeoTIFF 40 -> 14 ns on the
+owner thread, 57-90 -> 14-28 ns on 1-8 worker threads; deflate tiled 58-111 -> 31-81 ns; `MemoryRasterImage` 9.7 ->
+10.2 ns (one more virtual call). Whole programs, A/B of builds made alike (bench-ref4 at `cb4029d10`, bench-new4):
+`IgcMapProjected` with and without a grid within noise (1 thread +0.4 % and -1.1 %; 2 threads -14 % and -8 %, noisy);
+`tile_bench` cases the reader doesn't touch -2 to +14 % (layout noise, e.g. `gdal_update_write_read` +14 %). So: a
+large gain where per pixel reads dominate a loop, none visible in `IgcMapProjected` (the coordinate conversions
+dominate it). Next, the resampler, a per pixel interpolation loop, timed both ways.
+
 ### 8.10 Close
 
 - `VicarFile` reads should take `serial_io_mutex()` too (8.8 group 3), so a thread using a `VicarFile` is covered while

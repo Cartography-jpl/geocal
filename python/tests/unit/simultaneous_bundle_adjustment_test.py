@@ -8,6 +8,7 @@ import scipy.optimize
 
 from geocal import (
     FrameCoordinate,
+    HdfOrbit_EciTod_TimeAcs,
     IgcArray,
     IgcCollectionOrbitData,
     ImageCoordinate,
@@ -203,12 +204,20 @@ def test_solve(sba, sba_data, isolated_dir):
             pickle.dump(igc.rpc, out, pickle.HIGHEST_PROTOCOL)
 
 
-def _kepler_sba_data() -> tuple[IgcCollectionOrbitData, TiePointCollection, SimpleDem]:
-    """A frame camera collection on a KeplerOrbit (marked thread safe), with
-    an attitude correction per image, and tie points seen in several
+def _kepler_sba_data(
+    hdf_orbit: bool = False,
+) -> tuple[IgcCollectionOrbitData, TiePointCollection, SimpleDem]:
+    """A frame camera collection on a KeplerOrbit (marked thread safe), or
+    with hdf_orbit the HdfOrbit in sample_orbit.h5 (not marked), with an
+    attitude correction per image, and tie points seen in several
     images."""
     t1 = Time.time_acs(215077459.472)
-    orb = OrbitOffsetCorrection(KeplerOrbit(t1 - 100, t1 + 100))
+    if hdf_orbit:
+        orb = OrbitOffsetCorrection(
+            HdfOrbit_EciTod_TimeAcs(str(_stereo.parent / "sample_orbit.h5"))
+        )
+    else:
+        orb = OrbitOffsetCorrection(KeplerOrbit(t1 - 100, t1 + 100))
     cam = QuaternionCamera(
         Quaternion_double(1, 0, 0, 0),
         3375,
@@ -310,10 +319,12 @@ def test_collinearity_threads(hold_gcp_fixed):
     assert ind == len(eq)
 
 
-def test_collinearity_serial_when_not_thread_safe(sba):
-    """The RPC connections in the sba fixture aren't marked thread safe, so
-    asking for threads runs serially (counted), with the same answer."""
-    assert thread_safety(sba.igc_coll) != ThreadSafety.THREAD_SAFE
+def test_collinearity_serial_when_not_thread_safe():
+    """HdfOrbit isn't marked thread safe, so asking for threads runs
+    serially (counted), with the same answer."""
+    igc_coll, tpcol, dem = _kepler_sba_data(hdf_orbit=True)
+    assert thread_safety(igc_coll) != ThreadSafety.THREAD_SAFE
+    sba = SimultaneousBundleAdjustment(igc_coll, tpcol, dem)
     eq1 = sba.sba_eq(sba.parameter)
     sba.number_task = -1
     tpool = ThreadPool.thread_pool()
@@ -323,6 +334,25 @@ def test_collinearity_serial_when_not_thread_safe(sba):
         nserial = ThreadPool.serial_run_count()
         assert np.array_equal(sba.sba_eq(sba.parameter), eq1)
         assert ThreadPool.serial_run_count() > nserial
+    finally:
+        tpool.number_thread = nthread
+
+
+def test_collinearity_threads_rpc(sba):
+    """The RPC connections of the sba fixture are thread safe, so this runs
+    in threads, with the same answer."""
+    assert thread_safety(sba.igc_coll) == ThreadSafety.THREAD_SAFE
+    eq1 = sba.sba_eq(sba.parameter)
+    jac1 = sba.sba_jacobian(sba.parameter).toarray()
+    sba.number_task = -1
+    tpool = ThreadPool.thread_pool()
+    nthread = tpool.number_thread
+    try:
+        tpool.number_thread = 4
+        nserial = ThreadPool.serial_run_count()
+        assert np.array_equal(sba.sba_eq(sba.parameter), eq1)
+        assert np.array_equal(sba.sba_jacobian(sba.parameter).toarray(), jac1)
+        assert ThreadPool.serial_run_count() == nserial
     finally:
         tpool.number_thread = nthread
         sba.number_task = 1

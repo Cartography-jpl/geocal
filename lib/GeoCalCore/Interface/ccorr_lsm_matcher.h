@@ -9,11 +9,22 @@ namespace GeoCal {
   This class performs image matching. It first does a cross
   correlation match using CcorrMatcher to get to within a pixel, and
   then follows up with a least squares match using LsmMatcher to get
-  subpixel accuracy. 
+  subpixel accuracy.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE), so match()
+  can be called from several threads at once if the two matchers can.
 *******************************************************************/
 
 class CcorrLsmMatcher : public ImageMatcher {
 public:
+  GEOCAL_THREAD_SAFE(CcorrLsmMatcher)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    ImageMatcher::thread_safety_members(Res);
+    thread_safety_add(Res, ccorr_matcher_);
+    thread_safety_add(Res, lsm_matcher_);
+  }
   //-----------------------------------------------------------------------
   /// Constructor. This uses all the defaults for CcorrMatcher and
   /// LsmMatcher.

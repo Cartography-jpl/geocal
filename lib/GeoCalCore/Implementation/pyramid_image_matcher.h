@@ -16,10 +16,21 @@ namespace GeoCal {
   the Line and Sample sigmas will get scaled the same way - so data
   matched at a coarser resolution is less accurate than matched at the
   finer resolution.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE), so match()
+  can be called from several threads at once if the underlying matcher
+  can (the averaged images are locals of the call).
 *******************************************************************/
 
 class PyramidImageMatcher : public ImageMatcher {
 public:
+  GEOCAL_THREAD_SAFE(PyramidImageMatcher)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    ImageMatcher::thread_safety_members(Res);
+    thread_safety_add(Res, match_);
+  }
   //-----------------------------------------------------------------------
   /// Constructor. The start level is how coarse to do the initial
   /// matching. By default we accept any level of matching (just with a

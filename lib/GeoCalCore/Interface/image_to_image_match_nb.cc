@@ -30,4 +30,19 @@ void init_image_to_image_match(nb::module_& m)
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<ImageToImageMatch>();
   }
+  m.def(
+      "image_to_image_match_all",
+      [](const std::vector<std::shared_ptr<ImageToImageMatch>>& Itoim,
+         const std::vector<ImageCoordinate>& Ic1, int Number_task) {
+        blitz::Array<int, 2> diag;
+        blitz::Array<double, 3> res;
+        {
+          nb::gil_scoped_release release;
+          res.reference(
+              image_to_image_match_all(Itoim, Ic1, diag, Number_task));
+        }
+        return nb::make_tuple(res, diag);
+      },
+      "Itoim"_a, "Ic1"_a, "Number_task"_a = 1,
+      cxx_python_rules_nb::doc("GeoCal::image_to_image_match_all"));
 }

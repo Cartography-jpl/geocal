@@ -14,6 +14,7 @@ from geocal import (
     Geodetic,
     IgcArray,
     ImageCoordinate,
+    ThreadPool,
     TiePoint,
     TiePointCollect,
     TiePointCollectFM,
@@ -24,7 +25,11 @@ from geocal import (
     have_cv2,
     read_shelve,
 )
-from geocal.tie_point_collect import TiePointDiagnostic, outlier_reject_ransac
+from geocal.tie_point_collect import (
+    TiePointDiagnostic,
+    TiePointWrap,
+    outlier_reject_ransac,
+)
 
 dr = Path(__file__).parent.parent.parent.parent.absolute() / "unit_test_data" / "Stereo"
 demin = VicarLiteDem(str(dr / "nevada_elv_aoi.img"), True)
@@ -317,3 +322,59 @@ def test_tie_point_collect_fm_ref():
         TiePointCollectFM(igc_coll).detect_and_compute_ref(
             logging.getLogger("tie_point_collect_test")
         )
+
+
+def _same_tie_points(tpcol1, tpcol2) -> None:
+    assert len(tpcol1) == len(tpcol2)
+    for tp1, tp2 in zip(tpcol1, tpcol2):
+        assert tp1.is_gcp == tp2.is_gcp
+        assert distance(tp1.ground_location, tp2.ground_location) == 0.0
+        assert tp1.number_image == tp2.number_image
+        for i in range(tp1.number_image):
+            ic1 = tp1.image_coordinate(i)
+            ic2 = tp2.image_coordinate(i)
+            assert (ic1 is None) == (ic2 is None)
+            if ic1 is not None:
+                assert ic1.line == ic2.line and ic1.sample == ic2.sample
+                assert tp1.line_sigma(i) == tp2.line_sigma(i)
+                assert tp1.sample_sigma(i) == tp2.sample_sigma(i)
+
+
+@pytest.mark.parametrize("use_ref", [False, True])
+def test_tie_point_grid_threads(use_ref):
+    """The matching is done in C++, in threads with number_task, giving
+    the tie points (and diagnostics) tie_point gives one point at a
+    time."""
+    tc = TiePointCollect(igc_coll, ref_image=ref_img if use_ref else None)
+    tpool = ThreadPool.thread_pool()
+    nthread = tpool.number_thread
+    try:
+        tpool.number_thread = 4
+        tpcol1, diag1 = tc.tie_point_grid(8, 8, aoi=gaoi, dem=demin)
+        nserial = ThreadPool.serial_run_count()
+        tpcol2, diag2 = tc.tie_point_grid(8, 8, aoi=gaoi, dem=demin, number_task=-1)
+        assert ThreadPool.serial_run_count() == nserial
+    finally:
+        tpool.number_thread = nthread
+    assert len(tpcol1) > 30
+    _same_tie_points(tpcol1, tpcol2)
+    assert np.array_equal(diag1.tp_diagnostic, diag2.tp_diagnostic)
+    assert np.array_equal(diag1.image_match_diagnostic, diag2.image_match_diagnostic)
+    # One point at a time, as tie_point_grid did before.
+    tc_old = TiePointCollect(igc_coll, ref_image=ref_img if use_ref else None)
+    iplist = []
+    nline, nsamp = gaoi.number_y_pixel, gaoi.number_x_pixel
+    step_line = max((nline - 200) // 8, 1)
+    step_samp = max((nsamp - 200) // 8, 1)
+    for ln in range(100, nline - 100, step_line):
+        for smp in range(100, nsamp - 100, step_samp):
+            gp = demin.surface_point(gaoi.ground_coordinate(smp, ln))
+            try:
+                ic = igc_coll.image_coordinate(0, gp)
+            except RuntimeError:
+                continue
+            ic.line = round(ic.line)
+            ic.sample = round(ic.sample)
+            iplist.append(ic)
+    tpcol3 = [tp for tp, _ in map(TiePointWrap(tc_old), iplist) if tp is not None]
+    _same_tie_points(tpcol1, tpcol3)

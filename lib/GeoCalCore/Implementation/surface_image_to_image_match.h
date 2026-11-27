@@ -26,10 +26,25 @@ namespace GeoCal {
    have the data map projected. In those cases, you can pass the
    RasterImage in. These should be map projected, with a MapInfo
    (e.g., geotiff label or whatever in the data).
+
+   Thread safety: marked thread safe (GEOCAL_THREAD_SAFE), so match()
+   can be called from several threads at once if the connections, the
+   surface images and the matcher can.
 *******************************************************************/
 
 class SurfaceImageToImageMatch : public ImageToImageMatch {
 public:
+  GEOCAL_THREAD_SAFE(SurfaceImageToImageMatch)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    ImageToImageMatch::thread_safety_members(Res);
+    thread_safety_add(Res, igc1);
+    thread_safety_add(Res, igc2);
+    thread_safety_add(Res, matcher_);
+    thread_safety_add(Res, simg1);
+    thread_safety_add(Res, simg2);
+  }
   SurfaceImageToImageMatch(const std::shared_ptr<ImageGroundConnection>& Igc1,
                            const std::shared_ptr<ImageGroundConnection>& Igc2,
                            const MapInfo& Map_info,

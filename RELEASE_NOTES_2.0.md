@@ -580,6 +580,14 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   `IgcArray`, `IgcCollectionOrbitData` and `IgcCollectionRollingShutter` are marked thread safe (`subset()` of the
   last two needs exclusive use, as documented). `IgcRollingShutter` isn't marked yet, so a rolling shutter collection
   still runs serially.
+- `TiePointCollect.tie_point_grid(..., number_task=...)` (without a `pool`) does the image matching in one C++ call,
+  the new `image_to_image_match_all(Itoim, Ic1, Number_task)`, split over geocal's `ThreadPool` when the matchers and
+  image ground connections are marked thread safe (otherwise serially, counted). The tie points and diagnostics are
+  the same as matching point by point. The ray intersection after it is still python. `CcorrMatcher` and
+  `LsmMatcher` keep their work arrays in each `match` call (they were members, so a matcher couldn't be shared
+  between threads), and are marked thread safe, as are `CcorrLsmMatcher`, `PyramidImageMatcher`,
+  `IgcImageToImageMatch`, `SurfaceImageToImageMatch`, `RpcImageGroundConnection` (and so a python
+  `VicarImageGroundConnection`) and `MapInfoImageGroundConnection`.
 - `RasterImage::reader()` (C++): a `RasterImage::Reader` for a run of per pixel reads in one thread
   (`unchecked_read_double`, `unchecked_interpolate`, the image's values). An image read through a `TiledFile`
   (`GdalRasterImage`, `VicarRasterImage`, AirMSPI L1B1) finds the thread's tiles once instead of on every read: a

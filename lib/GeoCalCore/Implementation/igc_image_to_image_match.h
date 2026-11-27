@@ -8,10 +8,23 @@ namespace GeoCal {
 /****************************************************************/ /**
   ImageToImageMatch where the images and prediction comes from
   ImageGroundConnection objects.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE), so match()
+  can be called from several threads at once if the connections and the
+  matcher can.
 *******************************************************************/
 
 class IgcImageToImageMatch : public ImageToImageMatch {
 public:
+  GEOCAL_THREAD_SAFE(IgcImageToImageMatch)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    ImageToImageMatch::thread_safety_members(Res);
+    thread_safety_add(Res, igc1);
+    thread_safety_add(Res, igc2);
+    thread_safety_add(Res, matcher_);
+  }
   IgcImageToImageMatch(const std::shared_ptr<ImageGroundConnection>& Igc1,
                        const std::shared_ptr<ImageGroundConnection>& Igc2,
                        const std::shared_ptr<ImageMatcher>& Matcher)

@@ -33,10 +33,6 @@ void LsmMatcher::load(Archive& ar, const unsigned int UNUSED(version))
       GEOCAL_NVP_(precision_min_geo_goal) &
       GEOCAL_NVP_(precision_min_rad_goal) & GEOCAL_NVP(line_offset) &
       GEOCAL_NVP(sample_offset);
-  target_res.resize(number_line_, number_sample_);
-  grad_x.resize(target_res.shape());
-  grad_y.resize(target_res.shape());
-  v.resize(8);
 }
 
 GEOCAL_SPLIT_IMPLEMENT(LsmMatcher);
@@ -86,7 +82,7 @@ LsmMatcher::LsmMatcher(int Number_line, int Number_sample, int Border_size,
     precision_requirement_(Precision_requirement), max_sigma_(Max_sigma),
     rad_uncertainty_factor_(Rad_uncertainty_factor),
     precision_min_geo_goal_(Precision_min_geo_goal),
-    precision_min_rad_goal_(Precision_min_rad_goal), v(8)
+    precision_min_rad_goal_(Precision_min_rad_goal)
 {
   range_min_check(Number_line, 0);
   range_min_check(Number_sample, 0);
@@ -100,11 +96,6 @@ LsmMatcher::LsmMatcher(int Number_line, int Number_sample, int Border_size,
   if(Number_line % 2 != 1 || Number_sample % 2 != 1)
     throw Exception(
         "Target and template window size needs to be and odd number of pixels");
-  // Allocate after the checks, a negative size would throw bad_alloc
-  target_res.resize(Number_line, Number_sample);
-  grad_x.resize(Number_line, Number_sample);
-  grad_y.resize(Number_line, Number_sample);
-
   // Line_offset and sample_offset give index into template with center
   // set at 0, 0.
 
@@ -125,10 +116,7 @@ LsmMatcher::LsmMatcher(const LsmMatcher& M)
     rad_uncertainty_factor_(M.rad_uncertainty_factor()),
     precision_min_geo_goal_(M.precision_min_geo_goal()),
     precision_min_rad_goal_(M.precision_min_rad_goal()),
-    line_offset(M.line_offset), sample_offset(M.sample_offset),
-    target_res(M.number_line(), M.number_sample()),
-    grad_x(M.number_line(), M.number_sample()),
-    grad_y(M.number_line(), M.number_sample()), v(8)
+    line_offset(M.line_offset), sample_offset(M.sample_offset)
 {
 }
 
@@ -138,8 +126,13 @@ LsmMatcher::LsmMatcher(const LsmMatcher& M)
 /// outside of target.
 //-----------------------------------------------------------------------
 
-bool LsmMatcher::resample_geometrically() const
+bool LsmMatcher::resample_geometrically(Work& W) const
 {
+  const Array<double, 2>& target = W.target;
+  const Array<double, 1>& v = W.v;
+  Array<double, 2>& target_res = W.target_res;
+  Array<double, 2>& grad_x = W.grad_x;
+  Array<double, 2>& grad_y = W.grad_y;
   for(int i = 0; i < target_res.extent(0); ++i)
     for(int j = 0; j < target_res.extent(1); ++j) {
       // This is index into target. Extra border_size() term is because
@@ -171,8 +164,12 @@ bool LsmMatcher::resample_geometrically() const
 /// Calculate jacobian.
 //-----------------------------------------------------------------------
 
-Array<double, 3> LsmMatcher::jacobian() const
+Array<double, 3> LsmMatcher::jacobian(const Work& W) const
 {
+  const Array<double, 2>& target_res = W.target_res;
+  const Array<double, 2>& grad_x = W.grad_x;
+  const Array<double, 2>& grad_y = W.grad_y;
+  const Array<double, 1>& v = W.v;
   firstIndex i1;
   secondIndex i2;
   thirdIndex i3;
@@ -220,6 +217,11 @@ void LsmMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
                             int* Diagnostic_code) const
 {
   FailedMatchGuard guard(New_res, Line_sigma, Sample_sigma, Success);
+  Work w(number_line(), number_sample());
+  Array<double, 2>& templ = w.templ;
+  Array<double, 2>& target = w.target;
+  Array<double, 2>& target_res = w.target_res;
+  Array<double, 1>& v = w.v;
   Success = false; // We'll change this once we
                    // succeed. .
                    // Extra border we need to do low pass kernel.
@@ -327,7 +329,7 @@ void LsmMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
   // Resample geometrically, and also calculate grad_x and grad_y
   //-----------------------------------------------------------------------
 
-  if(!resample_geometrically()) {
+  if(!resample_geometrically(w)) {
     if(Diagnostic_code)
       *Diagnostic_code = MOVE_PAST_TARGET;
     return; // If we go outside image, give up on
@@ -349,7 +351,7 @@ void LsmMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
     secondIndex i2;
     thirdIndex i3;
     fourthIndex i4;
-    Array<double, 3> jac = jacobian();
+    Array<double, 3> jac = jacobian(w);
 
     Array<double, 1> delta_y(v.extent(0));
     Array<double, 2> design(v.extent(0), v.extent(0));
@@ -383,7 +385,7 @@ void LsmMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
     // Resample geometrically, and also calculate grad_x and grad_y
     //-----------------------------------------------------------------------
 
-    if(!resample_geometrically()) {
+    if(!resample_geometrically(w)) {
       if(Diagnostic_code)
         *Diagnostic_code = MOVE_PAST_TARGET;
       return; // If we go outside image, give up on

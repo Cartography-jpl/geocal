@@ -38,13 +38,14 @@ namespace GeoCal {
   We solve for the parameters giving the best fit against the
   template. 
 
-  Thread safety: not thread safe, even through the const functions:
-  match() uses mutable member arrays as scratch space without a lock.
-  Use one LsmMatcher per thread.
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE). match()
+  keeps its work arrays in locals, so it can be called from several
+  threads at once (if the images and masks can be read from them).
 *******************************************************************/
 
 class LsmMatcher : public ImageMatcher {
 public:
+  GEOCAL_THREAD_SAFE(LsmMatcher)
   //-----------------------------------------------------------------------
   /// Diagnostic codes indicates why a match failed.
   //-----------------------------------------------------------------------
@@ -146,37 +147,37 @@ private:
   double precision_min_geo_goal_;
   double precision_min_rad_goal_;
 
-  //-----------------------------------------------------------------------
-  // These are scratch variables. Rather than passing them around, we
-  // put them here and access them from various routines.
-  //-----------------------------------------------------------------------
-
   // Line_offset and sample_offset give index into template with center
   // set at 0, 0.
 
   int line_offset;
   int sample_offset;
 
-  // Target and template.
+  // The work arrays of one match_mask call. They are locals of the
+  // call, not members, so match_mask can run in several threads.
+  struct Work {
+    Work(int Number_line, int Number_sample)
+      : target_res(Number_line, Number_sample),
+        grad_x(Number_line, Number_sample), grad_y(Number_line, Number_sample),
+        v(8)
+    {
+    }
+    // Target and template.
+    blitz::Array<double, 2> templ;
+    blitz::Array<double, 2> target;
+    // Target resampled geometrically (but not radiometrically), along
+    // with gradient in x and y direction.
+    blitz::Array<double, 2> target_res;
+    blitz::Array<double, 2> grad_x;
+    blitz::Array<double, 2> grad_y;
+    // Parameters to take target to template. This is h0, h1, a0, a1, a2,
+    // b0, b1, b2.
+    blitz::Array<double, 1> v;
+  };
 
-  mutable blitz::Array<double, 2> templ;
-  mutable blitz::Array<double, 2> target;
-
-  // Target resampled geometrically (but not radiometrically), along
-  // with gradient in x and y direction.
-
-  mutable blitz::Array<double, 2> target_res;
-  mutable blitz::Array<double, 2> grad_x;
-  mutable blitz::Array<double, 2> grad_y;
-
-  // Parameters to take target to template. This is h0, h1, a0, a1, a2,
-  // b0, b1, b2.
-
-  mutable blitz::Array<double, 1> v;
-
-  bool resample_geometrically() const;
+  bool resample_geometrically(Work& W) const;
+  blitz::Array<double, 3> jacobian(const Work& W) const;
   void solve(blitz::Array<double, 2>& A, blitz::Array<double, 2>& y) const;
-  blitz::Array<double, 3> jacobian() const;
 
   // Maximum number of iterations before giving up.
   static const int max_iteration = 6;

@@ -42,8 +42,6 @@ CcorrMatcher::CcorrMatcher(int Target_nline, int Target_nsamp,
      Template_nline % 2 != 1 || Template_nsamp % 2 != 1)
     throw Exception(
         "Target and template window size needs to be and odd number of pixels");
-  templ.resize(template_number_line(), template_number_sample());
-  target.resize(target_number_line(), target_number_sample());
 }
 
 //-----------------------------------------------------------------------
@@ -116,8 +114,8 @@ void CcorrMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
   // Otherwise, extract the template and target from the input imagery
   //-----------------------------------------------------------------------
 
-  templ.resize(template_number_line(), template_number_sample());
-  target.resize(target_number_line(), target_number_sample());
+  blitz::Array<int, 2> templ(template_number_line(), template_number_sample());
+  blitz::Array<int, 2> target(target_number_line(), target_number_sample());
   Ref.read_ptr(ref_line, ref_sample, template_number_line(),
                template_number_sample(), templ.data());
   New.read_ptr(new_line, new_sample, target_number_line(),

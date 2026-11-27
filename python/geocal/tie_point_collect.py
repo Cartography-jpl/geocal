@@ -26,6 +26,8 @@ from geocal_cxx import (
     SurfaceImageToImageMatch,
     TiePoint,
     TiePointCollection,
+    Vector_ImageCoordinate,
+    image_to_image_match_all,
 )
 from tabulate import tabulate
 
@@ -367,6 +369,7 @@ class TiePointCollect:
         border: int = 100,
         pool: Pool | None = None,
         diagnostic: TiePointDiagnostic | None = None,
+        number_task: int = 1,
     ) -> tuple[TiePointCollection, TiePointDiagnostic]:
         """Return a grid of tie points. Note that we may be missing results
         for particular grid points if matching isn\'t successful.
@@ -383,6 +386,13 @@ class TiePointCollect:
         as the class TiePointDiagnostic. You can pass in an existing one
         to add in more data, or if not supplied we start with an empty
         one.
+
+        Without a pool, the image matching is done in C++
+        (image_to_image_match_all), split over number_task tasks in
+        geocal's ThreadPool (-1 means 4 times the number of threads), if
+        the matchers and image ground connections are marked thread safe
+        (otherwise serially). The tie points are the same whatever
+        number_task is.
         """
         tstart = time.time()
         log = logging.getLogger("geocal-python.tie_point_collect")
@@ -424,7 +434,7 @@ class TiePointCollect:
                 func, iplist, max(len(iplist) // multiprocessing.cpu_count(), 1)
             )
         else:
-            res = list(map(func, iplist))
+            res = self._tie_point_list(iplist, number_task)
         log.info("Done with matching")
         log.info("Time: %f" % (time.time() - tstart))
         res2 = TiePointCollection()
@@ -461,6 +471,69 @@ class TiePointCollect:
         dropped because the point was rejected by RayIntersect3 because of
         the max_ground_covariance test.
         """
+        matches = {}
+        for i, itoim in self._match_list():
+            ic2, lsigma, ssigma, success, diagnostic = itoim.match(ic1)
+            matches[i] = (ic2, lsigma, ssigma, success, diagnostic)
+        return self._tie_point_from_match(ic1, matches)
+
+    def _match_list(self) -> list[tuple[int, ImageToImageMatch]]:
+        """The ImageToImageMatch objects tie_point uses, with their index in
+        self.itoim (number_image for the reference image)."""
+        res = []
+        for i in range(self.start_image_index, self.end_image_index):
+            if i != self.base_image_index:
+                itoim = self.itoim[i]
+                assert itoim is not None
+                res.append((i, itoim))
+        if self.ref_image is not None:
+            i = self.igc_collection.number_image
+            itoim = self.itoim[i]
+            assert itoim is not None
+            res.append((i, itoim))
+        return res
+
+    def _tie_point_list(
+        self, iplist: list[ImageCoordinate], number_task: int
+    ) -> list[tuple[TiePoint | None, np.ndarray | None]]:
+        """tie_point for each point of iplist, as TiePointWrap returns it,
+        with the matching done in one C++ call (in threads if it can)."""
+        log = logging.getLogger("geocal-python.tie_point_collect")
+        mlist = self._match_list()
+        mres, mdiag = image_to_image_match_all(
+            [itoim for _, itoim in mlist], Vector_ImageCoordinate(iplist), number_task
+        )
+        res: list[tuple[TiePoint | None, np.ndarray | None]] = []
+        for j, ic1 in enumerate(iplist):
+            # A match that threw: TiePointWrap skipped the point.
+            if (mres[j, :, 4] < 0).any():
+                log.debug("Got 0 matches")
+                res.append((None, None))
+                continue
+            matches = {}
+            for k, (i, _) in enumerate(mlist):
+                matches[i] = (
+                    ImageCoordinate(mres[j, k, 0], mres[j, k, 1]),
+                    mres[j, k, 2],
+                    mres[j, k, 3],
+                    bool(mres[j, k, 4] == 1),
+                    int(mdiag[j, k]),
+                )
+            try:
+                res.append(self._tie_point_from_match(ic1, matches))
+            except RuntimeError:
+                # As in TiePointWrap, e.g., the ray intersection fails.
+                log.debug("Got 0 matches")
+                res.append((None, None))
+        return res
+
+    def _tie_point_from_match(
+        self,
+        ic1: ImageCoordinate,
+        matches: dict[int, tuple[ImageCoordinate, float, float, bool, int]],
+    ) -> tuple[TiePoint | None, np.ndarray]:
+        """The rest of tie_point, given the results of the matches (the
+        index of each in self.itoim to the values match returns)."""
         tp = TiePoint(self.number_image)
         diag = np.empty((self.number_image + 1,), dtype=int)
         diag[:] = -1
@@ -468,17 +541,13 @@ class TiePointCollect:
         tp.image_coordinate(self.base_image_index, ic1, 0.05, 0.05)
         for i in range(self.start_image_index, self.end_image_index):
             if i != self.base_image_index:
-                itoim = self.itoim[i]
-                assert itoim is not None
-                ic2, lsigma, ssigma, success, diagnostic = itoim.match(ic1)
+                ic2, lsigma, ssigma, success, diagnostic = matches[i]
                 diag[i] = diagnostic
                 if success:
                     tp.image_coordinate(i, ic2, lsigma, ssigma)
         if self.ref_image is not None:
             i = self.igc_collection.number_image
-            itoim = self.itoim[i]
-            assert itoim is not None
-            ic2, lsigma, ssigma, success, diagnostic = itoim.match(ic1)
+            ic2, lsigma, ssigma, success, diagnostic = matches[i]
             diag[self.base_image_index] = diagnostic
             if success:
                 tp.ground_location = self.ref_igc.ground_coordinate(ic2).convert_to_cf()

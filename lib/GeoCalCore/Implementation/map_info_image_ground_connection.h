@@ -5,10 +5,15 @@ namespace GeoCal {
 /****************************************************************/ /**
   This class creates an ImageGroundConnection that simply maps 
   map registered image to the ground.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE). It has no
+  members of its own, and the const functions only read the image's
+  MapInfo and the DEM.
 *******************************************************************/
 
 class MapInfoImageGroundConnection : public ImageGroundConnection {
 public:
+  GEOCAL_THREAD_SAFE(MapInfoImageGroundConnection)
   //-----------------------------------------------------------------------
   /// Constructor.
   //-----------------------------------------------------------------------

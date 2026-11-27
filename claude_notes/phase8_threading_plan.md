@@ -730,6 +730,16 @@ documented exception). Not marked: `IgcRollingShutter` (its const paths not revi
 27324 locations, one equations + jacobian step: 2.97 s -> 1.43 s serial -> 0.53 s at 8 threads (hold_gcp_fixed: 4.44
 -> 1.36 -> 0.54). `HdfOrbit` isn't marked, so an SBA on one runs serially (still the 2x serial gain).
 
+**Tie point collection.** `TiePointCollect.tie_point` spent about 2/3 of its time in `ImageToImageMatch.match` (C++,
+~2 ms a call on the stereo test data) and 1/3 in python's `RayIntersect3`. New `image_to_image_match_all(Itoim, Ic1,
+Number_task)`: every point against every match, split over the pool when all the matches are thread safe; a match
+throwing a geocal Exception/runtime_error is flagged -1 (python skips the point, as `TiePointWrap` did). The matchers
+were made thread safe by making their scratch members locals of `match` (cheaper than the planned per thread clones:
+allocating small arrays is nothing next to 2 ms). `tie_point_grid` without a pool uses it (`number_task`); tie points
+and diagnostics are the same as point by point (python test, with and without a reference image). Marked: the
+matchers, the two `ImageToImageMatch`es, `RpcImageGroundConnection`, `MapInfoImageGroundConnection` (rifle had
+noted the RPC one). Left: the ray intersection (python, ~1/3 of the time).
+
 ### 8.10 Close
 
 - `VicarFile` reads should take `serial_io_mutex()` too (8.8 group 3), so a thread using a `VicarFile` is covered while

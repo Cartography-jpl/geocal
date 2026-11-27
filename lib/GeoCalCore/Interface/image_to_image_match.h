@@ -2,6 +2,8 @@
 #include "raster_image.h"
 #include "image_coordinate.h"
 #include "printable.h"
+#include <memory>
+#include <vector>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -37,6 +39,11 @@ public:
 private:
   GEOCAL_SERIALIZABLE();
 };
+
+blitz::Array<double, 3> image_to_image_match_all(
+    const std::vector<std::shared_ptr<ImageToImageMatch>>& Itoim,
+    const std::vector<ImageCoordinate>& Ic1, blitz::Array<int, 2>& Diagnostic,
+    int Number_task = 1);
 }
 
 GEOCAL_EXPORT_KEY(ImageToImageMatch);

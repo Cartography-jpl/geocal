@@ -6,10 +6,22 @@ namespace GeoCal {
 /****************************************************************/ /**
   This is a ImageGroundConnection where the connection is made by a
   Rpc.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE). The const
+  functions only read the Rpc, so they can be called from several
+  threads at once if the DEM, image and masks can. The non-const ones
+  (the parameter setters, rpc() for writing) need exclusive use.
 *******************************************************************/
 
 class RpcImageGroundConnection : virtual public ImageGroundConnection {
 public:
+  GEOCAL_THREAD_SAFE(RpcImageGroundConnection)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    ImageGroundConnection::thread_safety_members(Res);
+    thread_safety_add(Res, rpc_);
+  }
   //-----------------------------------------------------------------------
   // Constructor.
   //-----------------------------------------------------------------------

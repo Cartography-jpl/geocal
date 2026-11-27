@@ -6,13 +6,14 @@ namespace GeoCal {
   This class performs image matching. It does a normalized cross
   correlation match.
 
-  Thread safety: not thread safe, even through the const functions:
-  match() uses mutable member arrays as scratch space without a lock.
-  Use one CcorrMatcher per thread.
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE). match()
+  keeps its work arrays in locals, so it can be called from several
+  threads at once (if the images and masks can be read from them).
 *******************************************************************/
 
 class CcorrMatcher : public ImageMatcher {
 public:
+  GEOCAL_THREAD_SAFE(CcorrMatcher)
   //-----------------------------------------------------------------------
   /// Diagnostic codes indicates why a match failed.
   //-----------------------------------------------------------------------
@@ -77,7 +78,6 @@ private:
   int target_number_sample_;
   int template_number_line_;
   int template_number_sample_;
-  mutable blitz::Array<int, 2> templ, target;
   GEOCAL_SERIALIZABLE();
 };
 

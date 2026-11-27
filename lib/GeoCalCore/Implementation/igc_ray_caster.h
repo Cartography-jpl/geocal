@@ -195,6 +195,8 @@ public:
 protected:
   IgcRayCaster() = default;
 private:
+  IgcRayCaster(const IgcRayCaster& Parent, int Start_position,
+               int Number_position);
   std::shared_ptr<ImageGroundConnection> igc;
   int start_position_{}, npos_{}, ind{}, nintegration_step{}, nsub_line{},
       nsub_sample{}, start_sample_{}, number_sample_{}, number_line_framelet_{};

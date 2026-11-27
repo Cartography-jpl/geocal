@@ -79,7 +79,8 @@ void RayCasterResampler::ray_cast_step(blitz::Array<int, 6> Res,
   if(ntask > 1 && nunit > 1 && ThreadPool::thread_pool().number_thread() > 1 &&
      !ThreadPool::run_serially() &&
      ray_caster_->subset(ray_caster_->start_position(), step)) {
-    if(ray_caster_->subset_thread_safety() != ThreadSafety::THREAD_SAFE) {
+    if(ray_caster_->subset_thread_safety() != ThreadSafety::THREAD_SAFE ||
+       mi_->thread_safety() != ThreadSafety::THREAD_SAFE) {
       ThreadPool::count_serial_run();
       ntask = 1;
     }
@@ -90,13 +91,11 @@ void RayCasterResampler::ray_cast_step(blitz::Array<int, 6> Res,
     return;
   }
   // Each task casts its own positions into its own rows of Res.
-  parallel_row_blocks_if_safe(
-      {mi_.get()}, nunit, ntask, [&](int, int ustart, int uend) {
-        std::shared_ptr<RayCaster> rc =
-            ray_caster_->subset(ray_caster_->start_position() + ustart * step,
-                                (uend - ustart) * step);
-        cast(*rc, Res);
-      });
+  parallel_row_blocks(nunit, ntask, [&](int, int ustart, int uend) {
+    std::shared_ptr<RayCaster> rc = ray_caster_->subset(
+        ray_caster_->start_position() + ustart * step, (uend - ustart) * step);
+    cast(*rc, Res);
+  });
 }
 
 //-----------------------------------------------------------------------

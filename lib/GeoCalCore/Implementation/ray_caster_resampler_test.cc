@@ -161,6 +161,22 @@ BOOST_AUTO_TEST_CASE(ray_cast_step_in_parts)
     BOOST_CHECK_EQUAL(sub->shape(i), rc1->shape(i));
   BOOST_CHECK_THROW(rc1->subset(5, nline), Exception);
   BOOST_CHECK_THROW(rc1->subset(-1, 2), Exception);
+  // A large Resolution (one subpixel) with a fine intersection
+  // resolution: a subset keeps the parent's subpixels (it doesn't derive
+  // them again from the intersection resolution, which would ask for
+  // far too many), and casts in parts.
+  auto rc3 = std::make_shared<IgcRayCaster>(igc, 1, 0, nline, 2, 1e4, 10e3, 0,
+                                            -1, false, 0.001);
+  std::shared_ptr<RayCaster> sub3 = rc3->subset(4, 8);
+  BOOST_REQUIRE(sub3);
+  for(int i = 0; i < 6; ++i)
+    BOOST_CHECK_EQUAL(sub3->shape(i), rc3->shape(i));
+  RayCasterResampler r3(rc3, mi);
+  Array<int, 6> res3(nline, rc3->shape(1), rc3->shape(2), rc3->shape(3),
+                     rc3->shape(4), 2);
+  res3 = -99999;
+  r3.ray_cast_step(res3, 3);
+  BOOST_CHECK(blitz::all(res3 > -99999));
   tp.number_thread(nthread_save);
 }
 

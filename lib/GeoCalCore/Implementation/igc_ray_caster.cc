@@ -162,14 +162,36 @@ std::shared_ptr<RayCaster> IgcRayCaster::subset(int Start_position,
 {
   range_check(Start_position, start_position_, start_position_ + npos_);
   range_check(Number_position, 1, start_position_ + npos_ - Start_position + 1);
-  auto res = std::make_shared<IgcRayCaster>(
-      igc, number_line_framelet_, Start_position, Number_position,
-      nintegration_step, resolution, max_height, start_sample_, number_sample_,
-      include_path_distance_, resolution);
-  res->nsub_line = nsub_line;
-  res->nsub_sample = nsub_sample;
-  res->result_cache.resize(result_cache.shape());
-  return res;
+  return std::shared_ptr<RayCaster>(
+      new IgcRayCaster(*this, Start_position, Number_position));
+}
+
+//-----------------------------------------------------------------------
+/// For subset: Parent's settings as they are now (not derived again
+/// from the resolutions, which the constructor does from the map
+/// resolution, not stored; nor is the direction found again), for
+/// part of its lines, at the first position.
+//-----------------------------------------------------------------------
+
+IgcRayCaster::IgcRayCaster(const IgcRayCaster& Parent, int Start_position,
+                           int Number_position)
+  : RayCaster(Parent.cf), igc(Parent.igc), start_position_(Start_position),
+    npos_(Number_position), ind(-Parent.number_line_framelet_),
+    nintegration_step(Parent.nintegration_step), nsub_line(Parent.nsub_line),
+    nsub_sample(Parent.nsub_sample), start_sample_(Parent.start_sample_),
+    number_sample_(Parent.number_sample_),
+    number_line_framelet_(Parent.number_line_framelet_),
+    is_forward(Parent.is_forward),
+    include_path_distance_(Parent.include_path_distance_),
+    resolution(Parent.resolution), max_height(Parent.max_height)
+{
+  if(start_position_ % number_line_framelet_ != 0)
+    throw Exception(
+        "start_position needs to be an even multiple of number_line_framelet");
+  if(npos_ % number_line_framelet_ != 0)
+    throw Exception(
+        "npos needs to be an even multiple of number_line_framelet");
+  result_cache.resize(Parent.result_cache.shape());
 }
 
 //-----------------------------------------------------------------------

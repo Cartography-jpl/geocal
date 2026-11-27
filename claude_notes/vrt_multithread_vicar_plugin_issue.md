@@ -145,6 +145,39 @@ Verification so far:
 - `make -j 20 check` (C++ unit tests) passed against the new build.
   `make installcheck` (Python tests) was **not** run.
 
+## ECOSTRESS (GDAL 3.11.5) is affected too
+
+I checked the ECOSTRESS env at `/home/smyth/Local/ecostress-build/build-pixi`.
+It has GDAL 3.11.5, geocal-20260627 and vicar-gdalplugin 1.13. Its
+`libgeocal` has no `VRT_NUM_THREADS` handling.
+
+- **Same code path.** `python/ecostress/l1b_proj.py` calls
+  `Landsat7Global.create_subset_file(..., "VICAR", [], mi, "-ot Int16")` for
+  every scene, and also calls it for the land/water mask
+  (`SrtmLwmData`, `/raid25/SRTM_2014_update/srtm_v3_lwm`). The diagnostic
+  `l1b_geo_generate_tiff.py` calls it as well.
+- **Same failure under GDAL 3.11.5.** The two-tile reproduction above gave,
+  over 4 default runs: a segfault; `s45e145_band4 not recognized`; an abort
+  with `malloc(): invalid size (unsorted)`, which is heap corruption; and one
+  exit-0 run. With `VRT_NUM_THREADS=1` both runs worked.
+- **Silent corruption is confirmed.** The exit-0 default run had pixel
+  checksum 58897, but the correct value (all single-threaded runs, in both
+  the 3.11 and 3.13 envs) is 48310. So a "successful" run can produce a wrong
+  reference image with no error. That would feed bad data into image
+  matching instead of crashing.
+- **ECOSTRESS is probably hit harder than EMIT.** ECOSTRESS scenes are about
+  400 km across, so most of them span several 5x5 degree Landsat tiles.
+- **The LWM tiles did not reproduce the problem.** A 3x3 block of LWM tiles
+  gave the correct checksum in 4 of 4 default runs. Those tiles are
+  `COMPRESS='NONE'`, while the Landsat tiles are `COMPRESS='BASIC'`. This
+  suggests the unsafe state is in the BASIC decompression path of the RTL or
+  plugin, which is a useful lead for the plugin fix. Four runs don't prove
+  that uncompressed reads are safe, though.
+- **Fix for ECOSTRESS.** Use a geocal with commit `1c76384b6`
+  (`geocal-cartlab-subset-fix`). As a stopgap, export `VRT_NUM_THREADS=1`
+  in the environment. Earlier ECOSTRESS runs made with GDAL >= 3.10 may
+  contain silently corrupted reference images.
+
 ## Open question: make vicar-gdalplugin thread safe instead?
 
 The geocal change is a targeted workaround for one code path. A better

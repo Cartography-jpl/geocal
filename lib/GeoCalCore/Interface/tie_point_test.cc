@@ -8,6 +8,10 @@
 #include "constant_raster_image.h"
 #include "simple_dem.h"
 #include "ibis_file.h"
+#include "igc_collection_orbit_data.h"
+#include "orbit_offset_correction.h"
+#include "quaternion_camera.h"
+#include "geocal_thread_pool.h"
 #include <memory>
 #include <array>
 using namespace GeoCal;
@@ -262,6 +266,197 @@ BOOST_AUTO_TEST_CASE(ic_pred_and_diff)
   diff.reference(tp.ic_diff(*igccol));
   BOOST_CHECK_SMALL(diff(0, 1), 1e-8);
   BOOST_CHECK_SMALL(diff(1, 1), 1e-8);
+}
+
+namespace {
+// A frame camera collection with parameters (an attitude correction per
+// image), and tie points seen in several of its images.
+struct BatchData {
+  std::shared_ptr<IgcCollectionOrbitData> igccol;
+  TiePointCollection tpcol;
+  std::vector<std::shared_ptr<GroundCoordinate>> gp;
+};
+
+BatchData batch_data()
+{
+  BatchData d;
+  Time tmin = Time::parse_time("1998-06-30T10:51:28.32Z");
+  auto orb = std::make_shared<OrbitOffsetCorrection>(
+      std::make_shared<KeplerOrbit>(tmin, tmin + 1000));
+  auto cam = std::make_shared<QuaternionCamera>(
+      boost::math::quaternion<double>(1, 0, 0, 0), 3375, 3648, 1.0 / 2500000,
+      1.0 / 2500000, 1.0, FrameCoordinate(1688.0, 1824.5),
+      QuaternionCamera::LINE_IS_Y);
+  d.igccol = std::make_shared<IgcCollectionOrbitData>(
+      orb, cam, std::make_shared<SimpleDem>());
+  const int nimg = 6;
+  for(int i = 0; i < nimg; ++i) {
+    Time tm = tmin + 0.2 * i;
+    d.igccol->add_image(std::shared_ptr<RasterImage>(), tm,
+                        "Image " + std::to_string(i));
+    orb->insert_attitude_time_point(tm);
+  }
+  blitz::Array<double, 1> p = d.igccol->parameter_subset();
+  // Attitude and position corrections start at 0; the camera parameters
+  // are changed only a little.
+  for(int i = 0; i < p.rows(); ++i)
+    p(i) = (p(i) == 0 ? 0.5 * std::sin(i + 1.0)
+                      : p(i) * (1 + 1e-5 * std::sin(i + 1.0)));
+  d.igccol->parameter_subset(p);
+  int k = 0;
+  for(int ln = 200; ln < 3300; ln += 500)
+    for(int smp = 200; smp < 3600; smp += 500, ++k) {
+      std::shared_ptr<GroundCoordinate> gc =
+          d.igccol->ground_coordinate(2, ImageCoordinate(ln, smp));
+      auto tp = std::make_shared<TiePoint>(nimg);
+      tp->ground_location(gc);
+      // Every third tie point is missing image 1, and the sigmas vary.
+      for(int i = 0; i < nimg; ++i)
+        if(!(i == 1 && k % 3 == 0)) {
+          ImageCoordinate ic = d.igccol->image_coordinate(i, *gc);
+          tp->image_coordinate(
+              i,
+              std::make_shared<ImageCoordinate>(ic.line + 0.1 * (k % 5),
+                                                ic.sample - 0.07 * (i + 1)),
+              0.05 + 0.01 * i, 0.04 + 0.01 * (k % 4));
+        }
+      d.tpcol.push_back(tp);
+      d.gp.push_back(gc->convert_to_cf());
+    }
+  return d;
+}
+} // namespace
+
+BOOST_AUTO_TEST_CASE(collinearity_batch)
+{
+  BatchData d = batch_data();
+  const IgcCollection& igccol = *d.igccol;
+  int nloc = d.tpcol.number_image_location();
+  BOOST_CHECK(nloc > 100);
+  // The residuals and jacobians one location at a time.
+  blitz::Array<double, 1> res_expect(2 * nloc);
+  d.igccol->add_identity_gradient();
+  int ncol = igccol.parameter_subset().rows() + 3;
+  BOOST_CHECK(ncol > 3);
+  blitz::Array<double, 3> jac_expect(nloc, 2, ncol);
+  int k = 0;
+  for(std::size_t i = 0; i < d.tpcol.size(); ++i) {
+    const TiePoint& tp = *d.tpcol[i];
+    for(int j = 0; j < tp.number_image(); ++j)
+      if(tp.image_coordinate(j)) {
+        blitz::Array<double, 1> r =
+            igccol.collinearity_residual(j, *d.gp[i], *tp.image_coordinate(j));
+        res_expect(2 * k) = r(0) * (1.0 / tp.line_sigma(j));
+        res_expect(2 * k + 1) = r(1) * (1.0 / tp.sample_sigma(j));
+        blitz::Array<double, 2> jac = igccol.collinearity_residual_jacobian(
+            j, *d.gp[i], *tp.image_coordinate(j));
+        jac_expect(k, 0, blitz::Range::all()) =
+            jac(0, blitz::Range::all()) * (1.0 / tp.line_sigma(j));
+        jac_expect(k, 1, blitz::Range::all()) =
+            jac(1, blitz::Range::all()) * (1.0 / tp.sample_sigma(j));
+        ++k;
+      }
+  }
+  BOOST_CHECK_EQUAL(k, nloc);
+  BOOST_CHECK(d.igccol->thread_safety() == ThreadSafety::THREAD_SAFE);
+  ThreadPool::thread_pool().number_thread(4);
+  std::uint64_t nserial = ThreadPool::serial_run_count();
+  // The same in one task and in several, exactly.
+  for(int ntask : {1, 3, -1}) {
+    BOOST_TEST_MESSAGE("Number_task " << ntask);
+    blitz::Array<double, 1> res =
+        d.tpcol.collinearity_residual(igccol, d.gp, ntask);
+    BOOST_CHECK(blitz::all(res == res_expect));
+    blitz::Array<double, 3> jac =
+        d.tpcol.collinearity_residual_jacobian(igccol, d.gp, ntask);
+    BOOST_CHECK(jac.extent(0) == nloc && jac.extent(2) == ncol);
+    BOOST_CHECK(blitz::all(jac == jac_expect));
+  }
+  BOOST_CHECK_EQUAL(ThreadPool::serial_run_count(), nserial);
+  // Geodetic isn't marked thread safe, so this runs serially, counted,
+  // with the same answer (to round off: the residual goes through the
+  // geodetic coordinates).
+  std::vector<std::shared_ptr<GroundCoordinate>> gp_geod;
+  gp_geod.reserve(d.gp.size());
+  for(const auto& g : d.gp)
+    gp_geod.push_back(std::make_shared<Geodetic>(*g));
+  blitz::Array<double, 1> res =
+      d.tpcol.collinearity_residual(igccol, gp_geod, 3);
+  BOOST_CHECK_EQUAL(ThreadPool::serial_run_count(), nserial + 1);
+  BOOST_CHECK(blitz::max(blitz::abs(res - res_expect)) < 1e-3);
+  // One entry per tie point.
+  std::vector<std::shared_ptr<GroundCoordinate>> gp_short(d.gp.begin(),
+                                                          d.gp.end() - 1);
+  BOOST_CHECK_THROW(d.tpcol.collinearity_residual(igccol, gp_short), Exception);
+  ThreadPool::thread_pool().number_thread(ThreadPool::default_number_thread);
+}
+
+BOOST_AUTO_TEST_CASE(collinearity_batch_failure)
+{
+  // A location the connection can't do gets a residual of 0, and a
+  // jacobian of 0 for ImageGroundConnectionFailed.
+  class FailIgc : public OrbitDataImageGroundConnection {
+  public:
+    // ImageGroundConnection is a virtual base, so this class constructs it.
+    FailIgc(const std::shared_ptr<OrbitData>& Od,
+            const std::shared_ptr<Camera>& Cam, const std::shared_ptr<Dem>& D,
+            const std::shared_ptr<RasterImage>& Img)
+      : ImageGroundConnection(D, Img, std::shared_ptr<RasterImageMultiBand>(),
+                              ""),
+        OrbitDataImageGroundConnection(Od, Cam, D, Img)
+    {
+    }
+    blitz::Array<double, 1>
+    collinearity_residual(const GroundCoordinate& Gc,
+                          const ImageCoordinate& Ic_actual) const override
+    {
+      if(Ic_actual.line > 100)
+        throw ImageGroundConnectionFailed();
+      return OrbitDataImageGroundConnection::collinearity_residual(Gc,
+                                                                   Ic_actual);
+    }
+    blitz::Array<double, 2> collinearity_residual_jacobian(
+        const GroundCoordinate& Gc,
+        const ImageCoordinate& Ic_actual) const override
+    {
+      if(Ic_actual.line > 100)
+        throw ImageGroundConnectionFailed();
+      return OrbitDataImageGroundConnection::collinearity_residual_jacobian(
+          Gc, Ic_actual);
+    }
+  };
+  std::shared_ptr<IgcArray> two = two_image_igc();
+  std::vector<std::shared_ptr<ImageGroundConnection>> igcv;
+  for(int i = 0; i < 2; ++i) {
+    auto igc = std::dynamic_pointer_cast<OrbitDataImageGroundConnection>(
+        two->image_ground_connection(i));
+    igcv.push_back(std::make_shared<FailIgc>(igc->orbit_data(), igc->camera(),
+                                             igc->dem_ptr(), igc->image()));
+  }
+  IgcArray igccol(igcv);
+  TiePointCollection tpcol;
+  std::vector<std::shared_ptr<GroundCoordinate>> gp;
+  for(double ln : {10.0, 500.0}) {
+    std::shared_ptr<GroundCoordinate> gc =
+        igccol.ground_coordinate(0, ImageCoordinate(ln, 700));
+    auto tp = std::make_shared<TiePoint>(2);
+    tp->ground_location(gc);
+    tp->image_coordinate(0, std::make_shared<ImageCoordinate>(ln, 701));
+    tpcol.push_back(tp);
+    gp.push_back(gc);
+  }
+  blitz::Array<double, 1> res = tpcol.collinearity_residual(igccol, gp);
+  BOOST_CHECK_EQUAL(res.rows(), 4);
+  BOOST_CHECK(std::abs(res(1)) > 1);
+  BOOST_CHECK_EQUAL(res(2), 0.0);
+  BOOST_CHECK_EQUAL(res(3), 0.0);
+  igccol.add_identity_gradient();
+  blitz::Array<double, 3> jac =
+      tpcol.collinearity_residual_jacobian(igccol, gp);
+  BOOST_CHECK(
+      blitz::any(jac(0, blitz::Range::all(), blitz::Range::all()) != 0));
+  BOOST_CHECK(
+      blitz::all(jac(1, blitz::Range::all(), blitz::Range::all()) == 0));
 }
 
 BOOST_AUTO_TEST_CASE(data_array)

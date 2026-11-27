@@ -100,6 +100,38 @@ void init_tie_point(nb::module_& m)
         "number_gcp",
         nb::overload_cast<>(&TiePointCollection::number_gcp, nb::const_),
         doc("number_gcp"));
+    c.def_prop_ro("number_image_location",
+                  &TiePointCollection::number_image_location,
+                  doc("number_image_location"));
+    // The python IgcCollection subclasses and the trampolines take the GIL
+    // back themselves; they aren't thread safe, so they run serially.
+    // IgcCollection is a virtual base of the collections, so it is taken
+    // as a shared_ptr (the caster finds it), as in ic_pred.
+    c.def(
+        "collinearity_residual",
+        [](const TiePointCollection& self,
+           const std::shared_ptr<IgcCollection>& Igccol,
+           const std::vector<std::shared_ptr<GroundCoordinate>>& Gl,
+           int Number_task) {
+          if(!Igccol)
+            throw Exception("Igccol can't be None");
+          return self.collinearity_residual(*Igccol, Gl, Number_task);
+        },
+        "Igccol"_a, "Ground_location"_a, "Number_task"_a = 1,
+        nb::call_guard<nb::gil_scoped_release>(), doc("collinearity_residual"));
+    c.def(
+        "collinearity_residual_jacobian",
+        [](const TiePointCollection& self,
+           const std::shared_ptr<IgcCollection>& Igccol,
+           const std::vector<std::shared_ptr<GroundCoordinate>>& Gl,
+           int Number_task) {
+          if(!Igccol)
+            throw Exception("Igccol can't be None");
+          return self.collinearity_residual_jacobian(*Igccol, Gl, Number_task);
+        },
+        "Igccol"_a, "Ground_location"_a, "Number_task"_a = 1,
+        nb::call_guard<nb::gil_scoped_release>(),
+        doc("collinearity_residual_jacobian"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     // TiePointCollection is a std::vector of TiePoint pointers: the list

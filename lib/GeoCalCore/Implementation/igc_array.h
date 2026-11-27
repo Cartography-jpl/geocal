@@ -3,13 +3,28 @@
 
 namespace GeoCal {
 /****************************************************************/ /**
-  This is a IgcCollection that is just an array of independent 
+  This is a IgcCollection that is just an array of independent
   ImageGroundConnection.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE), so the const
+  functions can be called from several threads at once if the
+  ImageGroundConnections can. subset() only makes a new array of the
+  same connections (it registers no observers). The non-const
+  functions (add_igc, add_identity_gradient, the parameter setters)
+  need exclusive use.
 *******************************************************************/
 
 class IgcArray : public virtual IgcCollection,
                  public virtual WithParameterNested {
 public:
+  GEOCAL_THREAD_SAFE(IgcArray)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    thread_safety_add_objects(Res);
+    for(const auto& i : igc_list)
+      thread_safety_add(Res, i);
+  }
   explicit IgcArray(
       const std::vector<std::shared_ptr<ImageGroundConnection>>& Igc_list,
       bool Assume_igc_independent = true);

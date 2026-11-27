@@ -5,7 +5,7 @@ from typing import Any
 
 import numpy as np
 import scipy
-from geocal_cxx import CartesianFixed
+from geocal_cxx import CartesianFixed, Vector_GroundCoordinate
 
 if typing.TYPE_CHECKING:
     from geocal_cxx import Dem, IgcCollection, TiePointCollection
@@ -53,6 +53,14 @@ class _coo_helper:
                     self.row.append(key[0])
                     self.col.append(key[1])
                     self.data.append(value)
+
+    def add(self, row: np.ndarray, col: np.ndarray, value: np.ndarray) -> None:
+        """Add the entries value at (row, col), all arrays of the same
+        shape. Zeros are left out, as __setitem__ does."""
+        nz = value != 0.0
+        self.row.extend(np.broadcast_to(row, value.shape)[nz].tolist())
+        self.col.extend(np.broadcast_to(col, value.shape)[nz].tolist())
+        self.data.extend(value[nz].tolist())
 
     def coo_matrix(self) -> scipy.sparse.coo_matrix:
         return scipy.sparse.coo_matrix(
@@ -116,6 +124,7 @@ class SimultaneousBundleAdjustment:
         hold_gcp_fixed: bool = False,
         ecr_fd_step_size: float | None = None,
         parameter_fd_step_size: float | None = None,
+        number_task: int = 1,
     ) -> None:
         """Constructor. This takes a IgcCollection, and a
         TiePointCollection. The camera order used in each TiePoint
@@ -153,6 +162,13 @@ class SimultaneousBundleAdjustment:
         jacobian. See the class description for why you might want to use
         finite difference instead of the true jacobian calculation in some
         cases.
+
+        The collinearity equations and their jacobian are calculated in C++
+        (TiePointCollection.collinearity_residual and
+        collinearity_residual_jacobian), split over number_task tasks in the
+        ThreadPool (-1 means 4 times the number of threads). This only runs
+        in threads if igc_coll is marked thread safe (thread_safety); otherwise
+        it runs serially. The results don't depend on number_task.
         """
         self.igc_coll = igc_coll
         self.tpcol = tpcol
@@ -164,6 +180,7 @@ class SimultaneousBundleAdjustment:
         self.tp_sigma = tp_sigma
         self.ecr_fd_step_size = ecr_fd_step_size
         self.parameter_fd_step_size = parameter_fd_step_size
+        self.number_task = number_task
         if self.ecr_fd_step_size is not None or self.parameter_fd_step_size is not None:
             raise RuntimeError("Don't currently support finite difference jacobians")
         if p0 is None:
@@ -187,8 +204,11 @@ class SimultaneousBundleAdjustment:
         # the location each tiepoint first, followed by the parameters for
         # igc_coll.
         self.tp_slice: list[slice | None] = []
+        # tp_index_to_parameter_index for each tie point.
+        self._tp_parameter_index: list[int] = []
         j = 0
         for i, tp in enumerate(self.tpcol):
+            self._tp_parameter_index.append(j)
             if not self.hold_gcp_fixed or not tp.is_gcp:
                 self.tp_slice.append(slice(j, j + 3))
                 j += 3
@@ -283,11 +303,7 @@ class SimultaneousBundleAdjustment:
     def tp_index_to_parameter_index(self, tp_index: int) -> int:
         """Return the first index in the parameter for the tp offset
         corresponding to the tiepoint tp_index"""
-        res = 0
-        for i in range(tp_index):
-            if not self.hold_gcp_fixed or not self.tpcol[i].is_gcp:
-                res += 3
-        return res
+        return self._tp_parameter_index[tp_index]
 
     def ground_location(self, tp_index: int) -> CartesianFixed:
         """Using the current value of the parameters, determine
@@ -409,59 +425,51 @@ class SimultaneousBundleAdjustment:
                 gp.position = p0
                 self.row_index += 1
 
+    def _ground_location_list(self) -> Vector_GroundCoordinate:
+        return Vector_GroundCoordinate(
+            [self.ground_location(i) for i in range(len(self.tpcol))]
+        )
+
     def collinearity_constraint(self) -> np.ndarray:
         """Calculate the collinearity constraint equations. This is
         difference between the predicted location in each image vs.
-        the actual location."""
-        res = np.zeros(self.niloc * 2)
-        ind = 0
-        for i, tp in enumerate(self.tpcol):
-            gp = self.ground_location(i)
-            for j in range(tp.number_image):
-                if tp.image_coordinate(j):
-                    try:
-                        ictp = tp.image_coordinate(j)
-                        lsigma = tp.line_sigma(j)
-                        ssigma = tp.sample_sigma(j)
-                        weight = [1.0 / lsigma, 1.0 / ssigma]
-                        cres = self.igc_coll.collinearity_residual(j, gp, ictp)
-                        rs = slice(ind, ind + 2)
-                        res[rs] = cres * weight
-                    except RuntimeError:
-                        # if str(e) != "ImageGroundConnectionFailed":
-                        #    raise e
-                        res[ind] = 0
-                        res[ind + 1] = 0
-                    ind += 2
-        return res
+        the actual location, divided by the tie point's line and sample
+        sigma (0 where the residual can't be calculated)."""
+        return self.tpcol.collinearity_residual(
+            self.igc_coll, self._ground_location_list(), self.number_task
+        )
 
     def __collinearity_constraint_jacobian(self, res: _coo_helper) -> None:
         """Calculate the Jacobian of the collinearity constraint equations."""
         self.igc_coll.add_identity_gradient()
-        ind = self.row_index
-        for i, tp in enumerate(self.tpcol):
-            gp = self.ground_location(i)
-            for j in range(tp.number_image):
-                if tp.image_coordinate(j):
-                    ictp = tp.image_coordinate(j)
-                    lsigma = tp.line_sigma(j)
-                    ssigma = tp.sample_sigma(j)
-                    weight = [[1.0 / lsigma], [1.0 / ssigma]]
-                    try:
-                        jac = self.igc_coll.collinearity_residual_jacobian(j, gp, ictp)
-                        rs = slice(ind, ind + 2)
-                        ts = self.tp_slice[i]
-                        if ts is not None:
-                            ts2 = slice(-3, None)
-                            res[rs, ts] = jac[:, ts2] * weight
-                        ps = self.igc_coll_param_slice
-                        ps2 = slice(None, -3)
-                        res[rs, ps] = jac[:, ps2] * weight
-                    except RuntimeError as e:
-                        if str(e) != "ImageGroundConnectionFailed":
-                            raise
-                    ind += 2
-        self.row_index = ind
+        jac = self.tpcol.collinearity_residual_jacobian(
+            self.igc_coll, self._ground_location_list(), self.number_task
+        )
+        nloc = jac.shape[0]
+        # Row of each entry: two rows per image location.
+        rows = (self.row_index + 2 * np.arange(nloc))[:, None, None] + np.arange(2)[
+            None, :, None
+        ]
+        ps = self.igc_coll_param_slice
+        nparm = jac.shape[2] - 3
+        res.add(rows, ps.start + np.arange(nparm)[None, None, :], jac[:, :, :nparm])
+        # The ground location columns, for the tie points that have them.
+        tp_of_loc = np.repeat(
+            np.arange(len(self.tpcol)),
+            [tp.number_image_location for tp in self.tpcol],
+        )
+        tp_start = np.array(
+            [-1 if ts is None else ts.start for ts in self.tp_slice], dtype=int
+        )
+        if len(tp_start) > 0:
+            cstart = tp_start[tp_of_loc]
+            have = cstart >= 0
+            res.add(
+                rows[have],
+                (cstart[have, None, None] + np.arange(3)[None, None, :]),
+                jac[have, :, nparm:],
+            )
+        self.row_index += 2 * nloc
 
     def parameter_constraint(self) -> np.ndarray:
         """Calculate the parameter constraint. This is the penalty for

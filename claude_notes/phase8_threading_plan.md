@@ -716,6 +716,20 @@ in python), `ray_caster_project(..., number_task=...)`. Default 1, serial. A par
 existing process pool. `ray_caster_project` on a 3000 line test image: 0.24 s at 1 thread, 0.15 s at 2, 0.10 s at 4
 and 8 (the final radiance step is serial). `ray_cast_ground_coordinate` (C++, used only by tests) left serial.
 
+**IGC collection loops.** The C++ loops over a collection (`TiePoint::ic_pred`, `IgcCollection` helpers) are a few
+calls per tie point; the real one is `SimultaneousBundleAdjustment`'s collinearity equations and jacobian, a python
+loop with one C++ call per image location (frame camera: 1 us a residual, 31 us a jacobian; ~27000 locations for 30
+images). New `TiePointCollection::collinearity_residual` / `collinearity_residual_jacobian(Igccol, Ground_location,
+Number_task)`: all locations in one call, tie points split over the pool if the collection and the ground locations are
+thread safe (else serial, counted); the SBA's python assembles the sparse rows with numpy (`_coo_helper.add`).
+Weighted with `* (1 / sigma)` as the python did, so the SBA's equations and jacobian are bit for bit the same (checked
+against the old module on 6 and 30 image cases, serial and threaded, `hold_gcp_fixed` both ways). Marked:
+`IgcArray`, `IgcCollectionOrbitData`, `IgcCollectionRollingShutter` (8.6 left them for this; `subset()` the
+documented exception). Not marked: `IgcRollingShutter` (its const paths not reviewed), `IgcMultiplePass`,
+`AirMspiIgcCollection`, ECOSTRESS's. `tp_index_to_parameter_index` was quadratic (precomputed now). 30 images,
+27324 locations, one equations + jacobian step: 2.97 s -> 1.43 s serial -> 0.53 s at 8 threads (hold_gcp_fixed: 4.44
+-> 1.36 -> 0.54). `HdfOrbit` isn't marked, so an SBA on one runs serially (still the 2x serial gain).
+
 ### 8.10 Close
 
 - `VicarFile` reads should take `serial_io_mutex()` too (8.8 group 3), so a thread using a `VicarFile` is covered while

@@ -186,8 +186,23 @@ public:
   //-----------------------------------------------------------------------
   int number_gcp() const;
 
+  int number_image_location() const;
+  blitz::Array<double, 1> collinearity_residual(
+      const IgcCollection& Igccol,
+      const std::vector<std::shared_ptr<GroundCoordinate>>& Ground_location,
+      int Number_task = 1) const;
+  blitz::Array<double, 3> collinearity_residual_jacobian(
+      const IgcCollection& Igccol,
+      const std::vector<std::shared_ptr<GroundCoordinate>>& Ground_location,
+      int Number_task = 1) const;
+
   virtual void print(std::ostream& Os) const;
 private:
+  template<class F>
+  void for_each_location(
+      const IgcCollection& Igccol,
+      const std::vector<std::shared_ptr<GroundCoordinate>>& Ground_location,
+      int Number_task, F f) const;
   GEOCAL_SERIALIZABLE();
 };
 }

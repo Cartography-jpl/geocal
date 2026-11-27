@@ -17,7 +17,8 @@ namespace GeoCal {
   collection on the same orbit, whose connections register with it.
   So subset() and the non-const functions (constructors, add_image,
   orbit, camera, the parameter setters) need exclusive use, of the
-  orbit too.
+  orbit too. Marked thread safe (GEOCAL_THREAD_SAFE), with subset() the
+  documented exception.
 
   Making a connection evaluates the orbit at the image's time, so the
   constructor, add_image, orbit and camera throw if it can't be made
@@ -33,6 +34,21 @@ namespace GeoCal {
 class IgcCollectionRollingShutter : public virtual IgcCollection,
                                     public virtual WithParameterNested {
 public:
+  GEOCAL_THREAD_SAFE(IgcCollectionRollingShutter)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    thread_safety_add_objects(Res);
+    thread_safety_add(Res, orb);
+    thread_safety_add(Res, cam);
+    thread_safety_add(Res, dem_);
+    for(const auto& i : img_list)
+      thread_safety_add(Res, i);
+    for(const auto& t : tt_list)
+      thread_safety_add(Res, t);
+    for(const auto& i : igc_cache)
+      thread_safety_add(Res, i);
+  }
   IgcCollectionRollingShutter(
       const std::vector<std::shared_ptr<RasterImage>>& Img_list,
       const std::vector<std::shared_ptr<TimeTable>>& Tt_list,

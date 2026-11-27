@@ -2,7 +2,10 @@
 #include "geocal_quaternion.h"
 #include "geocal_serialize_support.h"
 #include "ibis_file.h"
+#include "geocal_thread_pool.h"
+#include <algorithm>
 #include <memory>
+#include <new>
 #include <cmath>
 
 using namespace GeoCal;
@@ -164,6 +167,162 @@ blitz::Array<double, 2> TiePoint::ic_diff(const IgcCollection& Igccol) const
 {
   blitz::Array<double, 2> res(2, number_image());
   res = ic() - ic_pred(Igccol);
+  return res;
+}
+
+//-----------------------------------------------------------------------
+/// Number of image locations over all the tie points (each tie point's
+/// number_image_location()). This is the number of residual pairs
+/// collinearity_residual returns.
+//-----------------------------------------------------------------------
+
+int TiePointCollection::number_image_location() const
+{
+  int res = 0;
+  for(const std::shared_ptr<TiePoint>& tp : *this)
+    res += tp->number_image_location();
+  return res;
+}
+
+//-----------------------------------------------------------------------
+/// Call F(Tie_point_index, Image_index, Location_index) for every image
+/// location, where Location_index counts the image locations in order
+/// (tie point by tie point, image by image). The tie points are split
+/// over Number_task tasks in the ThreadPool (-1 means 4 x the number
+/// of threads), if Igccol and every ground location are thread safe;
+/// otherwise this runs serially (and is counted in
+/// ThreadPool::serial_run_count).
+//-----------------------------------------------------------------------
+
+template<class F>
+void TiePointCollection::for_each_location(
+    const IgcCollection& Igccol,
+    const std::vector<std::shared_ptr<GroundCoordinate>>& Ground_location,
+    int Number_task, F f) const
+{
+  if(Ground_location.size() != size())
+    throw Exception("Ground_location needs one entry per tie point");
+  int ntp = static_cast<int>(size());
+  // Where each tie point's image locations start.
+  std::vector<int> start(size() + 1, 0);
+  for(std::size_t i = 0; i < size(); ++i) {
+    const TiePoint& tp = *(*this)[i];
+    if(tp.number_image() > Igccol.number_image())
+      throw Exception("Tie point has more images than the IgcCollection");
+    if(!Ground_location[i])
+      throw Exception("Ground_location can't be null");
+    start[i + 1] = start[i] + tp.number_image_location();
+  }
+  ThreadPool& tpool = ThreadPool::thread_pool();
+  int ntask =
+      (Number_task >= 0 ? std::max(Number_task, 1) : 4 * tpool.number_thread());
+  if(ntask > 1 && ntp > 1 && tpool.number_thread() > 1 &&
+     !ThreadPool::run_serially()) {
+    // The tasks call const functions of Igccol and read the ground
+    // locations and tie points. The tie points aren't GenericObjects;
+    // the caller doesn't change them while this runs.
+    bool safe = Igccol.thread_safety() == ThreadSafety::THREAD_SAFE;
+    for(const auto& g : Ground_location)
+      safe = safe && g->thread_safety() == ThreadSafety::THREAD_SAFE;
+    if(!safe) {
+      ThreadPool::count_serial_run();
+      ntask = 1;
+    }
+  }
+  parallel_row_blocks(ntp, ntask, [&](int, int istart, int iend) {
+    for(int i = istart; i < iend; ++i) {
+      auto ui = static_cast<std::size_t>(i);
+      const TiePoint& tp = *(*this)[ui];
+      int k = start[ui];
+      for(int j = 0; j < tp.number_image(); ++j)
+        if(tp.image_coordinate(j))
+          f(i, j, k++);
+    }
+  });
+}
+
+//-----------------------------------------------------------------------
+/// The collinearity residuals of every image location, as the
+/// simultaneous bundle adjustment uses them: for each tie point i (with
+/// ground location Ground_location[i]) and each image j it has an
+/// image coordinate in, Igccol.collinearity_residual(j, ...) divided by
+/// the line and sample sigma, in that order. So the result has
+/// 2 x number_image_location() entries. A location whose residual
+/// can't be calculated (an exception) gets 0.
+///
+/// The tie points are split over Number_task tasks in the ThreadPool
+/// (-1 means 4 x the number of threads) if Igccol and the ground
+/// locations are marked thread safe, and otherwise done serially. The
+/// result doesn't depend on the number of tasks.
+//-----------------------------------------------------------------------
+
+blitz::Array<double, 1> TiePointCollection::collinearity_residual(
+    const IgcCollection& Igccol,
+    const std::vector<std::shared_ptr<GroundCoordinate>>& Ground_location,
+    int Number_task) const
+{
+  blitz::Array<double, 1> res(2 * number_image_location());
+  res = 0;
+  for_each_location(
+      Igccol, Ground_location, Number_task, [&](int I, int J, int K) {
+        const TiePoint& tp = *(*this)[static_cast<std::size_t>(I)];
+        try {
+          blitz::Array<double, 1> r = Igccol.collinearity_residual(
+              J, *Ground_location[static_cast<std::size_t>(I)],
+              *tp.image_coordinate(J));
+          // Times 1 / sigma, as the python SBA did, for the same bits.
+          res(2 * K) = r(0) * (1.0 / tp.line_sigma(J));
+          res(2 * K + 1) = r(1) * (1.0 / tp.sample_sigma(J));
+        } catch(const std::bad_alloc&) {
+          throw;
+        } catch(const std::exception&) {
+          res(2 * K) = 0;
+          res(2 * K + 1) = 0;
+        }
+      });
+  return res;
+}
+
+//-----------------------------------------------------------------------
+/// The jacobians of collinearity_residual: entry (K, 0 or 1, ...) is
+/// row 2K or 2K + 1 of Igccol.collinearity_residual_jacobian for image
+/// location K, divided by the line or sample sigma. Its columns are
+/// those of the jacobian: Igccol's parameter subset, then the 3 ground
+/// location coordinates. Call Igccol.add_identity_gradient() first. A
+/// location whose connection fails (ImageGroundConnectionFailed) gets
+/// zeros; any other exception is passed on.
+///
+/// Number_task is as for collinearity_residual; the result doesn't
+/// depend on it.
+//-----------------------------------------------------------------------
+
+blitz::Array<double, 3> TiePointCollection::collinearity_residual_jacobian(
+    const IgcCollection& Igccol,
+    const std::vector<std::shared_ptr<GroundCoordinate>>& Ground_location,
+    int Number_task) const
+{
+  int ncol = Igccol.parameter_subset().rows() + 3;
+  blitz::Array<double, 3> res(number_image_location(), 2, ncol);
+  res = 0;
+  for_each_location(
+      Igccol, Ground_location, Number_task, [&](int I, int J, int K) {
+        const TiePoint& tp = *(*this)[static_cast<std::size_t>(I)];
+        blitz::Array<double, 2> jac;
+        try {
+          jac.reference(Igccol.collinearity_residual_jacobian(
+              J, *Ground_location[static_cast<std::size_t>(I)],
+              *tp.image_coordinate(J)));
+        } catch(const ImageGroundConnectionFailed&) {
+          return;
+        }
+        if(jac.rows() != 2 || jac.cols() != ncol)
+          throw Exception("collinearity_residual_jacobian has the wrong "
+                          "size (call add_identity_gradient first)");
+        res(K, 0, blitz::Range::all()) =
+            jac(0, blitz::Range::all()) * (1.0 / tp.line_sigma(J));
+        res(K, 1, blitz::Range::all()) =
+            jac(1, blitz::Range::all()) * (1.0 / tp.sample_sigma(J));
+      });
   return res;
 }
 

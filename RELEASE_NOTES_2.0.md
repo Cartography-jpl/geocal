@@ -567,6 +567,19 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   (new `RayCaster::subset`, `position_step` and `subset_thread_safety`, which `IgcRayCaster` implements; the python
   call releases the GIL). The default, 1, is serial as before. As with `ray_caster_project`'s process pool, each part
   starts its own intersection guesses, so a ray near a map pixel edge can land one pixel away from a serial cast.
+- `SimultaneousBundleAdjustment` calculates the collinearity equations and their jacobian in C++, with the new
+  `TiePointCollection.collinearity_residual` and `collinearity_residual_jacobian` (all the image locations in one
+  call), and can split them over geocal's `ThreadPool`: `SimultaneousBundleAdjustment(..., number_task=...)`, default
+  1 (serial; -1 is 4 times the number of threads). It only runs in threads if the `IgcCollection` (and so its orbit,
+  camera, DEM and connections) is marked thread safe; otherwise it runs serially, counted in
+  `ThreadPool.serial_run_count`. The results are the same, bit for bit, as the python loop's, in one task or several.
+  One step (equations and jacobian) at 27000 image locations on a frame camera collection: 3.0 s before, 1.4 s
+  serially, 0.5 s at 8 threads; with `hold_gcp_fixed`, 4.4 s before (`tp_index_to_parameter_index` is no longer
+  quadratic in the number of tie points). A location whose jacobian fails with `ImageGroundConnectionFailed` now gets
+  zeros whatever the exception's message (before, only the default message was caught; others stopped the run).
+  `IgcArray`, `IgcCollectionOrbitData` and `IgcCollectionRollingShutter` are marked thread safe (`subset()` of the
+  last two needs exclusive use, as documented). `IgcRollingShutter` isn't marked yet, so a rolling shutter collection
+  still runs serially.
 - `RasterImage::reader()` (C++): a `RasterImage::Reader` for a run of per pixel reads in one thread
   (`unchecked_read_double`, `unchecked_interpolate`, the image's values). An image read through a `TiledFile`
   (`GdalRasterImage`, `VicarRasterImage`, AirMSPI L1B1) finds the thread's tiles once instead of on every read: a

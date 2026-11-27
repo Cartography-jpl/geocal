@@ -36,6 +36,8 @@
 #include "eci_tod.h"
 #include "hdf_orbit.h"
 #include "igc_map_projected.h"
+#include "igc_array.h"
+#include "igc_collection_orbit_data.h"
 #include "raster_averaged.h"
 #endif
 #include <atomic>
@@ -510,6 +512,33 @@ BOOST_AUTO_TEST_CASE(orbit_data_igc_and_copy)
   check_thread_safety_members(cp, {"Eci"});
   cp->dem(std::make_shared<UnmarkedDem>());
   BOOST_CHECK(reason_has(*cp, "UnmarkedDem"));
+}
+
+BOOST_AUTO_TEST_CASE(igc_collections)
+{
+  auto igc = full_od_igc();
+  auto arr = std::make_shared<IgcArray>(
+      std::vector<std::shared_ptr<ImageGroundConnection>>{igc, full_od_igc()});
+  BOOST_CHECK(arr->thread_safety() == ThreadSafety::THREAD_SAFE);
+  check_thread_safety_members(arr, {"Eci"});
+  arr->add_igc(std::make_shared<OrbitDataImageGroundConnection>(
+      igc->orbit_data(), igc->camera(), std::make_shared<UnmarkedDem>(),
+      igc->image()));
+  BOOST_CHECK(reason_has(*arr, "UnmarkedDem"));
+  auto korb = std::make_shared<KeplerOrbit>(kepler_t0, kepler_t0 + 100);
+  auto col = std::make_shared<IgcCollectionOrbitData>(
+      korb, igc->camera(), std::make_shared<SimpleDem>(100));
+  col->add_image(std::make_shared<MemoryRasterImage>(10, 10), kepler_t0 + 10,
+                 "image 1");
+  col->add_image(std::make_shared<MemoryRasterImage>(10, 10), kepler_t0 + 20,
+                 "image 2");
+  BOOST_CHECK(col->thread_safety() == ThreadSafety::THREAD_SAFE);
+  check_thread_safety_members(col, {"Eci"});
+  auto col2 = std::make_shared<IgcCollectionOrbitData>(
+      korb, igc->camera(), std::make_shared<UnmarkedDem>());
+  col2->add_image(std::make_shared<MemoryRasterImage>(10, 10), kepler_t0 + 10,
+                  "image 1");
+  BOOST_CHECK(reason_has(*col2, "UnmarkedDem"));
 }
 
 // The group 3 classes used from several threads at once, each result

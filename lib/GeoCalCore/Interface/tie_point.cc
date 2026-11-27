@@ -5,7 +5,7 @@
 #include "geocal_thread_pool.h"
 #include <algorithm>
 #include <memory>
-#include <new>
+#include <stdexcept>
 #include <cmath>
 
 using namespace GeoCal;
@@ -179,8 +179,11 @@ blitz::Array<double, 2> TiePoint::ic_diff(const IgcCollection& Igccol) const
 int TiePointCollection::number_image_location() const
 {
   int res = 0;
-  for(const std::shared_ptr<TiePoint>& tp : *this)
+  for(const std::shared_ptr<TiePoint>& tp : *this) {
+    if(!tp)
+      throw Exception("TiePointCollection has a null tie point");
     res += tp->number_image_location();
+  }
   return res;
 }
 
@@ -206,6 +209,8 @@ void TiePointCollection::for_each_location(
   // Where each tie point's image locations start.
   std::vector<int> start(size() + 1, 0);
   for(std::size_t i = 0; i < size(); ++i) {
+    if(!(*this)[i])
+      throw Exception("TiePointCollection has a null tie point");
     const TiePoint& tp = *(*this)[i];
     if(tp.number_image() > Igccol.number_image())
       throw Exception("Tie point has more images than the IgcCollection");
@@ -248,7 +253,10 @@ void TiePointCollection::for_each_location(
 /// image coordinate in, Igccol.collinearity_residual(j, ...) divided by
 /// the line and sample sigma, in that order. So the result has
 /// 2 x number_image_location() entries. A location whose residual
-/// can't be calculated (an exception) gets 0.
+/// can't be calculated gets 0: a geocal Exception or a
+/// std::runtime_error, what python saw as a RuntimeError. Other
+/// exceptions (and a python error raised in a python IgcCollection) are
+/// passed on.
 ///
 /// The tie points are split over Number_task tasks in the ThreadPool
 /// (-1 means 4 x the number of threads) if Igccol and the ground
@@ -273,9 +281,10 @@ blitz::Array<double, 1> TiePointCollection::collinearity_residual(
           // Times 1 / sigma, as the python SBA did, for the same bits.
           res(2 * K) = r(0) * (1.0 / tp.line_sigma(J));
           res(2 * K + 1) = r(1) * (1.0 / tp.sample_sigma(J));
-        } catch(const std::bad_alloc&) {
-          throw;
-        } catch(const std::exception&) {
+        } catch(const Exception&) {
+          res(2 * K) = 0;
+          res(2 * K + 1) = 0;
+        } catch(const std::runtime_error&) {
           res(2 * K) = 0;
           res(2 * K + 1) = 0;
         }

@@ -457,6 +457,10 @@ BOOST_AUTO_TEST_CASE(collinearity_batch_failure)
       blitz::any(jac(0, blitz::Range::all(), blitz::Range::all()) != 0));
   BOOST_CHECK(
       blitz::all(jac(1, blitz::Range::all(), blitz::Range::all()) == 0));
+  // A null tie point throws, rather than crashing.
+  tpcol.push_back(std::shared_ptr<TiePoint>());
+  gp.push_back(gp[0]);
+  BOOST_CHECK_THROW(tpcol.collinearity_residual(igccol, gp), Exception);
 }
 
 BOOST_AUTO_TEST_CASE(data_array)

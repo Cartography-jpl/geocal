@@ -757,6 +757,10 @@ per call column offsets (a6). Also from 8.9: the EMIT VRT/VICAR plugin problem, 
 
 ### 8.10 Close
 
+**Done 2026-11-27.** The closing rifle run was clean (`phase8_rifle_results3.md`): both builds 222/222, TSan 42/42,
+the VICAR plugin 1.14 right under GDAL's threaded VRT reads, a threaded `IgcMapProjected` over the default `SrtmDem`
+exact and 6x faster at 8 threads. Phase 8 is done.
+
 - `VicarFile` reads should take `serial_io_mutex()` too (8.8 group 3), so a thread using a `VicarFile` is covered while
   a parallel call reads a multifile's RTL fallback file. Until then: `VicarFile` one thread at a time, and not during
   a parallel call that may fall back to the RTL (a6).

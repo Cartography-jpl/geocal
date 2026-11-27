@@ -4357,3 +4357,10 @@ names, renamed gcc 16 `libstdc++`, `STB_GNU_UNIQUE` made global, GDAL/PROJ data 
 tests in a bare AlmaLinux 8 container with matplotlib and scipy imported first (1958 passed, 0 failed);
 `check_all.sh --wheel`. Found on the way: `import geocal` needed `AFIDS_VDEV_DATA` and `SPICEDATA` (binding defaults
 made at import); `tabulate` and `jsonpickle` undeclared; programs installed non executable by pip.
+
+## Phase 8 done (2026-11-27)
+
+The closing rifle run (`phase8_rifle_results3.md`, merged `2683637e1`) was clean: both builds 222/222, pytest nothing
+unexpected, TSan 42/42, plugin 1.14 right under GDAL's threaded VRT reads (EMIT's data), a threaded `IgcMapProjected`
+over the default `SrtmDem` exact (0.19 s serial, 0.03 s at 8 threads). Not done there: timing `tie_point_grid` and an
+SBA step on a real collection.

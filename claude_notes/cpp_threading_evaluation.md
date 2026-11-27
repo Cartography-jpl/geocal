@@ -236,33 +236,36 @@ Possible approaches, from most to least work:
   per call). Python director subclasses can't be cloned this way (§3.5).
 * **Leave it serial.** For VICAR, HDF5, MSP, keep it serial.
 
-### 3.5 Python and SWIG directors
+### 3.5 Python subclasses and the GIL (rewritten for nanobind, 2026-11-26, Phase 8.10)
 
-Two separate issues:
+(The first version of this section was about SWIG directors. Since Phase 6 the bindings are nanobind; this is how
+the two issues stand now.)
 
-* **Python implemented C++ classes.** `Camera`, `Orbit`,
-  `ImageGroundConnection`, `CalcRaster`, `IgcCollection`,
-  `OrbitCorrection`, `WithParameter` (and others, about 22 `.i` files)
-  are SWIG directors, and geocal itself has python subclasses
-  (`isis_igc.py`, `spice_igc.py`, `glas_gfm.py`, `air_mspi_igc.py`,
-  `igc_msp.py`, ...), as do downstream projects. If a threaded C++
-  algorithm is given such an object, worker threads call into python
-  without the GIL, which crashes. Without `-threads` SWIG doesn't take the
-  GIL in director callbacks at all. So every threaded algorithm that takes
-  a polymorphic object needs a guard and has to run serially if there's a
-  director anywhere in the object graph. The opt-in marking in §3.6 covers
-  this for free: a director class is a different type from the class that
-  opted in, so it reports not thread safe.
-* **Releasing the GIL.** Today the calling python thread holds the GIL
-  while C++ runs, so other python threads stall, but this is harmless for
-  C++ worker threads (they don't touch python). Releasing the GIL
-  (`%thread`/`Py_BEGIN_ALLOW_THREADS` around specific long calls) would let
-  python threads run C++ concurrently, but then two python threads could
-  use the same geocal object or the global `ThreadPool` at once. Not
-  needed for "more threads inside C++", and free threaded python is
-  already a long term non-goal (modernization plan D9). Recommend leaving
-  the GIL held, except possibly around a few long running, self contained
-  calls later.
+* **Python implemented C++ classes.** The classes python can subclass and override (`Camera`, `Orbit`,
+  `ImageGroundConnection`, `CalcRaster`, `IgcCollection`, ...) are bound with a nanobind trampoline
+  (`NB_TRAMPOLINE`, in `cxx_python_rules`). A trampoline's override takes the GIL before calling python, so a C++
+  worker reaching one doesn't crash; but it would serialize on the GIL, and it deadlocks if the thread that started
+  the parallel call holds the GIL while it waits for the workers. Both are avoided by the marking (§3.6, 8.6): an
+  object made from python is the trampoline type, a different type from the marked class, so it reports
+  `NOT_THREAD_SAFE`, and a threaded call given one (anywhere in the object graph) runs serially in the calling
+  thread. A python class that derives from a C++ class bound without a trampoline (`VicarImageGroundConnection`
+  from `RpcImageGroundConnection`) can't override C++ functions; it is the C++ type and counts as it. Each marked
+  class has a python test that constructs it from python and checks `THREAD_SAFE`, so a class that later gains a
+  trampoline goes visibly serial.
+* **Releasing the GIL.** The threaded calls release the GIL (`nb::call_guard<nb::gil_scoped_release>()` or a
+  `gil_scoped_release` block in the binding): the `Resampler`, `array_local_median`,
+  `linear_gradient_bad_pixel_detection`, `IgcMapProjected.read_double_parallel`, `ray_cast_step`, the SBA's
+  `TiePointCollection.collinearity_residual(_jacobian)` and `image_to_image_match_all`. Arguments are converted
+  before the release and results after it, with the GIL held. Two python threads may then call threaded functions
+  at once: `parallel_row_blocks` makes the second wait its turn for the pool (8.2), and a call from inside a pool
+  task runs serially. Two python threads using the same geocal object at once is covered only for marked objects
+  through const functions (the marking's contract); otherwise it is the caller's job, as before.
+* **Not covered, and why** (8.10 list): nanobind's type registry
+  (`cxx_python_rules/nanobind/type_registry.h:72`) is written by each extension module's import; safe while workers
+  never convert to python and imports hold the GIL, a problem only with free threaded python (a non-goal,
+  modernization plan D9). Python's `os.chdir` (`local_target.py`, `vicar_interface.py`, `tempdir.py`,
+  `bin/mars_generate_rsm`) changes the directory under any C++ running with the GIL released; geocal's C++ no longer
+  changes directory itself (8.7), and relative names in archives resolve against the archive's directory.
 
 ### 3.6 Opt-in thread safety marking (decided: opt-in)
 

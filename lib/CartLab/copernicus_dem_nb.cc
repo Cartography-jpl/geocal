@@ -68,11 +68,14 @@ void init_copernicus_dem(nb::module_& m)
     nb::class_<CopernicusDem, DemMapInfo> c(m, "CopernicusDem", doc());
     c.def(nb::new_([](const std::string& Dirbase, bool Outside_dem_is_error,
                       const std::shared_ptr<Datum>& D) {
-            return std::make_shared<CopernicusDem>(Dirbase,
-                                                   Outside_dem_is_error, D);
+            return std::make_shared<CopernicusDem>(
+                Dirbase, Outside_dem_is_error,
+                D ? D : std::make_shared<DatumGeoid96>());
           }),
           "Dirbase"_a = "", "Outside_dem_is_error"_a = true,
-          "D"_a = std::shared_ptr<Datum>(new DatumGeoid96()));
+          // D None: a DatumGeoid96 made for the object (a default value
+          // made here would be made at import, which needs AFIDS_VDEV_DATA).
+          "D"_a.none() = nb::none());
     c.def("elevation", &CopernicusDem::elevation, "Y_index"_a, "X_index"_a,
           doc("elevation"));
     c.def_prop_ro(

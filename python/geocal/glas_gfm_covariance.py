@@ -467,13 +467,13 @@ class GlasGfmGroup:
 
     def __init__(
         self,
-        corr_ref_t: Time = Time.parse_time("2000-01-01T00:00:00Z"),
+        corr_ref_t: Time | None = None,
         adjustable_parameter: list[int] | None = None,
         basic_sub_alloc: bool = True,
         errcov_c1: np.ndarray | None = None,
         sr_spdcf_id: int | None = None,
         post_sub_alloc: bool = False,
-        post_start_t: Time = Time.parse_time("2000-01-01T00:00:00Z"),
+        post_start_t: Time | None = None,
         num_post: int = 1,
         post_delta: float | None = None,
         errcov_c2: np.ndarray | None = None,
@@ -483,7 +483,13 @@ class GlasGfmGroup:
     ) -> None:
         """Note errcov_c2 for the posts can either be a
         num_adj_parm x num_adj_parm or num_post x num_adj_parm x num_adj_parm.
-        This changes the common_posts_cov flag"""
+        This changes the common_posts_cov flag. corr_ref_t and post_start_t
+        None are 2000-01-01 (made here, not as default values, which would be
+        made at import and need SPICEDATA)."""
+        if corr_ref_t is None:
+            corr_ref_t = Time.parse_time("2000-01-01T00:00:00Z")
+        if post_start_t is None:
+            post_start_t = Time.parse_time("2000-01-01T00:00:00Z")
         self.corr_ref_t = corr_ref_t
         self.adjustable_parameter = (
             adjustable_parameter if adjustable_parameter is not None else []

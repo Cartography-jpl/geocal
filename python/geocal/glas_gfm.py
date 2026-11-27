@@ -522,7 +522,7 @@ def _create_glas_from_sc_look_vector(
     cls: type[GlasGfmCamera],
     sclv_list: list[ScLookVector],
     focal_length: float = 1,
-    focal_length_time: Time = Time.parse_time("2020-01-01T00:00:00Z"),
+    focal_length_time: Time | None = None,
     sample_number_first: int = 0,
     delta_sample_pair: int = 1,
     band_type: str = "N",
@@ -533,7 +533,13 @@ def _create_glas_from_sc_look_vector(
     delta_sample_pair spacing starting as sample_number_first."""
     gcam = cls(1, sample_number_first + delta_sample_pair * len(sclv_list))
     gcam.focal_length = focal_length
-    gcam.focal_length_time = focal_length_time
+    # None is 2020-01-01. Made here, not as the default value, which would
+    # be made at import (and needs SPICEDATA).
+    gcam.focal_length_time = (
+        focal_length_time
+        if focal_length_time is not None
+        else Time.parse_time("2020-01-01T00:00:00Z")
+    )
     gcam.sample_number_first = sample_number_first
     gcam.delta_sample_pair = delta_sample_pair
     gcam.band_type = band_type
@@ -560,7 +566,7 @@ def _create_gfm_from_look_vector(
     cls: type[GlasGfmCamera],
     lv_arr: np.ndarray,
     focal_length: float = 1,
-    focal_length_time: Time = Time.parse_time("2020-01-01T00:00:00Z"),
+    focal_length_time: Time | None = None,
     line_number_first: int = 0,
     sample_number_first: int = 0,
     delta_line_pair: int = 1,
@@ -578,7 +584,13 @@ def _create_gfm_from_look_vector(
         sample_number_first + delta_sample_pair * lv_arr.shape[1],
     )
     gcam.focal_length = focal_length
-    gcam.focal_length_time = focal_length_time
+    # None is 2020-01-01. Made here, not as the default value, which would
+    # be made at import (and needs SPICEDATA).
+    gcam.focal_length_time = (
+        focal_length_time
+        if focal_length_time is not None
+        else Time.parse_time("2020-01-01T00:00:00Z")
+    )
     gcam.first_line_block = [
         line_number_first,
     ]

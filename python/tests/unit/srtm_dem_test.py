@@ -1,7 +1,7 @@
 import pickle
 
 import pytest
-from fixtures.require_check import require_serialize
+from fixtures.require_check import require_afids_data, require_serialize
 
 from geocal import (
     Geodetic,
@@ -76,3 +76,15 @@ def test_srtm_dem_pickle(srtm_dir, monkeypatch):
     assert d2.height_reference_surface(g) == pytest.approx(
         d.height_reference_surface(g), abs=1e-8
     )
+
+
+@require_afids_data
+def test_srtm_dem_default_datum(srtm_dir):
+    """Without a datum, SrtmDem uses a DatumGeoid96 made for it (the binding
+    no longer makes one at import, which needed AFIDS_VDEV_DATA to import
+    geocal at all); None is the same as leaving it out."""
+    d = SrtmDem(srtm_dir, True)
+    assert type(d.datum).__name__ == "DatumGeoid96"
+    d2 = SrtmDem(srtm_dir, True, None)
+    assert type(d2.datum).__name__ == "DatumGeoid96"
+    assert d.datum is not d2.datum

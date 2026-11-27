@@ -28,6 +28,28 @@ The user visible changes: `git diff 3e5814c12..HEAD -- RELEASE_NOTES_2.0.md`.
 
 On frenchpeas the full check was clean (results at the end of this file).
 
+## Since this file was first written: pull to the newest develop_2_0
+
+Pull geocal `develop_2_0` to its newest commit (at least `14ca78626`), not just to the commit that added this file.
+After it came Phase 9 (the wheel) and notes:
+* `ee22d05c0`: `import geocal` no longer needs `AFIDS_VDEV_DATA` or `SPICEDATA` (the `SrtmDem`, `CopernicusDem`,
+  `TrexDem`, `GdalTrexDem` bindings default `D` to None, which makes a `DatumGeoid96` per object; two `glas_gfm`
+  functions' time defaults).
+* `08ad59d83`, `04ae216bc`: `pyproject.toml` declares `tabulate` and `jsonpickle`, `scikit-umfpack` is optional;
+  tests skip without `osgeo`, `pynitf` or `seaborn` (the conda env has all three, so nothing new should skip on
+  rifle: compare with `rifle9_pytest.xml`); `AirMspiIgc` imports `osgeo` only for the HDF-EOS 5 grid fix (the
+  AirMSPI tests on real data must give the same answers).
+* `8634a11f2`, `00d886053`, `a1f229afd` and the rest of Phase 9: a `--without-carto` build, `make wheel`, test
+  fixes found by it (two tests included carto's `rpc.h`). `env/linux` adds `auditwheel` and `patchelf`; the
+  `make update-env` of §1 installs them with plugin 1.14.
+* Notes: the VRT/VICAR note's ECOSTRESS section, `third_party_testing_plan.md` (Phase 10 step F14).
+
+On frenchpeas at that commit: `make check` 222 of 222, pytest 2153 passed and 287 skipped, `check_all.sh --wheel`
+over build-nocarto all ok (the wheel 1958 passed in a bare AlmaLinux 8 container). The full clean check below was
+at `bf8915e11`'s parent; Phase 9 changed tests, python and scripts, not the library's threaded code.
+Optional, if rifle has podman or docker: `script/wheel_container_test.sh` on a wheel made in a `--without-carto`
+build (not needed for this run).
+
 ## 1. Pull and update the environment
 
 * geocal `develop_2_0` from frenchpeas, up to at least the commit that adds this file.

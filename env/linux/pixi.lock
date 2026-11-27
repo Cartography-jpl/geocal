@@ -21,7 +21,7 @@ environments:
       - conda: fake-afids-conda-channel/linux-64/spice-67.0-hb0f4dca_5.conda
       - conda: fake-afids-conda-channel/linux-64/tix-8.4.3-hb0f4dca_5.conda
       - conda: fake-afids-conda-channel/linux-64/vicar-1.14-hb0f4dca_2.conda
-      - conda: fake-afids-conda-channel/linux-64/vicar-gdalplugin-1.13-hac6b8dd_2.conda
+      - conda: fake-afids-conda-channel/linux-64/vicar-gdalplugin-1.14-hac6b8dd_0.conda
       - conda: fake-afids-conda-channel/linux-64/vicar-rtl-1.11-hb0f4dca_2.conda
       - conda: fake-afids-conda-channel/noarch/afids-data-1.12-h4616a5c_1.conda
       - conda: fake-afids-conda-channel/noarch/pynitf-1.16-pyhb9e4bc5_2.conda
@@ -86,7 +86,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/doxygen-1.18.0-py310hb664d3d_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/eigen-5.0.1-h19c2612_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/epoxy-1.5.10-hb03c661_2.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/expat-2.9.0-hd2095e1_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/expat-2.11.0-hd2095e1_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/ffmpeg-9.0.2-gpl_heb0b1af_907.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/fftw-3.3.11-nompi_h3b011a4_100.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/fmt-12.1.0-h76c4fd7_1.conda
@@ -181,7 +181,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libegl-devel-1.7.0-ha4b6fd6_5.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libev-4.33-h280c20c_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libevent-2.1.12-h5348a74_2.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libexpat-2.9.0-hd2095e1_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libexpat-2.11.0-hd2095e1_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libffi-3.7.0-h81df57d_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libflac-1.5.0-he200343_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libfreetype-2.14.3-ha770c72_2.conda
@@ -810,28 +810,29 @@ packages:
   license: BSD-3-Clause
   size: 1914867
   timestamp: 1794683369451
-- conda: fake-afids-conda-channel/linux-64/vicar-gdalplugin-1.13-hac6b8dd_2.conda
+- conda: fake-afids-conda-channel/linux-64/vicar-gdalplugin-1.14-hac6b8dd_0.conda
   subdir: linux-64
-  sha256: 3b9577fe9c8d53b296b14cdf33b3e7269da1715e42a0192a0fd93f615caf4972
-  md5: 8429654767368617a2e234a8f4970477
+  sha256: e5e7d151db42cf46d7a1e5662389a6f4aa0ba52bb51e8ae676a68fc450ced63e
+  md5: 90bf4c6ab0a736bac2134b4ebcd648c6
   depends:
   - vicar-rtl
   - libgdal
   - geotiff
   - expat
   - libboost-devel 1.92.*
+  - libgcc >=16
   - libstdcxx >=16
   - libgcc >=16
-  - geotiff >=1.7.4,<1.8.0a0
-  - libexpat >=2.9.0,<3.0a0
-  - libboost >=1.92.0,<1.93.0a0
+  - libexpat >=2.11.0,<3.0a0
+  - liblzma >=5.8.3,<6.0a0
   - libgdal-core >=3.13.3,<3.14.0a0
   - libgdal >=3.13.3,<3.14.0a0
-  - liblzma >=5.8.3,<6.0a0
+  - libboost >=1.92.0,<1.93.0a0
+  - geotiff >=1.7.4,<1.8.0a0
   channel: file://fake-afids-conda-channel
   license: BSD-3-Clause
-  size: 210116
-  timestamp: 1794683266736
+  size: 221156
+  timestamp: 1795755245535
 - conda: fake-afids-conda-channel/linux-64/vicar-rtl-1.11-hb0f4dca_2.conda
   subdir: linux-64
   sha256: 0b2e2d420f606fca50b0486be9d182e94acc537f381ce263ceb3ca671bff312f
@@ -1859,20 +1860,20 @@ packages:
     - epoxy >=1.5.10,<1.6.0a0
   size: 411735
   timestamp: 1758743520805
-- conda: https://conda.anaconda.org/conda-forge/linux-64/expat-2.9.0-hd2095e1_0.conda
-  sha256: a59722000e2afd899c55465daa222aa510dcb035439dd7cd0ee18f7e938f664c
-  md5: 7ddc762bb33ba2adb9b46742c8af84bf
+- conda: https://conda.anaconda.org/conda-forge/linux-64/expat-2.11.0-hd2095e1_0.conda
+  sha256: c55333b379c242d3990a56a3ef60013b0ea3704e2416a3072b6895e1d2d5ab03
+  md5: 6c3af4208262d8f183890c457a74afcb
   depends:
   - __glibc >=2.17,<3.0.a0
-  - libexpat 2.9.0 hd2095e1_0
+  - libexpat 2.11.0 hd2095e1_0
   - libgcc >=15
   license: MIT
   license_family: MIT
   run_exports:
     weak:
-    - libexpat >=2.9.0,<3.0a0
-  size: 153307
-  timestamp: 1793054226084
+    - libexpat >=2.11.0,<3.0a0
+  size: 162510
+  timestamp: 1795647417509
 - conda: https://conda.anaconda.org/conda-forge/linux-64/ffmpeg-9.0.2-gpl_heb0b1af_907.conda
   sha256: 8eb7ff48ad9f32ffa3375fab3a581e32340456dc457a0be6eec8f807cca9f087
   md5: e8fe6aea6ea84463651925bdd1c282d9
@@ -3454,19 +3455,19 @@ packages:
     - libevent >=2.1.12,<2.1.13.0a0
   size: 431007
   timestamp: 1788870247867
-- conda: https://conda.anaconda.org/conda-forge/linux-64/libexpat-2.9.0-hd2095e1_0.conda
-  sha256: 7b930a8b6bc6553cb754b4977a11f9c862c719a652fc2d128d89270992ce8beb
-  md5: 317ecabe4a58b3068c7958dc5eb89e43
+- conda: https://conda.anaconda.org/conda-forge/linux-64/libexpat-2.11.0-hd2095e1_0.conda
+  sha256: f81a13d80aa62aa6cba1ab54cce5262eea4f2a05979a0c35d0fe979f0ea94600
+  md5: 47c5c4a042f288a54654ebe79bafd1b3
   depends:
   - __glibc >=2.17,<3.0.a0
   - libgcc >=15
   constrains:
-  - expat 2.9.0.*
+  - expat 2.11.0.*
   license: MIT
   license_family: MIT
   run_exports: {}
-  size: 78894
-  timestamp: 1793054221966
+  size: 83976
+  timestamp: 1795647413550
 - conda: https://conda.anaconda.org/conda-forge/linux-64/libffi-3.7.0-h81df57d_1.conda
   sha256: c8c7583ef063bc3c430f1d48298e5ad24f796a35c22ed5b14183325825a61106
   md5: 6525a0b06aa4fd390795f0740636a9dd

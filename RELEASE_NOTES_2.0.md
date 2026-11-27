@@ -519,6 +519,14 @@ environment (so `LD_PRELOAD` is not needed), and to run ISIS commands with their
 `isis_support.py`). Until then the ISIS tests (marked `manual`, they need large cubes) run in the MSP/ISIS build and the
 AirMSPI tests in the MSPI-Shared build.
 
+### vicar-gdalplugin 1.14 or later with GDAL 3.10 and later
+
+GDAL 3.10 and later reads the sources of a VRT (and some other datasets) in several threads by default. The VICAR GDAL
+plugin before 1.14 isn't thread safe, so reading a VRT over VICAR files could fail at random or silently give wrong
+pixels. vicar-gdalplugin 1.14 serializes its calls into the VICAR RTL, and the environments in `env/` require it
+(linux and newest; the gcc14 and osx environments need a 1.14 build for their Boost or platform first). With an older
+plugin, set `VRT_NUM_THREADS=1` when reading such VRTs.
+
 ### libstdc++ assertions in release builds
 
 Release builds, not only `--enable-debug` ones, are now compiled with `-D_GLIBCXX_ASSERTIONS`: an out of range

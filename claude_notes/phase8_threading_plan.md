@@ -700,7 +700,10 @@ owner thread, 57-90 -> 14-28 ns on 1-8 worker threads; deflate tiled 58-111 -> 3
 `IgcMapProjected` with and without a grid within noise (1 thread +0.4 % and -1.1 %; 2 threads -14 % and -8 %, noisy);
 `tile_bench` cases the reader doesn't touch -2 to +14 % (layout noise, e.g. `gdal_update_write_read` +14 %). So: a
 large gain where per pixel reads dominate a loop, none visible in `IgcMapProjected` (the coordinate conversions
-dominate it). Next, the resampler, a per pixel interpolation loop, timed both ways.
+dominate it). The resampler reads its data with one `read_double`, no per pixel reads, so it has nothing to gain.
+`GeometricModelImage` (a cheap model, then an interpolation per pixel; `tile_bench/geomodel_bench.cc`, whole image
+read in one thread): plain GeoTIFF 0.130 -> 0.084 s (-35 %), deflate tiled 0.153 -> 0.111 s (-27 %), same values.
+Left to the maintainer: keep the reader or not (`2a76bba91` and the `GeometricModelImage` commit revert cleanly).
 
 ### 8.10 Close
 

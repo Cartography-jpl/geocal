@@ -4348,3 +4348,12 @@ skipped; ASan 222/222 with no sanitizer report; TSan ok on every threaded suite.
 * Full check at `fed76e186` (`check_p810.sh`, clean): five builds ok, installcheck 2152 passed, ASan 222/222, TSan 42
   suites clean. Handoff: `phase8_rifle_handoff3.md`.
 * Memory sweep done (frenchpeas facts trimmed to what CLAUDE.md lacks; env package update; no rm in bash -c).
+
+## Phase 9, the wheel (2026-11-27)
+
+Done while rifle runs the Phase 8 close; the status block under Phase 9 in the plan has the commits. In short: a
+`--without-carto` build passes; `make wheel` gives one 74 MB manylinux_2_28 wheel (own repair script: hashed library
+names, renamed gcc 16 `libstdc++`, `STB_GNU_UNIQUE` made global, GDAL/PROJ data and plugins); it passes the python
+tests in a bare AlmaLinux 8 container with matplotlib and scipy imported first (1958 passed, 0 failed);
+`check_all.sh --wheel`. Found on the way: `import geocal` needed `AFIDS_VDEV_DATA` and `SPICEDATA` (binding defaults
+made at import); `tabulate` and `jsonpickle` undeclared; programs installed non executable by pip.

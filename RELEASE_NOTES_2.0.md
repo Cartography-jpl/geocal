@@ -519,6 +519,23 @@ environment (so `LD_PRELOAD` is not needed), and to run ISIS commands with their
 `isis_support.py`). Until then the ISIS tests (marked `manual`, they need large cubes) run in the MSP/ISIS build and the
 AirMSPI tests in the MSPI-Shared build.
 
+### A wheel beside the conda package (Phase 9)
+
+`make wheel` (in a build configured `--without-carto`, without MSP and ISIS) makes one self-contained wheel,
+`geocal-2.0-cp314-cp314-manylinux_2_28_x86_64.whl`, for `pip install` into an ordinary python environment on Linux
+with glibc 2.28 or later (RHEL 8 and later). It has `libgeocal` and every library it needs (each under a name of its
+own, including a copy of gcc 16's `libstdc++`, so they don't conflict with numpy's, scipy's, matplotlib's or h5py's),
+GDAL's and PROJ's data and the GDAL plugins for VICAR, HDF5, netCDF, JPEG2000 and HDF4. It doesn't have the C++ headers,
+MSP, ISIS, the AFIDS programs, `EciTodBurl` conversions (carto), the GDAL python bindings (`osgeo`) or `pynitf`; SPICE
+kernels and AFIDS data stay outside (`SPICEDATA`, `AFIDS_VDEV_DATA`) as before. The conda packages are unchanged and
+stay the main delivery. See README.md ("The wheel"); `script/wheel_container_test.sh` tests a wheel in a bare
+AlmaLinux 8 container, and `check_all.sh --wheel` runs it.
+
+The python package's dependencies changed for it (`python/pyproject.toml`): `tabulate` and `jsonpickle` were used and
+are now declared; `scikit-umfpack` is an optional extra (`geocal[umfpack]`; `lm_optimize` uses scipy's SuperLU without
+it); `seaborn` is needed only by `mars_rsm`'s plotting function, and the GDAL python bindings only by the functions
+that use them (shape files, `mars_fix_projection`, the AirMSPI HDF-EOS 5 grid fix), not by `import geocal`.
+
 ### vicar-gdalplugin 1.14 or later with GDAL 3.10 and later
 
 GDAL 3.10 and later reads the sources of a VRT in several threads by default, when one read is at least 1 Mpixel and
@@ -1416,6 +1433,13 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     were about half what they should be.
   - `IgcRayCaster` with `include_path_distance` returned the wrong path
     distance for every position after the first.
+  - `import geocal` failed unless `AFIDS_VDEV_DATA` and `SPICEDATA` were
+    set: the `SrtmDem`, `CopernicusDem`, `TrexDem` and `GdalTrexDem`
+    bindings made a `DatumGeoid96` as the default value of `D` at import
+    (and shared that one object between all the DEMs made without a
+    datum), and two `glas_gfm` functions had `Time.parse_time` default
+    values. `D=None` (the default) now makes a `DatumGeoid96` for the
+    object; the times are made when the function runs.
   - `CartLabMultifile::create_subset_file` (`Landsat7Global`, the SRTM and
     other multifile databases) could fail at random ("not recognized as
     being in a supported file format", a crash) or silently write wrong

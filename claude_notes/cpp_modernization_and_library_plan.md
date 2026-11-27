@@ -2857,6 +2857,31 @@ Phase 7a.2); macOS; PyPI; the C++ side for downstream projects.
 **Done when:** `make wheel` gives one file; the container test passes; a `--without-carto` build passes
 `script/check_all.sh`; the conda package build is unchanged.
 
+**Status (2026-11-27): done** (one session, while rifle ran the Phase 8 close).
+* Decided (maintainer, 2026-11-27): the wheel runs on RHEL 8 and 9 too, so it is built from the default gcc 16
+  environment with its own renamed `libstdc++` (manylinux_2_28; the closure needs glibc 2.27 at most).
+* Step 1: `--without-carto` builds and passes (`8634a11f2`, `00d886053`): two tests included carto's `rpc.h`; the
+  serialize tests' `HdfOrbit<EciTodBurl>` entry and the python `require_carto` marker. check_all baseline
+  `build-nocarto`, 0 warnings.
+* Steps 2 to 5 (`85895a074`, `a1f229afd`, `97588aae4`, `2c069578e`): `make wheel` runs `script/make_wheel.py` (pip's
+  pure wheel, plus `geocal_cxx` and the programs as `#!python`, full file modes) and `script/repair_wheel.py` (the
+  closure copied in with hashed names, `libstdc++`/`libgcc_s`/`libgomp` included; `patchelf` NEEDED/RPATH;
+  `STB_GNU_UNIQUE` -> `STB_GLOBAL`, see 11.1; GDAL/PROJ data and the vicar, HDF5, netCDF, JP2OpenJPEG, HDF4
+  plugins, with `_wheel_env.py` setting `GDAL_DATA`, `PROJ_DATA`, `GDAL_DRIVER_PATH`; the glibc check; retag).
+  `auditwheel repair` can't be used (it refuses a gcc 16 build for every manylinux tag). 74 MB. env/linux has
+  auditwheel and patchelf.
+* Step 6 (`08ad59d83`, `ee22d05c0`, `04ae216bc`): `scikit-umfpack` an optional extra (no PyPI wheel for 3.14);
+  `tabulate`, `jsonpickle` declared; `seaborn` and `osgeo` not needed by `import geocal`; `import geocal` no longer
+  needs `AFIDS_VDEV_DATA` or `SPICEDATA` (binding default values made at import, a bug for everyone); tests skip
+  without osgeo, pynitf, seaborn.
+* Step 7: `script/wheel_container_test.sh` (podman/docker, quay.io/pypa/manylinux_2_28_x86_64 = AlmaLinux 8): 1958
+  passed, 472 skipped, 0 failed, with matplotlib, scipy, h5py, numpy imported before geocal. `check_all.sh --wheel`.
+  Broken on purpose: the unrepaired wheel fails (`libgeocal.so.0` not found); without the GNU_UNIQUE change,
+  matplotlib first segfaults.
+* Step 8: README.md "The wheel". The conda package build is unchanged (it installs the python package with
+  `--no-deps`).
+* Not done, as the phase says: outside JPL, macOS, PyPI; `pynitf` from a JPL index; the C++ side.
+
 ### Phase 10: Find the remaining bugs (added 2026-11-19)
 Asked for by the maintainer on 2026-11-19, after three reviews in a row each found bugs the one before had
 missed. Written by the Fable session (geocal-repo-a6). **The detail is in `bug_finding_plan.md`**; this is the
@@ -3813,6 +3838,7 @@ phase end (the standing rules, "Current state and open items").
 | **Threading a per pixel path (geocal Phase 8 step 8.8):** (1) a `shared_ptr` returned by value inside a per pixel loop (an accessor such as `igc->image()`, or `position_cf()`) is an atomic count on a control block every thread shares: invisible serially, it held `image_coordinate` to 1.10x at 2 threads (1.95x once taken once per call); (2) without a profiler, find contention by scaling: check the machine first (a pure compute loop, 1.97x at 2 threads), then swap parts for simple stand ins (`SimpleDem`, a memory image, a geodetic map) and time each per pixel call alone from 1, 2, 4 threads; (3) a shared tile cache costs a per pixel thread lookup: a "last hit" check first made the common case free (+10 to +15 % down to about 0); (4) a cached fill tile that overlaps a real file makes results depend on read order once it is shared; (5) a pattern for a callback that may fill a shared cache entry: run it with nested parallel calls made serial (`RunSerially`) | 2026-11-26, Phase 8.8 groups 1 to 5 | framework's threading phase: grep for by value `shared_ptr` accessors used in loops before marking a class; keep the per pixel path inline for the serial case; build the timing so the parts can be swapped |
 | **Threading algorithms (geocal Phase 8 steps 8.9, 8.10):** (1) profile with `perf` (`pixi exec --spec linux-perf`, `--call-graph dwarf`; no frame pointers) before guessing: the per pixel cost of a threaded `IgcMapProjected` was in UTM conversions (a `shared_ptr` copy per point, and a lat/lon round trip, each GDAL transform taking GDAL's global PROJ context lock); (2) a python loop with one C++ call per item (SBA equations, tie point matching) gains twice from a batch C++ entry point: the serial run drops the python overhead (2x), and the batch splits over the pool (5x at 8 threads); keep the batch's arithmetic the same as python's (`* (1/sigma)`, not `/ sigma`) so results stay bit for bit; (3) scratch members (`mutable` work arrays in matchers) are cheaper to make per call locals than to clone the object per thread; (4) a lock added to a low level call (the VICAR RTL) can invert with an existing lock taken around its callers: run TSan over the callers' suites, which found it; (5) a result that differs by 1e-11 between two objects on the same projected file makes "same result at any thread count" tests compare runs of one object | 2026-11-26, Phase 8.9 and 8.10 | framework's threading phase: same order (profile, batch, then threads); TSan over the callers whenever a lock goes into shared low level code |
 | **Third party libraries thread on their own:** GDAL 3.10 started reading VRT sources in threads by default (`VRT_NUM_THREADS=ALL_CPUS`); the JPL VICAR plugin wasn't thread safe, so reads failed or silently gave wrong pixels (EMIT, ECOSTRESS; fixed in vicar-gdalplugin 1.14 with a process wide RTL lock, and with `VRT_NUM_THREADS=1` in geocal's `create_subset_file`). geocal's own thread safety marking didn't help: it only governs geocal's threads | 2026-11-26, Phase 8.9 (EMIT's VRT/VICAR note, `gdal_3_10_to_3_13_review.md`) | Read the NEWS of a dependency's version jump for new default threading; check every non thread safe plugin or driver framework loads (its own GDAL drivers, if any) |
+| **A wheel with a renamed libstdc++ (geocal Phase 9):** renaming the bundled `libstdc++` (and every bundled library, with a hash, as auditwheel does) isn't enough: `libstdc++` and C++ code mark template statics (`std::num_put<char>::id`, Boost.Serialization singletons) `STB_GNU_UNIQUE`, which the dynamic linker merges by name across the whole process. With matplotlib or scipy imported first (their C++ extensions load the system gcc 8 `libstdc++` on RHEL 8), geocal's gcc 16 `libstdc++` used the system's locale facet ids and segfaulted writing an archive. Fix: change every `STB_GNU_UNIQUE` in the bundled files to `STB_GLOBAL` (one byte per `.dynsym` entry; `script/repair_wheel.py`); python loads extension modules `RTLD_LOCAL`, so they resolve within the package. framework's 2026-11-17 container test loaded only numpy and h5py (C), so it didn't see this. Also: pip makes a wheel's script executable only from a full `st_mode` (`S_IFREG \| 0755`) and with a `#!python` first line; `auditwheel repair` refuses a gcc 16 build for every manylinux tag, so the repair is a script of our own | 2026-11-27, Phase 9 | framework's wheel (plan §16.5): use geocal's `script/repair_wheel.py` (the plan says one file should serve both), and import a C++ extension package (matplotlib, scipy) before the package in its container test |
 
 ### 11.2 For the skeleton
 

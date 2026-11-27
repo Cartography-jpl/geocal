@@ -1,7 +1,7 @@
 #!/bin/bash
 # Run the whole check list over one or more configured build directories:
 #
-#   script/check_all.sh [-j N] [--clean] [--cxx-only] [--update-baseline] DIR[@MANIFEST] ...
+#   script/check_all.sh [-j N] [--clean] [--cxx-only] [--update-baseline] [--wheel] DIR[@MANIFEST] ...
 # (-j defaults to the number of processors, nproc.)
 #
 # For each DIR: build ("make all"), "make check" ("make geocal-check" with
@@ -28,6 +28,10 @@
 # ../geocal-build/build-gcc14@../geocal-build/build-gcc14); a plain DIR
 # runs make in the current environment.
 #
+# --wheel (optional, needs podman or docker and network): in each DIR, also
+# "make wheel" and script/wheel_container_test.sh on the result (Phase 9; use
+# it with the --without-carto build, build-nocarto).
+#
 # build-gcc14 is the minimums build (gcc 14, Boost 1.84, python 3.13) and
 # build-newest the canary (env/newest, unlocked): a failure in the canary is
 # a finding to look at and record, not a broken tree. Update its environment
@@ -37,12 +41,14 @@ jobs=$(nproc 2>/dev/null || echo 12)
 clean=no
 cxx_only=no
 update=no
+wheel=no
 while [ $# -gt 0 ]; do
   case "$1" in
     -j) jobs=$2; shift 2 ;;
     --clean) clean=yes; shift ;;
     --cxx-only) cxx_only=yes; shift ;;
     --update-baseline) update=yes; shift ;;
+    --wheel) wheel=yes; shift ;;
     -*) echo "unknown option $1" >&2; exit 2 ;;
     *) break ;;
   esac
@@ -149,6 +155,28 @@ for arg in "$@"; do
       add_summary "$name" ecostress-archive "${counts:-$(tail -1 "$log")}"
     else
       add_summary "$name" ecostress-archive "FAILED (see $log)"
+      status=1
+    fi
+  fi
+  # The wheel, and its test in a bare container (run in the build's
+  # environment, so SPICEDATA and AFIDS_VDEV_DATA are passed on).
+  if [ "$wheel" = yes ]; then
+    log=$dir/check_all_wheel.log
+    if run_make "$dir" "$manifest" "$log" wheel; then
+      whl=$(ls "$dir"/wheel/*.whl | head -1)
+      if [ -n "$manifest" ]; then
+        (cd "$dir" && pixi run --manifest-path "$manifest" "$srcdir/script/wheel_container_test.sh" "$whl") >> "$log" 2>&1
+      else
+        "$srcdir/script/wheel_container_test.sh" "$whl" >> "$log" 2>&1
+      fi
+      if [ $? -eq 0 ]; then
+        add_summary "$name" wheel "ok ($(grep -E ' passed' "$log" | tail -1 | sed 's/=//g; s/^ *//'))"
+      else
+        add_summary "$name" wheel "FAILED (see $log)"
+        status=1
+      fi
+    else
+      add_summary "$name" wheel "FAILED: make wheel (see $log)"
       status=1
     fi
   fi

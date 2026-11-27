@@ -19,6 +19,7 @@ import argparse
 import base64
 import hashlib
 import io
+import stat
 import subprocess
 import sys
 import sysconfig
@@ -115,7 +116,11 @@ def make_wheel(prefix: Path, python_dir: Path, out: Path) -> Path:
                 info.compress_type = zipfile.ZIP_DEFLATED
                 # Scripts and shared libraries executable, the rest readable.
                 executable = n.startswith(f"{data}/scripts/") or n.endswith(".so")
-                info.external_attr = (0o755 if executable else 0o644) << 16
+                # The file type bits too (S_IFREG), as the wheel tool writes
+                # them: pip makes a file executable only from a full st_mode.
+                info.external_attr = (
+                    stat.S_IFREG | (0o755 if executable else 0o644)
+                ) << 16
                 z.writestr(info, b)
     return res
 

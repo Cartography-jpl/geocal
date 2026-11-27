@@ -39,6 +39,7 @@ import hashlib
 import io
 import re
 import shutil
+import stat
 import subprocess
 import tempfile
 import zipfile
@@ -134,7 +135,6 @@ def repair(wheel: Path, out: Path, plat: str, strip: bool, plugins: list[str]) -
         root = Path(tmp)
         with zipfile.ZipFile(wheel) as z:
             z.extractall(root)
-            modes = {i.filename: i.external_attr for i in z.infolist()}
         modules = sorted(root.glob("geocal_cxx/*.so"))
         if not modules:
             raise RuntimeError(f"No compiled module in {wheel}")
@@ -253,13 +253,11 @@ def repair(wheel: Path, out: Path, plat: str, strip: bool, plugins: list[str]) -
                 executable = (
                     n.startswith(f"{LIBDIR}/") or n.endswith(".so") or "/scripts/" in n
                 )
-                if n.endswith(".so"):
-                    modes[n] = 0o755 << 16
-                info.external_attr = modes.get(
-                    n, (0o755 if executable else 0o644) << 16
-                )
-                if n.startswith(f"{LIBDIR}/"):
-                    info.external_attr = 0o755 << 16
+                # The file type bits too (S_IFREG): pip makes a file executable
+                # only from a full st_mode, as the wheel tool writes it.
+                info.external_attr = (
+                    stat.S_IFREG | (0o755 if executable else 0o644)
+                ) << 16
                 z.writestr(info, f.read_bytes())
     return res
 

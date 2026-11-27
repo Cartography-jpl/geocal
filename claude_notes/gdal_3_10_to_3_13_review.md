@@ -13,12 +13,17 @@ vicar-gdalplugin were searched. AFIDS reaches GDAL only through geocal and the V
    * In process: any `GdalRasterImage("x.vrt")` or `gdal_create_copy` from a VRT (EMIT
      `emit_kmz_and_quicklook.py:96-115` through `gdal_to_erdas`; `python/geocal/gdal_to_erdas_file.py`). geocal's
      deny list (VRT) only serializes geocal's own threads, not the VRT driver's.
-   * Command line, which geocal can't fix: `gdalbuildvrt -separate *.img` + `gdal_translate` in ECOSTRESS
+   * Command line: `gdalbuildvrt -separate *.img` + `gdal_translate` in ECOSTRESS
      (`l1b_geo_generate_kmz.py:93-126`, `l1ct_generate.py:312-317`, `l1cg_generate.py:192-212`,
-     `l1b_geo_generate_map.py:238`) and EMIT (`emit_kmz_and_quicklook.py:60-150`).
-   * Fixes: the plugin mutex (vicar-gdalplugin `d271dac`, branch `rtl-thread-safety`, not yet packaged; the installed
-     `vicar-gdalplugin-1.13` is the old rev `0846161`); geocal's `create_subset_file` sets `VRT_NUM_THREADS=1`.
-     Open: set `VRT_NUM_THREADS=1` process wide in `GdalRegister::gdal_register()` when the user hasn't set it.
+     `l1b_geo_generate_map.py:238`) and EMIT (`emit_kmz_and_quicklook.py:60-150`). **Corrected 2026-11-27:** these
+     aren't exposed. GDAL threads a VRT read only when it is at least 1 Mpixel and two or more non-overlapping simple
+     sources contribute (`CanMultiThreadRasterIO`; details in `vrt_multithread_vicar_plugin_issue.md`, "When GDAL
+     actually reads VRT sources in parallel"); each band of a `-separate` VRT has one source. ECOSTRESS's PNG and KMZ
+     were identical to the one thread output. Likewise `create_subset_file` takes the threaded path only when it
+     downsamples (EMIT's band 3/4 at 2x; not ECOSTRESS's band 62 at native resolution).
+   * Fixes: vicar-gdalplugin 1.14 (the RTL mutex; geocal's `env/linux` requires it since `3c1a941ba`), and
+     geocal's `create_subset_file` sets `VRT_NUM_THREADS=1`. A process wide `VRT_NUM_THREADS=1` in geocal was
+     considered and dropped once the plugin was fixed.
    * Already fixed in 3.13.3: 3.10.0 to 3.12.0 VRT threading could vary pixels where sources join off the integer
      grid, any driver (3.12.1).
 2. **Resampling happens in the output buffer type (3.13.0, #14221).** `create_subset_file`'s `-r average` VRT read

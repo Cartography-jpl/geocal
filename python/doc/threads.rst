@@ -83,9 +83,13 @@ Things that are never thread safe:
 GDAL's own threads
 ------------------
 
-Separately from geocal's pool, GDAL 3.10 and later reads the sources of a
-VRT in its own threads. The VICAR GDAL plugin isn't thread safe, so a VRT
-over VICAR files can fail or silently give wrong pixels. Until the plugin
-is fixed in your environment, set ``VRT_NUM_THREADS=1`` (as an environment
-variable, or ``gdal.SetConfigOption``) when reading such VRTs.
-``CartLabMultifile.create_subset_file`` does this itself.
+Separately from geocal's pool, GDAL 3.10 and later can read the sources of
+a VRT in its own threads: when one read is at least 1,000,000 pixels and two
+or more non-overlapping sources contribute to it (``VRT_NUM_THREADS``,
+default all CPUs, sets how many). VICAR GDAL plugins before 1.14 aren't thread
+safe, so such a read of a VRT over VICAR files can fail or silently give
+wrong pixels. Use vicar-gdalplugin 1.14 or later (geocal's environments
+require it), or set ``VRT_NUM_THREADS=1`` (as an environment variable, or
+``gdal.SetConfigOption``) when reading such VRTs with an older plugin. A VRT
+with one source per band (``gdalbuildvrt -separate``) is never read this way.
+``CartLabMultifile.create_subset_file`` reads its VRT in one thread itself.

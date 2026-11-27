@@ -165,18 +165,170 @@ It has GDAL 3.11.5, geocal-20260627 and vicar-gdalplugin 1.13. Its
   the 3.11 and 3.13 envs) is 48310. So a "successful" run can produce a wrong
   reference image with no error. That would feed bad data into image
   matching instead of crashing.
-- **ECOSTRESS is probably hit harder than EMIT.** ECOSTRESS scenes are about
-  400 km across, so most of them span several 5x5 degree Landsat tiles.
+- **CORRECTION (see "ECOSTRESS V8.03 impact" below):** an earlier version of
+  this note said ECOSTRESS was probably hit harder than EMIT. That was wrong
+  for the production configuration. The test above used EMIT's band 4 setup
+  (2x averaging). ECOSTRESS production matches against Landsat band 62 at
+  native resolution, and GDAL never takes the threaded path for that read.
 - **The LWM tiles did not reproduce the problem.** A 3x3 block of LWM tiles
   gave the correct checksum in 4 of 4 default runs. Those tiles are
   `COMPRESS='NONE'`, while the Landsat tiles are `COMPRESS='BASIC'`. This
   suggests the unsafe state is in the BASIC decompression path of the RTL or
   plugin, which is a useful lead for the plugin fix. Four runs don't prove
   that uncompressed reads are safe, though.
-- **Fix for ECOSTRESS.** Use a geocal with commit `1c76384b6`
-  (`geocal-cartlab-subset-fix`). As a stopgap, export `VRT_NUM_THREADS=1`
-  in the environment. Earlier ECOSTRESS runs made with GDAL >= 3.10 may
-  contain silently corrupted reference images.
+- **Fix for ECOSTRESS.** Use a geocal with commit `1c76384b6`, or plugin
+  1.14. `VRT_NUM_THREADS=1` works as a stopgap. With the production band 62
+  configuration, none of these are needed for correctness (see "ECOSTRESS
+  V8.03 impact"). They only matter if a 30 m or 15 m Landsat band is used.
+
+## vicar-gdalplugin 1.14 (plugin fix), tested 2026-11-26
+
+vicar-gdalplugin 1.14 (`vicar-gdalplugin-1.14-hac6b8dd_0`, built from
+`485828aaa`, which carries commit `d271dac51` "Serialize calls into the VICAR
+RTL with a process wide mutex") adds a process-wide recursive mutex around all
+VICAR RTL calls. It also sets `GDAL_DCAP_RASTER`.
+
+The EMIT env was updated with `pixi update vicar-gdalplugin && pixi install`
+in `/home/smyth/Local/emit-build/build-pixi`. pixi also bumped expat/libexpat
+from 2.9.0 to 2.11.0, and nothing else changed. The locally built geocal (with
+the `VRT_NUM_THREADS` fix) was left in place. The previous lock file is saved
+as `geocal-20261021-build/orig-pkg-backup/emit-build-pixi.lock.before-vicar-gdalplugin-1.14`.
+
+Results (GDAL 3.13.3, `VRT_NUM_THREADS` unset, so GDAL's default threaded
+VRT reads were in use):
+
+- The two-tile `gdal_translate` reproduction gave 10 of 10 runs with exit 0
+  and the correct checksum 48310. With 1.13 almost every run failed.
+- An in-process Python stress test, `/tmp/emit_dbg/v114/stress.py`, used a
+  4-tile mosaic and read a 4000x4000 window around the point where the four
+  tiles meet. It compared GDAL threaded reads (5 times), and then 8 Python
+  threads reading at once, against a single-threaded reference. There were 0
+  mismatches and 0 errors. As a control, the same script in the ECOSTRESS env
+  (plugin 1.13) **segfaulted**, so the test does detect the bug.
+- The `Assuming DCAP_RASTER` debug warning is gone.
+- geocal `make check` passes.
+- The full EMIT rerun (`o2625503/run3`) finished with exit 0 and no errors.
+  All 10 `ref_initial_*.img` match run2 by pixel checksum, and all 30
+  LOC/OBS/GLT files are byte-identical to run2.
+
+Note that, with the patched geocal, `create_subset_file` forces
+`VRT_NUM_THREADS=1`, so the EMIT pipeline run is a regression check of the new
+plugin, not a test of its threading. The threading fix is shown by the raw
+GDAL and Python tests above.
+
+The original failed run also turned out better than feared. Its
+`ref_initial_*.img` for the other multi-tile scenes (1, 2, 8) have the same
+pixel checksums as run2 and run3, so those were not corrupted. That is luck
+only, because silent corruption was shown to happen (see the ECOSTRESS
+section).
+
+## When GDAL actually reads VRT sources in parallel (from GDAL 3.11.5 source)
+
+The GDAL 3.11.5 source is in `/home/smyth/Local/gdal-src` (only `frmts/vrt`
+was extracted). The threaded mosaic path is in
+`VRTSourcedRasterBand::IRasterIO` and `VRTDataset::IRasterIO`, which call
+`CanMultiThreadRasterIO`. It is used only when all of these hold:
+
+- the request is at least 1,000,000 pixels (`MINIMUM_PIXEL_COUNT_FOR_THREADED_IO`);
+- all sources are simple sources;
+- at least 2 sources contribute to the request window;
+- the contributing sources' destination windows don't overlap, allowing
+  0.1 pixel of slack;
+- the sources are distinct datasets;
+- `VRT_NUM_THREADS`, falling back to `GDAL_NUM_THREADS` and then `ALL_CPUS`,
+  allows more than 1 thread.
+
+In `create_subset_file`, the large requests reach the inner mosaic VRT only
+when the outer subset VRT **downsamples** (`-tr` coarser than the tiles, with
+`-r average`). At the same resolution with a fractional source offset, the
+reads go through 128x128 blocks, each under 1 Mpixel, so they stay single
+threaded.
+
+This was checked with a gdb breakpoint on `GDALGetGlobalThreadPool`, on a
+band 62 two-tile north-south mosaic:
+
+| Read | Breakpoint hit? |
+|---|---|
+| native resolution | no |
+| 2x average | yes (and it segfaulted) |
+| band 4 at 2x (EMIT case) | yes |
+
+The thread count observed in `/proc` agreed. Tiles that overlap by one
+column, as the band 62 east-west neighbours do, also disable the threaded
+path.
+
+Consequences:
+
+- **EMIT** is exposed because it subsets band 3/4 30 m tiles at 60 m (2x).
+- **ECOSTRESS** subsets at `round(60 / ortho resolution)`. Bands 1-5 and 7
+  (30 m) give scale 2 and are exposed; band 8 (15 m) gives scale 4 and is
+  exposed. Bands 61 and 62 (58.4 m) give scale 1: the `-tr` equals the tile
+  resolution, so they are **not** exposed.
+
+## ECOSTRESS V8.03_rc3 impact assessment (2026-11-27)
+
+The code is the `V8.03_rc3` tag in `/home/smyth/Local/ecostress-level1`. Its
+locked env (`env/linux/pixi.lock`) has GDAL 3.11.5, geocal-20260627 and
+vicar-gdalplugin 1.13. The OSP is `ecostress-test-data` tag `V8.03_rc3`.
+
+**Code paths through GDAL VRTs:**
+
+1. **`L1bProj.resample_data` -> `Landsat7Global.create_subset_file`**
+   (L1B_GEO, tiepointing passes 2 and 3 of `L1bGeoStrategy3Pass`; the
+   production strategy is the copy in the OSP's `l1b_geo_strategy_config.py`).
+   This is the only exposed path. The landsat band is 62 for day and night in
+   every OSP tag from V6.00 to V8.03_rc3, so it runs at native resolution and
+   is **not exposed in production**. Verified through geocal with a band 62
+   production-style subset: 3 of 3 runs used 1 thread and gave an identical
+   checksum.
+
+   Under band 5 (scale 2), the same call silently produced 3 different
+   checksums in 3 runs, with no error.
+
+   It would become exposed if someone runs with `--landsat-band` set to
+   1-5, 7 or 8, or changes `landsat_day_band`/`landsat_night_band` in the OSP.
+2. **The LWM `create_subset_file`** is only called with `include_mask=True`.
+   `L1bTpCollect` calls `proj()` without it, so it is not used in production.
+3. **`L1bGeoGenerateTiff`** uses `create_subset_file`, but `generate_tiff = False`
+   in the OSP, so it is not used in production.
+4. **Browse and KMZ** (`l1b_geo_generate_kmz.py`, `l1cg_generate.py`
+   `write_browse`, `l1ct_generate.py` `write_browse`) build
+   `gdalbuildvrt -separate` VRTs over the uncompressed VICAR files written by
+   `geocal.mmap_file`. Each band has a single source, so the threaded path is
+   never taken. The empirical check agreed: PNG 6 of 6 and KMZ 3 of 3 were
+   identical to the `VRT_NUM_THREADS=1` output.
+
+   `l2ct_generate.py` uses GTiff/JPEG inputs.
+   `l1b_geo_generate_map.py` is disabled (`generate_map_product = False`).
+
+**What would happen if the exposed path were hit** (any non-band-6 Landsat
+band):
+
+- **Crash or "not recognized" in `gdal_translate`.** This is a subprocess, so
+  `create_subset_file` raises RuntimeError. `L1bTpCollect` builds `L1bProj`
+  with `pass_through_error=True`. Despite the name, in `resample_data` that
+  means "log a warning and swallow the exception". The scene is skipped for
+  that pass, and `qa_file.encountered_exception` is set. The PGE does not
+  fail.
+- **Silent corruption.** In the band 4 example, whole runs of rows (about 10%
+  of the image) were replaced by real Landsat texture from the wrong place.
+  Row 50 best matched line 1388 of the same tile when it should come from line
+  16769, about 3.8 degrees away. That real-looking texture even appeared over
+  ocean, where the correct data is zero.
+
+  The corrupted reference goes into picmtch. The likely result is fewer
+  matches, which can push the scene below the 75-tiepoint
+  `min_tp_per_scene`, so its tiepoints are dropped. There is a smaller risk
+  that false tiepoints survive RANSAC (threshold 3) and bias the Huber-loss
+  SBA.
+- **Effect on final products.** When a scene loses its tiepoints, it gets no
+  pass 3 attitude breakpoint, and its correction is interpolated from
+  neighbours or pass 2. Its `GeolocationAccuracyQA` drops from Best to Good,
+  Suspect or Poor, and the tiepoint count and CE68 metadata change. Any
+  geolocation error then flows into the L1B_GEO lat/lon/height/view geometry,
+  the L1B_ATT corrected attitude, the L1B_GEO KMZ, the L1CG/L1CT gridded and
+  tiled radiance and their browse, and L2T (from L1CG), plus the external L2
+  products that use L1B_GEO.
 
 ## Open question: make vicar-gdalplugin thread safe instead?
 
@@ -271,7 +423,10 @@ session should:
   (made with `VicarRasterImage(..., VicarFile::BASIC)`), `gdalbuildvrt` over both, `gdal_translate -srcwin` across
   the join with default threading: of the runs that didn't fail ("not recognized", "double free or corruption"),
   **every one wrote wrong pixels** (checked against the tiles read directly); with `VRT_NUM_THREADS 1` every run
-  matched. So multi-tile outputs made with the unfixed code are suspect even when the run succeeded.
+  matched. That read (a 3000 x 2000 window straight from the two-source VRT: over 1 Mpixel, two non-overlapping
+  sources) takes GDAL's threaded path; see "When GDAL actually reads VRT sources in parallel" above for when a read
+  does. Outputs made through that path with the unfixed code are suspect even when the run succeeded; reads that
+  never take it (native resolution subsets, single source VRTs) are not.
 * **geocal:** merged into `develop_2_0` (`f86617b37`; there the GDAL steps are library calls, so the fix is a
   `CPLConfigOptionSetter` around the VRT read), with a test (`cart_lab_multifile/create_subset_two_compressed_tiles`,
   2000 x 2000 tiles that fail every time without the fix). Cherry-picked onto `maintain_1.28` (`5e682b843`,
@@ -279,17 +434,21 @@ session should:
 * **vicar-gdalplugin:** option 1 done on the local branch `rtl-thread-safety` (`d271dac`, not pushed or packaged):
   every `VicarFile` function that calls the RTL holds one process wide recursive mutex (the plugin's unit
   `instance` counter was global and unlocked too), and the driver sets `GDAL_DCAP_RASTER`. Loaded with
-  `GDAL_DRIVER_PATH` in place of the installed one, 8 of 8 threaded reads matched the tiles. Remaining: package it
-  and require that version in the envs. Note geocal's own `VicarFile` calls the RTL directly with its own lock, so a
+  `GDAL_DRIVER_PATH` in place of the installed one, 8 of 8 threaded reads matched the tiles. Since packaged as
+  vicar-gdalplugin 1.14 (from `485828a`), and geocal's `env/linux` requires it (`3c1a941ba`). Note geocal's own `VicarFile` calls the RTL directly with its own lock, so a
   process doing both from different threads could still collide; geocal keeps VICAR on its thread safety deny list,
   which avoids that for geocal's threads.
-* **Other GDAL changes:** see `gdal_3_10_to_3_13_review.md`. In short, the VRT threading also reaches ECOSTRESS and
-  EMIT `gdalbuildvrt -separate *.img` + `gdal_translate` command lines (KMZ, browse, maps), which only the plugin
-  fix covers; and 3.13 resamples in the output buffer type, which changes where `create_subset_file`'s
-  `-r average` + `-ot Int16` rounds.
+* **Other GDAL changes:** see `gdal_3_10_to_3_13_review.md`. The review first listed the ECOSTRESS and EMIT
+  `gdalbuildvrt -separate *.img` + `gdal_translate` command lines (KMZ, browse, maps) as exposed too; the ECOSTRESS
+  analysis above shows they aren't (each band of a `-separate` VRT has one source, so the threaded path is never
+  taken; PNG and KMZ were identical to the one thread output). 3.13 also resamples in the output buffer type, which
+  changes where `create_subset_file`'s `-r average` + `-ot Int16` rounds.
 * **ECOSTRESS plan (maintainer, 2026-11-26):** ECOSTRESS is fixed separately: short term, `VRT_NUM_THREADS=1` in its
   environment; longer term, new geocal and vicar-gdalplugin packages (the geocal fix above, the plugin's
   `rtl-thread-safety` branch). The problem is in every GDAL from 3.10 on (EMIT saw it with 3.13.3, ECOSTRESS with
-  3.11.5). The environment variable also covers the `gdalbuildvrt` + `gdal_translate` command lines, which the
-  geocal fix doesn't. Treat reference and browse images made with GDAL >= 3.10 from VICAR tiles (BASIC compressed
-  ones at least) as suspect.
+  3.11.5). **Update 2026-11-27 (the "ECOSTRESS V8.03 impact" section above):** ECOSTRESS production wasn't
+  exposed: it subsets Landsat band 62 at native resolution, which never takes the threaded path, and its browse and
+  KMZ VRTs have one source per band. It would be exposed with a 30 m or 15 m Landsat band (`--landsat-band`, or the
+  OSP's `landsat_day_band`/`landsat_night_band`). EMIT was exposed (band 3/4 subset at 2x). Suspect outputs are
+  those whose VRT read took the threaded path: a downsampling `create_subset_file` (or another read of at least
+  1 Mpixel from a VRT with two or more non-overlapping VICAR sources) with GDAL >= 3.10 and plugin < 1.14.

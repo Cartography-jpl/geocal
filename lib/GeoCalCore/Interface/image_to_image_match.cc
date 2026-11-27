@@ -39,7 +39,9 @@ GEOCAL_IMPLEMENT(ImageToImageMatch);
 /// means 4 x the number of threads) if every ImageToImageMatch is marked
 /// thread safe; otherwise this runs serially (counted in
 /// ThreadPool::serial_run_count). The results don't depend on the number
-/// of tasks. Other exceptions from match are passed on.
+/// of tasks. Other exceptions from match are passed on, including a
+/// python error raised by a python ImageToImageMatch (which a python
+/// loop catching RuntimeError would have skipped).
 //-----------------------------------------------------------------------
 
 blitz::Array<double, 3> GeoCal::image_to_image_match_all(

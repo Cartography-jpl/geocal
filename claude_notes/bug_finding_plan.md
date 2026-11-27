@@ -7,7 +7,7 @@ did and found is in `bug_hunt_findings.md`.
 **The aim is to find bugs, not to fix them.** The phase ends with a list of confirmed findings and a proposed
 fix plan. The fixes are a separate piece of work after it.
 
-Contents: 1 why a separate phase; 2 what the bugs found so far show; 3 rules; 4 the steps (F0 to F13); 5 order,
+Contents: 1 why a separate phase; 2 what the bugs found so far show; 3 rules; 4 the steps (F0 to F14); 5 order,
 machines and effort; 6 what the phase delivers; 7 decisions for the maintainer.
 
 ## 1. Why a separate phase
@@ -385,6 +385,19 @@ Small tests can all pass while a real run differs. With the data only rifle has:
 
 Cost: about a week, and it needs a rifle session.
 
+### F14. Problems that come from third party libraries (added 2026-11-27)
+
+Added by the maintainer's decision after the VRT/VICAR plugin problem was found by accident in EMIT (GDAL 3.10
+changed a default; `vrt_multithread_vicar_plugin_issue.md`). The detail is in `third_party_testing_plan.md`:
+generated test data with exact truth (small in `make check`, large in a separate target) and real data on rifle
+that skips when absent; the old env against the new one, starting with a rebuilt GDAL 3.9.2 env; two route and
+repeated reads; a thread watch in every test; sanitizer builds of the libraries; the inventory of process wide
+libraries; and a changelog review. Its steps T0 to T7 are this step's parts. Unlike the other steps it leaves a
+**procedure to follow at every later env update** (T7), and it is passed on to framework, EMIT and ECOSTRESS.
+It shares F9 item 5 (running out) and F12's rifle session.
+
+Cost: about four weeks, of which T1 to T3 (about eight days) give most of the value.
+
 ### F13. Putting it together
 
 1. Remove duplicates; for each finding, the sibling search of rule 6.
@@ -407,9 +420,9 @@ Order by what is cheap and likely to find most first:
 | 2 | F6, F2 | Scripts and tools, no test writing |
 | 3 | F5, F4 | The oracles: the main step for wrong results |
 | 4 | F3, F8, F10 | Sweeps and audits, ordered by what 1 to 3 found |
-| 5 | F7, F9 | Outside input and the environment |
+| 5 | F7, F9, F14 (T0 to T4, T6) | Outside input, the environment and the third party libraries |
 | 6 | F11 | Reading, aimed by everything before |
-| 7 | F12 | rifle, once frenchpeas has nothing new |
+| 7 | F12, F14 (T5) | rifle, once frenchpeas has nothing new |
 | 8 | F13 | The list and the fix plan |
 
 All but F12 and parts of F4, F8 and F9 run on frenchpeas. Total: roughly six to nine weeks of session time,

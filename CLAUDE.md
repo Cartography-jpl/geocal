@@ -245,6 +245,16 @@ To create a new project that extends GeoCal (e.g., adding instrument-specific ca
     (`GdalRasterImage(fname, band, "ENVI", "", "", number_tile, True)`), or set `GDAL_SKIP=MiraMonRaster`. See
     `claude_notes/gdal_miramon_img_update.md` (found in emit, 2026-11-25).
 
+11. **An env update can change results without any geocal change**: a new library version can change a default
+    (GDAL 3.10 reads VRT sources in threads, which the VICAR plugin can't take; found by accident in emit,
+    `claude_notes/vrt_multithread_vicar_plugin_issue.md`). So at every env update (`make update-env`, a new lock
+    file, a new afids or GDAL package) follow the procedure in `claude_notes/third_party_testing_plan.md`
+    (sections 4 and 7): keep the previous env, read the release notes of the packages whose version changed, run
+    the same operations in both envs at the same geocal commit, and explain every difference before the new env
+    is adopted. (The scripts for this are Phase 10 step F14, not written yet as of 2026-11-27; until they are,
+    do the release notes review and compare the outputs by hand.) framework, EMIT and ECOSTRESS follow the same
+    procedure.
+
 ## Machine-Specific Notes
 
 Check `hostname` to see which machine you are on. Most work happens on JPL machines; the notes above assume those.

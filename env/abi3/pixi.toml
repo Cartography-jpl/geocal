@@ -1,0 +1,20 @@
+# The headers for the python stable ABI (abi3) wheel (Phase 9 of
+# claude_notes/cpp_modernization_and_library_plan.md): the oldest python
+# geocal supports (python/pyproject.toml's requires-python). Only its headers
+# are used: configure the wheel build with
+#   --with-python-stable-abi=<this environment, ../../geocal-build/build-abi3>
+# and nanobind and the bindings are compiled against them, with Py_LIMITED_API
+# set to this version, so the one wheel works with it and every newer python.
+# (A module compiled against newer headers fails to import in older pythons.)
+# Raise the version here together with requires-python. See ../README.md.
+[workspace]
+authors = ["Mike Smyth <Mike.M.Smyth@jpl.nasa.gov>"]
+channels = ["conda-forge"]
+name = "build-abi3"
+platforms = ["linux-64"]
+version = "0.1.0"
+
+[tasks]
+
+[dependencies]
+python = "3.13.*"

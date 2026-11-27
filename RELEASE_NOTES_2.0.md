@@ -522,8 +522,10 @@ AirMSPI tests in the MSPI-Shared build.
 ### A wheel beside the conda package (Phase 9)
 
 `make wheel` (in a build configured `--without-carto`, without MSP and ISIS) makes one self-contained wheel,
-`geocal-2.0-cp314-cp314-manylinux_2_28_x86_64.whl`, for `pip install` into an ordinary python environment on Linux
-with glibc 2.28 or later (RHEL 8 and later). It has `libgeocal` and every library it needs (each under a name of its
+`geocal-2.0-cp313-abi3-manylinux_2_28_x86_64.whl`, for `pip install` into an ordinary python environment on Linux
+with glibc 2.28 or later (RHEL 8 and later), with python 3.13 or later: configured `--with-python-stable-abi`
+(against the headers of `env/abi3`'s python 3.13), the module is built for python's stable ABI, so one wheel serves
+every python version. It has `libgeocal` and every library it needs (each under a name of its
 own, including a copy of gcc 16's `libstdc++`, so they don't conflict with numpy's, scipy's, matplotlib's or h5py's),
 GDAL's and PROJ's data and the GDAL plugins for VICAR, HDF5, netCDF, JPEG2000 and HDF4. It doesn't have the C++ headers,
 MSP, ISIS, the AFIDS programs, `EciTodBurl` conversions (carto), the GDAL python bindings (`osgeo`) or `pynitf`; SPICE

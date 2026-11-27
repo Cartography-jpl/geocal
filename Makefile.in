@@ -268,7 +268,8 @@ check_PROGRAMS = geocal_test_all$(EXEEXT) \
 # nanobind's own source, with its own flags (none of our warnings).
 @BUILD_PYTHON_BINDINGS_TRUE@am__append_36 = libnanobind_core.la
 @BUILD_PYTHON_BINDINGS_TRUE@am__append_37 = _bindings.la
-@BUILD_PYTHON_BINDINGS_TRUE@am__append_38 = nb_docstrings.cc \
+@BUILD_PYTHON_BINDINGS_TRUE@am__append_38 = nb_python_flags.stamp \
+@BUILD_PYTHON_BINDINGS_TRUE@	nb_docstrings.cc \
 @BUILD_PYTHON_BINDINGS_TRUE@	nb_docstrings.stamp \
 @BUILD_PYTHON_BINDINGS_TRUE@	nb_pyi/_bindings.pyi
 @GEOCAL_OVERRIDE_AFIDS_TRUE@am__append_39 = @srcpythonscript@/setup_afids_env.csh @srcpythonscript@/setup_afids_env.sh
@@ -3175,6 +3176,8 @@ MSP_PREFIX = @MSP_PREFIX@
 NANOBIND_CPPFLAGS = @NANOBIND_CPPFLAGS@
 NANOBIND_SRCDIR = @NANOBIND_SRCDIR@
 NANOBIND_VERSION = @NANOBIND_VERSION@
+NB_PYTHON_CPPFLAGS = @NB_PYTHON_CPPFLAGS@
+NB_STABLE_ABI_PYTAG = @NB_STABLE_ABI_PYTAG@
 NM = @NM@
 NMEDIT = @NMEDIT@
 OBJDUMP = @OBJDUMP@
@@ -4846,13 +4849,15 @@ DISTCLEANFILES = @srcsupport@/geocal_config.h @srcsupport@/geocal_external_confi
 @BUILD_PYTHON_BINDINGS_TRUE@@HAVE_MSP_TRUE@_msp_cxx_la_LDFLAGS = -module -avoid-version -shared $(MSP_LIBS) -ldl
 @BUILD_PYTHON_BINDINGS_TRUE@@HAVE_MSP_TRUE@_msp_cxx_la_LIBADD = libnanobind_core_msp.la
 @BUILD_PYTHON_BINDINGS_TRUE@libnanobind_core_la_SOURCES = @cxxpythonrules@/nanobind/nb_combined.cc
-@BUILD_PYTHON_BINDINGS_TRUE@libnanobind_core_la_CPPFLAGS = $(PYTHON_CPPFLAGS) $(NANOBIND_CPPFLAGS) -I$(NANOBIND_SRCDIR)
+@BUILD_PYTHON_BINDINGS_TRUE@libnanobind_core_la_CPPFLAGS = $(NB_PYTHON_CPPFLAGS) $(NANOBIND_CPPFLAGS) -I$(NANOBIND_SRCDIR)
 @BUILD_PYTHON_BINDINGS_TRUE@libnanobind_core_la_CXXFLAGS = -std=c++23 -O2 -fPIC -fvisibility=hidden -fno-strict-aliasing
+# NB_PYTHON_CPPFLAGS (AC_NANOBIND): PYTHON_CPPFLAGS, or the stable ABI flags
+# with --with-python-stable-abi.
 @BUILD_PYTHON_BINDINGS_TRUE@_bindings_la_SOURCES = $(NB_SRC) \
 @BUILD_PYTHON_BINDINGS_TRUE@	@cxxpythonrules@/nanobind/cxx_python_rules_nb.cc
 @BUILD_PYTHON_BINDINGS_TRUE@nodist__bindings_la_SOURCES = nb_docstrings.cc
 @BUILD_PYTHON_BINDINGS_TRUE@_bindings_la_CPPFLAGS = $(AM_CPPFLAGS) \
-@BUILD_PYTHON_BINDINGS_TRUE@	$(PYTHON_CPPFLAGS) \
+@BUILD_PYTHON_BINDINGS_TRUE@	$(NB_PYTHON_CPPFLAGS) \
 @BUILD_PYTHON_BINDINGS_TRUE@	$(NANOBIND_CPPFLAGS) \
 @BUILD_PYTHON_BINDINGS_TRUE@	-I$(srcdir)/@cxxpythonrules@/nanobind \
 @BUILD_PYTHON_BINDINGS_TRUE@	-I$(srcdir)/@cxxpythonrules@/lib \
@@ -17050,6 +17055,15 @@ export CSM_PLUGIN_DIR=$(MSP_PREFIX)/plugins/
 vpath %.cc $(srcdir)/@srcmsp@
 vpath %.h $(srcdir)/@srcmsp@
 
+# Recompile the module when NB_PYTHON_CPPFLAGS changes (a reconfigure with or
+# without --with-python-stable-abi): make doesn't notice changed flags, and a
+# module with objects of both kinds corrupts nanobind's type table. The stamp
+# is only replaced when the flags differ.
+@BUILD_PYTHON_BINDINGS_TRUE@nb_python_flags.stamp: Makefile
+@BUILD_PYTHON_BINDINGS_TRUE@	@echo '$(NB_PYTHON_CPPFLAGS)' > $@.tmp; \
+@BUILD_PYTHON_BINDINGS_TRUE@	if cmp -s $@.tmp $@; then rm -f $@.tmp; else mv $@.tmp $@; fi
+@BUILD_PYTHON_BINDINGS_TRUE@$(libnanobind_core_la_OBJECTS) $(_bindings_la_OBJECTS): nb_python_flags.stamp
+
 # Docstrings from the doxygen documentation of NB_DOXYGEN_INPUT. Without
 # doxygen, the table is empty. Doxygen runs again when a header changes,
 # but nb_docstrings.cc is only replaced if its contents change (the stamp
@@ -17149,11 +17163,14 @@ python-install:
 # make_wheel.py makes the python package with the installed geocal_cxx and the
 # python/bin programs (wheel/raw/), and repair_wheel.py copies the libraries,
 # GDAL and PROJ data and GDAL plugins in (wheel/*.whl, manylinux_2_28). Build
-# it from a --without-carto build (no MSP or ISIS).
+# it from a --without-carto build (no MSP or ISIS), configured with
+# --with-python-stable-abi=<env/abi3's environment> for one wheel for every
+# python from the oldest supported (cp313-abi3).
 wheel: install
 	rm -rf $(abs_builddir)/wheel
 	$(PYTHON) $(abs_top_srcdir)/script/make_wheel.py --prefix "$(DESTDIR)@prefix@" \
-	  --python-dir $(abs_top_srcdir)/@srcpython@ --out $(abs_builddir)/wheel/raw
+	  --python-dir $(abs_top_srcdir)/@srcpython@ --out $(abs_builddir)/wheel/raw \
+	  $(if @NB_STABLE_ABI_PYTAG@,--stable-abi @NB_STABLE_ABI_PYTAG@)
 	$(PYTHON) $(abs_top_srcdir)/script/repair_wheel.py $(abs_builddir)/wheel/raw/geocal-*.whl \
 	  --out $(abs_builddir)/wheel
 

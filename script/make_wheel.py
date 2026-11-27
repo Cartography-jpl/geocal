@@ -33,13 +33,20 @@ def _record_hash(data: bytes) -> str:
     return f"sha256={d.decode()},{len(data)}"
 
 
-def _platform_tag() -> str:
+def _platform_tag(stable_abi: str | None = None) -> str:
+    """The wheel tag: for this python (cp314-cp314-linux_x86_64), or with
+    stable_abi (the oldest python, e.g. cp313) for the stable ABI
+    (cp313-abi3-linux_x86_64), which every newer python takes too."""
     impl = f"cp{sys.version_info.major}{sys.version_info.minor}"
     plat = sysconfig.get_platform().replace("-", "_").replace(".", "_")
+    if stable_abi:
+        return f"{stable_abi}-abi3-{plat}"
     return f"{impl}-{impl}-{plat}"
 
 
-def make_wheel(prefix: Path, python_dir: Path, out: Path) -> Path:
+def make_wheel(
+    prefix: Path, python_dir: Path, out: Path, stable_abi: str | None = None
+) -> Path:
     site = (
         prefix
         / "lib"
@@ -70,7 +77,7 @@ def make_wheel(prefix: Path, python_dir: Path, out: Path) -> Path:
         name, version = pure.name.split("-")[:2]
         distinfo = f"{name}-{version}.dist-info"
         data = f"{name}-{version}.data"
-        tag = _platform_tag()
+        tag = _platform_tag(stable_abi)
         files: dict[str, bytes] = {}
         with zipfile.ZipFile(pure) as z:
             for n in z.namelist():
@@ -141,8 +148,15 @@ def main() -> None:
     p.add_argument(
         "--out", required=True, type=Path, help="directory to write the wheel to"
     )
+    p.add_argument(
+        "--stable-abi",
+        metavar="PYTAG",
+        help="the module was built for the stable ABI (configure "
+        "--with-python-stable-abi) of this oldest python, e.g. cp313: tag the "
+        "wheel PYTAG-abi3",
+    )
     a = p.parse_args()
-    print(make_wheel(a.prefix, a.python_dir, a.out))
+    print(make_wheel(a.prefix, a.python_dir, a.out, a.stable_abi))
 
 
 if __name__ == "__main__":

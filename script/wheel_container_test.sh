@@ -14,8 +14,10 @@
 #
 # SPICEDATA and AFIDS_VDEV_DATA, if set, are mounted at the same paths
 # (the conda package's geocal.ker names its kernels by absolute path), as a
-# user of the wheel would set them. Uses podman, or docker if there is no
-# podman. Exits non-zero if the install, the import or any test fails.
+# user of the wheel would set them. WHEEL_TEST_PYTHON=cp314 tests a
+# cp313-abi3 wheel with python 3.14 instead of 3.13. Uses podman, or docker
+# if there is no podman. Exits non-zero if the install, the import or any test
+# fails.
 set -euo pipefail
 if [ $# -lt 1 ]; then
   echo "usage: $0 WHEEL [IMAGE]" >&2
@@ -29,7 +31,10 @@ if [ -z "$RUN" ]; then
   echo "Need podman or docker" >&2
   exit 2
 fi
-PYTAG=$(basename "$WHEEL" | cut -d- -f3)
+# The python to test with: the wheel's (cp314, or cp313 for a cp313-abi3
+# wheel), or WHEEL_TEST_PYTHON (e.g. cp314, to test an abi3 wheel with a newer
+# python than the oldest it supports).
+PYTAG=${WHEEL_TEST_PYTHON:-$(basename "$WHEEL" | cut -d- -f3)}
 MOUNTS=(-v "$WHEEL:/wheel/$(basename "$WHEEL"):ro" -v "$SRCDIR:/src:ro")
 ENVS=()
 for v in SPICEDATA AFIDS_VDEV_DATA; do

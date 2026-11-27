@@ -28,6 +28,7 @@ change `linux/pixi.toml`, carry the change over.
 | Directory | Purpose | Locked |
 |---|---|---|
 | `gcc14/` | The minimums: gcc 14, Boost 1.84, python 3.13 | yes |
+| `abi3/` | Only python 3.13, the oldest python geocal supports: its headers, for the stable ABI wheel (`--with-python-stable-abi`; README.md, "The wheel"). Raise it with `requires-python` | yes |
 | `newest/` | The canary: gcc 16 and the newest packages the afids packages allow. A failure here is a finding to record, not a broken tree. (Since the afids `_2` packages of 2026-11-14, the default environment solves to gcc 16, Boost 1.92 and python 3.14 too, so the canary only differs once conda-forge moves past those.) | no, on purpose |
 
 To move the default environment to newer packages, run `make update-env PIXI_LOCKED=no`

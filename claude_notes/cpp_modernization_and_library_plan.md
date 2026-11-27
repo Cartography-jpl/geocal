@@ -3918,11 +3918,22 @@ other repositories.
     `SKELETON_BLITZ_THREADSAFE`): its warning says that geocal's `thread_safety()` is then `NOT_THREAD_SAFE`
     for every object and the tests expecting `THREAD_SAFE` fail (2026-11-25, Phase 8.6, a6's group 4 review).
     That sentence is geocal's: drop it, or make it generic, for the other repositories.
+  * `ac_nanobind.m4`: `--with-python-stable-abi=DIR`, which sets `NB_PYTHON_CPPFLAGS` (the python headers in DIR
+    and `Py_LIMITED_API` for their version) and `NB_STABLE_ABI_PYTAG`, and the conditional `NB_STABLE_ABI`
+    (2026-11-27, Phase 9, the abi3 wheel). Goes with the `nanobind.am` change in the next item.
   * Push with `git subtree push --prefix config/m4 autoconf-repo master`,
     then `git subtree pull` in each repository that has the subtree: on
     frenchpeas `cxx-python-skeleton` (and `maintain_1.28`, if the fixes
     are backported); on rifle check framework and the other AFIDS
     repositories.
+* **cxx-python-skeleton: the stable ABI flags in `nanobind/nanobind.am`** (2026-11-27, Phase 9). geocal's copy,
+  `cxx_python_rules/nanobind/nanobind.am`, compiles nanobind's core and the module with `$(NB_PYTHON_CPPFLAGS)`
+  instead of `$(PYTHON_CPPFLAGS)`. It needs the `ac_nanobind.m4` change above (which defines
+  `NB_PYTHON_CPPFLAGS`, equal to `$(PYTHON_CPPFLAGS)` unless `--with-python-stable-abi`), so push both together;
+  a repository that takes one without the other compiles the module without the python headers.
+  The same file also has `nb_python_flags.stamp`, which recompiles the core and the module when those flags
+  change (a build switched to the stable ABI kept objects compiled without it, and the mixed module hung in
+  nanobind's type lookup).
 * **After the m4 push: the carto and vicar-rtl repositories, then the
   afids channel** (maintainer, 2026-11-15: eventually; remind at the end
   of the plan). Pull the

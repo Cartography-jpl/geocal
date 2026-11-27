@@ -87,10 +87,11 @@ GNU build.
 Besides the conda packages (the main way to get geocal), geocal can be
 built as one self-contained wheel for an ordinary python environment:
 
-    pip install geocal-2.0-cp314-cp314-manylinux_2_28_x86_64.whl
+    pip install geocal-2.0-cp313-abi3-manylinux_2_28_x86_64.whl
 
 It runs on Linux with glibc 2.28 or later (RHEL 8 and later, Ubuntu 20.04
-and later), for the python version in its name. pip installs its python
+and later), with python 3.13 or any later python (it is built for python's
+stable ABI, abi3). pip installs its python
 dependencies (numpy, scipy, matplotlib, h5py, pandas, tabulate,
 jsonpickle); `pip install "geocal[umfpack]"` adds scikit-umfpack for
 faster sparse solves, where pip has a build of it. Everything else is
@@ -117,13 +118,18 @@ What the wheel doesn't have:
   for `DatumGeoid96` and the default `SrtmDem`), and `ELEV_ROOT` at the
   elevation data, as with the conda package.
 
-To build it: configure a build without carto (`--without-carto`, and
-without MSP and ISIS), then `make wheel`. That installs, then writes the
-wheel to `wheel/` in the build directory (`script/make_wheel.py`, then
-`script/repair_wheel.py`, which copies the libraries in, including a
-renamed copy of the compiler's `libstdc++`). `script/wheel_container_test.sh
-WHEEL` installs it in a bare AlmaLinux 8 container (podman or docker) and
-runs the python tests there.
+To build it: create the environment with the oldest supported python
+(`make -C env create-env ENV_NAME=abi3`, see [env/README.md](env/README.md)),
+configure a build without carto (`--without-carto`, and without MSP and ISIS)
+with `--with-python-stable-abi=<that environment>`, then `make wheel`
+(switching an existing build recompiles all the bindings). That
+installs, then writes the wheel to `wheel/` in the build directory
+(`script/make_wheel.py`, then `script/repair_wheel.py`, which copies the
+libraries in, including a renamed copy of the compiler's `libstdc++`). Without
+`--with-python-stable-abi` the wheel is for the build's python only
+(`cp314-cp314`). `script/wheel_container_test.sh WHEEL` installs it in a bare
+AlmaLinux 8 container (podman or docker) and runs the python tests there
+(`WHEEL_TEST_PYTHON=cp314` to use a newer python than the wheel's oldest).
 
 ## Extending geocal
 

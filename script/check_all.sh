@@ -164,13 +164,29 @@ for arg in "$@"; do
     log=$dir/check_all_wheel.log
     if run_make "$dir" "$manifest" "$log" wheel; then
       whl=$(ls "$dir"/wheel/*.whl | head -1)
-      if [ -n "$manifest" ]; then
-        (cd "$dir" && pixi run --manifest-path "$manifest" "$srcdir/script/wheel_container_test.sh" "$whl") >> "$log" 2>&1
-      else
-        "$srcdir/script/wheel_container_test.sh" "$whl" >> "$log" 2>&1
+      # An abi3 wheel is tested with the oldest python it supports (its tag)
+      # and with the build's own python.
+      pytags=("")
+      if [[ $whl == *-abi3-* ]]; then
+        if [ -n "$manifest" ]; then
+          own=$(cd "$dir" && pixi run --manifest-path "$manifest" python -c 'import sys; print(f"cp{sys.version_info.major}{sys.version_info.minor}")' 2> /dev/null | tail -1)
+        else
+          own=$(python3 -c 'import sys; print(f"cp{sys.version_info.major}{sys.version_info.minor}")')
+        fi
+        pytags+=("$own")
       fi
-      if [ $? -eq 0 ]; then
-        add_summary "$name" wheel "ok ($(grep -E ' passed' "$log" | tail -1 | sed 's/=//g; s/^ *//'))"
+      ok=yes
+      res=""
+      for pytag in "${pytags[@]}"; do
+        if [ -n "$manifest" ]; then
+          (cd "$dir" && WHEEL_TEST_PYTHON=$pytag pixi run --manifest-path "$manifest" "$srcdir/script/wheel_container_test.sh" "$whl") >> "$log" 2>&1 || ok=no
+        else
+          WHEEL_TEST_PYTHON=$pytag "$srcdir/script/wheel_container_test.sh" "$whl" >> "$log" 2>&1 || ok=no
+        fi
+        res="$res${pytag:-wheel tag}: $(grep -E ' passed' "$log" | tail -1 | sed 's/=//g; s/^ *//; s/,.*//'); "
+      done
+      if [ "$ok" = yes ]; then
+        add_summary "$name" wheel "ok ($res)"
       else
         add_summary "$name" wheel "FAILED (see $log)"
         status=1

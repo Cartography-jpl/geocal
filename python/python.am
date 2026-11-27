@@ -64,11 +64,14 @@ INSTALL_EXEC_HOOK+= python-install
 # make_wheel.py makes the python package with the installed geocal_cxx and the
 # python/bin programs (wheel/raw/), and repair_wheel.py copies the libraries,
 # GDAL and PROJ data and GDAL plugins in (wheel/*.whl, manylinux_2_28). Build
-# it from a --without-carto build (no MSP or ISIS).
+# it from a --without-carto build (no MSP or ISIS), configured with
+# --with-python-stable-abi=<env/abi3's environment> for one wheel for every
+# python from the oldest supported (cp313-abi3).
 wheel: install
 	rm -rf $(abs_builddir)/wheel
 	$(PYTHON) $(abs_top_srcdir)/script/make_wheel.py --prefix "$(DESTDIR)@prefix@" \
-	  --python-dir $(abs_top_srcdir)/@srcpython@ --out $(abs_builddir)/wheel/raw
+	  --python-dir $(abs_top_srcdir)/@srcpython@ --out $(abs_builddir)/wheel/raw \
+	  $(if @NB_STABLE_ABI_PYTAG@,--stable-abi @NB_STABLE_ABI_PYTAG@)
 	$(PYTHON) $(abs_top_srcdir)/script/repair_wheel.py $(abs_builddir)/wheel/raw/geocal-*.whl \
 	  --out $(abs_builddir)/wheel
 

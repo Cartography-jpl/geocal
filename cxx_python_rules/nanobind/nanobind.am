@@ -18,14 +18,16 @@ if BUILD_PYTHON_BINDINGS
 # nanobind's own source, with its own flags (none of our warnings).
 noinst_LTLIBRARIES += libnanobind_core.la
 libnanobind_core_la_SOURCES = @cxxpythonrules@/nanobind/nb_combined.cc
-libnanobind_core_la_CPPFLAGS = $(PYTHON_CPPFLAGS) $(NANOBIND_CPPFLAGS) -I$(NANOBIND_SRCDIR)
+libnanobind_core_la_CPPFLAGS = $(NB_PYTHON_CPPFLAGS) $(NANOBIND_CPPFLAGS) -I$(NANOBIND_SRCDIR)
 libnanobind_core_la_CXXFLAGS = -std=c++23 -O2 -fPIC -fvisibility=hidden -fno-strict-aliasing
 
 pkgpythoncxx_LTLIBRARIES += _bindings.la
+# NB_PYTHON_CPPFLAGS (AC_NANOBIND): PYTHON_CPPFLAGS, or the stable ABI flags
+# with --with-python-stable-abi.
 _bindings_la_SOURCES = $(NB_SRC)
 _bindings_la_SOURCES+= @cxxpythonrules@/nanobind/cxx_python_rules_nb.cc
 nodist__bindings_la_SOURCES = nb_docstrings.cc
-_bindings_la_CPPFLAGS = $(AM_CPPFLAGS) $(PYTHON_CPPFLAGS) $(NANOBIND_CPPFLAGS)
+_bindings_la_CPPFLAGS = $(AM_CPPFLAGS) $(NB_PYTHON_CPPFLAGS) $(NANOBIND_CPPFLAGS)
 _bindings_la_CPPFLAGS+= -I$(srcdir)/@cxxpythonrules@/nanobind -I$(srcdir)/@cxxpythonrules@/lib
 _bindings_la_CPPFLAGS+= -DCXX_PYTHON_RULES_NB_PACKAGE='"$(notdir $(pkgpythoncxxdir))"'
 # Not -fvisibility=hidden (nanobind recommends it, and nanobind's own code
@@ -37,6 +39,16 @@ _bindings_la_CXXFLAGS = $(AM_CXXFLAGS)
 # No -lpython: the interpreter provides the symbols.
 _bindings_la_LDFLAGS = -module -avoid-version -shared
 _bindings_la_LIBADD = libnanobind_core.la $(NB_LIBADD)
+
+# Recompile the module when NB_PYTHON_CPPFLAGS changes (a reconfigure with or
+# without --with-python-stable-abi): make doesn't notice changed flags, and a
+# module with objects of both kinds corrupts nanobind's type table. The stamp
+# is only replaced when the flags differ.
+nb_python_flags.stamp: Makefile
+	@echo '$(NB_PYTHON_CPPFLAGS)' > $@.tmp; \
+	if cmp -s $@.tmp $@; then rm -f $@.tmp; else mv $@.tmp $@; fi
+$(libnanobind_core_la_OBJECTS) $(_bindings_la_OBJECTS): nb_python_flags.stamp
+MOSTLYCLEANFILES += nb_python_flags.stamp
 
 pkgpythoncxx_PYTHON = @cxxpythonrules@/__init__.py
 pkgpythoncxx_PYTHON+= @cxxpythonrules@/_nanobind_support.py

@@ -25,6 +25,16 @@ this does what it does, plus that:
   and adds geocal_cxx/_wheel_env.py, imported first by geocal_cxx, which
   points GDAL_DATA, PROJ_DATA and GDAL_DRIVER_PATH at them unless they are
   already set (steps 4 and 5);
+* changes every STB_GNU_UNIQUE symbol in those files to STB_GLOBAL. The
+  dynamic linker merges unique symbols by name across the whole process,
+  whatever library defines them, so with a C++ extension of another
+  package loaded first (matplotlib, scipy: the system's gcc 8 libstdc++ on
+  RHEL 8), geocal's gcc 16 libstdc++ took the system's locale facet ids
+  (std::num_put<char>::id, ...) and crashed writing an archive. As plain
+  global symbols they resolve inside geocal's own libraries (python loads
+  extension modules RTLD_LOCAL), where the usual first-definition rule
+  still gives one copy of each (the Boost.Serialization singletons shared
+  by libgeocal and the module);
 * checks that nothing needs a newer glibc than the tag allows, and retags
   the wheel.
 
@@ -119,6 +129,37 @@ def _new_name(soname: str, path: Path) -> str:
     return f"{stem}-{h}.so{rest}"
 
 
+def _unset_gnu_unique(elf: Path) -> int:
+    """Change the STB_GNU_UNIQUE symbols of elf's dynamic symbol table to
+    STB_GLOBAL, in place. Returns how many were changed."""
+    from elftools.elf.elffile import ELFFile
+    from elftools.elf.sections import SymbolTableSection
+
+    stb_global, stb_gnu_unique = 1, 10  # STB_GNU_UNIQUE is STB_LOOS (10)
+    with elf.open("rb") as f:
+        e = ELFFile(f)
+        dynsym = e.get_section_by_name(".dynsym")
+        if not isinstance(dynsym, SymbolTableSection):
+            return 0
+        offset, entsize, count = (
+            dynsym["sh_offset"],
+            dynsym["sh_entsize"],
+            dynsym.num_symbols(),
+        )
+    n = 0
+    with elf.open("r+b") as f:
+        for i in range(count):
+            # st_info is at byte 4 of an Elf32_Sym or Elf64_Sym (after st_name).
+            off = offset + i * entsize + 4
+            f.seek(off)
+            info = f.read(1)[0]
+            if info >> 4 == stb_gnu_unique:
+                f.seek(off)
+                f.write(bytes([(stb_global << 4) | (info & 0xF)]))
+                n += 1
+    return n
+
+
 def _max_glibc(elf: Path) -> tuple[int, int]:
     best = (0, 0)
     for v in re.findall(r"GLIBC_(\d+)\.(\d+)", _run("objdump", "-T", str(elf))):
@@ -209,6 +250,8 @@ def repair(wheel: Path, out: Path, plat: str, strip: bool, plugins: list[str]) -
                 ["patchelf", "--force-rpath", "--set-rpath", rpath, str(elf)],
                 check=True,
             )
+        for elf in copies + modules + plugin_files:
+            _unset_gnu_unique(elf)
         # Everything must load with what the tag promises.
         too_new = [
             (e.name, _max_glibc(e))

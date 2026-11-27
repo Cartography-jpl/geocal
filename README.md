@@ -82,6 +82,49 @@ Replace -j 20 with whatever is reasonable on your system. Also note that
 the install step can't be done in parallel, again this is pretty standard
 GNU build.
 
+## The wheel (pip install, no conda)
+
+Besides the conda packages (the main way to get geocal), geocal can be
+built as one self-contained wheel for an ordinary python environment:
+
+    pip install geocal-2.0-cp314-cp314-manylinux_2_28_x86_64.whl
+
+It runs on Linux with glibc 2.28 or later (RHEL 8 and later, Ubuntu 20.04
+and later), for the python version in its name. pip installs its python
+dependencies (numpy, scipy, matplotlib, h5py, pandas, tabulate,
+jsonpickle); `pip install "geocal[umfpack]"` adds scikit-umfpack for
+faster sparse solves, where pip has a build of it. Everything else is
+inside the wheel: `libgeocal`, GDAL and the rest of its libraries (under
+their own names, so they don't conflict with numpy's or h5py's), GDAL's
+and PROJ's data, and the GDAL plugins for VICAR, HDF5, netCDF,
+JPEG2000 and HDF4. If you set `GDAL_DATA`, `PROJ_DATA` or
+`GDAL_DRIVER_PATH` yourself, those are used instead.
+
+What the wheel doesn't have:
+
+* the C++ headers and `geocal.pc`: a project that compiles against geocal
+  (ECOSTRESS, use-geocal-skeleton) uses the conda package;
+* MSP and ISIS, the AFIDS and VICAR programs, and the python programs that
+  run them;
+* `EciTodBurl` conversions (they need the carto library) and `picmtch5`;
+* the GDAL python bindings (`osgeo`): the functions that use them
+  (shape files, `misc.mars_fix_projection`, ...) need a separate GDAL
+  python install, and no `osgeo` object can be passed to geocal;
+* `pynitf` (JPL internal), for the NITF functions;
+* data: point `SPICEDATA` at a SPICE kernel directory with a `geocal.ker`
+  (the conda package's names its kernels by absolute path, so a copy needs
+  those paths edited), `AFIDS_VDEV_DATA` at the AFIDS data (the EGM96 geoid
+  for `DatumGeoid96` and the default `SrtmDem`), and `ELEV_ROOT` at the
+  elevation data, as with the conda package.
+
+To build it: configure a build without carto (`--without-carto`, and
+without MSP and ISIS), then `make wheel`. That installs, then writes the
+wheel to `wheel/` in the build directory (`script/make_wheel.py`, then
+`script/repair_wheel.py`, which copies the libraries in, including a
+renamed copy of the compiler's `libstdc++`). `script/wheel_container_test.sh
+WHEEL` installs it in a bare AlmaLinux 8 container (podman or docker) and
+runs the python tests there.
+
 ## Extending geocal
 
 In addition to just using geocal, you may want to extend it. If you are just

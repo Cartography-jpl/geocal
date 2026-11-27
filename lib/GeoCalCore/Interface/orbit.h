@@ -953,6 +953,10 @@ private:
   simulation for real use.
 
   The default parameters are for a nominal MISR orbit.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class KeplerOrbit : public Orbit {

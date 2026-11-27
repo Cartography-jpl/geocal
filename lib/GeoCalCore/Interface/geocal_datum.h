@@ -42,6 +42,10 @@ private:
   is useful for testing, and also in the case you are using a Dem with
   height already relative to the reference surface, so no Datum
   correction is needed.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class SimpleDatum : public Datum {

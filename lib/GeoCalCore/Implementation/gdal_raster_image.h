@@ -12,7 +12,12 @@ namespace GeoCal {
   The type of T should be one we can convert to and from a int, since
   this is what a RasterImage works in.
 
-  Thread safety: not thread safe, see GdalBase and TiledFile.
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE), and reports
+  THREAD_SAFE when its file is opened read only through a driver that
+  allows it (not VRT, DERIVED, VICAR, HDF4, HDF5, netCDF, KEA, BAG; see
+  GdalBase). Then the const functions can be called from several
+  threads at once (the tiles are shared, TiledFile). Opened for update
+  it reports NOT_THREAD_SAFE.
 *******************************************************************/
 
 class GdalRasterImage : public RasterImageTiledFile {

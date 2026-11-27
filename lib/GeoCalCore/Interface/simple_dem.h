@@ -7,6 +7,10 @@ namespace GeoCal {
   This is a simple implementation of a Dem, intended primarily for use
   during testing. It find the height of a given point above the reference
   ellipsoid + fixed height, in the given coordinates.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 template<class G> class SimpleDemT : public Dem {

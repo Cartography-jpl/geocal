@@ -6,6 +6,10 @@ namespace GeoCal {
   This does an exact velocity aberration correction, rather than
   the first order correction we do in QuaternionOrbitData. This
   matches what the MSP library does.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 class VelocityAberrationExact : public VelocityAberration {
 public:

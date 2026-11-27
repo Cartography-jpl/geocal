@@ -10,6 +10,10 @@ namespace GeoCal {
   We use the same convention that we do for ImageCoordinate, the
   center of a pixel in the frame camera is at an integer value. So the 
   first pixel goes from frame coordinate (-0.5, -0.5) to (0.5, 0.5).
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class FrameCoordinate : public Printable<FrameCoordinate> {
@@ -35,6 +39,10 @@ private:
 
 /****************************************************************/ /**
   This is the coordinates of a frame camera, including derivatives.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class FrameCoordinateWithDerivative

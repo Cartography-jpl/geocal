@@ -17,6 +17,10 @@ namespace GeoCal {
   Right now, the datum needs to be passed in. I don't believe there is
   any information available in the files to let us know which datum to
   use.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class GdalDem : public DemTiledFile {

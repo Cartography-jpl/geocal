@@ -27,6 +27,10 @@ namespace GeoCal {
 
 Band 6 has both a low and a high gain (Bands 61 and 62).
 
+
+  Thread safety: marked thread safe (GEOCAL_MULTIFILE_THREAD_SAFE):
+  the const functions can be called from several threads at once, if
+  the objects it holds can (thread_safety() checks the whole object).
 *******************************************************************/
 class Landsat7Global : public VicarCartLabMultifile {
 public:

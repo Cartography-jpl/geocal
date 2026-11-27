@@ -118,6 +118,10 @@ private:
 
 /****************************************************************/ /**
   CoordinateConverter that goes to and from Geodetic coordinates.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class GeodeticConverter : public CoordinateConverter {
@@ -179,6 +183,10 @@ private:
 
 /****************************************************************/ /**
   CoordinateConverter that goes to and from Geodetic360 coordinates.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class Geodetic360Converter : public CoordinateConverter {
@@ -243,6 +251,10 @@ private:
 /****************************************************************/ /**
   CoordinateConverter that goes to and from Geodetic coordinates. This
   variations uses radians instead
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class GeodeticRadianConverter : public CoordinateConverter {
@@ -307,6 +319,10 @@ private:
   CoordinateConverter that goes to and from Geodetic coordinates. This
   variations uses radians instead. This version has longitude between
   0 and 360 degrees instead of -180 to 180
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class GeodeticRadian2piConverter : public CoordinateConverter {

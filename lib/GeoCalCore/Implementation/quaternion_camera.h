@@ -45,6 +45,10 @@ namespace GeoCal {
   system for the given location on the focal plane. The conversion to
   ScLookVector captures the angle orientation of the camera relative
   to the space craft.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 class QuaternionCamera : public Camera {
 public:

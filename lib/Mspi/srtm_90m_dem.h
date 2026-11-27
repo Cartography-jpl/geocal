@@ -10,6 +10,10 @@ namespace GeoCal {
 
   If we don't have data for a particular location, we return
   FILL_VALUE. 
+
+  Thread safety: marked thread safe (GEOCAL_MULTIFILE_THREAD_SAFE):
+  the const functions can be called from several threads at once, if
+  the objects it holds can (thread_safety() checks the whole object).
 *******************************************************************/
 class Srtm90mData : public GdalCartLabMultifile {
 public:
@@ -27,6 +31,10 @@ private:
 
 /****************************************************************/ /**
   This class provides access to the SRTM 90m Dem.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 class Srtm90mDem : public DemMapInfo {
 public:

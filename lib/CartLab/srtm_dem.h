@@ -8,6 +8,10 @@ namespace GeoCal {
   This is used the read the SRTM data. This gets used by SrtmDem. 
   Although you can use this class directly, generally uou'll use this
   through SrtmDem class.
+
+  Thread safety: marked thread safe (GEOCAL_MULTIFILE_THREAD_SAFE):
+  the const functions can be called from several threads at once, if
+  the objects it holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class SrtmDemData : public VicarCartLabMultifile {
@@ -27,6 +31,10 @@ private:
 
 /****************************************************************/ /**
   This is used the read the SRTM LWM data.
+
+  Thread safety: marked thread safe (GEOCAL_MULTIFILE_THREAD_SAFE):
+  the const functions can be called from several threads at once, if
+  the objects it holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class SrtmLwmData : public VicarCartLabMultifile {
@@ -64,6 +72,10 @@ private:
   when really this is "pixel is area". This matters, because it is a
   1/2 pixel shift.  The code overrides what the VICAR files says, and
   treats it as "area" rather than "pixel".
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class SrtmDem : public DemMapInfo {

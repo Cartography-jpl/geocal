@@ -6,6 +6,10 @@ class Geodetic; // Forward declaration
 
 /****************************************************************/ /**
   This is a ground coordinate, represented in ECR coordinates.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class Ecr : public CartesianFixed {

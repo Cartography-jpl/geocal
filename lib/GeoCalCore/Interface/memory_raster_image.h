@@ -14,6 +14,10 @@ namespace GeoCal {
 
   Note that this stores data as int type, so floating point data gets
   truncated to int.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class MemoryRasterImage : public RasterImageVariable {

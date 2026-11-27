@@ -20,6 +20,10 @@ namespace GeoCal {
   you want, but if you are going to be using the resulting data a few
   times, you may want to use a MemoryRasterImage to generate a copy
   once and keep it in memory.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class RasterAveraged : public CalcRaster {
@@ -162,6 +166,10 @@ private:
   Take an existing image mask, and averages it like RasterAveraged.
   We mask a point if any of the points that make it up are masked.
   This does the calculation on fly.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class ImageMaskAveraged : public ImageMask {
@@ -227,6 +235,10 @@ private:
   raster image, accounting for this in the ground/image
   calculation. You can either have the image averaged on the fly, or
   have it done once and kept in memory.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class AveragedImageGroundConnection : public virtual ImageGroundConnection {

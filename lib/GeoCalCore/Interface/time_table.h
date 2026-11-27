@@ -107,6 +107,10 @@ private:
 
 /****************************************************************/ /**
   This is a time table that has a constant spacing between lines.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class ConstantSpacingTimeTable : public TimeTable {

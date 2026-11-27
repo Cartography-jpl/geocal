@@ -10,6 +10,10 @@ namespace GeoCal {
 /****************************************************************/ /**
   This is a ImageGroundConnection where the connection is made by
   OrbitData and a Camera.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class OrbitDataImageGroundConnection : public virtual ImageGroundConnection,

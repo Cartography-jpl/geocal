@@ -198,6 +198,10 @@ private:
 
   See also ArrayAd which work with this class for Arrays of 
   AutoDerivative.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 template<class T>
 class AutoDerivative : public Printable<AutoDerivative<T>>,

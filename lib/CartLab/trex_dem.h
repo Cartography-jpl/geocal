@@ -8,6 +8,10 @@ namespace GeoCal {
   This is used the read the TREx data. This gets used by TrexDem. 
   Although you can use this class directly, generally uou'll use this
   through TrexDem class.
+
+  Thread safety: marked thread safe (GEOCAL_MULTIFILE_THREAD_SAFE):
+  the const functions can be called from several threads at once, if
+  the objects it holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class TrexDemData : public VicarCartLabMultifile {
@@ -28,6 +32,10 @@ private:
   This is used the read the TREx data. This gets used by TrexDem. 
   Although you can use this class directly, generally uou'll use this
   through TrexDem class.
+
+  Thread safety: marked thread safe (GEOCAL_MULTIFILE_THREAD_SAFE):
+  the const functions can be called from several threads at once, if
+  the objects it holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class GdalTrexDemData : public GdalCartLabMultifile {
@@ -56,6 +64,10 @@ private:
   4=Transitional In-land Water (mostly Permanent except in drought years)
   5=Seasonal In-land Water
   6=Ephemeral In-land Water
+
+  Thread safety: marked thread safe (GEOCAL_MULTIFILE_THREAD_SAFE):
+  the const functions can be called from several threads at once, if
+  the objects it holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class TrexLwmData : public VicarCartLabMultifile {
@@ -82,6 +94,10 @@ private:
 
 /****************************************************************/ /**
   This class provides access to the TREx.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class TrexDem : public DemMapInfo {
@@ -150,6 +166,10 @@ private:
 
 /****************************************************************/ /**
   This class provides access to the TREx.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class GdalTrexDem : public DemMapInfo {

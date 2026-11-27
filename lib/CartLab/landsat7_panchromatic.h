@@ -12,6 +12,10 @@ namespace GeoCal {
   supplied as geotiff rather that the VICAR format we use in the
   cartlab. Could probably combine these into one class with some
   extra options, but doesn't seem to be much point in doing that.
+
+  Thread safety: marked thread safe (GEOCAL_MULTIFILE_THREAD_SAFE):
+  the const functions can be called from several threads at once, if
+  the objects it holds can (thread_safety() checks the whole object).
 *******************************************************************/
 class Landsat7Panchromatic : public GdalCartLabMultifile {
 public:

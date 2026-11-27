@@ -81,6 +81,10 @@ private:
   you don't happen to have any masks in a particular case.
 
   When there are no masks, we return true.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class CombinedGroundMask : public GroundMask {

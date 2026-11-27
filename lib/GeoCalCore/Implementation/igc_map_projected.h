@@ -9,10 +9,12 @@ namespace GeoCal {
   The functionality that is common between IgcMapProjected and
   IgcMapProjectedMultiBand
 
-  Thread safety: not thread safe, even through the const functions
-  (IgcMapProjected is a CalcRaster, which caches tiles without a lock).
-  IgcMapProjected::read_double_parallel uses threads itself, when the
-  ImageGroundConnection and MapInfo are thread safe.
+  Thread safety: IgcMapProjected is marked thread safe
+  (GEOCAL_THREAD_SAFE): its const functions can be called from several
+  threads at once when the ImageGroundConnection and MapInfo can (it is
+  a CalcRaster, which then shares its tiles between threads, 8.8).
+  read_double_parallel uses threads itself, under the same condition.
+  IgcMapProjectedMultiBand isn't marked.
 *******************************************************************/
 
 class IgcMapProjectedBase : public Printable<IgcMapProjectedBase> {
@@ -78,6 +80,10 @@ protected:
   resulting data a few times, you may want to use a
   MemoryRasterImage to generate a copy once and keep it in
   memory.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class IgcMapProjected : public CalcRaster, public IgcMapProjectedBase {

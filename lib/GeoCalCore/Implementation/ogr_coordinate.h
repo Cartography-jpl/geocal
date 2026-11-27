@@ -309,6 +309,10 @@ private:
   This is a CoordinateConverter for working with OgrCoordinates.
 
   See note in OgrWrap about axis order.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class OgrCoordinateConverter : public CoordinateConverter {

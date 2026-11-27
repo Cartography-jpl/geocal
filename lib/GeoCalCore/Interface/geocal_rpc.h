@@ -59,6 +59,10 @@ class ImageGroundConnection;
    the convention used by ImageCoordinate, so while the referenced
    ticket mentions a 0.5 offset being needed we don't actually need
    to do that in our code.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 class Rpc : public Printable<Rpc> {
 public:

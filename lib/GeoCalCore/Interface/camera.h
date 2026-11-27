@@ -234,6 +234,10 @@ private:
   This is a simple Camera. It is not intended as a realistic
   camera model, but rather as supplying a simple class to use for
   testing. The defaults are for the nominal MISR DF camera, red band.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class SimpleCamera : public Camera {

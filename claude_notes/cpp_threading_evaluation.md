@@ -640,6 +640,29 @@ which are the biggest obstacle, can be shared behind a per thread front
 because they are purely internal. That leaves only a few classes with real scratch state,
 which get one copy per thread, made with the existing serialization.
 
+### 3.9 Fork (added at Phase 8.10, 2026-11-26)
+
+`fork()` in a process with threads copies only the calling thread. A mutex another thread held at the fork stays
+locked in the child, and the child hangs the first time it takes it. The rule for geocal: **don't fork while
+another thread is inside geocal** (a parallel call running, or a python thread in a call that released the GIL).
+Python 3.14's `multiprocessing` uses `forkserver` on Linux by default, which is safe; the risk is an explicit
+`"fork"` start method or `os.fork`. The pool's threads are only started when it is first used, and a child that
+uses the pool starts its own.
+
+What can be left locked:
+* The SPICE lock: handled, a `pthread_atfork` handler takes it before the fork and releases it after
+  (`spice_helper.cc`).
+* Process wide, not handled: the `ThreadPool`'s `turn_mutex` and `tpool_mutex`, `serial_io_mutex()` (VICAR RTL and
+  multifile opens), the `gdal_dataset_mutex` table (`geocal_gdal.cc`), `VicarOgr`'s conversion mutex, `naif_mutex`
+  (`ogr_coordinate.cc`), the planet table `h_mutex` (`planet_coordinate.cc`), `PerThread`'s table lock, and the
+  vicar-gdalplugin's RTL mutex (1.14).
+* Per object (tile stores, `RasterMultifile` stores, orbit and IGC caches, `OgrWrapper` clones, ...): a problem only
+  if the child uses that object.
+
+Adding atfork handlers for the process wide ones is possible (take all in a fixed order before the fork, release in
+both after), but the order must match every path that nests them (`serial_io_mutex` before `VicarOgr`'s, a dataset
+lock before nothing else), and no geocal user has needed fork with threads running. Not done; documented here.
+
 ## 7. Risks and open questions
 
 * **Missed races.** The lists above come from searching for `mutable`,

@@ -168,10 +168,16 @@ gdal_create_erdas(const std::string& Fname, const GDALDataset& Source_dataset,
   Base class of Gdal<T>. This contains the portion that doesn't depend
   on T.
 
-  Thread safety: not thread safe. A GDALDataset can't be used from two
-  threads at once, and several objects can share one dataset
-  (GdalMultiBand, ArgusOrbitData), so keep all the objects on a dataset
-  to one thread. The raster band is a mutable member.
+  Thread safety: every GDAL call holds a recursive mutex for the
+  dataset (gdal_dataset_mutex, one per GDALDataset, so objects sharing a
+  dataset, GdalMultiBand or ArgusOrbitData, share it too; lock()). A
+  Gdal<T> opened read only through a driver that isn't on the deny list
+  (driver_thread_safe: VRT, DERIVED, VICAR, HDF4, HDF4Image, HDF5,
+  HDF5Image, netCDF, KEA, BAG) reports THREAD_SAFE and shares its tiles
+  between threads. Opened for update, or through a denied driver, it
+  is NOT_THREAD_SAFE: one thread at a time. Rules for the lock: never
+  drop the last reference to a dataset while holding its lock, and
+  never hold two datasets' locks.
 *******************************************************************/
 
 class GdalBase : public Printable<GdalBase> {

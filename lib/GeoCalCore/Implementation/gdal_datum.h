@@ -7,6 +7,10 @@ namespace GeoCal {
   This uses a GdalRasterImage to provide a datum. This file 
   should have the offset from the datum to reference ellipsoid
   (e.g., WGS-84).
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class GdalDatum : public Datum {

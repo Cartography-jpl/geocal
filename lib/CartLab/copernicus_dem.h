@@ -8,6 +8,10 @@ namespace GeoCal {
   This is used the read the Copernicus data. This gets used by CopernicusDem. 
   Although you can use this class directly, generally uou'll use this
   through CopernicusDem class.
+
+  Thread safety: marked thread safe (GEOCAL_MULTIFILE_THREAD_SAFE):
+  the const functions can be called from several threads at once, if
+  the objects it holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class CopernicusDemData : public GdalCartLabMultifile {
@@ -51,6 +55,10 @@ private:
   Histogram Stretch for maximum drought (0-3; land/ocean/lake/river):
   
     stretch  LWM-to-MaxDry table=(0,0.,1,1.,2,2.,3,0.,4,3.,5,0.,6,0.,7,0.,8,0.,9,0.)
+
+  Thread safety: marked thread safe (GEOCAL_MULTIFILE_THREAD_SAFE):
+  the const functions can be called from several threads at once, if
+  the objects it holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class CopernicusLwmData : public GdalCartLabMultifile {
@@ -82,6 +90,10 @@ private:
 
 /****************************************************************/ /**
   This class provides access to the Copernicus.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
+  can be called from several threads at once, if the objects it
+  holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class CopernicusDem : public DemMapInfo {

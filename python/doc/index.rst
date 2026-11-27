@@ -14,6 +14,7 @@ Contents:
    generate_dem
    image_ground
    sba
+   threads
    vicar
    examples/examples
    appendix

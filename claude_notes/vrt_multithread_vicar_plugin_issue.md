@@ -231,3 +231,26 @@ session should:
    It would also help to compare outputs (for example EMIT ref images, or
    `create_subset_file` results) between a GDAL 3.9.2 env and a 3.13 env.
 3. Write the findings back into this file, or into a new note next to it.
+
+## Follow-up on frenchpeas (2026-11-26)
+
+* **Reproduced without EMIT data**, and it is worse than failures: two BASIC compressed 3000 x 3000 VICAR tiles
+  (made with `VicarRasterImage(..., VicarFile::BASIC)`), `gdalbuildvrt` over both, `gdal_translate -srcwin` across
+  the join with default threading: of the runs that didn't fail ("not recognized", "double free or corruption"),
+  **every one wrote wrong pixels** (checked against the tiles read directly); with `VRT_NUM_THREADS 1` every run
+  matched. So multi-tile outputs made with the unfixed code are suspect even when the run succeeded.
+* **geocal:** merged into `develop_2_0` (`f86617b37`; there the GDAL steps are library calls, so the fix is a
+  `CPLConfigOptionSetter` around the VRT read), with a test (`cart_lab_multifile/create_subset_two_compressed_tiles`,
+  2000 x 2000 tiles that fail every time without the fix). Cherry-picked onto `maintain_1.28` (`5e682b843`,
+  `fc53baf0b`; the library compiles there).
+* **vicar-gdalplugin:** option 1 done on the local branch `rtl-thread-safety` (`d271dac`, not pushed or packaged):
+  every `VicarFile` function that calls the RTL holds one process wide recursive mutex (the plugin's unit
+  `instance` counter was global and unlocked too), and the driver sets `GDAL_DCAP_RASTER`. Loaded with
+  `GDAL_DRIVER_PATH` in place of the installed one, 8 of 8 threaded reads matched the tiles. Remaining: package it
+  and require that version in the envs. Note geocal's own `VicarFile` calls the RTL directly with its own lock, so a
+  process doing both from different threads could still collide; geocal keeps VICAR on its thread safety deny list,
+  which avoids that for geocal's threads.
+* **Other GDAL changes:** see `gdal_3_10_to_3_13_review.md`. In short, the VRT threading also reaches ECOSTRESS and
+  EMIT `gdalbuildvrt -separate *.img` + `gdal_translate` command lines (KMZ, browse, maps), which only the plugin
+  fix covers; and 3.13 resamples in the output buffer type, which changes where `create_subset_file`'s
+  `-r average` + `-ot Int16` rounds.

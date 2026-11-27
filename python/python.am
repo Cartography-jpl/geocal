@@ -60,6 +60,16 @@ python-install:
 
 INSTALL_EXEC_HOOK+= python-install
 
+# The geocal wheel (Phase 9 of claude_notes/cpp_modernization_and_library_plan.md):
+# the python package with the installed geocal_cxx and the python/bin
+# programs, as a platform wheel in wheel/. It still needs repairing (the
+# libraries copied in) before it works outside this environment.
+wheel: install
+	$(PYTHON) $(abs_top_srcdir)/script/make_wheel.py --prefix "$(DESTDIR)@prefix@" \
+	  --python-dir $(abs_top_srcdir)/@srcpython@ --out $(abs_builddir)/wheel
+
+.PHONY: wheel
+
 #python-check:
 #	$(setup_geocal) && pytest -n 10 $(srcdir)/@srcpython@/test
 

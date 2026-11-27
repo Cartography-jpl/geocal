@@ -9,6 +9,7 @@
 #include "memory_raster_image.h"
 #include "coordinate_converter.h"
 #include "map_info.h"
+#include "geocal_thread_pool.h"
 #include <memory>
 #include <sstream>
 
@@ -118,6 +119,49 @@ BOOST_AUTO_TEST_CASE(ray_cast_matches_igc)
   std::ostringstream os;
   os << rcr;
   BOOST_CHECK(os.str().contains("RayCasterResampler"));
+}
+
+BOOST_AUTO_TEST_CASE(ray_cast_step_in_parts)
+{
+  // Cast in parts in the ThreadPool (RayCaster::subset): every entry
+  // filled, the same as a serial cast except where a part's own
+  // starting guess lands a ray in the next map pixel.
+  ThreadPool& tp = ThreadPool::thread_pool();
+  const int nthread_save = tp.number_thread();
+  tp.number_thread(4);
+  BOOST_CHECK_MESSAGE(igc->thread_safety() == ThreadSafety::THREAD_SAFE,
+                      igc->thread_unsafe_reason());
+  std::shared_ptr<IgcRayCaster> rc1 = caster();
+  RayCasterResampler r1(rc1, mi);
+  Array<int, 6> res1(nline, rc1->shape(1), rc1->shape(2), rc1->shape(3),
+                     rc1->shape(4), 2);
+  res1 = -99999;
+  r1.ray_cast_step(res1);
+  for(int ntask : {2, 5, -1}) {
+    std::shared_ptr<IgcRayCaster> rc2 = caster();
+    RayCasterResampler r2(rc2, mi);
+    Array<int, 6> res2(res1.shape());
+    res2 = -99999;
+    const auto nserial = ThreadPool::serial_run_count();
+    r2.ray_cast_step(res2, ntask);
+    BOOST_CHECK_EQUAL(ThreadPool::serial_run_count(), nserial);
+    // The parts were cast, not rc2 itself.
+    BOOST_CHECK(!rc2->last_position());
+    BOOST_CHECK(blitz::all(res2 > -99999));
+    BOOST_CHECK(blitz::max(blitz::abs(res2 - res1)) <= 1);
+    BOOST_CHECK(blitz::count(res2 != res1) <=
+                static_cast<int>(res1.size() / 100));
+  }
+  // A subset has the parent's settings, inside its range.
+  std::shared_ptr<RayCaster> sub = rc1->subset(5, 10);
+  BOOST_REQUIRE(sub);
+  BOOST_CHECK_EQUAL(sub->start_position(), 5);
+  BOOST_CHECK_EQUAL(sub->number_position(), 10);
+  for(int i = 1; i < 6; ++i)
+    BOOST_CHECK_EQUAL(sub->shape(i), rc1->shape(i));
+  BOOST_CHECK_THROW(rc1->subset(5, nline), Exception);
+  BOOST_CHECK_THROW(rc1->subset(-1, 2), Exception);
+  tp.number_thread(nthread_save);
 }
 
 BOOST_AUTO_TEST_CASE(final_radiance)

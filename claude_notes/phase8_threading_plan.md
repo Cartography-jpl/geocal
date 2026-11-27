@@ -709,6 +709,13 @@ and wrappers as the profile shows (`RasterMultifile` gains most, but its reader 
 row; a6). a6's review notes are in `d68b40462` (a reader across a clear is undefined behaviour; a subclass overriding
 `unchecked_read_double` must override `reader`).
 
+**Ray casting.** `RayCaster::subset` / `position_step` / `subset_thread_safety` (default: can't split), implemented by
+`IgcRayCaster`; `RayCasterResampler::ray_cast_step(Res, Number_task)` casts the parts in the `ThreadPool` (GIL released
+in python), `ray_caster_project(..., number_task=...)`. Default 1, serial. A part starts its own intersection guesses
+(the caster seeds each line from the last), so a ray near a map pixel edge can land one pixel over, as with the
+existing process pool. `ray_caster_project` on a 3000 line test image: 0.24 s at 1 thread, 0.15 s at 2, 0.10 s at 4
+and 8 (the final radiance step is serial). `ray_cast_ground_coordinate` (C++, used only by tests) left serial.
+
 ### 8.10 Close
 
 - `VicarFile` reads should take `serial_io_mutex()` too (8.8 group 3), so a thread using a `VicarFile` is covered while

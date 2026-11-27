@@ -562,6 +562,11 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   (each read used to decompress its 256 x 256 block again), on an uncompressed strip file about 20 times. `flush()`
   still flushes GDAL's cache, so call it (or close the image) before another program or another open of the same
   file reads what you wrote.
+- Ray casting can run in threads: `RayCasterResampler.ray_cast_step(Res, Number_task)` and `ray_caster_project(...,
+  number_task=...)` cast the rays in parts in geocal's `ThreadPool` when the image ground connection is thread safe
+  (new `RayCaster::subset`, `position_step` and `subset_thread_safety`, which `IgcRayCaster` implements; the python
+  call releases the GIL). The default, 1, is serial as before. As with `ray_caster_project`'s process pool, each part
+  starts its own intersection guesses, so a ray near a map pixel edge can land one pixel away from a serial cast.
 - `RasterImage::reader()` (C++): a `RasterImage::Reader` for a run of per pixel reads in one thread
   (`unchecked_read_double`, `unchecked_interpolate`, the image's values). An image read through a `TiledFile`
   (`GdalRasterImage`, `VicarRasterImage`, AirMSPI L1B1) finds the thread's tiles once instead of on every read: a

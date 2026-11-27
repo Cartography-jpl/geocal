@@ -14,6 +14,7 @@ from geocal import (
     MemoryRasterImage,
     SimpleCamera,
     SimpleDem,
+    ThreadPool,
     Time,
     deg_to_rad,
     mmap_file,
@@ -131,3 +132,24 @@ def test_ray_caster_project_pool(isolated_dir, igc_mi):
     r1 = mmap_file("out1.img")
     r2 = mmap_file("out2.img")
     assert np.array_equal(np.asarray(r1), np.asarray(r2))
+
+
+@require_vicar
+def test_ray_caster_project_threads(isolated_dir, igc_mi):
+    # Cast in parts in geocal's ThreadPool: the same projection as a
+    # serial cast, except a ray near a map pixel edge may land one pixel
+    # over (each part starts its own intersection guesses).
+    igc, mi = igc_mi
+    tp = ThreadPool.thread_pool()
+    nthread = tp.number_thread
+    tp.number_thread = 4
+    try:
+        nserial = ThreadPool.serial_run_count()
+        ray_caster_project("out1.img", igc, mi)
+        ray_caster_project("out2.img", igc, mi, number_task=4)
+        assert ThreadPool.serial_run_count() == nserial
+    finally:
+        tp.number_thread = nthread
+    r1 = check_projection("out1.img", igc, mi, np.int16)
+    r2 = check_projection("out2.img", igc, mi, np.int16)
+    assert int((r1 != r2).sum()) <= 0.02 * r1.size

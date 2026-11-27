@@ -94,6 +94,46 @@ public:
   //-----------------------------------------------------------------------
 
   virtual int shape(int I) const = 0;
+
+  //-----------------------------------------------------------------------
+  /// A new RayCaster like this one (same settings, at its first
+  /// position), for the Number_position positions from Start_position,
+  /// a part of this one's range starting at a multiple of
+  /// position_step(). Lets the positions be cast in parts, in parallel
+  /// (RayCasterResampler::ray_cast_step). Null (the default) if the
+  /// class can't do this.
+  ///
+  /// A caster may use what it found at one position as the starting
+  /// guess for the next, so casting in parts can give slightly
+  /// different results, within the intersection resolution.
+  //-----------------------------------------------------------------------
+
+  virtual std::shared_ptr<RayCaster> subset(int Start_position,
+                                            int Number_position) const
+  {
+    (void)Start_position;
+    (void)Number_position;
+    return {};
+  }
+
+  //-----------------------------------------------------------------------
+  /// The step subset's Start_position and Number_position must be
+  /// multiples of.
+  //-----------------------------------------------------------------------
+
+  virtual int position_step() const { return 1; }
+
+  //-----------------------------------------------------------------------
+  /// THREAD_SAFE if several threads can call subset at once and use
+  /// the casters it returns (one each). A RayCaster itself changes as
+  /// it steps, so it isn't thread safe; this is about what it uses.
+  /// The default: NOT_THREAD_SAFE.
+  //-----------------------------------------------------------------------
+
+  virtual ThreadSafety subset_thread_safety() const
+  {
+    return ThreadSafety::NOT_THREAD_SAFE;
+  }
 protected:
   std::shared_ptr<CartesianFixed> cf;
 private:

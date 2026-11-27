@@ -28,14 +28,15 @@ namespace GeoCal {
   For step 1, The subsetting should be done on Ray_caster (so like
   IgcRayCaster where we specify the start and number of
   lines). ray_cast_step() steps through all the positions in the ray
-  caster.
+  caster; with Number_task it casts parts of them in the ThreadPool
+  (RayCaster::subset).
 *******************************************************************/
 
 class RayCasterResampler : public Printable<RayCasterResampler> {
 public:
   RayCasterResampler(const std::shared_ptr<RayCaster>& Ray_caster,
                      const std::shared_ptr<MapInfo>& Map_info);
-  void ray_cast_step(blitz::Array<int, 6> Ray_cast_res);
+  void ray_cast_step(blitz::Array<int, 6> Ray_cast_res, int Number_task = 1);
   void final_rad_step(const RasterImage& Input_img,
                       blitz::Array<int, 6> Ray_cast_res,
                       blitz::Array<int, 2> Rad_res,
@@ -48,6 +49,7 @@ public:
   const std::shared_ptr<MapInfo>& map_info() const { return mi_; }
   virtual void print(std::ostream& Os) const { Os << "RayCasterResampler\n"; }
 private:
+  void cast(RayCaster& Rc, blitz::Array<int, 6>& Res) const;
   std::shared_ptr<RayCaster> ray_caster_;
   std::shared_ptr<MapInfo> mi_;
   RayCasterResampler() = default;

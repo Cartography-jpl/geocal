@@ -21,6 +21,7 @@ void init_ray_caster_resampler(nb::module_& m)
           }),
           "Ray_caster"_a, "Map_info"_a);
     c.def("ray_cast_step", &RayCasterResampler::ray_cast_step, "Ray_cast_res"_a,
+          "Number_task"_a = 1, nb::call_guard<nb::gil_scoped_release>(),
           doc("ray_cast_step"));
     c.def("final_rad_step", &RayCasterResampler::final_rad_step, "Input_img"_a,
           "Ray_cast_res"_a, "Rad_res"_a, "Scratch_count"_a,

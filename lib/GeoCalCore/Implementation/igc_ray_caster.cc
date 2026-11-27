@@ -150,6 +150,29 @@ IgcRayCaster::IgcRayCaster(const std::shared_ptr<ImageGroundConnection>& Igc,
 }
 
 //-----------------------------------------------------------------------
+/// A caster for part of this one's lines, with the same settings
+/// (including number_sub_line, number_sub_sample,
+/// number_integration_step and include_path_distance as they are now).
+/// Start_position and Number_position must be multiples of
+/// number_line_framelet, inside this caster's lines.
+//-----------------------------------------------------------------------
+
+std::shared_ptr<RayCaster> IgcRayCaster::subset(int Start_position,
+                                                int Number_position) const
+{
+  range_check(Start_position, start_position_, start_position_ + npos_);
+  range_check(Number_position, 1, start_position_ + npos_ - Start_position + 1);
+  auto res = std::make_shared<IgcRayCaster>(
+      igc, number_line_framelet_, Start_position, Number_position,
+      nintegration_step, resolution, max_height, start_sample_, number_sample_,
+      include_path_distance_, resolution);
+  res->nsub_line = nsub_line;
+  res->nsub_sample = nsub_sample;
+  res->result_cache.resize(result_cache.shape());
+  return res;
+}
+
+//-----------------------------------------------------------------------
 /// Do ray casting for the next position.
 //-----------------------------------------------------------------------
 

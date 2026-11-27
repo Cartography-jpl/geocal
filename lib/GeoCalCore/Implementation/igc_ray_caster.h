@@ -109,6 +109,19 @@ public:
       return start_position_ + npos_ - number_line_framelet_ - ind;
   }
   blitz::Array<double, 6> next_position() override;
+  std::shared_ptr<RayCaster> subset(int Start_position,
+                                    int Number_position) const override;
+  int position_step() const override { return number_line_framelet_; }
+
+  //-----------------------------------------------------------------------
+  /// The image ground connection's thread safety: a subset uses only
+  /// it (through const functions), and its own state.
+  //-----------------------------------------------------------------------
+
+  ThreadSafety subset_thread_safety() const override
+  {
+    return igc->thread_safety();
+  }
   void print(std::ostream& Os) const override { Os << "IgcRayCaster\n"; }
   int start_sample() const { return start_sample_; }
   int number_line_framelet() const { return number_line_framelet_; }

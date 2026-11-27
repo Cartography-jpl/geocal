@@ -67,6 +67,7 @@ def ray_caster_project(
     nline_process: int = 100,
     nsub_line: int = -1,
     nsub_sample: int = -1,
+    number_task: int = 1,
 ) -> None:
     """This puts together everything to generate map projected data.
     We write the output to the given file, as a VICAR file of given
@@ -78,6 +79,13 @@ def ray_caster_project(
     scratch file otherwise we just use memory.
 
     Note for parallel processing, the mmap_scratch will be used.
+
+    Without a pool, number_task > 1 (or -1, 4 times the ThreadPool's
+    number of threads) casts the rays in that many parts in geocal's
+    ThreadPool, when the igc is thread safe (see
+    RayCasterResampler.ray_cast_step); the default, 1, is serial. As
+    with a pool, a part starts its own intersection guesses, so a pixel
+    near a map pixel edge can land one pixel away from a serial cast.
     """
     # Common special case it to not have an integration time. In that case,
     # no reason to include multiple integration times
@@ -130,7 +138,7 @@ def ray_caster_project(
             )
         rsamp = RayCasterResampler(rcast, map_info)
         if pool is None:
-            rsamp.ray_cast_step(rcast_data)
+            rsamp.ray_cast_step(rcast_data, number_task)
         else:
             f = partial(
                 _ray_caster_project_subset,

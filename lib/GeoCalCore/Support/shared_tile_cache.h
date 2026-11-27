@@ -100,7 +100,8 @@ public:
     of an algorithm's output, say) without the per read lookup.
 
     Use a Reader only in the thread that made it, and only while the
-    SharedTileCache exists and isn't cleared.
+    SharedTileCache exists and isn't cleared (clear frees the fronts:
+    using a Reader afterwards is undefined behaviour).
   *******************************************************************/
 
   class Reader {

@@ -78,7 +78,10 @@ public:
   //-----------------------------------------------------------------------
   /// A Reader for the calling thread, reading through the file's own
   /// (TiledFileBase::reader): with shared tiles, the thread's tiles are
-  /// found once.
+  /// found once. It reads the file, not unchecked_read_double: a
+  /// subclass that overrides unchecked_read_double (to scale the
+  /// values, say) must override reader too (returning a plain
+  /// RasterImage::Reader is enough).
   //-----------------------------------------------------------------------
 
   std::unique_ptr<RasterImage::Reader> reader() const override

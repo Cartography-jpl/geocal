@@ -567,7 +567,9 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   (`GdalRasterImage`, `VicarRasterImage`, AirMSPI L1B1) finds the thread's tiles once instead of on every read: a
   bilinear interpolation of a GDAL image is 2 to 3 times faster, in one thread or several. Other images get a reader
   that calls the image. `IgcMapProjected` uses it. `TiledFileBase::reader()` and `SharedTileCache::Reader` are the
-  same at the file level. Use a reader only in the thread that made it, and not across a write to the image.
+  same at the file level. Use a reader only in the thread that made it, and not across a write to the image. A C++
+  subclass of `GdalRasterImage` (or another `RasterImageTiledFile`) that overrides `unchecked_read_double` must
+  override `reader` too.
 - A DEM in a map projection (a UTM `GdalDem`, ...) looks the height of a point already in its projection up from the
   point's own map coordinates, instead of converting its latitude and longitude back (`DemMapInfo::surface_point`,
   found through the new `CoordinateConverter::native_coordinate`, which a C++ subclass may override; the default says

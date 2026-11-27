@@ -197,7 +197,8 @@ public:
 
     Use a Reader only in the thread that made it, only while the file
     exists, and not across a write, flush or anything else that drops
-    the file's tiles.
+    the file's tiles (clear_tile): with shared tiles that is undefined
+    behaviour, the thread's tiles are freed.
   *******************************************************************/
 
   class Reader {

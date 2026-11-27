@@ -179,7 +179,9 @@ public:
     RasterImage::reader; the default calls the image.
 
     Use a Reader only in the thread that made it, only while the image
-    exists, and not across a write to the image.
+    exists, and not across a write to the image or anything that drops
+    its tiles (clear_tile; for a tiled image that is undefined
+    behaviour, not just stale values: the thread's tiles are freed).
   *******************************************************************/
 
   class Reader {

@@ -172,6 +172,32 @@ BOOST_AUTO_TEST_CASE(subpixels_and_integration_steps)
     }
 }
 
+BOOST_AUTO_TEST_CASE(setters_keep_framelet)
+{
+  // The setters used to resize the cache to one line, so with a framelet
+  // of more than one line only the first line of each framelet was cast.
+  std::shared_ptr<ImageGroundConnection> igc = small_igc(58.0);
+  IgcRayCaster rcast(igc, 2, 100, 6, 2, 30, 10e3);
+  rcast.number_sub_line(3);
+  rcast.number_sub_sample(2);
+  rcast.number_integration_step(3);
+  rcast.include_path_distance(true);
+  BOOST_CHECK_EQUAL(rcast.shape(0), 2);
+  BOOST_CHECK_EQUAL(rcast.shape(2), 3);
+  BOOST_CHECK_EQUAL(rcast.shape(3), 2);
+  BOOST_CHECK_EQUAL(rcast.shape(4), 3);
+  BOOST_CHECK_EQUAL(rcast.shape(5), 4);
+  blitz::Array<double, 6> r = rcast.next_position();
+  BOOST_CHECK_EQUAL(r.extent(0), 2);
+  // The second line of the framelet is cast too: on the surface, and a
+  // pixel away from the first line, not left at zero.
+  Ecr p0(r(0, 4, 0, 0, 0, 0), r(0, 4, 0, 0, 0, 1), r(0, 4, 0, 0, 0, 2));
+  Ecr p1(r(1, 4, 0, 0, 0, 0), r(1, 4, 0, 0, 0, 1), r(1, 4, 0, 0, 0, 2));
+  BOOST_CHECK_SMALL(Geodetic(p1).height_reference_surface(), 1e-2);
+  BOOST_CHECK(GeoCal::distance(p0, p1) > 0.0);
+  BOOST_CHECK(GeoCal::distance(p0, p1) < 5000.0);
+}
+
 BOOST_AUTO_TEST_CASE(failure_and_print)
 {
   std::shared_ptr<ImageGroundConnection> igc = small_igc(58.0);

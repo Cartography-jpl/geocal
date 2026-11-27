@@ -1371,6 +1371,10 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     were about half what they should be.
   - `IgcRayCaster` with `include_path_distance` returned the wrong path
     distance for every position after the first.
+  - `IgcRayCaster` with `Number_line_framelet` above 1 cast only the first
+    line of each framelet after a call to `number_sub_line`,
+    `number_sub_sample`, `number_integration_step` or
+    `include_path_distance` (the setters sized the cache for one line).
   - `AveragedImageGroundConnection.image_coordinate_jac_cf` and
     `image_coordinate_jac_parm` only scaled the first column.
   - `RasterAveraged` and `RasterSubSample` with a factor of 0 crashed with

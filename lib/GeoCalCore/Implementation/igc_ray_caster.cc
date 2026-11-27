@@ -17,9 +17,7 @@ template<class Archive>
 void IgcRayCaster::load([[maybe_unused]] Archive& ar,
                         [[maybe_unused]] const unsigned int version)
 {
-  result_cache.resize(number_line_framelet(), number_sample(), nsub_line,
-                      nsub_sample, nintegration_step,
-                      (include_path_distance_ ? 4 : 3));
+  resize_cache();
 }
 
 template<class Archive>
@@ -144,9 +142,7 @@ IgcRayCaster::IgcRayCaster(const std::shared_ptr<ImageGroundConnection>& Igc,
   }
   nsub_line = static_cast<int>(nsl);
   nsub_sample = static_cast<int>(nss);
-  result_cache.resize(number_line_framelet(), number_sample(), nsub_line,
-                      nsub_sample, nintegration_step,
-                      (include_path_distance_ ? 4 : 3));
+  resize_cache();
 }
 
 //-----------------------------------------------------------------------

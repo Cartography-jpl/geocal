@@ -143,8 +143,7 @@ public:
   void number_sub_line(int v)
   {
     nsub_line = v;
-    result_cache.resize(1, number_sample(), nsub_line, nsub_sample,
-                        nintegration_step, (include_path_distance_ ? 4 : 3));
+    resize_cache();
   }
 
   //-----------------------------------------------------------------------
@@ -158,8 +157,7 @@ public:
   void number_sub_sample(int v)
   {
     nsub_sample = v;
-    result_cache.resize(1, number_sample(), nsub_line, nsub_sample,
-                        nintegration_step, (include_path_distance_ ? 4 : 3));
+    resize_cache();
   }
 
   //-----------------------------------------------------------------------
@@ -173,8 +171,7 @@ public:
   void number_integration_step(int v)
   {
     nintegration_step = v;
-    result_cache.resize(1, number_sample(), nsub_line, nsub_sample,
-                        nintegration_step, (include_path_distance_ ? 4 : 3));
+    resize_cache();
   }
 
   //-----------------------------------------------------------------------
@@ -188,8 +185,7 @@ public:
   void include_path_distance(bool v)
   {
     include_path_distance_ = v;
-    result_cache.resize(1, number_sample(), nsub_line, nsub_sample,
-                        nintegration_step, (include_path_distance_ ? 4 : 3));
+    resize_cache();
   }
 
 protected:
@@ -197,6 +193,15 @@ protected:
 private:
   IgcRayCaster(const IgcRayCaster& Parent, int Start_position,
                int Number_position);
+  //-----------------------------------------------------------------------
+  /// Size result_cache for the current settings, one framelet of lines.
+  //-----------------------------------------------------------------------
+  void resize_cache()
+  {
+    result_cache.resize(number_line_framelet(), number_sample(), nsub_line,
+                        nsub_sample, nintegration_step,
+                        (include_path_distance_ ? 4 : 3));
+  }
   std::shared_ptr<ImageGroundConnection> igc;
   int start_position_{}, npos_{}, ind{}, nintegration_step{}, nsub_line{},
       nsub_sample{}, start_sample_{}, number_sample_{}, number_line_framelet_{};

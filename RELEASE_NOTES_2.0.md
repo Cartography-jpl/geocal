@@ -537,6 +537,16 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
 
 ## Other changes
 
+- **Multithreading (Phase 8).** Several algorithms run in geocal's thread pool, in C++ with the GIL released: the
+  `Resampler`, `IgcMapProjected.read_double_parallel`, ray casting, the bundle adjustment's collinearity equations,
+  tie point matching, `array_local_median` and `linear_gradient_bad_pixel_detection`. They use threads only when
+  every object they are given is marked thread safe (`thread_safety(obj)`, `thread_unsafe_reason(obj)`), and
+  otherwise run serially with the same answer. `python/doc/threads.rst` ("Running in threads" in the python docs)
+  says what runs in threads, how to control it (`ThreadPool.thread_pool().number_thread`, `number_task`), and what
+  is never thread safe. The entries below give the details.
+- `VicarFile` (the VICAR RTL) holds the process wide `serial_io_mutex()` in every call into the RTL, so a
+  `VicarFile` or `VicarRasterImage` used in one thread no longer races with a parallel call reading a multifile
+  database's VICAR files. They are still not thread safe themselves (one thread per object).
 - `RasterMultifile` (and so `SrtmDem`, `CopernicusDem`, `TrexDem`, `Srtm90mDem`, `UsgsDem` and the Landsat 7 mosaics)
   can be read from several threads: the open files are kept in a store shared by the threads, each thread keeps its
   last `Number_tile` files, and a file is opened once. Cells with no file are remembered, so reading where there is no

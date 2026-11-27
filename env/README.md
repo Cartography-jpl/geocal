@@ -37,10 +37,8 @@ Create one with `make create-env ENV_NAME=gcc14` (the environment and build dire
 `../../geocal-build/build-gcc14`), and refresh the canary with `make update-env ENV_NAME=newest`
 before each use. Then configure in that directory as for the default environment.
 
-**vicar-gdalplugin 1.14 (2026-11-26).** The default and newest environments require vicar-gdalplugin 1.14 or later
-(thread safe; older ones fail or give wrong pixels when GDAL 3.10+ reads a VRT over VICAR files in threads). The
-1.14 package is built for Boost 1.92 only, so the gcc14 lock still has 1.13 (and there is no osx-arm64 1.14 yet).
-On frenchpeas the gcc14 environment has 1.14 built from source over it (the package's rev, `485828a`):
-`configure --prefix=$CONDA_PREFIX && make && make install` inside that environment, then remove
-`lib/gdalplugins/gdal_vicar.{la,a}`. A `pixi install` or `make update-env ENV_NAME=gcc14` puts 1.13 back; redo the
-source build after one, or build a Boost 1.84 variant of the package (`variants.yaml` `libboost`).
+**vicar-gdalplugin 1.14 (2026-11-26).** The default, newest and gcc14 environments require vicar-gdalplugin 1.14
+or later (thread safe; older ones fail or give wrong pixels when GDAL 3.10+ reads a VRT over several VICAR files in
+threads). The afids channel has two builds of 1.14: the usual one (Boost 1.92, GDAL 3.13) and one for the gcc14
+environment (Boost 1.84, GDAL 3.11; afids-conda-package's `variants_gcc14.yaml`, `make build-vicar-gdalplugin-gcc14`,
+added 2026-11-27, used only to test geocal against the older compiler). There is no osx-arm64 1.14 yet.

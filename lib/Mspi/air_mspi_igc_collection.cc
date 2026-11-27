@@ -149,13 +149,11 @@ AirMspiIgcCollection::AirMspiIgcCollection(
 
   // Get camera set up
   std::string fname = c.value<std::string>("initial_camera_model");
-  if(fname[0] != '/')
-    fname = base_directory + "/" + fname;
+  fname = file_name(fname);
   std::string extra_config;
   if(c.have_key("extra_initial_camera_model")) {
     extra_config = c.value<std::string>("extra_initial_camera_model");
-    if(extra_config[0] != '/')
-      extra_config = base_directory + "/" + extra_config;
+    extra_config = file_name(extra_config);
   }
   std::shared_ptr<MspiCamera> mspi_camera =
       std::make_shared<MspiCamera>(fname, extra_config);
@@ -224,8 +222,7 @@ void AirMspiIgcCollection::replace_view_config(
     if(vtab.has_column("extra_config_file")) {
       std::string fname = vtab.value<std::string>(i, "extra_config_file");
       if(fname != "-") {
-        if(fname[0] != '/')
-          fname.insert(0, base_directory + "/");
+        fname = file_name(fname);
         vc.add_file(fname);
       }
     }

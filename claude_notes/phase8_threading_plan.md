@@ -703,7 +703,11 @@ large gain where per pixel reads dominate a loop, none visible in `IgcMapProject
 dominate it). The resampler reads its data with one `read_double`, no per pixel reads, so it has nothing to gain.
 `GeometricModelImage` (a cheap model, then an interpolation per pixel; `tile_bench/geomodel_bench.cc`, whole image
 read in one thread): plain GeoTIFF 0.130 -> 0.084 s (-35 %), deflate tiled 0.153 -> 0.111 s (-27 %), same values.
-Left to the maintainer: keep the reader or not (`2a76bba91` and the `GeometricModelImage` commit revert cleanly).
+**Maintainer decision (2026-11-26): keep the reader and use it more widely** (where per pixel reads dominate a
+loop). Next: `SubRasterImage::reader` (inner reader plus offsets; the common wrapper), then the other per pixel loops
+and wrappers as the profile shows (`RasterMultifile` gains most, but its reader must handle the file changing within a
+row; a6). a6's review notes are in `d68b40462` (a reader across a clear is undefined behaviour; a subclass overriding
+`unchecked_read_double` must override `reader`).
 
 ### 8.10 Close
 

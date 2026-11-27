@@ -81,11 +81,20 @@ def make_wheel(prefix: Path, python_dir: Path, out: Path) -> Path:
             if f.is_dir() or "__pycache__" in f.parts or f.suffix == ".la":
                 continue
             files[f"geocal_cxx/{f.relative_to(cxx)}"] = f.read_bytes()
-        # The python programs.
+        # The python programs (the files with a #! line, not bin.am and the
+        # like). "#!python" is the wheel convention: pip replaces it with the
+        # installing python and makes the program executable (it doesn't for
+        # "#! /usr/bin/env python", which it installs as is, not executable).
         for f in sorted((python_dir / "bin").iterdir()):
-            # Only the programs (a #! line), not bin.am and the like.
-            if f.is_file() and f.read_bytes()[:2] == b"#!":
-                files[f"{data}/scripts/{f.name}"] = f.read_bytes()
+            if not f.is_file():
+                continue
+            b = f.read_bytes()
+            if b[:2] != b"#!":
+                continue
+            first, _, rest = b.partition(b"\n")
+            if b"python" in first:
+                b = b"#!python\n" + rest
+            files[f"{data}/scripts/{f.name}"] = b
         wheel_meta = files[f"{distinfo}/WHEEL"].decode()
         lines = [
             ln

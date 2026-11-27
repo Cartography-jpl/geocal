@@ -61,12 +61,16 @@ python-install:
 INSTALL_EXEC_HOOK+= python-install
 
 # The geocal wheel (Phase 9 of claude_notes/cpp_modernization_and_library_plan.md):
-# the python package with the installed geocal_cxx and the python/bin
-# programs, as a platform wheel in wheel/. It still needs repairing (the
-# libraries copied in) before it works outside this environment.
+# make_wheel.py makes the python package with the installed geocal_cxx and the
+# python/bin programs (wheel/raw/), and repair_wheel.py copies the libraries,
+# GDAL and PROJ data and GDAL plugins in (wheel/*.whl, manylinux_2_28). Build
+# it from a --without-carto build (no MSP or ISIS).
 wheel: install
+	rm -rf $(abs_builddir)/wheel
 	$(PYTHON) $(abs_top_srcdir)/script/make_wheel.py --prefix "$(DESTDIR)@prefix@" \
-	  --python-dir $(abs_top_srcdir)/@srcpython@ --out $(abs_builddir)/wheel
+	  --python-dir $(abs_top_srcdir)/@srcpython@ --out $(abs_builddir)/wheel/raw
+	$(PYTHON) $(abs_top_srcdir)/script/repair_wheel.py $(abs_builddir)/wheel/raw/geocal-*.whl \
+	  --out $(abs_builddir)/wheel
 
 .PHONY: wheel
 

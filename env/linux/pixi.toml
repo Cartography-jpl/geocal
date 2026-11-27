@@ -123,3 +123,7 @@ gcovr = "8.*"
 # (0 when fixed, 9 with the bug). See the 2026-11-17 entry of
 # claude_notes/modernization_progress_log.md.
 perl = "<5.44"
+# For the geocal wheel (Phase 9): "auditwheel repair" copies the libraries in,
+# patchelf renames the bundled libstdc++ (script/repair_wheel.py).
+auditwheel = ">=6.8.2,<7"
+patchelf = ">=0.19.3,<0.20"

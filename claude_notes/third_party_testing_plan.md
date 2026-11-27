@@ -101,6 +101,27 @@ over ocean; the orthobase across a join, at a UTM zone edge; `create_subset_file
 with the tiles, with and without `-r average -ot Int16` (the 3.13 resampling change). Data found through
 `ELEV_ROOT`, `LANDSAT7_PANCHROMATIC_15M`, `AFIDS_VDEV_DATA` and the paths `require_check.py` already knows.
 
+**ECOSTRESS and EMIT test data (maintainer, 2026-11-27).** Each project has a test data repository
+(`ecostress-test-data`, `emit-test-data`), each over 100 GB, so they are **used in place on rifle and never
+copied**; geocal's checks may read them, and skip when they aren't found. How the projects refer to them (read
+from the two source trees, to be confirmed on rifle in T5):
+
+* ECOSTRESS: configure's `testdatadir` (`config/m4/afids_location.m4`), used as
+  `$(end_to_end_test_data)/latest/...` in `ecostress.am`: the L0B, L1A, L1B, L1CG and L2G files, the run configs,
+  `l1_osp_dir`, and `*.expected` outputs compared with `h5diff`.
+* EMIT: `EMIT_TEST_DATA` (`emit.am`: `@testdatadir@/latest`; `python/tests/fixtures/dir_fixture.py` looks at
+  `$EMIT_TEST_DATA/latest`, then `/beegfs/store/shared/emit-test-data/latest`, then
+  `/ldata/smyth/emit-test-data/latest`, and skips otherwise): `l1_osp_dir`, the orbit inputs, and `expected/`
+  outputs compared with `gdalcompare.py`.
+
+geocal's tier C finds them the same way: an environment variable for each (`EMIT_TEST_DATA`, and
+`ECOSTRESS_TEST_DATA` for the ECOSTRESS directory, a name to settle in T5), then the known rifle paths, then skip.
+It reads only: the `l1_osp_dir` ortho base and DEM settings (the real `create_subset_file` inputs), one L1CG and
+one L2G file for the HDF-EOS `map_info` check, and the `expected` images as inputs for the `gdalbuildvrt` +
+`gdal_translate` command lines. It writes nothing there. The projects' own end to end tests are not run from
+geocal: they belong to the two env comparison in each project (section 11), where their `expected` files are
+already the previous env's answer.
+
 **Recommendation:** tiers A and B first. They would have caught the VRT problem, they run on both machines and in
 any downstream project's CI, and exact truth is better than a digest. Tier C is added for what only real files
 have, and is where the ECOSTRESS and EMIT command lines are exercised on their real inputs.
@@ -211,10 +232,11 @@ Decided by the maintainer, 2026-11-27:
 4. Tier B stays within about 3 GB of real disk, in the directory the tests already use (section 3). Anything
    larger is discussed first.
 5. The plan is passed on to framework, EMIT and ECOSTRESS (section 11).
+6. Tier C may read `ecostress-test-data` and `emit-test-data` in place on rifle (over 100 GB each: not copied),
+   found as those projects' end to end tests find them, skipping when absent (section 3).
 
 Still open:
 
-6. Which ECOSTRESS and EMIT products tier C may read from a test.
 7. `VRT_NUM_THREADS=1` process wide at GDAL registration (open in the GDAL review) is a fix, not a test, but the
    inventory in section 6 is where the case for or against it is made.
 

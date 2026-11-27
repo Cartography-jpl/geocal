@@ -4303,3 +4303,18 @@ skipped; ASan 222/222 with no sanitizer report; TSan ok on every threaded suite.
 * Next: ray casting. `ray_cast_ground_coordinate` (C++) is used only by tests; the real work is python's
   `ray_caster_project`, already split over a process pool. A caster carries its starting distance guess from line to
   line, so a split run matches a serial one only to the intersection resolution (as the process pool already does).
+
+## Phase 8 step 8.9, ray casting (2026-11-26)
+
+* `0dd5b3508`: `RayCasterResampler::ray_cast_step(Res, Number_task)` casts in parts in the `ThreadPool` (new virtuals
+  `RayCaster::subset`, `position_step`, `subset_thread_safety`, which `IgcRayCaster` implements), with the GIL
+  released; python `ray_caster_project(..., number_task=1)`. A part starts its distance guess fresh, so parts differ
+  from a serial run by up to one map pixel near pixel edges (tests allow 1 % of entries). `ray_caster_project`
+  0.24 s -> 0.15 s (2 threads) -> 0.10 s (4 and 8). `ray_caster_resampler` is in the TSan suites (now 34).
+* `2e1f48a50` (a6's review): a subset copies the parent's settings through a private constructor (the public one
+  recomputed the subpixel counts from the intersection resolution, which threw or ran out of memory for a coarse map
+  with a fine intersection resolution); a map that isn't thread safe also sends the cast down the serial path.
+* `560849c17` (a6, an older bug): the four `IgcRayCaster` setters sized the cache for one line, so with
+  `Number_line_framelet` above 1 only the first line of each framelet was cast after a setter call. Release note
+  under the bug fixes.
+* Next in 8.9: loops over `IgcCollection`s, then tie point collection (its loop is python, `tie_point_collect.py`).

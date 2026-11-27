@@ -4337,3 +4337,14 @@ skipped; ASan 222/222 with no sanitizer report; TSan ok on every threaded suite.
   vicar-gdalplugin fixed on its local branch `rtl-thread-safety` (`d271dac`, a process wide RTL mutex; not pushed or
   packaged). `38fdedfd7`: `claude_notes/gdal_3_10_to_3_13_review.md`, the GDAL 3.10 to 3.13 changelog review.
 * Open, for the maintainer: VRT_NUM_THREADS=1 process wide in `GdalRegister::gdal_register()` (unless set).
+
+## Phase 8 step 8.10, the close before the rifle run (2026-11-27)
+
+* `236384d50`: `VicarFile`'s RTL calls hold `serial_io_mutex()`; TSan found the lock order inversion with
+  `VicarOgr`'s conversion mutex, fixed by taking both together. `20f0c55ae`: the evaluation's 3.5 rewritten for
+  nanobind. `30e0e629f`: thread safety comments match the marks (3 wrong, 54 missing); fork rules (evaluation 3.9).
+  `340e80649`: release notes overview. `fed76e186`: plan 11.1 lessons.
+* Environments: vicar-gdalplugin 1.14 (`3c1a941ba`, `f41333767`; gcc14 has a source build, osx stays on 1.13).
+* Full check at `fed76e186` (`check_p810.sh`, clean): five builds ok, installcheck 2152 passed, ASan 222/222, TSan 42
+  suites clean. Handoff: `phase8_rifle_handoff3.md`.
+* Memory sweep done (frenchpeas facts trimmed to what CLAUDE.md lacks; env package update; no rm in bash -c).

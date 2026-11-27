@@ -12,6 +12,7 @@
 #include <boost/lexical_cast.hpp>
 #include <boost/make_shared.hpp>
 #include "vicar_raster_image.h"
+#include <cpl_conv.h>
 
 using namespace GeoCal;
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
@@ -498,6 +499,12 @@ void CartLabMultifile::create_subset_file
   // vrt in two steps - one just joins the files together and the
   // other subsets it.
   
+  // GDAL 3.10 and later reads VRT sources in parallel by default. The
+  // underlying files are often VICAR, and the VICAR GDAL plugin (built
+  // on the VICAR RTL) is not thread safe. This gives random failures
+  // ("not recognized as being in a supported file format") or
+  // segmentation faults when the subset spans more than one file. So
+  // force single threaded reading when we read through the VRT.
   std::ostringstream command;
   std::ostringstream command2;
   command << "gdalbuildvrt -q";
@@ -537,7 +544,8 @@ void CartLabMultifile::create_subset_file
   if(Translate_arg != "") {
     std::string t2 = std::string(f2.temp_fname()) + "_2";
     std::ostringstream command3;
-    command3 << "gdal_translate " << Translate_arg << " "
+    command3 << "gdal_translate --config VRT_NUM_THREADS 1 "
+	     << Translate_arg << " "
 	     << f2.temp_fname() << " " << t2;
     if(Verbose)
       std::cout << "GDAL command: " << command3.str() << "\n";
@@ -552,6 +560,7 @@ void CartLabMultifile::create_subset_file
     gdal_create_copy(Oname, Driver, *d.data_set(), Options);
     unlink(t2.c_str());
   } else {
+    CPLConfigOptionSetter vrt_thread_setter("VRT_NUM_THREADS", "1", false);
     GdalRasterImage d(f2.temp_fname());
     gdal_create_copy(Oname, Driver, *d.data_set(), Options);
   }

@@ -4318,3 +4318,22 @@ skipped; ASan 222/222 with no sanitizer report; TSan ok on every threaded suite.
   `Number_line_framelet` above 1 only the first line of each framelet was cast after a setter call. Release note
   under the bug fixes.
 * Next in 8.9: loops over `IgcCollection`s, then tie point collection (its loop is python, `tie_point_collect.py`).
+
+## Phase 8 step 8.9, SBA, tie points, rifle merge, EMIT VRT fix (2026-11-26)
+
+* `e5b9a4fcf`, `1717c4fa1` (a6): the SBA's collinearity equations and jacobian in C++
+  (`TiePointCollection::collinearity_residual`, `collinearity_residual_jacobian`), in the pool when the collection is
+  thread safe; bit for bit the old python's. 27324 locations: 2.97 s -> 1.43 s serial -> 0.53 s at 8 threads.
+  `IgcArray`, `IgcCollectionOrbitData`, `IgcCollectionRollingShutter` marked.
+* `eb4c534c5`, `0c13265de` (a6: no defects): tie point matching in one C++ call (`image_to_image_match_all`), in the
+  pool; the matchers' scratch made locals; matchers, the two `ImageToImageMatch`es, `RpcImageGroundConnection`,
+  `MapInfoImageGroundConnection` marked. Tie points identical to point by point.
+* `2166a8874`: rifle results after 8.8 merged (clean; AirMSPI empty base directory fix). `f6da172d7`: its TODO,
+  `DatumGeoid96` through `VicarLiteRasterImage`, so the default `SrtmDem` is thread safe.
+* `f86617b37`, `906b39a26`, `015118e05`: EMIT's `geocal-cartlab-subset-fix` merged (GDAL >= 3.10 reads VRT sources in
+  threads; the VICAR plugin isn't thread safe; `create_subset_file` failed or silently gave wrong pixels). Fix: a
+  `CPLConfigOptionSetter("VRT_NUM_THREADS", "1")`, test with 2000 x 2000 BASIC tiles. Also on `maintain_1.28`
+  (`5e682b843`, `fc53baf0b`, `0f9ce977a`). ECOSTRESS (GDAL 3.11.5) affected too; it uses `VRT_NUM_THREADS=1` for now.
+  vicar-gdalplugin fixed on its local branch `rtl-thread-safety` (`d271dac`, a process wide RTL mutex; not pushed or
+  packaged). `38fdedfd7`: `claude_notes/gdal_3_10_to_3_13_review.md`, the GDAL 3.10 to 3.13 changelog review.
+* Open, for the maintainer: VRT_NUM_THREADS=1 process wide in `GdalRegister::gdal_register()` (unless set).

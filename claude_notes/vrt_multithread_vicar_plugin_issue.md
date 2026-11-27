@@ -135,13 +135,15 @@ Verification so far:
 
 - The standalone geocal reproduction above succeeded 6 of 6 times, with
   identical pixel checksums.
-- A full rerun was made into `o2625503/run2`. Its output is in `o2625503/run2.out`.
-  All 10 ref and projection images were created. The run got past
-  tiepointing and correction and was producing LOC/OBS/GLT/KMZ with no errors
-  logged (8 of 10 GLT done) when this note was written. **Check that it
-  finished** (look for `status=0` at the end of `run2.out`).
-- The geocal unit tests (`make check` and `make installcheck`) were **not**
-  run against the new build.
+- A full rerun was made into `o2625503/run2`, with output in `o2625503/run2.out`.
+  It **finished successfully**: `Done with l1b_geo processing`, exit status 0,
+  no ERROR/CRITICAL in `run2/l1b_geo.log`, and LOC/OBS/GLT written for all 10
+  scenes. Tiepointing and SBA ran. Scenes 1, 7, 8, 9 and 10 ended up with no
+  tiepoints: 1 and 7 got QA "Good", while 8, 9 and 10 got QA "Suspect". These
+  are mostly-ocean scenes (Bass Strait, around Hawaii), so this is probably
+  expected and not related to this bug, but it wasn't investigated.
+- `make -j 20 check` (C++ unit tests) passed against the new build.
+  `make installcheck` (Python tests) was **not** run.
 
 ## Open question: make vicar-gdalplugin thread safe instead?
 

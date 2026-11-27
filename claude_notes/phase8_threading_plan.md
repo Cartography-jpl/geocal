@@ -740,6 +740,12 @@ and diagnostics are the same as point by point (python test, with and without a 
 matchers, the two `ImageToImageMatch`es, `RpcImageGroundConnection`, `MapInfoImageGroundConnection` (rifle had
 noted the RPC one). Left: the ray intersection (python, ~1/3 of the time).
 
+**Rifle results after 8.8 (merged `2166a8874`).** Clean apart from an AirMSPI fix (empty base directory). Its
+TODO, `DatumGeoid96` (the default `SrtmDem` was unsafe only through it): done, read through `VicarLiteRasterImage`
+(memory mapped, 52 MB file not loaded) when uncompressed. Rifle also noted `RpcImageGroundConnection` unmarked (done
+with the tie point work). Still open from it: an `IgcMapProjected` threaded comparison on a real image with relief
+(needs an orbit over SRTM land), and the AirMSPI classes under TSan.
+
 ### 8.10 Close
 
 - `VicarFile` reads should take `serial_io_mutex()` too (8.8 group 3), so a thread using a `VicarFile` is covered while

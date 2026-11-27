@@ -580,6 +580,12 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   `IgcArray`, `IgcCollectionOrbitData` and `IgcCollectionRollingShutter` are marked thread safe (`subset()` of the
   last two needs exclusive use, as documented). `IgcRollingShutter` isn't marked yet, so a rolling shutter collection
   still runs serially.
+- `DatumGeoid96` reads the EGM96 file through `VicarLiteRasterImage` (memory mapped) when the file isn't
+  compressed, as the AFIDS one isn't, and is marked thread safe; so the default `SrtmDem` (which uses it) is thread
+  safe now, and a threaded `IgcMapProjected` over it runs in threads (found on rifle). The values are the same. A
+  compressed file is read with `VicarRasterImage` as before, and is then not thread safe. For a nonstandard geoid
+  file whose longitudes run 0 to 360, a negative longitude now wraps around instead of being clamped to the first
+  sample.
 - `TiePointCollect.tie_point_grid(..., number_task=...)` (without a `pool`) does the image matching in one C++ call,
   the new `image_to_image_match_all(Itoim, Ic1, Number_task)`, split over geocal's `ThreadPool` when the matchers and
   image ground connections are marked thread safe (otherwise serially, counted). The tie points and diagnostics are

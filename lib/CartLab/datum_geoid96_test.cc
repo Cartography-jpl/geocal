@@ -2,6 +2,9 @@
 #include "datum_geoid96.h"
 #include "ecr.h"
 #include <filesystem>
+#include <atomic>
+#include <thread>
+#include <vector>
 #include <memory>
 using namespace GeoCal;
 
@@ -27,18 +30,24 @@ namespace {
 // 1 degree pixels, values are 100 * undulation so heights are bilinear.
 // undulation(lat, lon) = 0.01 * (2 * lat + 4 * lon), which is an integer
 // at the pixel centers. Longitude in the file runs from 0 to 360.
-std::string make_geoid_file()
+std::string make_geoid_file(bool Compress = false)
 {
   std::filesystem::create_directories("test_out");
-  std::string fname = "test_out/synthetic_geoid.hlf";
+  std::string fname = Compress ? "test_out/synthetic_geoid_compressed.hlf"
+                               : "test_out/synthetic_geoid.hlf";
   MapInfo mi(std::make_shared<GeodeticConverter>(), 0, 90, 360, -90, 360, 180);
-  VicarRasterImage out(fname, mi, "HALF");
-  for(int i = 0; i < 180; ++i)
+  VicarRasterImage out(fname, mi, "HALF", 1, "BSQ", 100,
+                       Compress ? VicarFile::BASIC : VicarFile::NONE);
+  // Whole lines in order (a compressed file must be written that way).
+  blitz::Array<int, 2> line(1, 360);
+  for(int i = 0; i < 180; ++i) {
     for(int j = 0; j < 360; ++j) {
       double lat = 90 - (i + 0.5);
       double lon = j + 0.5;
-      out.write(i, j, static_cast<int>(round(2 * lat + 4 * lon)));
+      line(0, j) = static_cast<int>(round(2 * lat + 4 * lon));
     }
+    out.write(i, 0, line);
+  }
   out.close();
   return fname;
 }
@@ -119,6 +128,94 @@ BOOST_AUTO_TEST_CASE(serialization)
 
   BOOST_CHECK_CLOSE(datumr->undulation(Geodetic(34.2, -118.03)), -33.3435,
                     1e-4);
+}
+
+// Undulation read straight from the file with the VICAR RTL, as
+// DatumGeoid96 did before it read through VicarLiteRasterImage.
+double rtl_undulation(const VicarRasterImage& Img, const Geodetic& Gc)
+{
+  ImageCoordinate ic = Img.coordinate(Gc);
+  if(ic.sample < 0)
+    ic.sample = 0;
+  if(ic.sample >= Img.number_sample() - 1)
+    ic.sample = Img.number_sample() - 1 - 0.01;
+  return Img.interpolate(ic) * 0.01;
+}
+
+BOOST_AUTO_TEST_CASE(thread_safety)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  // The uncompressed file is read with VicarLiteRasterImage: thread safe.
+  auto d = std::make_shared<DatumGeoid96>(make_geoid_file());
+  BOOST_CHECK(d->thread_safety() == ThreadSafety::THREAD_SAFE);
+  check_thread_safety_members(d);
+  // A compressed one falls back to VicarRasterImage, with the same values,
+  // and isn't thread safe.
+  std::string cname = make_geoid_file(true);
+  auto dc = std::make_shared<DatumGeoid96>(cname);
+  BOOST_CHECK(dc->thread_safety() == ThreadSafety::NOT_THREAD_SAFE);
+  BOOST_CHECK(dc->thread_unsafe_reason().contains("VicarRasterImage"));
+  BOOST_CHECK_EQUAL(dc->file_name(), cname);
+  // (Positive longitudes only: for a negative longitude the
+  // two map infos differ, see below.)
+  for(int ilat = 0; -89 + 7.3 * ilat < 90; ++ilat)
+    for(int ilon = 0; 0.7 + 5.3 * ilon < 179.5; ++ilon)
+      BOOST_CHECK_EQUAL(
+          dc->undulation(Geodetic(-89 + 7.3 * ilat, 0.7 + 5.3 * ilon)),
+          d->undulation(Geodetic(-89 + 7.3 * ilat, 0.7 + 5.3 * ilon)));
+  // VicarLiteRasterImage reads a file whose longitudes run 0 to 360 with a
+  // Geodetic360Converter, so a negative longitude wraps around (the
+  // VicarRasterImage map info clamps it to the first sample). The real
+  // EGM96 file runs -180 to 180, where they agree (real_file_same_as_rtl).
+  // lon -100.75 is 259.25: value 2 * 30.25 + 4 * 259.25 = 1097.5.
+  BOOST_CHECK_CLOSE(d->undulation(Geodetic(30.25, -100.75)), 0.01 * 1097.5,
+                    1e-6);
+  // Undulation from several threads at once gives the serial answer.
+  std::vector<Geodetic> pts;
+  std::vector<double> expect;
+  for(int ilat = 0; -89 + 3.1 * ilat < 90; ++ilat)
+    for(int ilon = 0; -179.9 + 4.7 * ilon < 180; ++ilon) {
+      pts.emplace_back(-89 + 3.1 * ilat, -179.9 + 4.7 * ilon);
+      expect.push_back(d->undulation(pts.back()));
+    }
+  std::atomic<int> bad{0};
+  std::vector<std::thread> threads;
+  threads.reserve(4);
+  for(int t = 0; t < 4; ++t)
+    threads.emplace_back([&, t] {
+      for(int rep = 0; rep < 3; ++rep)
+        for(std::size_t k = 0; k < pts.size(); ++k) {
+          std::size_t i = (k + 17 * static_cast<std::size_t>(t)) % pts.size();
+          if(d->undulation(pts[i]) != expect[i])
+            ++bad;
+        }
+    });
+  for(auto& th : threads)
+    th.join();
+  BOOST_CHECK_EQUAL(bad.load(), 0);
+}
+
+BOOST_AUTO_TEST_CASE(real_file_same_as_rtl)
+{
+  // With the real EGM96 file (if we have it): the values through
+  // VicarLiteRasterImage are those VicarRasterImage gives.
+  if(!VicarFile::vicar_available())
+    return;
+  std::shared_ptr<DatumGeoid96> d;
+  try {
+    d = std::make_shared<DatumGeoid96>();
+  } catch(const Exception&) {
+    return;
+  }
+  BOOST_CHECK(d->thread_safety() == ThreadSafety::THREAD_SAFE);
+  VicarRasterImage img(d->file_name());
+  for(int ilat = 0; -89.9 + 1.37 * ilat < 90; ++ilat)
+    for(int ilon = 0; -179.97 + 2.11 * ilon < 180; ++ilon)
+      BOOST_CHECK_EQUAL(
+          d->undulation(Geodetic(-89.9 + 1.37 * ilat, -179.97 + 2.11 * ilon)),
+          rtl_undulation(img,
+                         Geodetic(-89.9 + 1.37 * ilat, -179.97 + 2.11 * ilon)));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

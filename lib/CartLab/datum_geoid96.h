@@ -1,13 +1,29 @@
 #pragma once
 #include "geocal_datum.h"
 #include "vicar_raster_image.h"
+#include "vicar_lite_file.h"
 namespace GeoCal {
 /****************************************************************/ /**
   This class read the EGM 96 geoid data to provide a Datum.
+
+  Thread safety: marked thread safe (GEOCAL_THREAD_SAFE). The file is
+  read through a VicarLiteRasterImage (memory mapped, thread safe) when
+  it can be (it isn't compressed), and otherwise through a
+  VicarRasterImage (the VICAR RTL, not thread safe), which
+  thread_safety_members lists, so the object then reports not thread
+  safe.
 *******************************************************************/
 
 class DatumGeoid96 : public Datum {
 public:
+  GEOCAL_THREAD_SAFE(DatumGeoid96)
+  void
+  thread_safety_members(std::vector<const GenericObject*>& Res) const override
+  {
+    Datum::thread_safety_members(Res);
+    thread_safety_add(Res, lite_);
+    thread_safety_add(Res, rtl_);
+  }
   explicit DatumGeoid96(const std::string& Fname = "");
   //-----------------------------------------------------------------------
   /// The file name as given (to the constructor, or in the archive this
@@ -16,7 +32,7 @@ public:
 
   const std::string& file_name() const
   {
-    return data->vicar_file().file_name();
+    return lite_ ? lite_->file().file_name() : rtl_->vicar_file().file_name();
   }
 
   //-----------------------------------------------------------------------
@@ -25,13 +41,21 @@ public:
 
   const std::string& resolved_file_name() const
   {
-    return data->vicar_file().resolved_file_name();
+    return lite_ ? lite_->file().resolved_file_name()
+                 : rtl_->vicar_file().resolved_file_name();
   }
   double undulation(const GroundCoordinate& Gc) const override;
   double undulation(const Geodetic& Gc) const override;
   void print(std::ostream& Os) const override;
 private:
-  std::shared_ptr<VicarRasterImage> data;
+  // One of these is set: lite_ unless the file is compressed.
+  std::shared_ptr<VicarLiteRasterImage> lite_;
+  std::shared_ptr<VicarRasterImage> rtl_;
+  const RasterImage& data() const
+  {
+    return lite_ ? static_cast<const RasterImage&>(*lite_) : *rtl_;
+  }
+  void open(const std::string& Fname);
   GEOCAL_SERIALIZABLE_SPLIT();
 };
 

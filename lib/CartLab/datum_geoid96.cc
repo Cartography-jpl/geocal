@@ -12,7 +12,9 @@ void DatumGeoid96::save(Archive& ar,
   GEOCAL_GENERIC_BASE(Datum);
   GEOCAL_BASE(DatumGeoid96, Datum);
   // The name to write for this archive (ArchivePath::save_name).
-  std::string fname = data->vicar_file().archive_path().save_name();
+  std::string fname =
+      (lite_ ? lite_->file().archive_path() : rtl_->vicar_file().archive_path())
+          .save_name();
   ar& GEOCAL_NVP(fname);
 }
 
@@ -24,8 +26,9 @@ void DatumGeoid96::load(Archive& ar,
   GEOCAL_BASE(DatumGeoid96, Datum);
   std::string fname;
   ar& GEOCAL_NVP(fname);
-  // VicarFile resolves a relative name against the archive's directory.
-  data = std::make_shared<VicarRasterImage>(fname);
+  // VicarFile and VicarLiteFile resolve a relative name against the
+  // archive's directory.
+  open(fname);
 }
 
 GEOCAL_SPLIT_IMPLEMENT(DatumGeoid96);
@@ -46,7 +49,25 @@ DatumGeoid96::DatumGeoid96(const std::string& Fname)
                       "environment variable AFIDS_VDEV_DATA");
     fname = t + std::string("/EGM96_20_x100.HLF");
   }
-  data = std::make_shared<VicarRasterImage>(fname);
+  open(fname);
+}
+
+//-----------------------------------------------------------------------
+/// Open the file: through VicarLiteRasterImage (memory mapped, thread
+/// safe) if it can read it, otherwise (a compressed file) through
+/// VicarRasterImage, which also gives the error for a file that can't
+/// be opened at all.
+//-----------------------------------------------------------------------
+
+void DatumGeoid96::open(const std::string& Fname)
+{
+  lite_.reset();
+  rtl_.reset();
+  try {
+    lite_ = std::make_shared<VicarLiteRasterImage>(Fname);
+  } catch(const Exception&) {
+    rtl_ = std::make_shared<VicarRasterImage>(Fname);
+  }
 }
 
 //-----------------------------------------------------------------------
@@ -57,28 +78,28 @@ double DatumGeoid96::undulation(const GroundCoordinate& Gc) const
 {
   // Data can be slightly out of range as we cross the dateline
   // (sample 0). Truncate this is we are slightly past the ends.
-  ImageCoordinate ic = data->coordinate(Gc);
+  ImageCoordinate ic = data().coordinate(Gc);
   if(ic.sample < 0)
     ic.sample = 0;
-  if(ic.sample >= data->number_sample() - 1)
-    ic.sample = data->number_sample() - 1 - 0.01;
+  if(ic.sample >= data().number_sample() - 1)
+    ic.sample = data().number_sample() - 1 - 0.01;
   // Data is scaled by 100 to fit into a integer. So we multiple by
   // 0.01 to get back the orginal data.
-  return data->interpolate(ic) * 0.01;
+  return data().interpolate(ic) * 0.01;
 }
 
 double DatumGeoid96::undulation(const Geodetic& Gc) const
 {
   // Data can be slightly out of range as we cross the dateline
   // (sample 0). Truncate this is we are slightly past the ends.
-  ImageCoordinate ic = data->coordinate(Gc);
+  ImageCoordinate ic = data().coordinate(Gc);
   if(ic.sample < 0)
     ic.sample = 0;
-  if(ic.sample >= data->number_sample() - 1)
-    ic.sample = data->number_sample() - 1 - 0.01;
+  if(ic.sample >= data().number_sample() - 1)
+    ic.sample = data().number_sample() - 1 - 0.01;
   // Data is scaled by 100 to fit into a integer. So we multiple by
   // 0.01 to get back the orginal data.
-  return data->interpolate(ic) * 0.01;
+  return data().interpolate(ic) * 0.01;
 }
 
 //-----------------------------------------------------------------------

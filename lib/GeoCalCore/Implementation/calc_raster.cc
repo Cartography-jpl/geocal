@@ -115,6 +115,53 @@ double CalcRaster::read_shared_or_decide(int Line, int Sample) const
 }
 
 //-----------------------------------------------------------------------
+/// A shared tiles CalcRaster's reader: the thread's tiles found once.
+//-----------------------------------------------------------------------
+
+class CalcRaster::SharedReader final : public RasterImage::Reader {
+public:
+  explicit SharedReader(const CalcRaster& C)
+    : RasterImage::Reader(C), c_(C), r_(*C.shared_)
+  {
+  }
+  double unchecked_read_double(int Line, int Sample) const override
+  {
+    return r_.get(
+        {Line, Sample},
+        [this](const std::array<std::ptrdiff_t, 2>& Min,
+               const std::array<std::ptrdiff_t, 2>& Max, double* Res) {
+          c_.calc_area(static_cast<int>(Min[0]), static_cast<int>(Min[1]), Res,
+                       static_cast<int>(Max[0] - Min[0]),
+                       static_cast<int>(Max[1] - Min[1]));
+        });
+  }
+  double unchecked_interpolate(double Line, double Sample) const override
+  {
+    return bilinear_interpolate(
+        [this](int I, int J) { return unchecked_read_double(I, J); }, Line,
+        Sample);
+  }
+private:
+  const CalcRaster& c_;
+  SharedTileCache<double, 2>::Reader r_;
+};
+
+//-----------------------------------------------------------------------
+/// A Reader for the calling thread (RasterImage::Reader). With shared
+/// tiles it finds the thread's tiles once; with this object's own
+/// tiles (read inline already) it is the default reader.
+//-----------------------------------------------------------------------
+
+std::unique_ptr<RasterImage::Reader> CalcRaster::reader() const
+{
+  if(mode_.load(std::memory_order_acquire) == UNDECIDED)
+    decide();
+  if(mode_.load(std::memory_order_acquire) == SHARED)
+    return std::make_unique<SharedReader>(*this);
+  return RasterImage::reader();
+}
+
+//-----------------------------------------------------------------------
 /// This object's own tile containing Line and Sample (a class not
 /// marked thread safe), calculating it if needed.
 //-----------------------------------------------------------------------

@@ -221,7 +221,7 @@ protected:
 
   std::shared_ptr<TiledFileBase<2>> data_; ///< Underlying data.
 private:
-  class TiledReader : public RasterImage::Reader {
+  class TiledReader final : public RasterImage::Reader {
   public:
     TiledReader(const RasterImage& Img,
                 std::unique_ptr<TiledFileBase<2>::Reader>&& R)

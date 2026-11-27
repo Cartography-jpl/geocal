@@ -638,6 +638,19 @@ BOOST_AUTO_TEST_CASE(calc_raster_shared_tiles)
           if(obj->unchecked_read_double(i, j) != expect(i, j))
             ++bad;
         }
+        // The same through a reader per row (RasterImage::Reader, the
+        // shared tiles found once per row).
+        for(int i = 0; i < nl - 1; ++i) {
+          auto rd = obj->reader();
+          for(int j = 0; j < ns - 1; ++j) {
+            const double l = i + 0.25, s = j + 0.5;
+            if(rd->unchecked_read_double(i, j) != expect(i, j) ||
+               rd->unchecked_interpolate(l, s) !=
+                   bilinear_interpolate(
+                       [&](int I, int J) { return expect(I, J); }, l, s))
+              ++bad;
+          }
+        }
       });
     for(auto& x : th)
       x.join();

@@ -947,7 +947,7 @@ protected:
     return *shared_;
   }
 private:
-  class TiledReader : public TiledFileBase<D>::Reader {
+  class TiledReader final : public TiledFileBase<D>::Reader {
   public:
     explicit TiledReader(const TiledFile<T, D>& F)
       : TiledFileBase<D>::Reader(F), f_(F)

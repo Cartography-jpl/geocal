@@ -60,6 +60,7 @@ public:
     if(mode_.load(std::memory_order_acquire) == OWN)
       Res.push_back(&own_tiles_marker);
   }
+  std::unique_ptr<RasterImage::Reader> reader() const override;
   void read_into(int Lstart, int Sstart, const RasterView& Res) const override;
   bool copy_needs_double() const override { return true; }
   blitz::Array<double, 2> read_double(int Lstart, int Sstart, int Number_line,
@@ -166,6 +167,7 @@ private:
   mutable std::size_t next_swap = 0;
   void decide() const;
   double read_shared_or_decide(int Line, int Sample) const;
+  class SharedReader;
   static inline const CalcRasterOwnTiles own_tiles_marker{};
   const blitz::Array<double, 2>& swap(int Line, int Sample) const;
   void calc_area(int Lstart, int Sstart, double* Res, int Number_line,

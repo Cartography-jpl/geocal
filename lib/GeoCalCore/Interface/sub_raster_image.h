@@ -61,6 +61,20 @@ public:
     return data_->unchecked_read_double(Line + start_line_,
                                         Sample + start_sample_);
   }
+
+  //-----------------------------------------------------------------------
+  /// A Reader for the calling thread, reading through the underlying
+  /// image's reader (so a tiled image finds the thread's tiles once).
+  /// It interpolates from the underlying pixels itself rather than
+  /// calling the underlying unchecked_interpolate at an offset
+  /// position, which would round the fraction differently.
+  //-----------------------------------------------------------------------
+
+  std::unique_ptr<RasterImage::Reader> reader() const override
+  {
+    return std::make_unique<OffsetReader>(*this, data_->reader(), start_line_,
+                                          start_sample_);
+  }
   void read_into(int Lstart, int Sstart, const RasterView& Res) const override;
   blitz::Array<double, 2> read_double(int Lstart, int Sstart, int Number_line,
                                       int Number_sample) const override
@@ -73,6 +87,30 @@ public:
 
   void print(std::ostream& Os) const override;
 private:
+  class OffsetReader final : public RasterImage::Reader {
+  public:
+    OffsetReader(const RasterImage& Img,
+                 std::unique_ptr<RasterImage::Reader>&& R, int Start_line,
+                 int Start_sample)
+      : RasterImage::Reader(Img), r_(std::move(R)), start_line_(Start_line),
+        start_sample_(Start_sample)
+    {
+    }
+    double unchecked_read_double(int Line, int Sample) const override
+    {
+      return r_->unchecked_read_double(Line + start_line_,
+                                       Sample + start_sample_);
+    }
+    double unchecked_interpolate(double Line, double Sample) const override
+    {
+      return bilinear_interpolate(
+          [this](int I, int J) { return unchecked_read_double(I, J); }, Line,
+          Sample);
+    }
+  private:
+    std::unique_ptr<RasterImage::Reader> r_;
+    int start_line_, start_sample_;
+  };
   std::shared_ptr<RasterImage> data_; ///<Underlying data.
   int start_line_{};                  ///<Starting line of
                                       ///underlying data

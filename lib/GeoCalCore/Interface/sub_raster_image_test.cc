@@ -3,6 +3,7 @@
 #include "sub_raster_image_multi_band.h"
 #include "raster_image_multi_band_variable.h"
 #include "memory_raster_image.h"
+#include "gdal_raster_image.h"
 #include "rpc_fixture.h"
 #include "geodetic.h"
 #include "coordinate_converter.h"
@@ -99,6 +100,39 @@ void fill(RasterImage& ri)
     for(int j = 0; j < ri.number_sample(); ++j)
       ri.write(i, j, 100 * i + j);
 }
+}
+
+BOOST_AUTO_TEST_CASE(reader)
+{
+  // SubRasterImage::reader gives the sub image's values, over an image
+  // with its own reader (a GDAL file, read only so with shared tiles)
+  // and one with the default reader.
+  {
+    GdalRasterImage out("test_out/sub_reader.tif", "GTiff", 30, 40, 1,
+                        GdalRasterImage::Int16, "", 4, 8, 16);
+    for(int i = 0; i < 30; ++i)
+      for(int j = 0; j < 40; ++j)
+        out.write(i, j, (i * i + 3 * j) % 97);
+  }
+  auto gimg = std::make_shared<GdalRasterImage>("test_out/sub_reader.tif", 1, 4,
+                                                false, 8, 16);
+  auto mimg = std::make_shared<MemoryRasterImage>(*gimg);
+  for(const std::shared_ptr<RasterImage>& img :
+      {std::static_pointer_cast<RasterImage>(gimg),
+       std::static_pointer_cast<RasterImage>(mimg)}) {
+    SubRasterImage sub(img, 5, 7, 20, 25);
+    auto rd = sub.reader();
+    int nbad = 0;
+    for(int i = 0; i < 19; ++i)
+      for(int j = 0; j < 24; ++j) {
+        if(rd->unchecked_read_double(i, j) != sub.unchecked_read_double(i, j))
+          ++nbad;
+        if(rd->unchecked_interpolate(i + 0.3, j + 0.7) !=
+           sub.unchecked_interpolate(i + 0.3, j + 0.7))
+          ++nbad;
+      }
+    BOOST_CHECK_EQUAL(nbad, 0);
+  }
 }
 
 BOOST_AUTO_TEST_CASE(range_errors)

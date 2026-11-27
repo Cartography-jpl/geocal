@@ -746,6 +746,15 @@ TODO, `DatumGeoid96` (the default `SrtmDem` was unsafe only through it): done, r
 with the tie point work). Still open from it: an `IgcMapProjected` threaded comparison on a real image with relief
 (needs an orbit over SRTM land), and the AirMSPI classes under TSan.
 
+**8.9 done (2026-11-26).** Done: the per pixel profile and the UTM contention fix; the per row reader (kept, and used
+by `IgcMapProjected`, `GeometricModelImage`, `SubRasterImage`, shared tile `CalcRaster`); ray casting; the SBA's
+collinearity equations; tie point matching; `DatumGeoid96`; the python docs page (`python/doc/threads.rst`). Left
+(optional, for when a profile asks): a reader for `RasterMultifile` (must handle the file changing within a row);
+tie point collection's ray intersection (python, ~1/3 of `tie_point`); `IgcArray::collinearity_residual_jacobian`'s
+per call column offsets (a6). Also from 8.9: the EMIT VRT/VICAR plugin problem, fixed in geocal
+(`create_subset_file`) and in vicar-gdalplugin 1.14 (the envs require it; gcc14 has a source build, see
+`env/README.md`); `gdal_3_10_to_3_13_review.md` lists the other GDAL changes to test.
+
 ### 8.10 Close
 
 - `VicarFile` reads should take `serial_io_mutex()` too (8.8 group 3), so a thread using a `VicarFile` is covered while

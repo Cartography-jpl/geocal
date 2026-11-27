@@ -760,6 +760,9 @@ per call column offsets (a6). Also from 8.9: the EMIT VRT/VICAR plugin problem, 
 - `VicarFile` reads should take `serial_io_mutex()` too (8.8 group 3), so a thread using a `VicarFile` is covered while
   a parallel call reads a multifile's RTL fallback file. Until then: `VicarFile` one thread at a time, and not during
   a parallel call that may fall back to the RTL (a6).
+  **Done** (2026-11-26): every `VicarFile` function that calls the RTL holds `serial_io_mutex()`; `VicarOgr`'s
+  `VicarFile` conversions take it before their own mutex (TSan found the inversion: `to_vicar` held the conversion
+  mutex and then `label_set` took `serial_io_mutex`). The plugin's 1.14 lock is separate (another library).
 
 - Tests that check "same result for any thread count" on a DEM read through a projected map (a UTM `GdalDem`) must
   compare runs on the same object, or use a tolerance: two objects for the same file differ by about 1e-11 m, serially

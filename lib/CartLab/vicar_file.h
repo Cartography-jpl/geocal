@@ -84,9 +84,15 @@ template<> inline std::string vicar_type<VicarDouble>()
   GeoCal system but any attempt to read or write MapInfo metadata will
   trigger an exception.
 
-  Thread safety: not thread safe: the VICAR RTL isn't, and the const
-  functions cache the size and MapInfo in mutable members without a
-  lock.
+  Thread safety: not thread safe: the const functions cache the size
+  and MapInfo in mutable members without a lock, so use one VicarFile
+  from one thread at a time. The VICAR RTL isn't thread safe either:
+  every function here that calls it holds serial_io_mutex(), the lock a
+  RasterMultifile holds around its own RTL opens and reads, so a
+  VicarFile used in one thread doesn't collide with a parallel call
+  reading a multifile's VICAR files (or with another VicarFile in
+  another thread). The VICAR GDAL plugin (1.14 on) has a lock of its
+  own; the two don't know about each other.
 *******************************************************************/
 
 class VicarFile : public Printable<VicarFile> {

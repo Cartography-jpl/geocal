@@ -1,5 +1,6 @@
 #include "vicar_ogr.h"
 #include <mutex>
+#include "raster_multifile.h"
 #include <format>
 #include "string_to_number.h"
 #include "gdal_raster_image.h"
@@ -186,7 +187,9 @@ template<class T> MapInfo VicarOgr::from_vicar_template(const T& F)
 
 void VicarOgr::vicar_to_gtiff(const VicarFile& F, const std::string& Fname)
 {
-  const std::scoped_lock lk(conversion_mutex());
+  // The VicarFile calls take serial_io_mutex() (the RTL): take it first
+  // here too, so the two locks are always taken in the same order.
+  const std::scoped_lock lk(serial_io_mutex(), conversion_mutex());
   vicar_to_gtiff_template(F, Fname.c_str());
 }
 
@@ -208,7 +211,9 @@ void VicarOgr::vicar_to_gtiff(const VicarLiteFile& F, const std::string& Fname)
 
 MapInfo VicarOgr::from_vicar(const VicarFile& F)
 {
-  const std::scoped_lock lk(conversion_mutex());
+  // The VicarFile calls take serial_io_mutex() (the RTL): take it first
+  // here too, so the two locks are always taken in the same order.
+  const std::scoped_lock lk(serial_io_mutex(), conversion_mutex());
   return from_vicar_template(F);
 }
 
@@ -229,7 +234,9 @@ MapInfo VicarOgr::from_vicar(const VicarLiteFile& F)
 
 void VicarOgr::to_vicar(const MapInfo& Mi, VicarFile& F)
 {
-  const std::scoped_lock lk(conversion_mutex());
+  // The VicarFile calls take serial_io_mutex() (the RTL): take it first
+  // here too, so the two locks are always taken in the same order.
+  const std::scoped_lock lk(serial_io_mutex(), conversion_mutex());
   GeoCalTempFile ft;
 
   //----------------------------------------------------------------

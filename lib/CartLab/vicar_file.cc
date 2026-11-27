@@ -5,6 +5,7 @@
 #include <charconv>
 #include "string_to_number.h"
 #include "vicar_file.h"
+#include "raster_multifile.h"
 #include "c_locale_guard.h"
 #ifdef HAVE_GDAL
 #include "vicar_ogr.h"
@@ -109,6 +110,7 @@ void vicar_property_check(const std::string& Property)
 
 int VicarFile::file_name_to_unit(const std::string& Fname)
 {
+  const std::scoped_lock rtl_lock(serial_io_mutex());
 #ifdef HAVE_VICAR_RTL
   vicar_name_check(Fname);
   int res;
@@ -185,6 +187,7 @@ VicarFile::VicarFile(const std::string& Fname, int Number_line,
   : fname_(Fname, true), unit_(-1), number_line_(Number_line),
     number_sample_(Number_sample), number_band_(1), access_(WRITE)
 {
+  const std::scoped_lock rtl_lock(serial_io_mutex());
 #ifdef HAVE_VICAR_RTL
   check_compression_type(Type, Compress);
   unit_ = file_name_to_unit(fname_.resolved());
@@ -228,6 +231,7 @@ VicarFile::VicarFile(const std::string& Fname, int Number_line,
   : fname_(Fname, true), unit_(-1), number_line_(Number_line),
     number_sample_(Number_sample), number_band_(Number_band), access_(WRITE)
 {
+  const std::scoped_lock rtl_lock(serial_io_mutex());
 #ifdef HAVE_VICAR_RTL
   if(Org == "BIP")
     throw Exception(
@@ -299,6 +303,7 @@ VicarFile::VicarFile(int Instance, int Number_line, int Number_sample,
   : unit_(-1), number_line_(Number_line), number_sample_(Number_sample),
     number_band_(Number_band), access_(WRITE)
 {
+  const std::scoped_lock rtl_lock(serial_io_mutex());
 #ifdef HAVE_VICAR_RTL
   if(Org == "BIP")
     throw Exception(
@@ -351,6 +356,7 @@ VicarFile::VicarFile(int Instance, int Number_line, int Number_sample,
 VicarFile::VicarFile(int Instance, access_type Access, const std::string& Name)
   : unit_(-1), access_(Access)
 {
+  const std::scoped_lock rtl_lock(serial_io_mutex());
 #ifdef HAVE_VICAR_RTL
   vicar_name_check(Name);
   int status = zvunit(&unit_, const_cast<char*>(Name.c_str()), Instance, NULL);
@@ -372,6 +378,7 @@ VicarFile::VicarFile(int Instance, access_type Access, const std::string& Name)
 
 void VicarFile::open_unit()
 {
+  const std::scoped_lock rtl_lock(serial_io_mutex());
 #ifdef HAVE_VICAR_RTL
   std::string a =
       (access_ == READ ? "READ" : (access_ == UPDATE ? "UPDATE" : "WRITE"));
@@ -470,6 +477,7 @@ VicarFile::~VicarFile()
 
 void VicarFile::close()
 {
+  const std::scoped_lock rtl_lock(serial_io_mutex());
 #ifdef HAVE_VICAR_RTL
   if(unit() != -1) {
     int status = zvclose(unit(), "CLOS_ACT", "FREE", NULL);
@@ -587,6 +595,7 @@ void VicarFile::map_info(const MapInfo& M)
 
 void VicarFile::label_delete(const std::string& F, const std::string& Property)
 {
+  const std::scoped_lock rtl_lock(serial_io_mutex());
 #ifdef HAVE_VICAR_RTL
   // VICAR labels and parameters always use "." (Phase 10 finding 11).
   CLocaleGuard c_locale;
@@ -620,6 +629,7 @@ void VicarFile::label_delete(const std::string& F, const std::string& Property)
 void VicarFile::label_set(const std::string& F, int Val,
                           const std::string& Property)
 {
+  const std::scoped_lock rtl_lock(serial_io_mutex());
 #ifdef HAVE_VICAR_RTL
   // VICAR labels and parameters always use "." (Phase 10 finding 11).
   CLocaleGuard c_locale;
@@ -664,6 +674,7 @@ void VicarFile::label_set(const std::string& F, int Val,
 void VicarFile::label_set(const std::string& F, float Val,
                           const std::string& Property)
 {
+  const std::scoped_lock rtl_lock(serial_io_mutex());
 #ifdef HAVE_VICAR_RTL
   // VICAR labels and parameters always use "." (Phase 10 finding 11).
   CLocaleGuard c_locale;
@@ -708,6 +719,7 @@ void VicarFile::label_set(const std::string& F, float Val,
 void VicarFile::label_set(const std::string& F, double Val,
                           const std::string& Property)
 {
+  const std::scoped_lock rtl_lock(serial_io_mutex());
 #ifdef HAVE_VICAR_RTL
   // VICAR labels and parameters always use "." (Phase 10 finding 11).
   CLocaleGuard c_locale;
@@ -752,6 +764,7 @@ void VicarFile::label_set(const std::string& F, double Val,
 void VicarFile::label_set(const std::string& F, const std::string& Val,
                           const std::string& Property)
 {
+  const std::scoped_lock rtl_lock(serial_io_mutex());
 #ifdef HAVE_VICAR_RTL
   // VICAR labels and parameters always use "." (Phase 10 finding 11).
   CLocaleGuard c_locale;
@@ -981,6 +994,7 @@ std::shared_ptr<ImageGroundConnection> VicarFile::igc_glas_gfm() const
 
 void VicarFile::rsm(const std::shared_ptr<Rsm>& V, rsm_file_type File_type)
 {
+  const std::scoped_lock rtl_lock(serial_io_mutex());
   std::string ext = ".xml";
   if(File_type == RSM_NITF_FILE) {
     ext = ".ntf";
@@ -1036,6 +1050,7 @@ void VicarFile::rsm(const std::shared_ptr<Rsm>& V, rsm_file_type File_type)
 void VicarFile::igc_glas_gfm(const std::shared_ptr<ImageGroundConnection>& Igc,
                              glas_gfm_file_type File_type)
 {
+  const std::scoped_lock rtl_lock(serial_io_mutex());
   std::string ext = ".xml";
   if(File_type == GLAS_GFM_NITF_FILE) {
     ext = ".ntf";
@@ -1089,6 +1104,7 @@ void VicarFile::igc_glas_gfm(const std::shared_ptr<ImageGroundConnection>& Igc,
 
 void VicarFile::reopen_file() const
 {
+  const std::scoped_lock rtl_lock(serial_io_mutex());
 #ifdef HAVE_VICAR_RTL
   int status = zvclose(unit(), NULL);
   if(status != 1 && status != FILE_NOT_OPEN) {
@@ -1117,6 +1133,7 @@ void VicarFile::reopen_file() const
 
 int VicarFile::zvreadw(void* buffer, int Line, int Band) const
 {
+  const std::scoped_lock rtl_lock(serial_io_mutex());
 #ifdef HAVE_VICAR_RTL
   int status =
       zvread(unit(), buffer, "LINE", Line, "BAND", Band, "NBANDS", 1, NULL);
@@ -1143,6 +1160,7 @@ int VicarFile::zvreadw(void* buffer, int Line, int Band) const
 
 int VicarFile::zvreadw(void* buffer, int Band) const
 {
+  const std::scoped_lock rtl_lock(serial_io_mutex());
 #ifdef HAVE_VICAR_RTL
   int status = zvread(unit(), buffer, "BAND", Band, "NBANDS", 1, NULL);
 
@@ -1167,6 +1185,7 @@ int VicarFile::zvreadw(void* buffer, int Band) const
 
 int VicarFile::zvwritw(void* buffer, int Band)
 {
+  const std::scoped_lock rtl_lock(serial_io_mutex());
 #ifdef HAVE_VICAR_RTL
   return zvwrit(unit(), buffer, "BAND", Band, "NBANDS", 1, NULL);
 #else
@@ -1182,6 +1201,7 @@ int VicarFile::zvwritw(void* buffer, int Band)
 
 int VicarFile::zvwritw(void* buffer, int Line, int Band)
 {
+  const std::scoped_lock rtl_lock(serial_io_mutex());
 #ifdef HAVE_VICAR_RTL
   return zvwrit(unit(), buffer, "LINE", Line, "BAND", Band, NULL);
 #else
@@ -1197,6 +1217,7 @@ int VicarFile::zvwritw(void* buffer, int Line, int Band)
 
 int VicarFile::zlgetw(int unit, const char* type, const char* key, char* value)
 {
+  const std::scoped_lock rtl_lock(serial_io_mutex());
 #ifdef HAVE_VICAR_RTL
   // VICAR labels and parameters always use "." (Phase 10 finding 11).
   CLocaleGuard c_locale;
@@ -1255,6 +1276,7 @@ int VicarFile::zlgetsh(int unit, const char* key, char* value, int ulen)
 int VicarFile::zlgetw(int unit, const char* type, const char* key, char* value,
                       const char* prop)
 {
+  const std::scoped_lock rtl_lock(serial_io_mutex());
 #ifdef HAVE_VICAR_RTL
   // VICAR labels and parameters always use "." (Phase 10 finding 11).
   CLocaleGuard c_locale;
@@ -1277,6 +1299,7 @@ int VicarFile::zlgetw(int unit, const char* type, const char* key, char* value,
 int VicarFile::zlgetw(int unit, const char* type, const char* key, char* value,
                       int ulen)
 {
+  const std::scoped_lock rtl_lock(serial_io_mutex());
 #ifdef HAVE_VICAR_RTL
   // VICAR labels and parameters always use "." (Phase 10 finding 11).
   CLocaleGuard c_locale;
@@ -1303,6 +1326,7 @@ int VicarFile::zlgetw(int unit, const char* type, const char* key, char* value,
 int VicarFile::zlget_double(int unit, const char* key, double* value,
                             const char* prop)
 {
+  const std::scoped_lock rtl_lock(serial_io_mutex());
 #ifdef HAVE_VICAR_RTL
   // VICAR labels and parameters always use "." (Phase 10 finding 11).
   CLocaleGuard c_locale;
@@ -1356,6 +1380,7 @@ void VicarFile::note_label_delete(const std::string& F,
 int VicarFile::zlgetw(int unit, const char* type, const char* key, char* value,
                       int ulen, const char* prop)
 {
+  const std::scoped_lock rtl_lock(serial_io_mutex());
 #ifdef HAVE_VICAR_RTL
   // VICAR labels and parameters always use "." (Phase 10 finding 11).
   CLocaleGuard c_locale;
@@ -1377,6 +1402,7 @@ int VicarFile::zlgetw(int unit, const char* type, const char* key, char* value,
 
 int VicarFile::zvzinitw(int argc, char** argv)
 {
+  const std::scoped_lock rtl_lock(serial_io_mutex());
 #ifdef HAVE_VICAR_RTL
   return zvzinit(argc, argv);
 #else

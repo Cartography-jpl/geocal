@@ -44,9 +44,10 @@ namespace GeoCal {
   (the global objects vogr and vlogr are shared), and the conversion
   functions hold one mutex shared by all VicarOgr objects (they use
   GDAL with temporary files, and for VicarFile the VICAR RTL), so they
-  can be called from several threads; they run one at a time. A
-  VicarFile itself still isn't thread safe (the RTL), so its own reads
-  in another thread aren't covered.
+  can be called from several threads; they run one at a time. The
+  VicarFile versions also hold serial_io_mutex() (taken first), the lock
+  VicarFile holds around its RTL calls. A VicarFile itself still isn't
+  thread safe (it caches in mutable members).
 *******************************************************************/
 
 class VicarOgr : public Printable<VicarOgr> {

@@ -42,7 +42,7 @@ std::shared_ptr<CartesianFixed> EciTodBurl::convert_to_cf(const Time& T) const
 /// Ecr to EciTodBurl.
 //-----------------------------------------------------------------------
 
-Matrix<double, 3> EciTodBurl::ci_to_cf(const Time& T) const
+Matrix<double, 3> EciTodBurl::ci_to_cf([[maybe_unused]] const Time& T) const
 {
 #ifdef HAVE_CARTO
   std::array<double, 9> ci_to_j2000{};

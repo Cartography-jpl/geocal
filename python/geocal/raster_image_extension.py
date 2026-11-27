@@ -6,7 +6,8 @@ import geocal_cxx
 import matplotlib.pyplot as plt
 import numpy as np
 
-from .shape_file import ShapeLayer, have_shape_file
+from . import shape_file as _shape_file
+from .shape_file import have_shape_file
 
 if typing.TYPE_CHECKING:
     from osgeo import ogr
@@ -126,7 +127,8 @@ def _footprint_geometry(
     ]:
         x, y, _z = cconver.convert_to_coordinate(self.ground_coordinate(pt))
         corners.append((x, y))
-    return ShapeLayer.polygon_2d(corners)
+    # ShapeLayer exists only with the GDAL python bindings (osgeo).
+    return _shape_file.ShapeLayer.polygon_2d(corners)
 
 
 if have_shape_file:

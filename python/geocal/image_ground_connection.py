@@ -9,8 +9,9 @@ from typing import Any
 import geocal_cxx
 import numpy as np
 
+from . import shape_file as _shape_file
 from .binding_extension import add_to_virtual_base
-from .shape_file import ShapeLayer, have_shape_file
+from .shape_file import have_shape_file
 
 if typing.TYPE_CHECKING:
     from osgeo import ogr
@@ -251,7 +252,10 @@ def _footprint_geometry(
     ]:
         x, y, _z = cconver.convert_to_coordinate(self.ground_coordinate(pt))
         corners.append((x, y))
-    return ShapeLayer.polygon_2d(corners)
+    # ShapeLayer exists only with the GDAL python bindings (osgeo), which a
+    # pip install of the geocal wheel may not have; this is only added to
+    # ImageGroundConnection when they are there (below).
+    return _shape_file.ShapeLayer.polygon_2d(corners)
 
 
 if have_shape_file:

@@ -6,7 +6,6 @@ from __future__ import annotations
 import matplotlib as mpl
 import matplotlib.pylab as plt
 import numpy as np
-import seaborn as sns
 from geocal_cxx import (
     ImageCoordinate,
     ImageGroundConnection,
@@ -54,6 +53,10 @@ def rsm_plot_diff(
     )
     if fname is None:
         return
+    # Imported here, so "import geocal" doesn't need seaborn (the wheel
+    # doesn't depend on it).
+    import seaborn as sns
+
     pdf = PdfPages(fname)
     _ = mpl.colors.ListedColormap(sns.color_palette("RdBu_r", 256))
     plt.clf()

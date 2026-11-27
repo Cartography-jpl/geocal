@@ -29,9 +29,18 @@ dependencies = [
     "scipy",
     "matplotlib",
     "h5py",
-    "scikit-umfpack",
     "pandas",
+    "tabulate",
+    # .json shelves (read_shelve, write_shelve)
+    "jsonpickle",
 ]
+
+[project.optional-dependencies]
+# lm_optimize's sparse solve uses UMFPACK when scikit-umfpack is installed,
+# and scipy's SuperLU otherwise. Optional because PyPI has no binary wheel of
+# it for every python (none for 3.14 on 2026-11-27), so a pip install of the
+# geocal wheel would have to build it. The conda environment has it.
+umfpack = ["scikit-umfpack"]
 
 [tool.setuptools]
 packages = ["geocal", "geocal_swig"]

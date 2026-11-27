@@ -4281,3 +4281,25 @@ skipped; ASan 222/222 with no sanitizer report; TSan ok on every threaded suite.
   (a temporary env, the geocal env untouched; user space only, `perf_event_paranoid` 2).
 * Next: step 8.9, first the per row reader the maintainer asked to try, and a `perf` profile of the threaded
   `IgcMapProjected` (1.2-1.5x at 2 threads with GDAL files and the UTM map).
+
+## Phase 8 step 8.9, first part (2026-11-26)
+
+* `b6e1f34eb`, `cb4029d10` (a6: a planetary `surface_point` must call the virtual `height_reference_surface`): a
+  `perf` profile (`pixi exec --spec linux-perf perf record --call-graph dwarf`; the library has no frame pointers) of
+  the threaded `IgcMapProjected` found per pixel contention in UTM conversions. `OgrWrapper::coordinate` converts
+  without making an `OgrCoordinate` (no `shared_ptr` copy per point); `DemMapInfo::surface_point` looks up a point
+  already in the DEM's projection from its own coordinates (new virtual `CoordinateConverter::native_coordinate`).
+  `IgcMapProjected` 1 thread 0.38 -> 0.26 s, 8 threads 0.10 -> 0.075 s. Left: GDAL's global lock in
+  `OSRGetProjTLSContext`, one transform per pixel (would need PROJ called directly).
+* The per row reader (plan B), tried and kept by the maintainer: `2a76bba91` (`RasterImage::reader`,
+  `TiledFileBase::reader`, `SharedTileCache::Reader`, `bilinear_interpolate.h`; `IgcMapProjected`), `644496064`
+  (`GeometricModelImage`, -35 % / -27 %), `d68b40462` (a6's documentation notes), `0014faa47` (`SubRasterImage`,
+  shared tiles `CalcRaster`, readers `final`; a6: no findings). A GDAL image interpolation 40 -> 14 ns on the owner
+  thread, 57-90 -> 14-28 ns on workers; `MemoryRasterImage` +0.5 ns; `IgcMapProjected` within noise (A/B of builds
+  made alike, bench-ref4/new4).
+* `3e5814c12`: handoff for a rifle run now rather than at 8.10 (maintainer), `phase8_rifle_handoff2.md`.
+* Benchmarks in `phase7/tile_bench`: `reader_bench.cc`, `geomodel_bench.cc`, `igcmp_thread_bench.cc` (grid argument),
+  `ab4.sh`.
+* Next: ray casting. `ray_cast_ground_coordinate` (C++) is used only by tests; the real work is python's
+  `ray_caster_project`, already split over a process pool. A caster carries its starting distance guess from line to
+  line, so a split run matches a serial one only to the intersection resolution (as the process pool already does).

@@ -3,10 +3,13 @@ import subprocess
 
 import numpy as np
 import numpy.testing as npt
+import pytest
 from fixtures.require_check import require_vicar_gdalplugin
-from osgeo import gdal, osr
 
 import geocal
+
+gdal = pytest.importorskip("osgeo.gdal")
+osr = pytest.importorskip("osgeo.osr")
 
 _WKT = (
     'PROJCS["Equirectangular MARS",GEOGCS["MARS",DATUM["D_MARS",'

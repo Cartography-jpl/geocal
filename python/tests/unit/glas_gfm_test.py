@@ -10,8 +10,12 @@ import matplotlib.pylab as plt
 import numpy as np
 import pandas as pd
 import pytest
-import seaborn as sns
-from fixtures.require_check import cmd_exists, require_msp, require_pynitf
+from fixtures.require_check import (
+    cmd_exists,
+    require_msp,
+    require_pynitf,
+    require_seaborn,
+)
 from matplotlib.backends.backend_pdf import PdfPages
 
 from geocal import (
@@ -73,6 +77,10 @@ def rsm_plot_diff(r, igc, fname=None, min_height=-5000, max_height=-1500):
     )
     if fname is None:
         return
+    # seaborn is optional (not a geocal dependency), tests that get here are
+    # marked require_seaborn
+    import seaborn as sns
+
     pdf = PdfPages(fname)
     _ = mpl.colors.ListedColormap(sns.color_palette("RdBu_r", 256))
     plt.clf()
@@ -165,6 +173,7 @@ def test_glas_with_image(nitf_sample_rip):
 
 @require_msp
 @require_pynitf
+@require_seaborn
 def test_create_glas(nitf_sample_rip, isolated_dir):
     """Create a NITF file with GLAS in it, and make sure MSP can read this"""
     f = pynitf.NitfFile()
@@ -312,6 +321,7 @@ def test_create_multiple_fa_glas(nitf_sample_rip, isolated_dir):
 
 @require_msp
 @require_pynitf
+@require_seaborn
 def test_create_gfm(isolated_dir, igc_gfm):
     """Create a NITF file with GFM in it, and make sure MSP can read this"""
     f = pynitf.NitfFile()

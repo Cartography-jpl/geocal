@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 from fixtures.require_check import (
     require_afids_data,
+    require_osgeo,
     require_serialize,
     require_vicar,
 )
@@ -165,6 +166,7 @@ def _make_tif(fname, wkt, nband=2):
     ds = None
 
 
+@require_osgeo
 def test_mars_fix_projection_band_select(isolated_dir):
     """The output vrt only has the selected band"""
     from osgeo import gdal
@@ -186,6 +188,7 @@ def test_mars_fix_projection_band_select(isolated_dir):
     assert ds.RasterYSize == 8
 
 
+@require_osgeo
 def test_mars_fix_projection_hirise(isolated_dir, capsys):
     """The HiRISE correction swaps latitude_of_origin and standard_parallel_1
     only if asked to."""

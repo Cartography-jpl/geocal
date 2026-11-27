@@ -6,7 +6,6 @@ import numpy.testing as npt
 import pytest
 from fixtures.require_check import require_vicar, require_vicarb
 from fixtures.vicar_func import vicarb_run
-from osgeo import osr
 
 from geocal import (
     Geodetic,
@@ -17,6 +16,8 @@ from geocal import (
     OgrWrapper,
     VicarRasterImage,
 )
+
+osr = pytest.importorskip("osgeo.osr")
 
 # Use the programs from the source tree, rather than relying on them being
 # installed.

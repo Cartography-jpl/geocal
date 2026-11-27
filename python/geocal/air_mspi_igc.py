@@ -44,7 +44,6 @@ def _hdfeos5_grid_vrt_options(fname: str, grid_name: str) -> str:
     files with many grids (e.g., AirMSPI GRP files with 8 grids). We join
     all the pieces. Only UTM grids are handled, which is what AirMSPI uses."""
     import h5py
-    from osgeo import osr
 
     with h5py.File(fname, "r") as f:
         if "HDFEOS INFORMATION" not in f:
@@ -57,6 +56,9 @@ def _hdfeos5_grid_vrt_options(fname: str, grid_name: str) -> str:
         meta = b"".join(bytes(g[k][()]).rstrip(b"\0") for k in pieces).decode(
             "ascii", "replace"
         )
+    # Only needed for an HDF-EOS 5 file (the GDAL python bindings).
+    from osgeo import osr
+
     for grp in re.findall(r"GROUP=GRID_\d+(.*?)END_GROUP=GRID_\d+", meta, re.DOTALL):
         if not re.search(rf'GridName="{re.escape(grid_name)}"', grp):
             continue

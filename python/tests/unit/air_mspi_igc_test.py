@@ -3,7 +3,7 @@ import pickle
 
 import numpy.testing as npt
 import pytest
-from fixtures.require_check import require_hdf5
+from fixtures.require_check import require_hdf5, require_osgeo
 
 from geocal import AirMspiIgc, ImageCoordinate
 
@@ -262,6 +262,7 @@ def synthetic_split_metadata_hdf(synthetic_hdf):
     return synthetic_hdf
 
 
+@require_osgeo
 @require_hdf5
 def test_hdfeos5_grid_vrt_options(synthetic_split_metadata_hdf):
     from geocal.air_mspi_igc import _hdfeos5_grid_vrt_options
@@ -272,6 +273,7 @@ def test_hdfeos5_grid_vrt_options(synthetic_split_metadata_hdf):
     assert _hdfeos5_grid_vrt_options(synthetic_split_metadata_hdf, "nope") == ""
 
 
+@require_osgeo
 @require_hdf5
 def test_split_struct_metadata(synthetic_split_metadata_hdf):
     """GDAL can't parse split StructMetadata, so AirMspiIgc georeferences
@@ -362,6 +364,7 @@ def test_requires_hdf(monkeypatch):
 # small synthetic file with the same layout as the HDF 5 one in synthetic_hdf
 # (script/make_airmspi_synth_hdf4.c makes it), georeferenced (-120, 37) to
 # (-119, 36).
+@require_osgeo
 @require_hdf5
 def test_synthetic_hdf4(unit_test_data):
     from osgeo import gdal

@@ -1,9 +1,15 @@
 import numpy as np
 import pytest
+from fixtures.require_check import require_osgeo
 from fixtures.run_bin_program import run_bin
-from osgeo import gdal
 
 import geocal
+
+try:
+    from osgeo import gdal
+except ImportError:
+    # The tests that use gdal are marked require_osgeo
+    pass
 
 
 def make_tif(fname, value_offset, nline=300, nsamp=200):
@@ -19,6 +25,7 @@ def make_tif(fname, value_offset, nline=300, nsamp=200):
     return data
 
 
+@require_osgeo
 def test_gdal_to_erdas(isolated_dir):
     data = make_tif("in.tif", 0)
     run_bin("gdal_to_erdas", "in.tif", "out.img")
@@ -40,6 +47,7 @@ def test_gdal_to_erdas(isolated_dir):
     assert ds.GetGeoTransform() == pytest.approx(ref.GetGeoTransform())
 
 
+@require_osgeo
 def test_gdal_to_erdas_multiple_band(isolated_dir):
     data = [make_tif(f"in{i}.tif", 40 * i) for i in range(3)]
     run_bin(

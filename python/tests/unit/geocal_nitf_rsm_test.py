@@ -20,11 +20,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pytest
-import seaborn as sns
 from conftest import long_test
 from fixtures.require_check import (
     require_msp,
     require_pynitf,
+    require_seaborn,
     require_serialize,
     require_vicar,
 )
@@ -1578,6 +1578,7 @@ def test_bowtie_poly(isolated_dir, igc_staring2):
 @long_test
 @require_msp
 @require_pynitf
+@require_seaborn
 def test_bowtie_multi_poly(isolated_dir, igc_staring2):
     """Multi-section polynomial grid"""
     igc = igc_staring2
@@ -1630,6 +1631,8 @@ def test_bowtie_multi_poly(isolated_dir, igc_staring2):
     print(ic)
     print(rsm.image_coordinate(igc.ground_coordinate(ic))[0])
     print(igc_msp.image_coordinate(igc.ground_coordinate(ic)))
+    import seaborn as sns
+
     pdf = PdfPages("rsm_diff.pdf")
     cmap = mpl.colors.ListedColormap(sns.color_palette("RdBu_r", 256))
     fig, axs = plt.subplots(2, 2)

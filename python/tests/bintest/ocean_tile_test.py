@@ -2,9 +2,15 @@ import subprocess
 
 import numpy.testing as npt
 import pytest
-from osgeo import gdal
+from fixtures.require_check import require_osgeo
 
 import geocal
+
+try:
+    from osgeo import gdal
+except ImportError:
+    # The tests that use gdal are marked require_osgeo
+    pass
 
 
 def _check_int16(fname):
@@ -12,6 +18,7 @@ def _check_int16(fname):
     assert ds.GetRasterBand(1).DataType == gdal.GDT_Int16
 
 
+@require_osgeo
 def test_srtm_90m_create_ocean_tile(isolated_dir):
     subprocess.check_call(["srtm_90m_create_ocean_tile", "n33w135"])
     fname = "n33w135_L2.tif"
@@ -54,6 +61,7 @@ def test_ocean_tile_bad_name(isolated_dir, prog):
     assert b"Coordinate is not in the right format" in res.stderr
 
 
+@require_osgeo
 def test_usgs_create_ocean_tile(isolated_dir):
     subprocess.check_call(["usgs_create_ocean_tile", "n33w135"])
     fname = "n33w135_10m.tif"

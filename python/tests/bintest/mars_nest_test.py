@@ -11,7 +11,9 @@ from fixtures.require_check import (
     require_vicarb,
 )
 from fixtures.vicar_func import require_picmtch5
-from osgeo import gdal, osr
+
+gdal = pytest.importorskip("osgeo.gdal")
+osr = pytest.importorskip("osgeo.osr")
 
 # Use the programs from the source tree, rather than relying on them being
 # installed. Mostly this is so the VICAR procs called (gtproj2) are the ones in

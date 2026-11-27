@@ -3,7 +3,7 @@ import subprocess
 
 import numpy as np
 import pytest
-from fixtures.require_check import require_hdf5, require_serialize
+from fixtures.require_check import require_hdf5, require_osgeo, require_serialize
 
 import geocal
 
@@ -31,7 +31,9 @@ def airmspi_hdf(isolated_dir):
 
 # shelve_airmspi_igc, and so airmspi_dem, writes AirMspiIgc with pickle (it
 # failed under SWIG, triage #59).
+# AirMspiIgc needs osgeo, see air_mspi_igc_test.
 @require_hdf5
+@require_osgeo
 @require_serialize
 def test_shelve_airmspi_igc(airmspi_hdf):
     subprocess.check_call(

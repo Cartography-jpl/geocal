@@ -5,9 +5,10 @@ import numpy as np
 import pytest
 from fixtures.require_check import require_vicar
 from fixtures.run_bin_program import run_bin
-from osgeo import gdal
 
 import geocal
+
+gdal = pytest.importorskip("osgeo.gdal")
 
 
 def make_heights(fname, nline=40, nsamp=50):

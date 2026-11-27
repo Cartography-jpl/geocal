@@ -2,10 +2,12 @@ import subprocess
 
 import numpy as np
 import numpy.testing as npt
+import pytest
 from fixtures.require_check import require_serialize
-from osgeo import gdal
 
 import geocal
+
+gdal = pytest.importorskip("osgeo.gdal")
 
 # Image size, constant offset between the two images, and a spike we add to
 # the second image.

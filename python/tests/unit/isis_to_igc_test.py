@@ -1,9 +1,8 @@
 import numpy as np
 import numpy.testing as npt
 import pandas as pd
-import pynitf
 import pytest
-from fixtures.require_check import require_isis
+from fixtures.require_check import require_isis, require_pynitf
 
 from geocal import (
     ImageCoordinate,
@@ -142,6 +141,8 @@ def check_igc(
         print("GLAS diff")
         print(pd.DataFrame(pxdist).describe())
     if check_create_nitf:
+        import pynitf
+
         igc_glas = isis_to_igc(fname, glas_gfm=True, **keyword)
         f = pynitf.NitfFile()
         img = pynitf.NitfImageWriteNumpy(9, 10, np.uint8, idlvl=2)
@@ -201,6 +202,7 @@ def test_hirise_to_igc(isis_cube):
 @pytest.mark.manual
 @pytest.mark.long_test
 @require_isis
+@require_pynitf
 def test_lunar_wac_to_igc(isis_cube):
     fname = isis_cube("wac.cub")
     if False:

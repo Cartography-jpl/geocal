@@ -1,24 +1,25 @@
-try:
-    from osgeo import ogr
-
-    from geocal import ShapeFile, ShapeLayer
-except ImportError:
-    # Let this fail, it just means we can't run the unit test
-    pass
 import errno
 import os
 import re
 import shutil
 
 import pytest
+from fixtures.require_check import require_osgeo
+
+try:
+    from osgeo import ogr
+
+    from geocal import ShapeFile, ShapeLayer
+except ImportError:
+    # Without the GDAL python bindings (osgeo) geocal doesn't have
+    # ShapeFile, and every test here is skipped (pytestmark)
+    pass
+
+pytestmark = require_osgeo
 
 
 def test_read(unit_test_data):
     """Test basic reading"""
-    try:
-        ShapeFile  # noqa: B018
-    except NameError:
-        pytest.skip("ShapeFile not available")
     sf = ShapeFile(str(unit_test_data / "FRST_POIof090514.shp"))
     assert sf.file_name, "FRST_POIof090514.shp"
     assert list(sf.keys()) == ["FRST_POIof090514"]
@@ -30,10 +31,6 @@ def test_read(unit_test_data):
 
 def test_footprint_poi_intersect(unit_test_data):
     """Test finding footprints that match a particular POI set."""
-    try:
-        ShapeFile  # noqa: B018
-    except NameError:
-        pytest.skip("ShapeFile not available")
     sh = ShapeFile(str(unit_test_data / "poi.shp"))
     fp = ShapeFile(str(unit_test_data / "footprint.shp"))
     ly = fp["footprint"]
@@ -45,10 +42,6 @@ def test_footprint_poi_intersect(unit_test_data):
 
 def test_write(isolated_dir):
     """Test basic writing"""
-    try:
-        ShapeFile  # noqa: B018
-    except NameError:
-        pytest.skip("ShapeFile not available")
     shutil.rmtree("test_dir", True)
     with ShapeFile("test_dir", "w") as f:
         lay = f.add_layer(

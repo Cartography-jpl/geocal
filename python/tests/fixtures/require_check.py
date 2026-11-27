@@ -1,5 +1,6 @@
 # Check for various things needed for tests
 
+import importlib.util
 import os
 import subprocess
 import sys
@@ -192,6 +193,22 @@ require_rsm_sample_data = pytest.mark.skipif(
 
 require_pynitf = pytest.mark.skipif(
     not have_pynitf, reason="need to have pynitf available to run."
+)
+
+# The GDAL python bindings (osgeo) and seaborn are optional: the conda
+# environment has them, a pip install of the geocal wheel doesn't (the
+# wheel has its own copy of the GDAL C library only). find_spec checks
+# that the package is installed without importing it.
+have_osgeo = importlib.util.find_spec("osgeo") is not None
+
+require_osgeo = pytest.mark.skipif(
+    not have_osgeo, reason="need to have the GDAL python bindings (osgeo) to run."
+)
+
+have_seaborn = importlib.util.find_spec("seaborn") is not None
+
+require_seaborn = pytest.mark.skipif(
+    not have_seaborn, reason="need to have seaborn available to run."
 )
 
 # Some code depends on rsync. We don't want to make this a strict requirement

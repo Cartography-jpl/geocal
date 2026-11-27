@@ -16,6 +16,7 @@
 #include <format>
 #include <gdal_utils.h>
 #include <cpl_string.h>
+#include <cpl_conv.h>
 #include "vicar_raster_image.h"
 #include <utility>
 
@@ -701,6 +702,15 @@ void CartLabMultifile::create_subset_file(
   }
   gdal_build_vrt(f.temp_fname(), src, {});
   gdal_build_vrt(f2.temp_fname(), {f.temp_fname()}, subset_arg);
+  // GDAL 3.10 and later reads the sources of a VRT in parallel threads
+  // by default (VRT_NUM_THREADS=ALL_CPUS). The tiles are often VICAR
+  // files, and the VICAR GDAL plugin (on the VICAR RTL) isn't thread
+  // safe: a subset spanning two tiles failed at random ("not recognized
+  // as being in a supported file format", or a segmentation fault), and
+  // could give wrong pixels. So read the VRT in this thread only. The
+  // option is set for this thread, and restored when we return. (Found
+  // in EMIT with GDAL 3.13; building the VRTs reads only metadata.)
+  CPLConfigOptionSetter vrt_one_thread("VRT_NUM_THREADS", "1", false);
   if(!Translate_arg.empty()) {
     std::string t2 = std::string(f2.temp_fname()) + "_2";
     if(Verbose)

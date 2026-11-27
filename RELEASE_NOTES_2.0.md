@@ -1392,6 +1392,14 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     were about half what they should be.
   - `IgcRayCaster` with `include_path_distance` returned the wrong path
     distance for every position after the first.
+  - `CartLabMultifile::create_subset_file` (`Landsat7Global`, the SRTM and
+    other multifile databases) could fail at random ("not recognized as
+    being in a supported file format", a crash) or silently write wrong
+    pixels when the subset spanned more than one VICAR tile: GDAL 3.10 and
+    later reads VRT sources in parallel threads, and the VICAR GDAL plugin
+    isn't thread safe. The VRT is now read in one thread (found in EMIT;
+    also fixed in geocal 1.28). The plugin itself needs a fix too, for
+    other VRT reads (see `claude_notes/gdal_3_10_to_3_13_review.md`).
   - `IgcRayCaster` with `Number_line_framelet` above 1 cast only the first
     line of each framelet after a call to `number_sub_line`,
     `number_sub_sample`, `number_integration_step` or

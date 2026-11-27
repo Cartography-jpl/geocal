@@ -341,4 +341,54 @@ BOOST_AUTO_TEST_CASE(empty_area_next_to_files)
   }
 }
 
+BOOST_AUTO_TEST_CASE(create_subset_two_compressed_tiles)
+{
+  // GDAL 3.10 and later reads VRT sources in parallel threads, and the
+  // VICAR plugin isn't thread safe: a subset across two large BASIC
+  // compressed VICAR tiles failed at random, or silently gave wrong
+  // pixels (found in EMIT). create_subset_file reads the VRT in one
+  // thread; check it gets every pixel right, a few times.
+  if(!VicarFile::vicar_available())
+    return;
+  const int n = 2000;
+  auto value = [](int l, int s) { return (7 * l + 13 * s) % 4000; };
+  std::filesystem::create_directories("test_out");
+  auto mi = std::make_shared<MapInfo>(std::make_shared<GeodeticConverter>(), 10,
+                                      20, 11, 18, n, 2 * n);
+  for(int t = 0; t < 2; ++t) {
+    std::string fname = "test_out/big_tile_" + std::to_string(t) + ".img";
+    VicarRasterImage d(fname, mi->subset(0, t * n, n, n), "HALF", 1, "BSQ", 100,
+                       VicarFile::BASIC);
+    blitz::Array<int, 2> block(100, n);
+    for(int l0 = 0; l0 < n; l0 += 100) {
+      for(int i = 0; i < 100; ++i)
+        for(int j = 0; j < n; ++j)
+          block(i, j) = value(t * n + l0 + i, j);
+      d.write(l0, 0, block);
+    }
+    d.close();
+  }
+  VicarCartLabMultifileSetup m(mi, 100, -1, 4, 4, false);
+  m.file_add(0, 0, n, n, "test_out/big_tile_0.img");
+  m.file_add(n, 0, 2 * n, n, "test_out/big_tile_1.img");
+  // About half in each tile.
+  const int l0 = n - 500, s0 = 100, nl = 1000, ns = 1800;
+  auto msub = std::make_shared<MapInfo>(mi->subset(s0, l0, ns, nl));
+  for(int rep = 0; rep < 3; ++rep) {
+    m.create_subset_file("test_out/big_subset.tif", "GTiff",
+                         std::vector<std::shared_ptr<GroundCoordinate>>(),
+                         msub);
+    GdalRasterImage sub("test_out/big_subset.tif");
+    BOOST_CHECK_EQUAL(sub.number_line(), nl);
+    BOOST_CHECK_EQUAL(sub.number_sample(), ns);
+    blitz::Array<int, 2> d = sub.read(0, 0, nl, ns);
+    int nbad = 0;
+    for(int i = 0; i < nl; ++i)
+      for(int j = 0; j < ns; ++j)
+        if(d(i, j) != value(l0 + i, s0 + j))
+          ++nbad;
+    BOOST_CHECK_EQUAL(nbad, 0);
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()

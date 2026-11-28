@@ -490,11 +490,11 @@ step of 1e-6 for a parameter of 4e-7; the identity gradient compared exactly; th
 class says so); a time table allows a border of one framelet; an orbit valid for all time tested at 1961;
 `dem_foot.tif` is in feet. Each was fixed in the check, none recorded.
 
-**The method on known bugs (rule 5).** Not tested by taking a fix back. What stands in for it: 17 bugs of the
-kind it was built for, each confirmed apart from the tool; and the three F4-tagged entries of `known_bugs.tsv`
-whose check exists here in general form (`RR-4.1`, a float array written and read back: `conform_files.py`
-writes float arrays to every type; `T38`, a view with the wrong stride: read against pieces; `T16`, the DEM
-intersection accuracy: `intersect` on the surface).
+**The method on known bugs (rule 5).** Not tested by taking a fix back: no build was made for it. What there
+is in its place: 17 bugs of the kind the step was built for, each confirmed apart from the tool by its own
+program. Of the F4-tagged entries of `known_bugs.tsv`, only `RR-4.1` (a float array written to an image and
+read back) has its check here in general form (`conform_files.py`); `T2` (`AttCsattb`), `T16` (the ray caster's
+accuracy) and `T38` (the FFT view) are in classes or functions these checks don't call.
 
 **Noted, not findings:**
 

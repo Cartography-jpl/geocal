@@ -98,6 +98,7 @@ and not chased (decision 5).
 | 69 | An `IbisFile` column indexed out of range from python crashes: `col[-1]`, `col[n]` and `for x in col` go straight to `data[size_t(i)]` (`ibis_file_extension.py:34`, `ibis_file.h:75`). An abort in 2.0, a segmentation fault in 1.28. A python loop over a column never gets the `IndexError` that ends it | C | I (`for x in col` is valid python) | py | old | confirmed (`0069`) | F8.4 (the python diff read) |
 | 70 | `GaussianStretch` scales the brightest pixel to 32768.0 and stores it as a 16 bit integer (`gaussian_stretch.py:24`): the maximum of the image goes into the VICAR stretch as -32768. The scale should be 32767 | W | V | py | old | confirmed for the arithmetic (`0070`: `[32 16384 -32768]`); the program not run (VICAR) | F8.3 (uncovered python functions read) |
 | 71 | **A subset of a HiRISE or LRO NAC image gets the times of the top of the image.** `HiriseIsisToIgc.isis_to_igc` sets `sline = 0` and never sets it from `subset[0]` before `tstart += sline * tspace` (`isis_to_igc.py:861`, `:905`; the CTX handler sets it, `:180`); `LroNacIsisToIgc` takes the subset's lines for the image and doesn't move `tstart` at all (`:717`, `:743` to `:755`). With a subset that starts at line n, every ground location is n lines along track from where it should be, with no error. The LRO NAC handler also ignores the subset's samples | W | V | py | old (not run: ISIS) | by reading | F8.3 (uncovered python functions read) |
+| 72 | **`Rpc::generate_rpc` never samples the top of the height range.** The heights of the fitting grid are `height_offset + height_scale * (ih * 2.0 / Nheight - 1)` for `ih` from 0 to `Nheight - 1` (`geocal_rpc.cc:102`), so they run from the minimum to `offset + scale * (1 - 2 / Nheight)`: with the default 20 levels the top 10% of the range the caller asked for has no point, and the RPC is extrapolated there (the comment above says the edges are nailed down because an RPC extrapolates poorly; lines and samples do reach the last pixel). The divisor should be `Nheight - 1`. Same function as 68 | W | V | py | old | by reading (found reading a surviving mutation: no test notices a change to this line) | F10.5 |
 
 Findings 1 and 2 are the same kind: a C++ object that holds a plain reference to another, handed to python
 with nothing keeping the other alive. Both are valid python. Finding 32 is a third. Findings 3 to 6 are in classes the earlier probe
@@ -596,6 +597,92 @@ Time: about four hours, of which the readers' part ran beside F8.
 | 7. Downstream against the stub | mypy over `ecostress-level1/python/ecostress` (47 files, branch `geocal_2.0`) with the 2.0 stub | 8 errors, none of them a geocal name or signature (numpy typing in three files). MAIA, MSPI, OCO-3: rifle |
 
 Time: about three hours.
+
+### F10: do the tests check anything? (2026-11-28, the Fable session, at `31525c187`)
+
+Tools written: `tests_check.py` (items 2 to 4, by reading the test sources), `mutate.py` and `pymutate.py`
+(item 5). Results in `$BH_WORK`: `expected_changes_since_f10.txt`, `tests_check.txt`, `mutation.tsv`,
+`pymutation.tsv`.
+
+**1. Expected values changed since the first run (`7b48e8221..HEAD`).** `expected_changes.py` keeps 20 hunks
+in 11 files. All read; each has its reason: paths now absolute through `ArchivePath`; finding 28; the new
+thread tests; text that changed with the locale fix; a reference count that changed with `data_out`. Nothing
+without a reason.
+
+**2. Tests that assert nothing.** 935 python tests and 1496 C++ test cases were read by the script.
+
+| Kind | Count | Notes |
+|---|---|---|
+| No check at all (no `assert`, `raises`, `BOOST_` check; a call that raises still fails the test) | 134: 92 python, 42 C++ | Smoke tests: they run code and compare nothing. Examples: `datum_geoid96_test.cc:96` (`datum_dateline`, the case finding 48 is about), `sba_end_to_end_test.py:28`, `orbit_array_test.py:6`, `swig_smoke_test.py:80` and `:101` (`test_properties`, `test_use`: every property of every class is read and not compared with anything) |
+| C++ early return that counts as passed | 400 | 211 `if(!have_serialize_supported())`, 62 `if(!VicarFile::vicar_available())`, 28 `if(!orb)`, about 41 on SPICE, 3 on `/data/bank/anc/DEM/srtm_v3_dem_L1`, and the timing tests marked "Don't normally run". On frenchpeas and rifle serialization, VICAR and SPICE are there, so these run; in a build without one of them (`build-noser`) the cases count as passed without having run |
+| Weak tests named by the fixing session (F8.6) | | `swig_smoke_test.py` checks construction, `str`, a pickle round trip by the table's `same` function, and reads properties; `review_pass2_test.py` (19 tests) and `review_pass2_rereview_test.py` (23) mostly run a subprocess and check the exit status or that an exception came, which is what they were written for (a crash that is now an exception) |
+
+**3. Tests that run nowhere.** 15 marks: 3 `xfail(strict)` (`geocal_nitf_rsm_test.py:648` MSP can't read the
+multi section RSM geocal writes, "Model needs to be a RasterGM model"; `:1358` reading a sample file fails in
+pynitf; `geocal_nitf_snip_test.py:111` pynitf has no `register_des_class`), 11 unconditional skips, each with a
+written reason (one time scripts that would overwrite test data: `glas_gfm_test.py:371`, `:900`; canned
+examples: `mars_glas_test.py:38`, `:135`, `:150`, `ray_caster_resampler_test.py:16`; "needs investigation":
+`problem_rsm_test.py:110` (the same MSP message as the xfail) and `:135`; data only at JPL and believed not to
+work: `world_view2_reflectance_test.py:42`, `isis_support_test.py:110`, `tie_point_collect_test.py:89`). **For
+the maintainer or rifle:** the two "RasterGM" tests say MSP refuses an RSM that geocal writes; that is either
+a wrong NITF from geocal or a wrong test, and nothing checks it now. The tests skipped on frenchpeas for
+missing software (MSP, ISIS, MSPI-Shared, Mars kernels) run on rifle; whether each of those really runs there
+was not checked from here (rifle, with F12).
+
+**4. Loose tolerances.** 108 checks with a tolerance of 1% or more or an absolute tolerance of 1 or more.
+The loosest: `swig_numeric_methods_test.py:223` (abs 500), `swig_misc_methods_test.py:49` (abs 200),
+`orbit_data_image_ground_connection_test.cc:118` (15%), `swig_orbit_des_test.py:55` (abs 10),
+`iterative_morphological_dilation_test.cc:231` (5%), `geocal_rpc_test.cc:86` (4%),
+`igc_rolling_shutter_test.cc:203` (3.6%: the jacobian finding 41 is
+about), `rsm_project_test.py:290` (abs 3). The whole list is in `tests_check.txt`.
+
+**5. Mutation sample.** C++: a worktree and a C++ only build of its own
+(`geocal-build/bug_hunt/mut`, removed afterwards); 7 one line changes in each of 12 files (`dem_map_info.cc`,
+`map_info.cc`, `geocal_rpc.cc`, `raster_image.cc`, `time_table.cc`, `orbit.cc`, `ipi.cc`, `orbit_des.cc`,
+`camera_radial_distortion.cc`, `quaternion_camera.cc`, `raster_averaged.cc`, `geocal_time.cc`), each built
+and run through `make check` (about two and a half minutes a change, two hours in all). Python: 4 changes in
+each of 8 files (`tie_point_extension.py`, `dem_generate.py`, `shape_file.py`, `local_target.py`,
+`geocal_nitf_rsm.py`, `dprep_file.py`, `quick_bird_reflectance.py`, `spot_reflectance.py`), on lines the coverage run says a test executes, in a copy of `python/geocal` put first
+on `PYTHONPATH`, the whole python test suite per change.
+
+| | Changes | Killed | Survived | Did not build |
+|---|---|---|---|---|
+| C++ | 84 | 57 | 25 | 2 |
+| python | 32 | 21 | 11 | |
+
+The method was tested by the result itself: 57 changes of the same kinds were noticed by the tests. All 25
+C++ survivors were read:
+
+| Survivor | What it says |
+|---|---|
+| `geocal_rpc.cc:102` (height of the fitting grid) | **72**, found by reading the line |
+| `geocal_rpc.cc:80`, `:90`, `:514` | Rounding of `sample_offset` (same for an even size), one more grid row (clipped to the last line), a wider column range in `fit_all`'s jacobian (overwritten by the sample columns): no test pins the grid or the jacobian down |
+| `dem_map_info.cc:206`, `:207`, `:236` | `slope_and_aspect`'s interpolation is untested: the one test (`dem_map_info_test.cc:101`) asks at an exact grid point, where the weights are 0 |
+| `dem_map_info.cc:74`, `:256` | The last row and column of a DEM: `X_index + 1 >= number_x_pixel()` can become `>` (a read one past the end) and no test fails |
+| `orbit.cc:1057` | The sign of the velocity aberration term in `QuaternionOrbitData::sc_look_vector` with derivatives. No test checks it (F5's oracle compares it with the plain form, so it is right today) |
+| `geocal_time.cc:132`, `:137`, `:295` | The leap second table and `acs` used without SPICE: compiled in no build that runs the tests, so no change there can be noticed (for F9.3, a `--without-spice` build) |
+| `time_table.cc:296`, `:351`; `map_info.cc:20`, `:120`; `ipi.cc:346`; `orbit_des.cc:287`; `camera_radial_distortion.cc:135` | Boundaries no test reaches: a `MeasuredTimeTable` of exactly two times and a time equal to the padded start; `change_to_geodetic360` at exactly 0; the frame extension of `Ipi`; the last interval of `PosCsephb` (the same answer for linear interpolation, different for nearest neighbour, finding 63); the clamp of `CameraRadialDistortion` beyond its maximum radius |
+| `ipi.cc:96`; `quaternion_camera.cc:350` | Only tested with `min_line` 0, and with one band (the second band's principal point in `parameter_with_derivative` could be at any index) |
+| `raster_image.cc:456`; `orbit.cc:150`; `camera_radial_distortion.cc:52` | No difference in behaviour (`>` against `>=` with the same value assigned; a neighbour pixel on the other side; the starting value of an iteration that converges anyway) |
+
+The 11 python survivors: four in `dem_generate.py` (a plot; the pickle version test; `if dist > 1.0`, the
+epipolar test, at its boundary; and `lstep = lend - lstart` in the branch that splits the work by samples: the
+tests only split by lines. **A question from reading it:** the split is chosen by `if lstart > sstart`
+(`dem_generate.py:330`), the two start positions, where the two lengths were probably meant; it only changes
+how the work is divided); three in `quick_bird_reflectance.py` and one in `spot_reflectance.py` (the band
+range and "not set" tests: no test asks for band 5, a missing calibration factor, or the pan band of SPOT);
+`shape_file.py:120` (a field with a width and no precision); `local_target.py:271` (`ignore_errors`); and
+`geocal_nitf_rsm.py:313` (the return value of a print hook).
+
+So about a quarter of the changed lines in these files, which the risk map puts first, are pinned down by
+nothing, and most of those are boundaries and second cases (a second band, a nonzero first line, the last
+cell), the same places the findings of F3 and F4 are.
+
+Not done: a line removed as a kind of change; more than 12 of the 20 files the plan names; `mutmut` (the
+script here does the same with less setup). Rule 5 for items 2 to 4 is the list itself (the tests of findings
+41 and 48 are on it).
+
+Time: about five hours, of which three and a half were machine time.
 
 ## 4. Notes for later steps
 

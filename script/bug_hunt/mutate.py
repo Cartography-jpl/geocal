@@ -41,10 +41,18 @@ RULES = [
 
 def candidates(text):
     r = []
-    depth_comment = False
     for i, ln in enumerate(text.splitlines()):
         s = ln.strip()
-        if s.startswith(("//", "#", "*", "/*")) or "Exception" in ln or "<<" in ln or "range_check" in ln or "template" in ln or "#include" in ln or "for(" in ln and "size_t" in ln:
+        if (
+            s.startswith(("//", "#", "*", "/*"))
+            or "Exception" in ln
+            or "<<" in ln
+            or "range_check" in ln
+            or "template" in ln
+            or "#include" in ln
+            or "for(" in ln
+            and "size_t" in ln
+        ):
             continue
         code = ln.split("//")[0]
         if '"' in code:
@@ -58,8 +66,18 @@ def candidates(text):
 
 def sh(cmd, timeout):
     try:
-        p = subprocess.run(cmd, shell=True, cwd=build, capture_output=True, text=True, timeout=timeout, check=False)
-        return p.returncode
+        # timeout(1) kills the whole process group, so a test a change
+        # sends into an endless loop doesn't outlive its make.
+        p = subprocess.run(
+            f"timeout -k 20 {timeout} sh -c '{cmd}'",
+            shell=True,
+            cwd=build,
+            capture_output=True,
+            text=True,
+            timeout=timeout + 60,
+            check=False,
+        )
+        return "TIMEOUT" if p.returncode in (124, 137) else p.returncode
     except subprocess.TimeoutExpired:
         return "TIMEOUT"
 
@@ -87,20 +105,34 @@ with open(out, "a") as log:
             try:
                 with open(p, "w") as fh:
                     fh.write("\n".join(lines))
-                if sh("make -j 12 all > mut_build.log 2>&1", 1200) != 0 or sh("make -j 12 geocal_test_all >> mut_build.log 2>&1", 1200) != 0:
+                if (
+                    sh("make -j 12 all > mut_build.log 2>&1", 1200) != 0
+                    or sh("make -j 12 geocal_test_all >> mut_build.log 2>&1", 1200) != 0
+                ):
                     res = "NOBUILD"
                 else:
                     rc = sh("make -j 12 check > mut_check.log 2>&1", 900)
-                    res = "TIMEOUT" if rc == "TIMEOUT" else ("SURVIVED" if rc == 0 else "KILLED")
+                    res = (
+                        "TIMEOUT"
+                        if rc == "TIMEOUT"
+                        else ("SURVIVED" if rc == 0 else "KILLED")
+                    )
                     if res == "KILLED":
                         with open(os.path.join(build, "mut_check.log")) as fh:
-                            failed = re.findall(r"^FAIL: (\S+)", fh.read(), re.M)
+                            failed = re.findall(
+                                r"^FAIL: (\S+)", fh.read(), re.MULTILINE
+                            )
                         res += " " + ",".join(sorted(set(failed))[:4])
             finally:
                 with open(p, "w") as fh:
                     fh.write(orig)
-            log.write(f"{f}\t{i + 1}\t{old[a:b]} -> {rep}\t{old.strip()[:110]}\t{res}\n")
+            log.write(
+                f"{f}\t{i + 1}\t{old[a:b]} -> {rep}\t{old.strip()[:110]}\t{res}\n"
+            )
             log.flush()
         # leave the tree built from the original for the next file
-    sh("make -j 12 all > mut_build.log 2>&1 && make -j 12 geocal_test_all >> mut_build.log 2>&1", 2400)
+    sh(
+        "make -j 12 all > mut_build.log 2>&1 && make -j 12 geocal_test_all >> mut_build.log 2>&1",
+        2400,
+    )
 print("done")

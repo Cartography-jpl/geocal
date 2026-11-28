@@ -1693,7 +1693,11 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     documented, not a bug: `longitude360` gives 0 to 360.) (triage #51, #52)
   - `OgrCoordinate(Ogr, GroundCoordinate)` returns after the Cartesian fixed
     transform instead of redoing the conversion through latitude and
-    longitude (same result, covered by the existing tests) (triage #53).
+    longitude (triage #53). The two routes differ by rounding, about 1e-7 m
+    in map coordinates. Python passes every point as a `GroundCoordinate`,
+    so a `Geodetic` from python takes the Cartesian fixed route too, where
+    1.28 took the latitude and longitude one (e.g. a `GdalDem` height in a
+    projected DEM differs from 1.28 by up to 2e-7 m).
   - Printing an `ArrayAd<double, 4>` prints the Jacobian one variable at a
     time (Blitz can't print the 5D Jacobian; it printed "5D Array is not
     supported" to stderr) (triage #54).

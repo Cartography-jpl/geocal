@@ -13,19 +13,17 @@ environments:
     - url: file://fake-afids-conda-channel/
     packages:
       linux-64:
-      - conda: fake-afids-conda-channel/linux-64/afids-1.27-h3c0a5df_0.conda
-      - conda: fake-afids-conda-channel/linux-64/afids-carto-1.06-hb0f4dca_0.conda
-      - conda: fake-afids-conda-channel/linux-64/afids-xvd-1.06-hb0f4dca_0.conda
-      - conda: fake-afids-conda-channel/linux-64/itcl-4.2.2-hb0f4dca_3.conda
+      - conda: fake-afids-conda-channel/linux-64/afids-1.27-hb0f4dca_5.conda
+      - conda: fake-afids-conda-channel/linux-64/afids-carto-1.06-hb0f4dca_3.conda
+      - conda: fake-afids-conda-channel/linux-64/afids-xvd-1.06-hb0f4dca_3.conda
+      - conda: fake-afids-conda-channel/linux-64/itcl-4.2.2-hb0f4dca_5.conda
       - conda: fake-afids-conda-channel/linux-64/libblitz-1.0.2-hb0f4dca_1002.conda
-      - conda: fake-afids-conda-channel/linux-64/spice-67.0-hb0f4dca_3.conda
-      - conda: fake-afids-conda-channel/linux-64/tix-8.4.3-hb0f4dca_4.conda
-      - conda: fake-afids-conda-channel/linux-64/vicar-1.14-hb0f4dca_0.conda
-      - conda: fake-afids-conda-channel/linux-64/vicar-gdalplugin-1.14-h0c6cbd4_0.conda
-      - conda: fake-afids-conda-channel/linux-64/vicar-rtl-1.11-hb0f4dca_0.conda
-      - conda: fake-afids-conda-channel/noarch/afids-data-1.12-h4616a5c_0.conda
-      - conda: fake-afids-conda-channel/noarch/pynitf-1.16-pyhe499983_1.conda
-      - conda: fake-afids-conda-channel/noarch/tkheader-8.6-h4616a5c_0.conda
+      - conda: fake-afids-conda-channel/linux-64/tix-8.4.3-hb0f4dca_6.conda
+      - conda: fake-afids-conda-channel/linux-64/vicar-1.14-hb0f4dca_3.conda
+      - conda: fake-afids-conda-channel/linux-64/vicar-gdalplugin-1.14-h7796b38_2.conda
+      - conda: fake-afids-conda-channel/linux-64/vicar-rtl-1.11-hb0f4dca_3.conda
+      - conda: fake-afids-conda-channel/noarch/afids-data-1.12-h4616a5c_2.conda
+      - conda: fake-afids-conda-channel/noarch/pynitf-1.16-pyh4616a5c_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/_libgcc_mutex-0.1-conda_forge.tar.bz2
       - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-2_gnu.tar.bz2
       - conda: https://conda.anaconda.org/conda-forge/linux-64/alsa-lib-1.2.14-hb9d3cd8_0.conda
@@ -59,10 +57,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/binutils_impl_linux-64-2.46.1-default_hfdba357_103.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/binutils_linux-64-2.46.1-default_h4852527_103.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/black-25.1.0-py313h78bf25f_0.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/blas-2.137-openblas.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/blas-devel-3.9.0-37_h1ea3ea9_openblas.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/blosc-1.21.6-he440d0b_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/boost-1.84.0-h59e1532_7.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/brotli-1.1.0-hb03c661_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/brotli-bin-1.1.0-hb03c661_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/brotli-python-1.1.0-py313h7033f15_4.conda
@@ -82,6 +77,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/contourpy-1.3.3-py313h7037e92_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/coverage-7.11.0-py313h3dea7bd_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/cpp-expected-1.3.1-h171cf75_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/cspice-67-hb03c661_13.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/cyrus-sasl-2.1.28-hd9c7081_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/dav1d-1.2.1-hd590300_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/dbus-1.16.2-h3c4dab8_0.conda
@@ -90,9 +86,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/doxygen-1.13.2-h8e693c7_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/eigen-5.0.1-h19c2612_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/epoxy-1.5.10-hb03c661_2.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/expat-2.11.0-hd2095e1_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/ffmpeg-8.0.0-gpl_hbbdf940_906.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/fftw-3.3.10-nompi_hf1063bd_110.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/fftw-3.3.11-nompi_h3b011a4_100.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/fmt-12.0.0-h2b0788b_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/fontconfig-2.15.0-h7e30c49_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/fonttools-4.60.1-py313h3dea7bd_0.conda
@@ -147,7 +142,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/lame-3.100-h166bdaf_1003.tar.bz2
       - conda: https://conda.anaconda.org/conda-forge/linux-64/lcms2-2.17-h717163a_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/ld_impl_linux-64-2.46.1-default_hbd61a6d_103.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/lerc-4.0.0-h0aef613_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/lerc-4.3.0-he78707d_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/level-zero-1.24.3-hb700be7_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libabseil-20250512.1-cxx17_hba17884_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libadbc-driver-manager-1.8.0-hb700be7_1.conda
@@ -162,8 +157,6 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libboost-1.84.0-h6c02f8c_7.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libboost-devel-1.84.0-h1a2810e_7.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libboost-headers-1.84.0-ha770c72_7.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libboost-python-1.84.0-py313hf0ab243_7.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libboost-python-devel-1.84.0-py313h59e1532_7.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libbrotlicommon-1.1.0-hb03c661_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libbrotlidec-1.1.0-hb03c661_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libbrotlienc-1.1.0-hb03c661_4.conda
@@ -214,9 +207,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libgdal-xls-3.11.5-hdee084c_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libgettextpo-0.25.1-h3f43e3d_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libgettextpo-devel-0.25.1-h3f43e3d_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libgfortran-15.2.0-h69a702a_7.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libgfortran-ng-15.2.0-h69a702a_7.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libgfortran5-15.2.0-hcd61629_7.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libgfortran-16.2.0-h69a702a_7.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libgfortran5-16.2.0-h6b99dfc_7.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libgl-1.7.0-ha4b6fd6_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libgl-devel-1.7.0-ha4b6fd6_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libglib-2.86.0-h1fed272_0.conda
@@ -291,8 +283,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-ng-16.2.0-hdf11a46_7.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libsuitesparseconfig-7.10.1-h901830b_7100101.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libsystemd0-257.9-h996ca69_0.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libtiff-4.7.1-h9d88235_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/libtirpc-1.3.7-h280c20c_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/libtiff-4.7.2-hcc2c06a_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libtool-2.5.4-h5888daf_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libudev1-257.9-h085a93f_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/libumfpack-6.3.5-h873dde6_7100101.conda
@@ -331,12 +322,11 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/mpg123-1.32.9-hc50e24c_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/muparser-2.3.5-h5888daf_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/mypy-2.4.0-py313hd42f317_0.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/ncurses-6.5-h2d0b736_3.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/ncurses-6.6-hdb14827_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/nspr-4.37-h29cc59b_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/nss-3.117-h445c969_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/numpy-2.3.3-py313hf6604e3_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/ocl-icd-2.3.3-hb9d3cd8_0.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/openblas-0.3.30-pthreads_h6ec200e_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/opencl-headers-2025.06.13-h5888daf_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/opencv-4.12.0-qt6_py313h6537eeb_607.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/openexr-3.4.13-hf734b31_1.conda
@@ -345,7 +335,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/openjph-0.30.1-h8d634f6_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/openldap-2.6.10-he970967_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/openmotif-2.3.8-hf55c2fc_5.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/openssl-3.5.4-h26f9b46_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/openssl-3.6.5-h781a0a9_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/pandas-2.3.3-py313h08cd8bf_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/pango-1.56.4-hadf4263_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/parallel-20250822-ha770c72_0.conda
@@ -414,20 +404,19 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/xkeyboard-config-2.46-hb03c661_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libice-1.1.2-hb9d3cd8_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libsm-1.2.6-he73a12e_0.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libx11-1.8.12-h4f16b4b_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libx11-1.8.14-hb83e432_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxau-1.0.12-hb9d3cd8_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxcomposite-0.4.6-hb9d3cd8_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxcursor-1.2.3-hb9d3cd8_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxdamage-1.1.6-hb9d3cd8_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxdmcp-1.1.5-hb9d3cd8_0.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxext-1.3.6-hb9d3cd8_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxext-1.3.7-h7cc23a3_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxfixes-6.0.2-hb03c661_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxft-2.3.9-h355ab9f_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxi-1.8.2-hb9d3cd8_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxinerama-1.1.5-h5888daf_1.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxmu-1.2.1-hb9d3cd8_1.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxmu-1.3.1-hb03c661_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxp-1.0.4-hb03c661_0.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxpm-3.5.17-hb9d3cd8_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxrandr-1.5.4-hb9d3cd8_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxrender-0.9.12-hb9d3cd8_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxscrnsaver-1.2.4-hb9d3cd8_0.conda
@@ -621,103 +610,90 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/websocket-client-1.9.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-3.23.0-pyhd8ed1ab_0.conda
 packages:
-- conda: fake-afids-conda-channel/linux-64/afids-1.27-h3c0a5df_0.conda
+- conda: fake-afids-conda-channel/linux-64/afids-1.27-hb0f4dca_5.conda
   subdir: linux-64
-  sha256: 4ddb356cd15162a707e551f9fef9e71bd563065603b28d7cdf92005abb9bec1a
-  md5: 2e0edb0f2bc42db674952f5db2375411
+  sha256: 55115411718359c60dad17a234e7d7f0fd091fef2d5d06974183a1915ddc1053
+  md5: e7422abd2763103f4d983a41b8132299
   depends:
   - afids-data
   - vicar
-  - gdal
-  - libgdal
-  - boost ~=1.84.0
-  - afids-carto
-  - blas
-  - vicar-rtl
+  - afids-xvd
+  - hdfeos2
+  - gnuplot
   - tix
   - itcl
-  - tk
-  - gsl
-  - hdfeos2
-  - geotiff
-  - fftw
+  - gdal
+  - libgdal
   - vicar-gdalplugin
-  - gnuplot
-  - libtirpc
-  - libgcc >=15
-  - libstdcxx >=15
-  - libgcc >=15
-  - libgfortran5 >=15.2.0
+  - libstdcxx >=16
+  - libgcc >=16
+  - libgfortran5 >=16.2.0
   - libgfortran
-  - libgcc >=15
-  - geotiff >=1.7.4,<1.8.0a0
-  - fftw >=3.3.10,<4.0a0
+  - libgcc >=16
+  - fftw >=3.3.11,<4.0a0
+  - libtiff >=4.7.2,<4.8.0a0
   - tk >=8.6.13,<8.7.0a0
+  - afids-carto >=1.6,<1.7.0a0
+  - cspice >=67,<68.0a0
+  - openssl >=3.6.5,<4.0a0
+  - geotiff >=1.7.4,<1.8.0a0
   - gsl >=2.8,<2.9.0a0
-  - libgdal-core >=3.11.4,<3.12.0a0
-  - libgdal >=3.11.4,<3.12.0a0
+  - ncurses >=6.6,<7.0a0
+  - vicar-rtl >=1.11,<1.12.0a0
   channel: file://fake-afids-conda-channel
   license: BSD-3-Clause
-  size: 3208010
-  timestamp: 1760459008141
-- conda: fake-afids-conda-channel/linux-64/afids-carto-1.06-hb0f4dca_0.conda
+  size: 2521945
+  timestamp: 1795900330240
+- conda: fake-afids-conda-channel/linux-64/afids-carto-1.06-hb0f4dca_3.conda
   subdir: linux-64
-  sha256: 0958cd718e510485591d380db6c8a2cbb8b4f75d24dbcd24c9dac25ad4b3aa8a
-  md5: 30b596d7ad0e429eef0df5c019ff61d4
+  sha256: 767cfa34bbfe722c7a5a97bbd68d27fe6ba5c417456de225e5273dda563f8f2a
+  md5: 3428aa3674c6d56bb5115ab7521e38a3
   depends:
-  - gsl
-  - vicar-rtl
-  - libgcc >=15
-  - libstdcxx >=15
-  - libgcc >=15
-  - libgfortran5 >=15.2.0
+  - libgcc >=16
+  - libgfortran5 >=16.2.0
   - libgfortran
-  - libgcc >=15
+  - libgcc >=16
+  - libstdcxx >=16
+  - libgcc >=16
   - gsl >=2.8,<2.9.0a0
+  - vicar-rtl >=1.11,<1.12.0a0
   channel: file://fake-afids-conda-channel
   license: BSD-3-Clause
-  size: 241236
-  timestamp: 1760457487209
-- conda: fake-afids-conda-channel/linux-64/afids-xvd-1.06-hb0f4dca_0.conda
+  run_exports:
+    weak:
+    - afids-carto >=1.6,<1.7.0a0
+  size: 235938
+  timestamp: 1795895032930
+- conda: fake-afids-conda-channel/linux-64/afids-xvd-1.06-hb0f4dca_3.conda
   subdir: linux-64
-  sha256: 3fb5592bc829a5530807ef7c922b6388a18beb87d070c49eac0701adc272495b
-  md5: ab42b1248a732cef02ef8fdf32957f91
+  sha256: 98ea24893aede66080d640876438dc3baed80334ae9b32d1ce0683a30e4ca540
+  md5: b2c74f29541f4078abfc0cce1ef2d4ba
   depends:
-  - vicar-rtl
-  - vicar
-  - openmotif
-  - libstdcxx >=15
-  - libgcc >=15
-  - libgfortran5 >=15.2.0
+  - libgfortran5 >=16.2.0
   - libgfortran
-  - libgcc >=15
-  - xorg-libxpm >=3.5.17,<4.0a0
+  - libgcc >=16
+  - libstdcxx >=16
+  - libgcc >=16
+  - xorg-libx11 >=1.8.14,<2.0a0
+  - vicar-rtl >=1.11,<1.12.0a0
+  - xorg-libxmu >=1.3.1,<2.0a0
+  - xorg-libxt >=1.3.1,<2.0a0
   - openmotif >=2.3.8,<3.0a0
   channel: file://fake-afids-conda-channel
   license: BSD-3-Clause
-  size: 436786
-  timestamp: 1760457538419
-- conda: fake-afids-conda-channel/linux-64/itcl-4.2.2-hb0f4dca_3.conda
+  size: 451674
+  timestamp: 1795895804187
+- conda: fake-afids-conda-channel/linux-64/itcl-4.2.2-hb0f4dca_5.conda
   subdir: linux-64
-  sha256: 469f5ee452b7975a956315f116873fd00a84ee5a4a48d1a7d9702405692b745d
-  md5: 1472df3461e6275e7aa76a6caa2b3d66
+  sha256: 518bd2612d812fa30af30ee6b240c6ee49132685f6355a4219640682abb4170c
+  md5: 7ec531b5335cf9ad9c388b54bb056901
   depends:
-  - xorg-libx11
-  - xorg-libxau
-  - xorg-libxdmcp
-  - tk
-  - tkheader
-  - libgcc >=15
-  - libstdcxx >=15
-  - libgcc >=15
+  - libgcc >=16
   - tk >=8.6.13,<8.7.0a0
-  - xorg-libxdmcp >=1.1.5,<2.0a0
-  - xorg-libx11 >=1.8.12,<2.0a0
-  - xorg-libxau >=1.0.12,<2.0a0
   channel: file://fake-afids-conda-channel
   license: LicenseRef-itcl
-  size: 165056
-  timestamp: 1760458994701
+  size: 173017
+  timestamp: 1795896187975
 - conda: fake-afids-conda-channel/linux-64/libblitz-1.0.2-hb0f4dca_1002.conda
   subdir: linux-64
   sha256: da1a4f91db55324458d3fabec4835c873cebe840ad2d95fd6cc8f087098151f5
@@ -733,125 +709,91 @@ packages:
     - libblitz >=1.0.2,<1.0.3.0a0
   size: 187598
   timestamp: 1794756706275
-- conda: fake-afids-conda-channel/linux-64/spice-67.0-hb0f4dca_3.conda
+- conda: fake-afids-conda-channel/linux-64/tix-8.4.3-hb0f4dca_6.conda
   subdir: linux-64
-  sha256: e51328d1796539adc7effe9c57d99ad1aaede28bd13ff59a97fa0aabf8125cc7
-  md5: d4f576b7bb8fc652352069f77080f80b
-  channel: file://fake-afids-conda-channel
-  license: LicenseRef-spice
-  size: 6257
-  timestamp: 1760457513965
-- conda: fake-afids-conda-channel/linux-64/tix-8.4.3-hb0f4dca_4.conda
-  subdir: linux-64
-  sha256: a221654a53ebbe615f4bf8579157de81bce98ef9feaff10a4966665ba06364e6
-  md5: c69f780e22e8be8adf418c7c8f16a333
+  sha256: e74e813496a5d7e79855034e9c4739b342d4d51004efbba1da28e34bd1c35093
+  md5: c482ee5275f0f13709e4dccce487db47
   depends:
-  - xorg-libx11
-  - xorg-libxau
-  - xorg-libxdmcp
-  - tk
-  - tkheader
-  - libgcc >=15
-  - libstdcxx >=15
-  - libgcc >=15
+  - libgcc >=16
   - tk >=8.6.13,<8.7.0a0
-  - xorg-libxdmcp >=1.1.5,<2.0a0
-  - xorg-libxau >=1.0.12,<2.0a0
-  - xorg-libx11 >=1.8.12,<2.0a0
+  - xorg-libx11 >=1.8.14,<2.0a0
   channel: file://fake-afids-conda-channel
   license: LicenseRef-tix
-  size: 254027
-  timestamp: 1760458980041
-- conda: fake-afids-conda-channel/linux-64/vicar-1.14-hb0f4dca_0.conda
+  size: 2096187
+  timestamp: 1795896174518
+- conda: fake-afids-conda-channel/linux-64/vicar-1.14-hb0f4dca_3.conda
   subdir: linux-64
-  sha256: e7a40b8c47cbfd2911b1777ba2181a8392ed1d85e1c64909416182656001422b
-  md5: 862992a15f72cbb35e9ab20634eadfef
+  sha256: 96ade433522b436f318df10e509d95df75040ef017e6e8e353214d8eb85ff524
+  md5: 3fa711443906f4fa06aa74b12274ccbb
   depends:
-  - ncurses
-  - vicar-rtl
-  - libgfortran5 >=15.2.0
+  - libgfortran5 >=16.2.0
   - libgfortran
-  - libgcc >=15
-  - libstdcxx >=15
-  - libgcc >=15
-  - ncurses >=6.5,<7.0a0
-  channel: file://fake-afids-conda-channel
-  license: BSD-3-Clause
-  size: 1908439
-  timestamp: 1760457517418
-- conda: fake-afids-conda-channel/linux-64/vicar-gdalplugin-1.14-h0c6cbd4_0.conda
-  subdir: linux-64
-  sha256: c51829d756e24d1c569816a85d543fbff1baf5f2430b56936083b7e71ff39d11
-  md5: 6291ea66c324521b93474706b3317b2f
-  depends:
-  - vicar-rtl
-  - libgdal
-  - geotiff
-  - expat
-  - libboost-devel 1.84.*
   - libgcc >=16
   - libstdcxx >=16
+  - libgcc >=16
+  - ncurses >=6.6,<7.0a0
+  - vicar-rtl >=1.11,<1.12.0a0
+  channel: file://fake-afids-conda-channel
+  license: BSD-3-Clause
+  size: 1912742
+  timestamp: 1795896139528
+- conda: fake-afids-conda-channel/linux-64/vicar-gdalplugin-1.14-h7796b38_2.conda
+  subdir: linux-64
+  sha256: e61677ca4cfe63b9c4ad6d0f5784c033b8d3f8a49681422349b375f5168553a6
+  md5: 327abbb3e95e04095d057bd3bf49348a
+  depends:
+  - libgcc >=16
+  - libstdcxx >=16
+  - libgcc >=16
   - libgdal-core >=3.11.5,<3.12.0a0
   - libgdal >=3.11.5,<3.12.0a0
-  - libexpat >=2.11.0,<3.0a0
+  - vicar-rtl >=1.11,<1.12.0a0
   - geotiff >=1.7.4,<1.8.0a0
-  - liblzma >=5.8.3,<6.0a0
-  - libboost >=1.84.0,<1.85.0a0
   channel: file://fake-afids-conda-channel
   license: BSD-3-Clause
-  size: 217796
-  timestamp: 1795804750875
-  indexed_timestamp: 1795804826187
-- conda: fake-afids-conda-channel/linux-64/vicar-rtl-1.11-hb0f4dca_0.conda
+  size: 197763
+  timestamp: 1795900792015
+- conda: fake-afids-conda-channel/linux-64/vicar-rtl-1.11-hb0f4dca_3.conda
   subdir: linux-64
-  sha256: 38e61d0f925d21ac578128fc99635ebb03d193515c569dd0e0163115982325e8
-  md5: f477901b1dc5433e784de58ebe44c7db
+  sha256: 9707f16ee3701df30cbd574566531afd6c5d08836492fb9f66002adda9c4f99f
+  md5: 7de7334592e378fdfc15f20ab1cd42b3
   depends:
-  - ncurses
-  - libstdcxx >=15
-  - libgcc >=15
-  - libgfortran5 >=15.2.0
+  - libstdcxx >=16
+  - libgcc >=16
+  - libgfortran5 >=16.2.0
   - libgfortran
-  - libgcc >=15
-  - ncurses >=6.5,<7.0a0
+  - libgcc >=16
+  - ncurses >=6.6,<7.0a0
   channel: file://fake-afids-conda-channel
   license: BSD-3-Clause
-  size: 2600509
-  timestamp: 1760457411490
-- conda: fake-afids-conda-channel/noarch/afids-data-1.12-h4616a5c_0.conda
+  run_exports:
+    weak:
+    - vicar-rtl >=1.11,<1.12.0a0
+  size: 2592341
+  timestamp: 1795894919178
+- conda: fake-afids-conda-channel/noarch/afids-data-1.12-h4616a5c_2.conda
   subdir: noarch
-  sha256: 5c623777b95f167bce6b58aa39519a338d2c2af8d103aacd0f29faa2b162a4f3
-  md5: db2ba635dcc5204d30ae42b3e40fa1c6
+  sha256: 72ef097f0f9d4f5567b2899ed94281614e81381c8895456b6b46cffde24bd9ad
+  md5: 7dd2b4421b337ab4985d2c8d4539a924
   channel: file://fake-afids-conda-channel
   license: BSD-3-Clause
-  size: 92128953
-  timestamp: 1759166906442
-- conda: fake-afids-conda-channel/noarch/pynitf-1.16-pyhe499983_1.conda
+  size: 92126291
+  timestamp: 1795894885935
+- conda: fake-afids-conda-channel/noarch/pynitf-1.16-pyh4616a5c_3.conda
   subdir: noarch
-  sha256: 8241f991335e254b2ada7a2bf731c1a15d33d199bc8a6d23481e29f92c816eef
-  md5: 17138952fb6b82e6ef00fdf247607586
+  sha256: 1c3cc68e904069ab32d3b40bef2bbc9b7012e8b64cf7849402bff1fd1de28933
+  md5: 8073b63cd12fd16eb50ed3f1fed94b73
   depends:
+  - python
   - numpy
-  - pip
-  - python ==3.13.7
   - docopt-ng
   - jsonpickle
   - h5py
   - python
   channel: file://fake-afids-conda-channel
   license: BSD-3-Clause
-  size: 101005
-  timestamp: 1760461846962
-- conda: fake-afids-conda-channel/noarch/tkheader-8.6-h4616a5c_0.conda
-  subdir: noarch
-  sha256: c06858d85b132afc0ef7539ad0d12b02e4999b8da75e86992028f5341c83f08d
-  md5: 88bcf14a8996b22a500356424e27fa0c
-  depends:
-  - tk ~=8.6.0
-  channel: file://fake-afids-conda-channel
-  license: BSD-3-Clause
-  size: 578026
-  timestamp: 1760458971465
+  size: 97281
+  timestamp: 1795895050425
 - conda: https://conda.anaconda.org/conda-forge/linux-64/_libgcc_mutex-0.1-conda_forge.tar.bz2
   sha256: fe51de6107f9edc7aa4f786a70f4a883943bc9d39b3bb7307c04c41410990726
   md5: d7c89558ba9fa0495403155b64376d81
@@ -1276,30 +1218,6 @@ packages:
   license_family: MIT
   size: 398823
   timestamp: 1738616111923
-- conda: https://conda.anaconda.org/conda-forge/linux-64/blas-2.137-openblas.conda
-  build_number: 37
-  sha256: 0c9bca70988ad8ef6177fc1b0f9490d75fc7f82318a4997acb3bc9db868b59a7
-  md5: 0fb9bebd7a8222ade06fcb6ae50d68b6
-  depends:
-  - blas-devel 3.9.0 37*_openblas
-  license: BSD-3-Clause
-  license_family: BSD
-  size: 17339
-  timestamp: 1760212809184
-- conda: https://conda.anaconda.org/conda-forge/linux-64/blas-devel-3.9.0-37_h1ea3ea9_openblas.conda
-  build_number: 37
-  sha256: feec141841745882bdffa13817832988135679374ebd54b4e7a65f9b0a09f335
-  md5: 213d915f8f5df8394f92a4baf00a81b3
-  depends:
-  - libblas 3.9.0 37_h4a7cf45_openblas
-  - libcblas 3.9.0 37_h0358290_openblas
-  - liblapack 3.9.0 37_h47877c9_openblas
-  - liblapacke 3.9.0 37_h6ae95b6_openblas
-  - openblas 0.3.30.*
-  license: BSD-3-Clause
-  license_family: BSD
-  size: 17414
-  timestamp: 1760212758788
 - conda: https://conda.anaconda.org/conda-forge/linux-64/blosc-1.21.6-he440d0b_1.conda
   sha256: e7af5d1183b06a206192ff440e08db1c4e8b2ca1f8376ee45fb2f3a85d4ee45d
   md5: 2c2fae981fd2afd00812c92ac47d023d
@@ -1315,16 +1233,6 @@ packages:
   license_family: BSD
   size: 48427
   timestamp: 1733513201413
-- conda: https://conda.anaconda.org/conda-forge/linux-64/boost-1.84.0-h59e1532_7.conda
-  sha256: eee6de9d2d4a9a8f790dab602d636f3a2aafffb7ca4190e0ab658a6abe11143d
-  md5: 2629249e7c14c5414d1197b9b48b013a
-  depends:
-  - libboost-python-devel 1.84.0 py313h59e1532_7
-  - numpy >=1.21,<3
-  - python_abi 3.13.* *_cp313
-  license: BSL-1.0
-  size: 16902
-  timestamp: 1733503614383
 - conda: https://conda.anaconda.org/conda-forge/linux-64/brotli-1.1.0-hb03c661_4.conda
   sha256: 294526a54fa13635341729f250d0b1cf8f82cad1e6b83130304cbf3b6d8b74cc
   md5: eaf3fbd2aa97c212336de38a51fe404e
@@ -1630,6 +1538,19 @@ packages:
   license: CC0-1.0
   size: 24283
   timestamp: 1756734785482
+- conda: https://conda.anaconda.org/conda-forge/linux-64/cspice-67-hb03c661_13.conda
+  sha256: fef6c2d53a269204a5378a23a53e67e1b5e10e683c13341d7670e7812a01563f
+  md5: ba3eb4b9724e8964bb228c7142b3bc1c
+  depends:
+  - __glibc >=2.17,<3.0.a0
+  - libgcc >=14
+  license: MIT
+  license_family: MIT
+  run_exports:
+    weak:
+    - cspice >=67,<68.0a0
+  size: 2039603
+  timestamp: 1787279093642
 - conda: https://conda.anaconda.org/conda-forge/linux-64/cyrus-sasl-2.1.28-hd9c7081_0.conda
   sha256: ee09ad7610c12c7008262d713416d0b58bf365bc38584dce48950025850bdf3f
   md5: cae723309a49399d2949362f4ab5c9e4
@@ -1736,20 +1657,6 @@ packages:
   license_family: MIT
   size: 411735
   timestamp: 1758743520805
-- conda: https://conda.anaconda.org/conda-forge/linux-64/expat-2.11.0-hd2095e1_0.conda
-  sha256: c55333b379c242d3990a56a3ef60013b0ea3704e2416a3072b6895e1d2d5ab03
-  md5: 6c3af4208262d8f183890c457a74afcb
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - libexpat 2.11.0 hd2095e1_0
-  - libgcc >=15
-  license: MIT
-  license_family: MIT
-  run_exports:
-    weak:
-    - libexpat >=2.11.0,<3.0a0
-  size: 162510
-  timestamp: 1795647417509
 - conda: https://conda.anaconda.org/conda-forge/linux-64/ffmpeg-8.0.0-gpl_hbbdf940_906.conda
   sha256: 7a62272c6f12e8074d9e6b3e7423c906ed9ee5bb0a66c1256ad341449308e158
   md5: e345ae3d8bc570a3f6ea89f03ff1110a
@@ -1811,18 +1718,22 @@ packages:
   license_family: GPL
   size: 12445427
   timestamp: 1758924965297
-- conda: https://conda.anaconda.org/conda-forge/linux-64/fftw-3.3.10-nompi_hf1063bd_110.conda
-  sha256: 3cc58c9d9a8cc0089e3839ae5ff7ba4ddfc6df99d5f6a147fe90ea963bc6fe45
-  md5: ee3e687b78b778db7b304e5b00a4dca6
+- conda: https://conda.anaconda.org/conda-forge/linux-64/fftw-3.3.11-nompi_h3b011a4_100.conda
+  sha256: 6fd5d681fba20adaca771f138ac52dbf0a52e0dc2ac31b9ce7406068d102a9a7
+  md5: 0717f4eb3d18259358a1fa77edb18917
   depends:
-  - libgcc-ng >=12
-  - libgfortran-ng
-  - libgfortran5 >=12.3.0
-  - libstdcxx-ng >=12
+  - __glibc >=2.17,<3.0.a0
+  - libgcc >=14
+  - libgfortran
+  - libgfortran5 >=14.3.0
+  - libstdcxx >=14
   license: GPL-2.0-or-later
   license_family: GPL
-  size: 2075171
-  timestamp: 1717757963922
+  run_exports:
+    weak:
+    - fftw >=3.3.11,<4.0a0
+  size: 2195198
+  timestamp: 1776781721834
 - conda: https://conda.anaconda.org/conda-forge/linux-64/fmt-12.0.0-h2b0788b_0.conda
   sha256: b546c4eb5e11c2d8eab0685593e078fd0cd483e467d5d6e307d60d887488230f
   md5: d90bf58b03d9a958cb4f9d3de539af17
@@ -2575,17 +2486,20 @@ packages:
   run_exports: {}
   size: 742109
   timestamp: 1791565468810
-- conda: https://conda.anaconda.org/conda-forge/linux-64/lerc-4.0.0-h0aef613_1.conda
-  sha256: 412381a43d5ff9bbed82cd52a0bbca5b90623f62e41007c9c42d3870c60945ff
-  md5: 9344155d33912347b37f0ae6c410a835
+- conda: https://conda.anaconda.org/conda-forge/linux-64/lerc-4.3.0-he78707d_0.conda
+  sha256: 467aa52e9ba7a438f17944909e1904399eab863778ab501cf271e30cfa4bc6f3
+  md5: 78908f9592dbe2cebd57082bf8c57000
   depends:
   - __glibc >=2.17,<3.0.a0
-  - libgcc >=13
-  - libstdcxx >=13
+  - libgcc >=15
+  - libstdcxx >=15
   license: Apache-2.0
   license_family: Apache
-  size: 264243
-  timestamp: 1745264221534
+  run_exports:
+    weak:
+    - lerc >=4.3.0,<5.0a0
+  size: 269911
+  timestamp: 1793411350746
 - conda: https://conda.anaconda.org/conda-forge/linux-64/level-zero-1.24.3-hb700be7_0.conda
   sha256: 7209dbe2a8fed51a60c593f1592eba71ea1a8b11b109ddf6bc46f9ba97c4ad6b
   md5: 753ddaa1303e04cfef8e1e5f9e9b7a2a
@@ -2769,37 +2683,6 @@ packages:
   license: BSL-1.0
   size: 13700680
   timestamp: 1733502916238
-- conda: https://conda.anaconda.org/conda-forge/linux-64/libboost-python-1.84.0-py313hf0ab243_7.conda
-  sha256: 4d97a82e6e69714b21c2de789bec29afd1117d514c4dcf767acdf9cc1eb07290
-  md5: 4d0032886fe3e25565489a979fdeaeaf
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - libgcc >=13
-  - libstdcxx >=13
-  - numpy >=1.21,<3
-  - python >=3.13,<3.14.0a0
-  - python_abi 3.13.* *_cp313
-  constrains:
-  - py-boost <0.0a0
-  - boost =1.84.0
-  license: BSL-1.0
-  size: 125914
-  timestamp: 1733503393746
-- conda: https://conda.anaconda.org/conda-forge/linux-64/libboost-python-devel-1.84.0-py313h59e1532_7.conda
-  sha256: d7e31b47f03a3fe4277b9860c6f3918262005a174fdec3ba285a917c45a3aae8
-  md5: c056e0a0b640b0d58f23cb631ea26398
-  depends:
-  - libboost-devel 1.84.0 h1a2810e_7
-  - libboost-python 1.84.0 py313hf0ab243_7
-  - numpy >=1.21,<3
-  - python >=3.13,<3.14.0a0
-  - python_abi 3.13.* *_cp313
-  constrains:
-  - py-boost <0.0a0
-  - boost =1.84.0
-  license: BSL-1.0
-  size: 20318
-  timestamp: 1733503544105
 - conda: https://conda.anaconda.org/conda-forge/linux-64/libbrotlicommon-1.1.0-hb03c661_4.conda
   sha256: 2338a92d1de71f10c8cf70f7bb9775b0144a306d75c4812276749f54925612b6
   md5: 1d29d2e33fe59954af82ef54a8af3fe1
@@ -3492,38 +3375,31 @@ packages:
   license_family: GPL
   size: 37407
   timestamp: 1753342931100
-- conda: https://conda.anaconda.org/conda-forge/linux-64/libgfortran-15.2.0-h69a702a_7.conda
-  sha256: 9ca24328e31c8ef44a77f53104773b9fe50ea8533f4c74baa8489a12de916f02
-  md5: 8621a450add4e231f676646880703f49
+- conda: https://conda.anaconda.org/conda-forge/linux-64/libgfortran-16.2.0-h69a702a_7.conda
+  sha256: 9682ae4dd11487e10b904b3cb3ab6379cad25233d45fdfdf90d54349df244494
+  md5: 3a8d285f5f22138ef826ad54cf267e73
   depends:
-  - libgfortran5 15.2.0 hcd61629_7
+  - libgfortran5 16.2.0 h6b99dfc_7
   constrains:
-  - libgfortran-ng ==15.2.0=*_7
+  - libgfortran-ng ==16.2.0=*_7
   license: GPL-3.0-only WITH GCC-exception-3.1
   license_family: GPL
-  size: 29275
-  timestamp: 1759968110483
-- conda: https://conda.anaconda.org/conda-forge/linux-64/libgfortran-ng-15.2.0-h69a702a_7.conda
-  sha256: 63e1d1ce309e3f42a11637ecf0f29b5cf1550ca6d46412edf82e8e249b1917a1
-  md5: beeb74a6fe5ff118451cf0581bfe2642
-  depends:
-  - libgfortran 15.2.0 h69a702a_7
-  license: GPL-3.0-only WITH GCC-exception-3.1
-  license_family: GPL
-  size: 29330
-  timestamp: 1759968394141
-- conda: https://conda.anaconda.org/conda-forge/linux-64/libgfortran5-15.2.0-hcd61629_7.conda
-  sha256: e93ceda56498d98c9f94fedec3e2d00f717cbedfc97c49be0e5a5828802f2d34
-  md5: f116940d825ffc9104400f0d7f1a4551
+  run_exports: {}
+  size: 28571
+  timestamp: 1790303139904
+- conda: https://conda.anaconda.org/conda-forge/linux-64/libgfortran5-16.2.0-h6b99dfc_7.conda
+  sha256: 04dbab12c925b92977bb835dd2f5eda413607afa79f95a554e5a04b07a380322
+  md5: 7719ed7be38ad8c492c4bd5cc2bce0c4
   depends:
   - __glibc >=2.17,<3.0.a0
-  - libgcc >=15.2.0
+  - libgcc >=16.2.0
   constrains:
-  - libgfortran 15.2.0
+  - libgfortran 16.2.0
   license: GPL-3.0-only WITH GCC-exception-3.1
   license_family: GPL
-  size: 1572758
-  timestamp: 1759968082504
+  run_exports: {}
+  size: 2528180
+  timestamp: 1790303122004
 - conda: https://conda.anaconda.org/conda-forge/linux-64/libgl-1.7.0-ha4b6fd6_2.conda
   sha256: dc2752241fa3d9e40ce552c1942d0a4b5eeb93740c9723873f6fcf8d39ef8d2d
   md5: 928b8be80851f5d8ffb016f9c81dae7a
@@ -4548,36 +4424,26 @@ packages:
   license: LGPL-2.1-or-later
   size: 492733
   timestamp: 1757520335407
-- conda: https://conda.anaconda.org/conda-forge/linux-64/libtiff-4.7.1-h9d88235_1.conda
-  sha256: e5f8c38625aa6d567809733ae04bb71c161a42e44a9fa8227abe61fa5c60ebe0
-  md5: cd5a90476766d53e901500df9215e927
+- conda: https://conda.anaconda.org/conda-forge/linux-64/libtiff-4.7.2-hcc2c06a_1.conda
+  sha256: 10e125da82ca93e09191e66e5a94d566b2cf8d4024e2a0db3a9114297447e0d9
+  md5: 0907d876f460ebc941ae590338b6102f
   depends:
   - __glibc >=2.17,<3.0.a0
-  - lerc >=4.0.0,<5.0a0
+  - lerc >=4.2.0,<5.0a0
   - libdeflate >=1.25,<1.26.0a0
-  - libgcc >=14
-  - libjpeg-turbo >=3.1.0,<4.0a0
-  - liblzma >=5.8.1,<6.0a0
-  - libstdcxx >=14
+  - libgcc >=15
+  - libjpeg-turbo >=3.2.0,<4.0a0
+  - liblzma >=5.8.3,<6.0a0
+  - libstdcxx >=15
   - libwebp-base >=1.6.0,<2.0a0
-  - libzlib >=1.3.1,<2.0a0
+  - libzlib >=1.3.2,<2.0a0
   - zstd >=1.5.7,<1.6.0a0
   license: HPND
   run_exports:
     weak:
-    - libtiff >=4.7.1,<4.8.0a0
-  size: 435273
-  timestamp: 1762022005702
-- conda: https://conda.anaconda.org/conda-forge/linux-64/libtirpc-1.3.7-h280c20c_1.conda
-  sha256: 4dbfad8239b3b378c01af539f6991d5b4cdbac24913a1a0de3cc3eff5cf68250
-  md5: 266ecd69ade85c97160e8f16e58a5054
-  depends:
-  - libgcc >=14
-  - __glibc >=2.17,<3.0.a0
-  license: BSD-3-Clause
-  license_family: BSD
-  size: 144730
-  timestamp: 1758723276544
+    - libtiff >=4.7.2,<4.8.0a0
+  size: 459753
+  timestamp: 1787755584172
 - conda: https://conda.anaconda.org/conda-forge/linux-64/libtool-2.5.4-h5888daf_0.conda
   sha256: c8245c70ba5b075e0cd61f430afbda00b60931603ed4ea31ce89e7fe930e4e3d
   md5: 90697d80c181414aa3472199e136a04e
@@ -5076,15 +4942,18 @@ packages:
   run_exports: {}
   size: 23681777
   timestamp: 1790965552278
-- conda: https://conda.anaconda.org/conda-forge/linux-64/ncurses-6.5-h2d0b736_3.conda
-  sha256: 3fde293232fa3fca98635e1167de6b7c7fda83caf24b9d6c91ec9eefb4f4d586
-  md5: 47e340acb35de30501a76c7c799c41d7
+- conda: https://conda.anaconda.org/conda-forge/linux-64/ncurses-6.6-hdb14827_1.conda
+  sha256: 5d46557214ed184381dafe835b7c94a474a1c3b307a08a250b1ea4779b44ffb3
+  md5: ee6c0cd80a60961a1f48aa3e0b91f986
   depends:
   - __glibc >=2.17,<3.0.a0
-  - libgcc >=13
+  - libgcc >=14
   license: X11 AND BSD-3-Clause
-  size: 891641
-  timestamp: 1738195959188
+  run_exports:
+    weak:
+    - ncurses >=6.6,<7.0a0
+  size: 911196
+  timestamp: 1786355078102
 - conda: https://conda.anaconda.org/conda-forge/linux-64/nspr-4.37-h29cc59b_0.conda
   sha256: 472306630dcd49a221863b91bd89f5b8b81daf1b99adf1968c9f12021176d873
   md5: d73ccc379297a67ed921bd55b38a6c6a
@@ -5140,15 +5009,6 @@ packages:
   license_family: BSD
   size: 106742
   timestamp: 1743700382939
-- conda: https://conda.anaconda.org/conda-forge/linux-64/openblas-0.3.30-pthreads_h6ec200e_2.conda
-  sha256: 290135f74b4131348c4a4fcdb62266e29af877036da58984edc3961dd41afe6a
-  md5: 648d8dad79db72a3afd7d30f828050d8
-  depends:
-  - libopenblas 0.3.30 pthreads_h94d23a6_2
-  license: BSD-3-Clause
-  license_family: BSD
-  size: 6061149
-  timestamp: 1755474368034
 - conda: https://conda.anaconda.org/conda-forge/linux-64/opencl-headers-2025.06.13-h5888daf_0.conda
   sha256: 2b6ce54174ec19110e1b3c37455f7cd138d0e228a75727a9bba443427da30a36
   md5: 45c3d2c224002d6d0d7769142b29f986
@@ -5269,17 +5129,20 @@ packages:
   license_family: LGPL
   size: 5593549
   timestamp: 1759387043453
-- conda: https://conda.anaconda.org/conda-forge/linux-64/openssl-3.5.4-h26f9b46_0.conda
-  sha256: e807f3bad09bdf4075dbb4168619e14b0c0360bacb2e12ef18641a834c8c5549
-  md5: 14edad12b59ccbfa3910d42c72adc2a0
+- conda: https://conda.anaconda.org/conda-forge/linux-64/openssl-3.6.5-h781a0a9_0.conda
+  sha256: 9c1533f1cf784f0e250919c0c9762d0b0e6bc727a79290ffb7cea1ceca1d038c
+  md5: 5a51a2ea653f120240b1a9bf76e0aae9
   depends:
   - __glibc >=2.17,<3.0.a0
   - ca-certificates
-  - libgcc >=14
+  - libgcc >=15
   license: Apache-2.0
   license_family: Apache
-  size: 3119624
-  timestamp: 1759324353651
+  run_exports:
+    weak:
+    - openssl >=3.6.5,<4.0a0
+  size: 3195299
+  timestamp: 1791098052301
 - conda: https://conda.anaconda.org/conda-forge/linux-64/pandas-2.3.3-py313h08cd8bf_1.conda
   sha256: c4ce5f75d175cb264dc98af6db14378222b63955c63bf1b5e30e042e81624fae
   md5: 9e87d4bda0c2711161d765332fa38781
@@ -6373,17 +6236,20 @@ packages:
   license_family: MIT
   size: 27590
   timestamp: 1741896361728
-- conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libx11-1.8.12-h4f16b4b_0.conda
-  sha256: 51909270b1a6c5474ed3978628b341b4d4472cd22610e5f22b506855a5e20f67
-  md5: db038ce880f100acc74dba10302b5630
+- conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libx11-1.8.14-hb83e432_0.conda
+  sha256: 1815dc9900bf3a4678caeb343bccbbc74cd5e5a5ff3f6e0a2c01c5e19cd9d30b
+  md5: e7752792cb214013a34e265cc0838352
   depends:
   - __glibc >=2.17,<3.0.a0
-  - libgcc >=13
+  - libgcc >=15
   - libxcb >=1.17.0,<2.0a0
   license: MIT
   license_family: MIT
-  size: 835896
-  timestamp: 1741901112627
+  run_exports:
+    weak:
+    - xorg-libx11 >=1.8.14,<2.0a0
+  size: 846774
+  timestamp: 1792545407029
 - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxau-1.0.12-hb9d3cd8_0.conda
   sha256: ed10c9283974d311855ae08a16dfd7e56241fac632aec3b92e3cfe73cff31038
   md5: f6ebe2cb3f82ba6c057dde5d9debe4f7
@@ -6442,17 +6308,20 @@ packages:
   license_family: MIT
   size: 19901
   timestamp: 1727794976192
-- conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxext-1.3.6-hb9d3cd8_0.conda
-  sha256: da5dc921c017c05f38a38bd75245017463104457b63a1ce633ed41f214159c14
-  md5: febbab7d15033c913d53c7a2c102309d
+- conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxext-1.3.7-h7cc23a3_1.conda
+  sha256: aa9bbe8b278aacc194e280ff5037f9f9a1f2c5b33ed97de8e7f01cfbe90dda43
+  md5: e5b6b28536b81b3f4cb20db4668a4642
   depends:
   - __glibc >=2.17,<3.0.a0
-  - libgcc >=13
-  - xorg-libx11 >=1.8.10,<2.0a0
+  - libgcc >=15
+  - xorg-libx11 >=1.8.13,<2.0a0
   license: MIT
   license_family: MIT
-  size: 50060
-  timestamp: 1727752228921
+  run_exports:
+    weak:
+    - xorg-libxext >=1.3.7,<2.0a0
+  size: 53124
+  timestamp: 1787100841900
 - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxfixes-6.0.2-hb03c661_0.conda
   sha256: 83c4c99d60b8784a611351220452a0a85b080668188dce5dfa394b723d7b64f4
   md5: ba231da7fccf9ea1e768caf5c7099b84
@@ -6507,19 +6376,22 @@ packages:
   license_family: MIT
   size: 13891
   timestamp: 1727908521531
-- conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxmu-1.2.1-hb9d3cd8_1.conda
-  sha256: 467cba5106e628068487dcbc2ba2dbd6a434e75d752eaf0895086e9fe65e6a8d
-  md5: f35a9a2da717ade815ffa70c0e8bdfbd
+- conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxmu-1.3.1-hb03c661_0.conda
+  sha256: 2feca3d789b6ad46bd40f71c135cc2f05cb17648a523ffa5f773a0add5bc21fe
+  md5: c68a1319c4e98c0504614f0abc6e8274
   depends:
   - __glibc >=2.17,<3.0.a0
-  - libgcc >=13
-  - xorg-libx11 >=1.8.10,<2.0a0
-  - xorg-libxext >=1.3.6,<2.0a0
-  - xorg-libxt >=1.3.0,<2.0a0
+  - libgcc >=14
+  - xorg-libx11 >=1.8.12,<2.0a0
+  - xorg-libxext >=1.3.7,<2.0a0
+  - xorg-libxt >=1.3.1,<2.0a0
   license: MIT
   license_family: MIT
-  size: 89078
-  timestamp: 1727965853556
+  run_exports:
+    weak:
+    - xorg-libxmu >=1.3.1,<2.0a0
+  size: 90301
+  timestamp: 1769675723651
 - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxp-1.0.4-hb03c661_0.conda
   sha256: 04a61faa68f83dd607fd0672146d51c154b5b828f3029d5a679b922a31a1b32a
   md5: 48d896784fdcb70b784ccde6183dc001
@@ -6533,22 +6405,6 @@ packages:
   license_family: MIT
   size: 23693
   timestamp: 1759286047881
-- conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxpm-3.5.17-hb9d3cd8_1.conda
-  sha256: 8ce7ae21dcbbb759c6fb9e5ad2a2f2f4e54172adf160ea59e11712598edbb75c
-  md5: f35bec7fface97f67f44ca952fc740b7
-  depends:
-  - __glibc >=2.17,<3.0.a0
-  - gettext
-  - libasprintf >=0.22.5,<1.0a0
-  - libgcc >=13
-  - libgettextpo >=0.22.5,<1.0a0
-  - xorg-libx11 >=1.8.10,<2.0a0
-  - xorg-libxext >=1.3.6,<2.0a0
-  - xorg-libxt >=1.3.0,<2.0a0
-  license: MIT
-  license_family: MIT
-  size: 64764
-  timestamp: 1727801210327
 - conda: https://conda.anaconda.org/conda-forge/linux-64/xorg-libxrandr-1.5.4-hb9d3cd8_0.conda
   sha256: ac0f037e0791a620a69980914a77cb6bb40308e26db11698029d6708f5aa8e0d
   md5: 2de7f99d6581a4a7adbff607b5c278ca

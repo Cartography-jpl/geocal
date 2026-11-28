@@ -22,22 +22,31 @@ AC_HANDLE_WITH_ARG([spice], [spice], [SPICE], $1)
 if test "x$want_spice" = "xyes"; then
         AC_MSG_CHECKING([for SPICE library])
         succeeded=no
+        # The conda-forge cspice package has its headers in include/cspice,
+        # a SPICE toolkit installed by hand (or the old afids spice package)
+        # has them in include.
         if test "$ac_spice_path" != ""; then
             SPICE_LIBS="-Wl,-rpath,$ac_spice_path/lib -L$ac_spice_path/lib -lcspice"
-            SPICE_CFLAGS="-I$ac_spice_path/include"
+            if test -e "$ac_spice_path/include/cspice/SpiceCK.h"; then
+                SPICE_CFLAGS="-I$ac_spice_path/include/cspice"
+            else
+                SPICE_CFLAGS="-I$ac_spice_path/include"
+            fi
             succeeded=yes
         else
-  	    if test "x$CONDA_PREFIX" != x; then
-	       if test -e "$CONDA_PREFIX/include/SpiceCK.h"; then
-                  SPICE_LIBS="-Wl,-rpath,$CONDA_PREFIX/lib -L$CONDA_PREFIX/lib -lcspice"
-                  SPICE_CFLAGS="-I$CONDA_PREFIX/include"
-                  succeeded=yes
-	       elif test -e "$prefix/include/SpiceCK.h"; then
-                  SPICE_LIBS="-Wl,-rpath,$prefix/lib -L$prefix/lib -lcspice"
-                  SPICE_CFLAGS="-I$prefix/include"
-                  succeeded=yes
-	       fi
-            fi
+            for ac_spice_dir in "$CONDA_PREFIX" "$prefix"; do
+                if test "x$CONDA_PREFIX" != x && test "$succeeded" != "yes"; then
+                    if test -e "$ac_spice_dir/include/SpiceCK.h"; then
+                        SPICE_LIBS="-Wl,-rpath,$ac_spice_dir/lib -L$ac_spice_dir/lib -lcspice"
+                        SPICE_CFLAGS="-I$ac_spice_dir/include"
+                        succeeded=yes
+                    elif test -e "$ac_spice_dir/include/cspice/SpiceCK.h"; then
+                        SPICE_LIBS="-Wl,-rpath,$ac_spice_dir/lib -L$ac_spice_dir/lib -lcspice"
+                        SPICE_CFLAGS="-I$ac_spice_dir/include/cspice"
+                        succeeded=yes
+                    fi
+                fi
+            done
             if test "$succeeded" != "yes" ; then
 	        AC_SEARCH_LIB([SPICE], [spice], , [SpiceCK.h], ,
                             [libcspice], [-lcspice])

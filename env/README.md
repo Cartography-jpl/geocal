@@ -38,8 +38,16 @@ Create one with `make create-env ENV_NAME=gcc14` (the environment and build dire
 `../../geocal-build/build-gcc14`), and refresh the canary with `make update-env ENV_NAME=newest`
 before each use. Then configure in that directory as for the default environment.
 
-**vicar-gdalplugin 1.14 (2026-11-26).** The default, newest and gcc14 environments require vicar-gdalplugin 1.14
-or later (thread safe; older ones fail or give wrong pixels when GDAL 3.10+ reads a VRT over several VICAR files in
-threads). The afids channel has two builds of 1.14: the usual one (Boost 1.92, GDAL 3.13) and one for the gcc14
-environment (Boost 1.84, GDAL 3.11; afids-conda-package's `variants_gcc14.yaml`, `make build-vicar-gdalplugin-gcc14`,
-added 2026-11-27, used only to test geocal against the older compiler). There is no osx-arm64 1.14 yet.
+**vicar-gdalplugin 1.14 (2026-11-26, rebuilt 2026-11-28).** The default, newest and gcc14 environments require
+vicar-gdalplugin 1.14 or later (thread safe; older ones fail or give wrong pixels when GDAL 3.10+ reads a VRT over
+several VICAR files in threads). Since build 2 (2026-11-28) the plugin no longer uses Boost. The afids channel still
+has two builds of it, because a GDAL plugin is built for one GDAL minor version: the usual one (GDAL 3.13) and one
+for the gcc14 environment (GDAL 3.11; afids-conda-package's `variants_gcc14.yaml`,
+`make build-vicar-gdalplugin-gcc14`, used only to test geocal against the older compiler). The gcc14 environment
+can't move to GDAL 3.13: conda-forge's Boost 1.84 needs icu 75 and GDAL 3.13 a newer icu. There is no osx-arm64
+1.14 yet.
+
+**CSPICE from conda-forge (2026-11-28).** The environments take `cspice` from conda-forge; the afids channel's own
+`spice` package is no longer used (the afids packages of 2026-11-28 depend on `cspice`). The conda-forge package
+has a shared `libcspice.so` and its headers in `include/cspice`, which `configure` looks for (`config/m4/ac_spice.m4`)
+beside the old place, `include`. `osx/` still names `spice`: it changes when the osx afids packages are rebuilt.

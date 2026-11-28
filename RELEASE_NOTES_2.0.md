@@ -546,6 +546,13 @@ read of a VRT over VICAR files could fail at random or silently give wrong pixel
 (linux and newest; the gcc14 and osx environments need a 1.14 build for their Boost or platform first). With an older
 plugin, set `VRT_NUM_THREADS=1` when reading such VRTs.
 
+### CSPICE from conda-forge
+
+The environments in `env/` take `cspice` from conda-forge instead of the afids channel's own `spice` package (the
+afids packages of 2026-11-28 depend on it). That package has its headers in `include/cspice` and a shared
+`libcspice.so`; `configure` finds the headers there as well as in `include` (`--with-spice=DIR` too), so no
+`CPPFLAGS` is needed. The toolkit version is the same (N67) and results are unchanged.
+
 ### libstdc++ assertions in release builds
 
 Release builds, not only `--enable-debug` ones, are now compiled with `-D_GLIBCXX_ASSERTIONS`: an out of range

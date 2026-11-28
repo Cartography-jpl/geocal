@@ -1,0 +1,88 @@
+# 0036 CameraRadialDistortion: d(look direction)/d(sample) from sc_look_vector_with_derivative against a finite difference
+def rd(f):
+    open("a.xml", "w").write(open(U + f).read().replace("@GEOCAL_TEST_DATA@/", U))
+    return read_shelve("a.xml")
+c = rd("golden/cxx/CameraRadialDistortion.xml")
+AD = AutoDerivativeDouble
+def lv(l, s):
+    d = c.sc_look_vector_with_derivative(FrameCoordinateWithDerivative(AD(l, 0, 2), AD(s, 1, 2)), 0).direction
+    return np.array([x.value for x in d]), np.array([x.gradient[1] for x in d])
+v, an = lv(0.0, 10.0)
+h = 1e-3
+fd = (lv(0.0, 10.0 + h)[0] - lv(0.0, 10.0 - h)[0]) / (2 * h)
+print("OUT y component: analytic %.6e, finite difference %.6e, ratio %.4f" % (an[1], fd[1], an[1] / fd[1]))
+#--
+# 0037 ArgusCamera: frame_coordinate(sc_look_vector(fc)) after the principal point is moved by 10 pixels
+c = ArgusCamera()
+fc = FrameCoordinate(100, 200)
+a = c.frame_coordinate(c.sc_look_vector(fc, 0), 0)
+p = c.principal_point(0)
+c.principal_point(0, FrameCoordinate(p.line + 10, p.sample + 10))
+b = c.frame_coordinate(c.sc_look_vector(fc, 0), 0)
+print("OUT (100, 200) comes back as (%.3f, %.3f) before and (%.3f, %.3f) after" % (a.line, a.sample, b.line, b.sample))
+#--
+# 0038 RpcImageGroundConnection: its look vector points up, and Dem.intersect along it fails
+def rd(f):
+    open("a.xml", "w").write(open(U + f).read().replace("@GEOCAL_TEST_DATA@/", U))
+    return read_shelve("a.xml")
+igc = rd("golden/cxx/RpcImageGroundConnection.xml")
+ic = ImageCoordinate(5, 5)
+r = igc.cf_look_vector(ic)
+lv, pos = r[0], r[1]
+gc = igc.ground_coordinate(ic).convert_to_cf()
+up = np.array(gc.position) / np.linalg.norm(gc.position)
+d = np.array([lv.direction[i] for i in range(3)])
+print("OUT look vector . up = %.3f (negative for a vector from the sensor to the ground);" % (np.dot(d, up) / np.linalg.norm(d)))
+try:
+    print("OUT Dem.intersect along it: %.3f m from the ground point" % distance(igc.dem.intersect(pos, lv, 1.0), gc))
+except RuntimeError as e:
+    print("OUT Dem.intersect along it:", str(e).splitlines()[0][:45])
+#--
+# 0039 Rpc.ground_coordinate(ic, height) and back, at four heights (0.01 pixel is what the comment promises)
+def rd(f):
+    open("a.xml", "w").write(open(U + f).read().replace("@GEOCAL_TEST_DATA@/", U))
+    return read_shelve("a.xml")
+rpc = rd("golden/cxx/RpcImageGroundConnection.xml").rpc
+r = []
+for h in (0.0, 500.0, 1000.0, 1500.0):
+    ic = rpc.image_coordinate(rpc.ground_coordinate(ImageCoordinate(5, 5), h))
+    r.append("%.4f" % max(abs(ic.line - 5), abs(ic.sample - 5)))
+print("OUT error in pixels:", " ".join(r))
+#--
+# 0040 IgcRollingShutter: image_coordinate of the ground points of line 0, 1687 and 3372
+def rd(f):
+    open("a.xml", "w").write(open(U + f).read().replace("@GEOCAL_TEST_DATA@/", U))
+    return read_shelve("a.xml")
+igc = rd("golden/cxx/IgcRollingShutter.xml")
+r = []
+for ln in (1687, 3372, 0):
+    try:
+        ic = igc.image_coordinate(igc.ground_coordinate(ImageCoordinate(ln, 100)))
+        print("OUT line %d: error (%.4f, %.4f);" % (ln, ic.line - ln, ic.sample - 100))
+    except RuntimeError as e:
+        print("OUT line %d: %s" % (ln, str(e).splitlines()[0][:40]))
+#--
+# 0041 image_coordinate_jac_cf of an IpiImageGroundConnection with refraction (a 0.1 m one-sided difference) against a 10 m central difference
+def rd(f):
+    open("a.xml", "w").write(open(U + f).read().replace("@GEOCAL_TEST_DATA@/", U))
+    return read_shelve("a.xml")
+igc = rd("igc_refraction_glas.xml")
+cf = igc.ground_coordinate(ImageCoordinate(1024, 1024)).convert_to_cf()
+an = np.array(igc.image_coordinate_jac_cf(cf))
+fd = np.zeros((2, 3))
+for k in range(3):
+    p = np.array(cf.position); p[k] += 10; a = igc.image_coordinate(cf.create(p))
+    p[k] -= 20; b = igc.image_coordinate(cf.create(p))
+    fd[:, k] = [(a.line - b.line) / 20, (a.sample - b.sample) / 20]
+print("OUT largest relative difference of an element: %.0f%%" % (100 * np.abs((an - fd) / np.abs(fd).max()).max()))
+#--
+# 0042 SpiceKeplerOrbit.orbit_data 10 s before min_time (KeplerOrbit raises)
+def rd(f):
+    open("a.xml", "w").write(open(U + f).read().replace("@GEOCAL_TEST_DATA@/", U))
+    return read_shelve("a.xml")
+o = rd("golden/cxx/SpiceKeplerOrbit.xml")
+k = rd("golden/cxx/KeplerOrbit.xml")
+try:
+    k.orbit_data(k.min_time - 10); print("OUT KeplerOrbit: no error;")
+except RuntimeError: print("OUT KeplerOrbit raises;")
+o.orbit_data(o.min_time - 10); print("OUT SpiceKeplerOrbit: no error")

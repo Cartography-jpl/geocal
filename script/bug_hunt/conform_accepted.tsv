@@ -1,0 +1,18 @@
+# Failures of the conformance checks that were read and are not the library's (conform_report.py).
+# class regex<TAB>object label regex<TAB>check regex<TAB>reason
+MspiCamera|GroundMspiIgc	.	is ic|is fc|jac_cf	MSPI test configuration: forward and backward paraxial transforms differ by 2 to 3 pixels (said in mspi_camera_test.cc)
+CameraRadialDistortionAndTransform	golden/cxx	.	the archive's camera has a made up transform (serialize_all_instances_misc.cc): 1 mm per pixel
+SpotOrbit	.	velocity_ci against finite difference	two ephemeris points (archive) or made up numbers (table): position is a chord
+OrbitDes	.	velocity_ci against finite difference	test data with linear interpolation of position
+OrbitListCache	.	velocity_ci against finite difference	knots 75 microseconds apart: Time resolves 1e-7 s, so the interpolated velocity is 0.1% off (positions are not affected)
+OrbitArray_.*|HdfOrbit_.*	.	position_cf is position_ci converted|velocity_ci against finite difference	made up test data (velocity is not the derivative of position), interpolated in each frame separately
+IpiImageGroundConnection|OrbitQuaternionList	igc_refraction_glas	is ic|with_status is image_coordinate|position_cf is position_ci	staring scan whose ground track goes back and forth near the ends: a ground point is seen on more than one line
+.*	igc_refraction_gl?as|igc_refraction_gfm|steep_igc_gfm	on the ray of cf_look_vector	refraction bends the ray (cf_look_vector is before refraction, as documented)
+OrbitTimeShift	director_python_user	.	orbit of a python test class with made up values
+GroundMspiOrbit	.	outside the range raises	a ground based instrument: valid for all time by design
+LocalZDem	.	.	a DEM in local coordinates: its height is the local z, not the height above the ellipsoid the checks assume
+MolaDemFile	.	.	a Mars DEM tested with Earth points
+RasterAveraged	AveragedImageGroundConnection.xml.image	image has a size	test object: a one line image averaged by more than one line has no lines
+WorldView2CloudMask	.	read	finding 32 (bands of a MemoryMultiBand that is gone)
+RsmImageGroundConnection	.	.	test object whose DEM (0 m) is outside the RSM's valid heights (383 to 1651 m)
+VicarCartLabMultifileSetup	.	tile size	a setup object with no tiles yet

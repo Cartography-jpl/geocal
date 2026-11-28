@@ -1,0 +1,40 @@
+# 0043 d(position)/d(time) from orbit_data(TimeWithDerivative): KeplerOrbit against OrbitTimeShift of it and SpiceKeplerOrbit
+def rd(f):
+    open("a.xml", "w").write(open(U + f).read().replace("@GEOCAL_TEST_DATA@/", U))
+    return read_shelve("a.xml")
+r = []
+for f in ("KeplerOrbit", "OrbitTimeShift", "SpiceKeplerOrbit"):
+    o = rd("golden/cxx/%s.xml" % f)
+    t = o.min_time + 250
+    od = o.orbit_data(TimeWithDerivative.time_pgs(AutoDerivativeDouble(t.pgs, 0, 1)))
+    j = np.array(od.position_ci_with_derivative.jacobian)
+    r.append("%s %s" % (f, "no gradient" if j.size == 0 else "%.0f m/s" % np.linalg.norm(j)))
+print("OUT", "; ".join(r))
+#--
+# 0044 Time.time_unix of 2024-03-01T00:00:00 UTC (unix time 1709251200), of 1993 and of 1970
+print("OUT", Time.time_unix(1709251200.0), Time.time_unix(725846400.0), Time.time_unix(0.0), "| unix_time of 2024-03-01T00:00:00Z: %.0f" % Time.parse_time("2024-03-01T00:00:00Z").unix_time())
+#--
+# 0045 reading a pixel outside a SubRasterImage and a VicarLiteRasterImage (MemoryRasterImage raises)
+m = MemoryRasterImage(20, 20)
+m.write(0, 0, np.arange(400, dtype=np.int32).reshape(20, 20))
+s = SubRasterImage(m, 5, 5, 4, 4)
+r = []
+for nm, f in (("MemoryRasterImage (20, 0)", lambda: m.read_double(20, 0, 1, 1)), ("SubRasterImage of 4 x 4 at (4, 0)", lambda: s.read_double(4, 0, 1, 1)), ("SubRasterImage at (-1, -1)", lambda: s.read_double(-1, -1, 1, 1)), ("VicarLiteRasterImage of 10 x 10 at (10, 0)", lambda: VicarLiteRasterImage(U + "vicar.img").read_double(10, 0, 1, 1))):
+    try:
+        r.append("%s: %s" % (nm, np.array(f()).ravel()[0]))
+    except RuntimeError:
+        r.append("%s: raises" % nm)
+print("OUT", "; ".join(r))
+#--
+# 0046 the gradient of x ** 0 at x = 0
+x = AutoDerivativeDouble(0.0, 0, 1)
+print("OUT value", (x ** 0).value, "gradient", (x ** 0).gradient[0], "(0 is right); x ** 2 gradient", (x ** 2).gradient[0])
+#--
+# 0047 the same point as a Geodetic and as a Geocentric: latitude and height
+gd = Geodetic(45.0, 10.0, 700e3)
+gc = Geocentric(gd)
+print("OUT %.6f m apart; latitude %.4f and %.4f; height_reference_surface %.3f and %.3f" % (distance(gd, gc), gd.latitude, gc.latitude, gd.height_reference_surface, gc.height_reference_surface))
+#--
+# 0048 DatumGeoid96 undulation on the two sides of the date line
+d = DatumGeoid96()
+print("OUT", "; ".join("latitude %g: %.4f at 179.99, %.4f at 180, %.4f at -180, %.4f at -179.99" % (lat, d.undulation(Geodetic(lat, 179.99)), d.undulation(Geodetic(lat, 180.0)), d.undulation(Geodetic(lat, -180.0)), d.undulation(Geodetic(lat, -179.99))) for lat in (34.2, 0.0)))

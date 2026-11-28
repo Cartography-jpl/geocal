@@ -95,6 +95,9 @@ and not chased (decision 5).
 | 66 | **An orbit that wraps another doesn't pass on the inner orbit's changes.** `OrbitCorrection` (so `OrbitOffsetCorrection`, `OrbitPiecewiseCorrection`), `OrbitScCoorOffset`, `OrbitQuaternionListOffset`, `OrbitTimeShift`, `CombineOrbit` and `SubCamera` don't observe what they wrap. With an `OrbitOffsetCorrection` of an `OrbitOffsetCorrection`, moving the inner one by 3,742 m leaves an image ground connection on the outer one where it was; a new connection is 3,335 m away. By reading: `IpiImageGroundConnection`'s look vector cache is keyed on the subpixel counts only and ignores a change of `ipi.band` or `ipi.camera` (`ipi_image_ground_connection.cc:78`); `SpiceKernelList.kernel_list` set after a load is never loaded (`spice_kernel_list.cc:39`); `VicarFile` keeps its `map_info_` when the GEOTIFF labels change (`vicar_file.cc:502`); `IgcRayCaster`'s subpixel setters resize the cache that the next position starts from (`igc_ray_caster.h:143`) | W | V | py | old | confirmed for the nested correction (`0066`); the others by reading | F3 (caches and observers) |
 | 67 | **Program options that are accepted and ignored** (python; the kind of finding 20). `abachd --pre-ms --subset ...` reads the pre-event multispectral file into `<pres_ms>` (a typo in the usage text, `abachd:21`), so `args.pre_ms` is empty and the file is not used; `mars_nest --thr-res=f` is documented with a default and the code passes `thr_res=10.0` (`mars_nest:340`); `rsm_tiepoint --grid-spacing` and `rsm_improve --verbose` are never read. And `tp_collect --add-tp` with a `.json` output that doesn't exist yet stops with `FileNotFoundError`: the handler that is there for this case catches `(KeyError, RuntimeError)` (`tp_collect:369`), which covers `.xml` only | W, E | V | py | old (the three option cases read in the 1.28 source: the same) | by reading, from `bin_usage.py`; the exception types run (`read_shelve` of a missing `.json`: `FileNotFoundError` in both versions) | F8.2 |
 | 68 | `Rpc::generate_rpc` spaces its fit grid with an integer division (`geocal_rpc.cc:94`: `(Igc.number_line() / Nln) * i`, both `int`): with 39 lines and the default 20 it samples lines 0 to 20 and never the other half of the image; with 19 lines every point is on line 0; with 1019 the last grid line is 1000, not the last line the comment says it nails down. The fit is then an extrapolation over the rest | W | V (a small image) | py | old | by reading | F3 (float against integer arithmetic) |
+| 69 | An `IbisFile` column indexed out of range from python crashes: `col[-1]`, `col[n]` and `for x in col` go straight to `data[size_t(i)]` (`ibis_file_extension.py:34`, `ibis_file.h:75`). An abort in 2.0, a segmentation fault in 1.28. A python loop over a column never gets the `IndexError` that ends it | C | I (`for x in col` is valid python) | py | old | confirmed (`0069`) | F8.4 (the python diff read) |
+| 70 | `GaussianStretch` scales the brightest pixel to 32768.0 and stores it as a 16 bit integer (`gaussian_stretch.py:24`): the maximum of the image goes into the VICAR stretch as -32768. The scale should be 32767 | W | V | py | old | confirmed for the arithmetic (`0070`: `[32 16384 -32768]`); the program not run (VICAR) | F8.3 (uncovered python functions read) |
+| 71 | **A subset of a HiRISE or LRO NAC image gets the times of the top of the image.** `HiriseIsisToIgc.isis_to_igc` sets `sline = 0` and never sets it from `subset[0]` before `tstart += sline * tspace` (`isis_to_igc.py:861`, `:905`; the CTX handler sets it, `:180`); `LroNacIsisToIgc` takes the subset's lines for the image and doesn't move `tstart` at all (`:717`, `:743` to `:755`). With a subset that starts at line n, every ground location is n lines along track from where it should be, with no error. The LRO NAC handler also ignores the subset's samples | W | V | py | old (not run: ISIS) | by reading | F8.3 (uncovered python functions read) |
 
 Findings 1 and 2 are the same kind: a C++ object that holds a plain reference to another, handed to python
 with nothing keeping the other alive. Both are valid python. Finding 32 is a third. Findings 3 to 6 are in classes the earlier probe
@@ -537,6 +540,62 @@ MSP as a reference for RPC and RSM (rifle); SPICE as an independent reference fo
 use known epochs and leap seconds, not a second toolkit); `IgcCollectionRollingShutter`, `IgcCollectionOrbitData`
 and `IgcMultiplePass` with images in them (the factory's are empty); a python subclass of each interface
 through the trampolines (the note below, still open); random input.
+
+### F3: pattern sweeps (2026-11-28, the Fable session, at `26df8966d`)
+
+Done by pattern, each with a count of the places and what was read. Three of the larger sweeps were read by
+sub-agents with a written question and a list of what is already known; every candidate they gave was then
+run by me as a small program before it went on the list, or is marked "by reading". Tools written:
+`serialize_members.py` (the members of each serializable class against its `serialize`).
+
+| Pattern | Places | Result |
+|---|---|---|
+| `serialize` against the members | 275 classes, 866 members; 89 members not named in a serialize body, 36 more that are `mutable` | **No new finding.** The 89 are files that are opened again in `load`, caches, and members set again from the others. One latent: `DemTiledFile::serialize` leaves out `no_data_value_`; no class uses that function (`GdalDem` and `VicarDem` have their own). F5's copy oracle covers the same ground by behaviour |
+| Every array argument, `range_check`, one-sided check, `start + count` | 318 `range_*` calls read as lines, about 130 in context; 42 one-sided, 14 opened; 7 sums; about 280 array signatures, 50 bodies | **56** (six confirmed, the rest by reading). No `range_check(i, i, ...)` and no inclusive check of an index were found |
+| Float to integer of coordinates; `<` against `<=`; 0 and 1 based; degrees, longitude wrap, latitude kind | about 300 coordinate casts listed, 120 read; 45 range checks and the `lower_bound` sites; 20 one-based sites; 20 unit sites | **57 to 63, 68**. The 0 and 1 based sites (VICAR, IBIS, GDAL bands) are right |
+| `catch (...)`; caches and observers; copy and clone; C API results; binding setters; division by a count | all 30 catches; about 50 of 105 `mutable` members, 8 observer and 15 observable classes; 14 copy constructors, 9 `operator=`, 4 `clone`; about 175 C API calls | **64 to 66**, parts of 56 |
+| A class with `unchecked_read_double` and no `read_double` (from finding 52) | 12 image classes | **53** |
+| `isinstance` in python against a C++ base python doesn't see | 67 calls, 21 class names | **None affected.** No call names one of the nine invisible bases, and no class named has a C++ subclass that python doesn't count |
+| `except` in python against the exception types of 2.0 | 66 handlers; the 14 for `RuntimeError` read | In **67** (`tp_collect --add-tp` with `.json`). The text test `str(e) == "ImageGroundConnectionFailed"` still holds in 2.0 |
+| Python attributes on bound objects | 40 places | **54** |
+| Size products in `int` | 7 | Only `read_all_bands` (noted in F5) and `misc_array_function.cc:153` |
+
+Not swept: statics and process-wide state (Phase 8 marked the classes for thread safety, which read the same
+members); number formatting and parsing (pass 1, and F1's run under a decimal comma locale); default arguments
+and overload sets (F6's script). **Not reached by the readers**, by their own account: the `rsm_*` files,
+`Oco3/`, most of `Mspi/` and `Msp/`, the VICAR files of `CartLab`, `geocal_gdal`, the HDF files, most of
+`resampler.cc`, `tiled_file.h` and `shared_tile_cache.h`, and the bodies of most binding lambdas.
+
+**Candidates by reading that were not run and are not in the list** (for F11 or the fix work to look at):
+`CcorrMatcher::match_mask` never tries the last search offset and truncates the start location
+(`ccorr_matcher.cc:71`, `:90`, `:143`); `DemMapInfo::slope_and_aspect` truncates where `height_datum_at`
+floors (`dem_map_info.cc:195`); `ConstantSpacingFrameletTimeTable::time_acquisition` splits framelets
+without the half line that `time()` adds (`time_table.cc:423`); `QuickBirdTimeTable::time` refuses line -0.3
+(`quickbird_time_table.cc:144`); the two `getzvl` overloads of `PhaseCorrelationMatcher` differ at the edge;
+`GroundMaskImage::mask` treats the border half pixel as outside; the resampler rounds half pixels to even in
+one pass and tests `> -0.5` in the other (`resampler.cc:825`, `:978`); `OrbitQuaternionList` with one point;
+`RsmGrid::clone` and `RsmMultiSection::clone` give an unfitted object where `RsmRationalPolynomial::clone`
+copies (the open question to the maintainer from F5: `RsmMultiSection` clones its prototype per section, so a
+z range set on a grid prototype is lost); `CalcRasterMultiBand::read_double` tests its cache before the range;
+`RpcImage::fit` writes `dist.img`, `line.img`, `samp.img` and `dump.txt` into the current directory;
+`OrbitDataImageGroundConnection::serialize` adds itself as an observer on save too; `MemoryMapArray` leaks
+its descriptor when it throws.
+
+Time: about four hours, of which the readers' part ran beside F8.
+
+### F8: the python layer and the programs (2026-11-28, the Fable session)
+
+| Item | What was done | Result |
+|---|---|---|
+| 1. Every program | `bin_help.py`: `--help` of all 48 python programs under 2.0. `bin_compare.py`: 24 small runs of 10 programs (`shelve_image`, `shelve_dem`, `shelve_show`, `write_image`, `gdal_to_erdas`, `nitfinfo`, `gdal_to_nitf`, `shelve_igccol`, `igc_to_rpc`) under 2.0 and 1.28, the files they make read back and compared | All start, but for the four that take VICAR parameters (`gtproj2`, `pan_sharpen`, `sample_vicar_python`; `rpcorrsmfwd` ends in a `ValueError` on `--help`). 22 of 24 runs the same in both versions; the two that differ are a `GdalDem` height different by up to 2e-7 m (133.0838331838671 against 133.0838331671615; not explained, larger than the 1e-11 m item of the modernization log). **55**. Every program is named by a test in `python/tests/bintest`; the programs that need MSP, ISIS or Mars kernels are for rifle |
+| 2. Usage text against code | `bin_usage.py`, 42 programs with `docopt_simple` | **67** |
+| 3. Uncovered python | from the coverage run of 2026-11-18: 133 functions of `python/geocal` no test runs, in 25 files (most need ISIS, MSP or Mars kernels); 127 read, by a sub-agent | **70, 71**. Questions not settled: `TiePointCollectPicmtch` tests `surface_image_fname[0]` and `[1]` and then uses the entries of the two image indexes (`tie_point_collect_picmtch.py:316`), and converts image 2's match with image 1's map (`:409`); `mars_fix_projection`'s patterns match no minus sign, so the HiRISE correction is skipped in the southern hemisphere (`misc.py:233`); `LroPdsToIsis` runs `spiceinit web=true` after the code that avoids it (`isis_support.py:288`); relative symlinks that dangle (`isis_support.py:388`, `:441`); `cib01_data` calls `VicarMultiFile`, which is gone (a TODO says so) |
+| 4. The python of 1.28 against 2.0 | the whole diff since `swig-final` (87 files, +1434 -982) read by a sub-agent; about 45 files purely mechanical | **No accidental regression found.** **69** (old). The changes in behaviour are deliberate and in the release notes or docstrings: `read_shelve` no longer changes directory; sqlite shelves are gone (`ValueError`); `use_intersection=True` raises; the serial tie point path and the bundle adjustment residuals moved to C++. Questions: `SimultaneousBundleAdjustment` with an empty tie point collection (`np.repeat` before the guard); a sigma of 0 is now inf where python raised |
+| 5. The python rows of F3 | above | |
+| 6. Weak tests | in F10 below | |
+| 7. Downstream against the stub | mypy over `ecostress-level1/python/ecostress` (47 files, branch `geocal_2.0`) with the 2.0 stub | 8 errors, none of them a geocal name or signature (numpy typing in three files). MAIA, MSPI, OCO-3: rifle |
+
+Time: about three hours.
 
 ## 4. Notes for later steps
 

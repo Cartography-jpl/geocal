@@ -31,7 +31,7 @@ all done (the third, T0–T9, on 2026-11-07). On 2026-11-09 a fourth, fresh revi
 Boost.Serialization and Blitz, put a macro layer between class code and Boost, switched the stack trace to
 `std::stacktrace`, removed the last SWIG names and deprecated the sqlite shelve (§0.6). §0 says what that found and
 what it changes here; §0.4 and §0.6 map every item of the skeleton's notes for geocal to a step of this plan.
-**Next:** Phase 10's later steps (F3 to F14; the cheap steps were done 2026-11-19), by sessions that didn't write the code under test (maintainer's decision 6 of 2026-11-19), so not by the session that did Phases 8 and 9. Phase 8 done 2026-11-27 (its closing rifle run clean, `phase8_rifle_results3.md`, merged `2683637e1`); Phase 9 (the wheel) done 2026-11-27. Phase 8 steps 8.6 to 8.10 done 2026-11-24 to 27 (`phase8_threading_plan.md`; full check clean at `bf8915e11`'s parent). Steps 8.1 to 8.4, 8.5a (`PerThread<T>`) and 8.5 (groups 1 to 9) done 2026-11-22 to 24, and the rifle run after 8.5 was clean (merged 2026-11-24, `phase8_rifle_results.md`) (detailed plan: `phase8_threading_plan.md`, 2026-11-22). The Phase 10 fix batches 2, 2b and 2c (findings 21 to 23 and 26 to 30; 24 and 25 were fixed before them) are done (2026-11-21, progress log); their old-code fixes are backport batch 7 (`maintain_1.28` `e0d44d2c6`). Phase 7a is done, its rifle run clean (merged 2026-11-21, `phase7a_rifle_results.md`). Decided 2026-11-19 (§0.12): the cheap steps' findings are fixed
+**Next:** Phase 10's later steps (F3 to F14; the cheap steps were done 2026-11-19; F5, F4, F3, F8 and F10 done 2026-11-28, findings to 72), then Phase 11 (the fixes, once the list is complete; maintainer 2026-11-28), by sessions that didn't write the code under test (maintainer's decision 6 of 2026-11-19), so not by the session that did Phases 8 and 9. Phase 8 done 2026-11-27 (its closing rifle run clean, `phase8_rifle_results3.md`, merged `2683637e1`); Phase 9 (the wheel) done 2026-11-27. Phase 8 steps 8.6 to 8.10 done 2026-11-24 to 27 (`phase8_threading_plan.md`; full check clean at `bf8915e11`'s parent). Steps 8.1 to 8.4, 8.5a (`PerThread<T>`) and 8.5 (groups 1 to 9) done 2026-11-22 to 24, and the rifle run after 8.5 was clean (merged 2026-11-24, `phase8_rifle_results.md`) (detailed plan: `phase8_threading_plan.md`, 2026-11-22). The Phase 10 fix batches 2, 2b and 2c (findings 21 to 23 and 26 to 30; 24 and 25 were fixed before them) are done (2026-11-21, progress log); their old-code fixes are backport batch 7 (`maintain_1.28` `e0d44d2c6`). Phase 7a is done, its rifle run clean (merged 2026-11-21, `phase7a_rifle_results.md`). Decided 2026-11-19 (§0.12): the cheap steps' findings are fixed
 before Phase 7a, and Phase 10's later steps come after Phase 9.
 **Phase T, test expansion, comes first (added 2026-11-08 at the maintainer's request):** before anything else in
 §5, raise geocal's test coverage so the later phases have a safety net. Measured on 2026-11-08: the C++ tests run 57%
@@ -3066,6 +3066,14 @@ final table of checks showing each problem gone. Have the fix plan reviewed
 independently too (§0.3 item 7). Use `grep -r` in the checks: on a directory
 without `-r`, GNU grep reports an error and finds nothing, which looks like a
 pass. The skeleton's reviews were run at a high effort level.
+
+### Phase 11: Fix the Phase 10 findings (added 2026-11-28)
+
+**Decided (maintainer, 2026-11-28):** no fixing until Phase 10 has the full list. Phase 10 only finds and
+confirms (its findings, 1 to 72 so far, are in `bug_hunt_findings.md`); Phase 11 then fixes them from the
+complete list, in an order and with a plan of its own (the fix plan pattern above: intended behavior changes,
+decisions for the maintainer, strict-`xfail` reproductions first, the old-code fixes carried to `maintain_1.28`
+as backport batches). Not planned in detail yet.
 
 ---
 

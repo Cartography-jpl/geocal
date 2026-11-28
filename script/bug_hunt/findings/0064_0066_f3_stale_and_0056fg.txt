@@ -1,0 +1,42 @@
+# 0064 OrbitListCache after the parameters of its underlying orbit change
+t = Time.parse_time("2015-02-03T10:00:00Z")
+oc = OrbitOffsetCorrection(KeplerOrbit(t - 100.0, t + 100.0))
+oc.insert_position_time_point(t)
+c = OrbitListCache(oc, ConstantSpacingTimeTable(t, t + 10.0, 1.0))
+a = np.array(c.position_cf(t + 2.5).position)
+p = np.array(oc.parameter); p[:3] = [1000.0, 2000.0, 3000.0]; oc.parameter = p
+b = np.array(c.position_cf(t + 2.5).position)
+d = np.array(oc.position_cf(t + 2.5).position)
+print("OUT the orbit moved by %.0f m; the cache by %.0f m" % (np.linalg.norm(d - a), np.linalg.norm(b - a)))
+#--
+# 0065 an OrbitDataImageGroundConnection after a KeplerOrbit setter (inclination 98.2 to 60)
+t = Time.parse_time("2015-02-03T10:00:00Z")
+k = KeplerOrbit()
+igc = OrbitDataImageGroundConnection(k, t, SimpleCamera(), SimpleDem(), None)
+ic = ImageCoordinate(0, 100)
+g1 = igc.ground_coordinate(ic)
+k.inclination = 60.0
+g2 = igc.ground_coordinate(ic)
+g3 = OrbitDataImageGroundConnection(k, t, SimpleCamera(), SimpleDem(), None).ground_coordinate(ic)
+print("OUT the same connection moved %.0f m; a new one on the changed orbit is %.0f m away" % (distance(g1, g2), distance(g1, g3)))
+#--
+# 0066 an image ground connection on an orbit correction of an orbit correction, after the inner one's parameters change
+t = Time.parse_time("2015-02-03T10:00:00Z")
+o1 = OrbitOffsetCorrection(KeplerOrbit()); o1.insert_position_time_point(t)
+o2 = OrbitOffsetCorrection(o1); o2.insert_position_time_point(t)
+igc = OrbitDataImageGroundConnection(o2, t, SimpleCamera(), SimpleDem(), None)
+ic = ImageCoordinate(0, 100)
+g1 = igc.ground_coordinate(ic)
+p = np.array(o1.parameter); p[:3] = [1000.0, 2000.0, 3000.0]; o1.parameter = p
+g2 = igc.ground_coordinate(ic)
+g3 = OrbitDataImageGroundConnection(o2, t, SimpleCamera(), SimpleDem(), None).ground_coordinate(ic)
+print("OUT the same connection moved %.0f m; a new one is %.0f m away" % (distance(g1, g2), distance(g1, g3)))
+#--
+# 0056f GdalRasterImage copy constructor with band 5 of a one band file
+src = GdalRasterImage(U + "cib_sample.img")
+GdalRasterImage("copy.tif", "GTiff", src, "", False, 5)
+print("OUT no error")
+#--
+# 0056g OrbitArray with no points
+o = OrbitArray_EciTod_TimeJ2000(np.empty(0), np.empty((0, 3)), np.empty((0, 3)), np.empty(0), np.empty((0, 4)))
+print("OUT made", o.min_time)

@@ -1,0 +1,63 @@
+# 0057 DemMapInfo.height_range of a 4000 x 10 DEM of zeros with the EGM96 geoid, against the geoid over the same area
+mi = MapInfo(GeodeticConverter(), -120.0, 40.0, -80.0, 39.9, 4000, 10)
+d = MemoryDem(DatumGeoid96(), mi)
+ulc, lrc = mi.ground_coordinate(3000.0, 2.0), mi.ground_coordinate(3900.0, 8.0)
+try:
+    r = d.height_range(ulc, lrc, 0.0)
+    got = "%.2f to %.2f" % (r[0], r[1])
+except RuntimeError as e:
+    got = str(e).splitlines()[0][:60]
+u = [DatumGeoid96().undulation(mi.ground_coordinate(float(x), float(y))) for x in range(3000, 3901, 20) for y in (2, 5, 8)]
+print("OUT height_range: %s; the geoid there: %.2f to %.2f" % (got, min(u), max(u)))
+#--
+# 0058 MapInfo.intersection and map_union with a map of the same area at half the resolution
+a = MapInfo(GeodeticConverter(), -118.0, 35.0, -117.0, 34.0, 100, 100)
+b = MapInfo(GeodeticConverter(), -118.0, 35.0, -117.0, 34.0, 50, 50)
+i, u = a.intersection(b), a.map_union(b)
+print("OUT intersection: %d x %d, upper left (%.2f, %.2f); union: %d x %d (the map itself, 100 x 100 from (-118, 35), is right for both)" % (i.number_x_pixel, i.number_y_pixel, i.ulc_x, i.ulc_y, u.number_x_pixel, u.number_y_pixel))
+#--
+# 0059 Rpc.image_coordinate of the same point as a Geodetic and as a Geocentric
+def rd(f):
+    open("a.xml", "w").write(open(U + f).read().replace("@GEOCAL_TEST_DATA@/", U))
+    return read_shelve("a.xml")
+rpc = rd("golden/cxx/RpcImageGroundConnection.xml").rpc
+gd = rpc.ground_coordinate(ImageCoordinate(5, 5), 1000.0)
+a, b = rpc.image_coordinate(gd), rpc.image_coordinate(Geocentric(gd))
+print("OUT Geodetic: (%.2f, %.2f); Geocentric: (%.2f, %.2f)" % (a.line, a.sample, b.line, b.sample))
+#--
+# 0060 the last line and sample of an image map projected onto its own map (interpolate refuses the last pixel centre)
+mi = MapInfo(GeodeticConverter(), -118.0, 35.0, -117.9, 34.9, 10, 10)
+m = MemoryRasterImage(mi)
+m.write(0, 0, np.full((10, 10), 7, dtype=np.int32))
+p = MapReprojectedImage(m, mi)
+d = np.array(p.read_double(0, 0, 10, 10))
+try:
+    last = m.interpolate(9.0, 9.0)
+except RuntimeError:
+    last = "raises"
+print("OUT interpolate(9, 9) of the 10 x 10 image:", last, "; reprojected: first row", d[0, :3], "last row", d[9, :3], "last column", d[:3, 9])
+#--
+# 0061 OgrCoordinate.to_utm at longitude 180 and 179.9
+r = []
+for lon in (179.9, 180.0, -180.0):
+    try:
+        r.append("%g: zone %d" % (lon, OgrCoordinate.to_utm(Geodetic(10.0, lon)).utm_zone))
+    except RuntimeError as e:
+        r.append("%g: %s" % (lon, str(e).splitlines()[0][:40]))
+print("OUT", "; ".join(r))
+#--
+# 0062 DemMapInfo.height_range where every height is -50 m
+G = GdalRasterImage
+mi = MapInfo(GeodeticConverter(), -118.0, 35.0, -117.9, 34.9, 10, 10)
+im = G("neg.tif", "GTiff", mi, 1, G.Int16)
+im.write(0, 0, np.full((10, 10), -50, dtype=np.int32))
+im.close()
+d = GdalDem("neg.tif", SimpleDatum(0.0))
+r = d.height_range(mi.ground_coordinate(2.0, 2.0), mi.ground_coordinate(7.0, 7.0), 0.0)
+print("OUT", r[0], r[1], "(-50 and -50 are right)")
+#--
+# 0063 PosCsephb with nearest neighbor: the sample used 0.9 of a step after the first
+t = Time.parse_time("2015-02-03T10:00:00Z")
+pos = np.array([[k * 1000.0, 0.0, 7e6] for k in range(5)])
+p = PosCsephb(pos, t, 1.0, True, PosCsephb.NEAREST_NEIGHBOR)
+print("OUT x at 0.9 s: %.0f (1000 is the nearest); at 0.1 s: %.0f; at max_time %s: %.0f (4000)" % (np.array(p.pos_vel(t + 0.9))[0], np.array(p.pos_vel(t + 0.1))[0], p.max_time - t, np.array(p.pos_vel(p.max_time))[0]))

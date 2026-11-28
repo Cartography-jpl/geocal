@@ -1,0 +1,61 @@
+# 0053 a float image seen through RasterSubSample and MapReprojectedImage: read_double against unchecked_read_double
+G = GdalRasterImage
+mi = MapInfo(GeodeticConverter(), -118.0, 35.0, -117.9, 34.9, 20, 20)
+im = G("f.tif", "GTiff", mi, 1, G.Float32)
+im.write(0, 0, np.arange(400, dtype=np.float64).reshape(20, 20) / 8 + 0.3)
+im.close()
+im = G("f.tif")
+r = ["GdalRasterImage: %.3f %.3f" % (im.read_double(3, 4, 1, 1)[0, 0], im.unchecked_read_double(3, 4))]
+for nm, mk in (("RasterSubSample", lambda: RasterSubSample(im, 2, 2)), ("MapReprojectedImage", lambda: MapReprojectedImage(im, mi)), ("SubRasterImage", lambda: SubRasterImage(im, 1, 1, 10, 10))):
+    try:
+        x = mk()
+        r.append("%s: %.3f %.3f" % (nm, x.read_double(1, 1, 1, 1)[0, 0], x.unchecked_read_double(1, 1)))
+    except Exception as e:
+        r.append("%s: %s" % (nm, str(e).splitlines()[0][:50]))
+print("OUT", "; ".join(r))
+#--
+# 0056a PosCsephb sampled from an orbit with a step longer than the time range (one row)
+t = Time.parse_time("2015-02-03T10:00:00Z")
+p = PosCsephb(KeplerOrbit(), t, t + 10.0, 100.0)
+print("OUT min %s max %s; position at min_time:" % (p.min_time, p.max_time), np.array(p.pos_vel(t))[:3])
+#--
+# 0056b SubRasterImage with a negative number of lines
+m = MemoryRasterImage(20, 20)
+s = SubRasterImage(m, 5, 5, -3, 4)
+print("OUT number_line", s.number_line)
+#--
+# 0056c ConstantSpacingTimeTable with a time spacing of 0
+t = Time.parse_time("2015-02-03T10:00:00Z")
+tt = ConstantSpacingTimeTable(t, t + 10.0, 0.0)
+print("OUT max_line", tt.max_line)
+#--
+# 0056d SpotOrbit with no ephemeris points
+o = SpotOrbit([], np.zeros((0, 6)), [], np.zeros((0, 3)))
+print("OUT made", o.min_time)
+#--
+# 0056e CameraRadialDistortionAndTransform with arrays of one element where two are needed
+one = np.array([0.0])
+c = CameraRadialDistortionAndTransform(Quaternion_double(1, 0, 0, 0), np.array([1e-5, 1e-8, 0.0]), 1, 256, 2e-3, 2e-3, 2.85e3, 1, one, one, one, np.zeros((1, 1)), one, np.zeros((1, 1)))
+fc = c.frame_coordinate(c.sc_look_vector(FrameCoordinate(0, 10), 0), 0)
+print("OUT made, and (0, 10) comes back as (%g, %g)" % (fc.line, fc.sample))
+#--
+# 0054 a python attribute on an image ground connection: after a pickle, after write_shelve, and after a trip through a C++ holder
+import pickle, gc
+def rd(f):
+    open("a.xml", "w").write(open(U + f).read().replace("@GEOCAL_TEST_DATA@/", U))
+    return read_shelve("a.xml")
+igc = rd("golden/cxx/OrbitDataImageGroundConnection.xml")
+igc.platform_id = "MRO"
+c = pickle.loads(pickle.dumps(igc))
+write_shelve("b.xml", igc)
+s = read_shelve("b.xml")
+col = IgcArray([igc])
+del igc
+gc.collect()
+back = col.image_ground_connection(0)
+print("OUT pickled:", getattr(c, "platform_id", "lost"), "| shelved:", getattr(s, "platform_id", "lost"), "| from the collection:", getattr(back, "platform_id", "lost"))
+#--
+# 0055 write_shelve of a GdalMultiBand (what shelve_image --multi-band does for a GDAL file)
+mb = GdalMultiBand(U + "mul.tif")
+write_shelve("mb.xml", mb)
+print("OUT written")

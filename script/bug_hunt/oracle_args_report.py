@@ -11,8 +11,8 @@ Plain python, no geocal needed.
 
 import glob
 import json
-import re
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -125,7 +125,11 @@ def prune(x, y):
     """The two values with the parts 1.28 can't show taken out of both: its
     SWIG array and vector classes are opaque objects, where 2.0 gives the
     values."""
-    if isinstance(y, dict) and OPAQUE.match(str(y.get("class", ""))) and not (isinstance(x, dict) and x.get("class") == y.get("class")):
+    if (
+        isinstance(y, dict)
+        and OPAQUE.match(str(y.get("class", "")))
+        and not (isinstance(x, dict) and x.get("class") == y.get("class"))
+    ):
         return None, None
     if isinstance(x, dict) and isinstance(y, dict):
         r = {k: prune(x[k], y[k]) for k in set(x) & set(y)}

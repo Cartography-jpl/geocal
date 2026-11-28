@@ -16,3 +16,4 @@ RasterAveraged	AveragedImageGroundConnection.xml.image	image has a size	test obj
 WorldView2CloudMask	.	read	finding 32 (bands of a MemoryMultiBand that is gone)
 RsmImageGroundConnection	.	.	test object whose DEM (0 m) is outside the RSM's valid heights (383 to 1651 m)
 VicarCartLabMultifileSetup	.	tile size	a setup object with no tiles yet
+ArgusOrbit	.	velocity_ci against finite difference	aircraft test file: within 10 ms of the last row the interpolated position and velocity part (65 m/s); elsewhere they agree to 0.006 m/s

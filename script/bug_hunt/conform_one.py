@@ -1481,7 +1481,8 @@ def coordinate_converter(o, r, label):
             gc = o.convert_from_coordinate(x, y, z)
             r.num(
                 "convert_from_coordinate(convert_to_coordinate(gc)) is gc, m",
-                g.distance(gc, gd),
+                # 1 mm, and 1e-8 of the height (5 mm at 700 km in a projection)
+                g.distance(gc, gd) / (1 + abs(h) * 1e-5),
                 1e-3,
                 d,
             )
@@ -1495,7 +1496,12 @@ def coordinate_converter(o, r, label):
             )
             r.num("coordinate height there and back, m", abs(z2 - z), 1e-4, d)
             g3 = o.create(gd)
-            r.num("create(gc) is the same place, m", g.distance(g3, gd), 1e-3, d)
+            r.num(
+                "create(gc) is the same place, m",
+                g.distance(g3, gd) / (1 + abs(h) * 1e-5),
+                1e-3,
+                d,
+            )
         except BaseExc as e:
             r.raised("convert_from_coordinate", e, d)
     try:
@@ -2063,6 +2069,76 @@ ONCE = {
 }
 
 
+def rd(label):
+    """A fresh object of one of the factory's roots."""
+    return factory.root_object(label)
+
+
+def extra_maps():
+    """Maps the factory doesn't have: flipped, rotated, projected, 0 to 360."""
+    gd = g.GeodeticConverter()
+    r = [
+        ("south up", g.MapInfo(gd, -118.0, 35.0, -117.0, 36.0, 40, 50)),
+        ("west to the right", g.MapInfo(gd, -117.0, 36.0, -118.0, 35.0, 40, 50)),
+        ("across the date line", g.MapInfo(gd, 179.5, 10.0, 180.5, 9.0, 40, 50)),
+    ]
+    c, sn = math.cos(math.radians(30)), math.sin(math.radians(30))
+    k = 0.001
+    r.append(
+        (
+            "rotated 30 degrees",
+            g.MapInfo(
+                gd, np.array([-118.0, k * c, k * sn, 35.0, k * sn, -k * c]), 40, 50
+            ),
+        )
+    )
+    try:
+        r.append(
+            (
+                "UTM zone 11",
+                g.MapInfo(
+                    g.OgrCoordinateConverter(g.OgrWrapper.from_epsg(32611)),
+                    400000.0,
+                    3800000.0,
+                    430000.0,
+                    3770000.0,
+                    60,
+                    60,
+                ),
+            )
+        )
+    except BaseExc:
+        pass
+    try:
+        r.append(
+            (
+                "0 to 360",
+                g.MapInfo(g.Geodetic360Converter(), 241.0, 36.0, 242.0, 35.0, 40, 50),
+            )
+        )
+    except BaseExc:
+        pass
+    return r
+
+
+def extra_collections():
+    """A collection of two images with parameters."""
+    r = []
+    try:
+        a = rd("archive:golden/cxx/IgcRollingShutter.xml")
+        b = rd("archive:golden/cxx/IgcRollingShutter.xml")
+        p = np.array(b.parameter_subset, dtype=float)
+        p[:3] += [3.0, -2.0, 1.0]  # the second image's orbit is somewhere else
+        b.parameter_subset = p
+        r.append(("IgcArray of two IgcRollingShutter", g.IgcArray([a, b])))
+    except BaseExc:
+        pass
+    return r
+
+
+EXTRA = {"MapInfo": extra_maps, "IgcArray": extra_collections}
+
+
 def main():
     name, out = sys.argv[1:3]
     res = {}
@@ -2079,7 +2155,10 @@ def main():
             r.raised(f"{name} checks stopped", e)
         res["the class"] = r.c
     if todo:
-        for label, o in factory.instances(name, 4):
+        objs = list(factory.instances(name, 4))
+        if name in EXTRA:
+            objs += [("made:" + lab, o) for lab, o in EXTRA[name]()]
+        for label, o in objs:
             r = Result()
             for i, f in todo:
                 try:

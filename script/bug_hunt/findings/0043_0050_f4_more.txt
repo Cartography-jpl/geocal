@@ -38,3 +38,30 @@ print("OUT %.6f m apart; latitude %.4f and %.4f; height_reference_surface %.3f a
 # 0048 DatumGeoid96 undulation on the two sides of the date line
 d = DatumGeoid96()
 print("OUT", "; ".join("latitude %g: %.4f at 179.99, %.4f at 180, %.4f at -180, %.4f at -179.99" % (lat, d.undulation(Geodetic(lat, 179.99)), d.undulation(Geodetic(lat, 180.0)), d.undulation(Geodetic(lat, -180.0)), d.undulation(Geodetic(lat, -179.99))) for lat in (34.2, 0.0)))
+#--
+# 0049 parameter_with_derivative of an OffsetImageGroundConnection whose image ground connection has no parameters
+def rd(f):
+    open("a.xml", "w").write(open(U + f).read().replace("@GEOCAL_TEST_DATA@/", U))
+    return read_shelve("a.xml")
+o = rd("golden/cxx/OffsetImageGroundConnection.xml")
+print("OUT parameters:", list(o.parameter_name), "of the image ground connection inside:", len(o.original_image_ground_connection.parameter))
+o.add_identity_gradient()
+try:
+    print("OUT parameter_with_derivative after add_identity_gradient:", np.array(o.parameter_with_derivative.jacobian).shape)
+except RuntimeError as e:
+    print("OUT parameter_with_derivative after add_identity_gradient:", str(e).splitlines()[0][:70])
+#--
+# 0050 IgcArray of two images with 17 parameters each: the parameter jacobian of image 1
+def rd(f):
+    open("a.xml", "w").write(open(U + f).read().replace("@GEOCAL_TEST_DATA@/", U))
+    return read_shelve("a.xml")
+a, b = rd("golden/cxx/IgcRollingShutter.xml"), rd("golden/cxx/IgcRollingShutter.xml")
+c = IgcArray([a, b])
+c.add_identity_gradient()
+gc = b.ground_coordinate(ImageCoordinate(1000, 1000)).convert_to_cf()
+n = len(c.parameter_subset)
+an = np.array(c.image_coordinate_jac_parm(1, gc))
+fd = np.array(c.image_coordinate_jac_parm_fd(1, gc, np.full(n, 1e-3)))
+cr = np.array(c.collinearity_residual_jacobian(1, gc, ImageCoordinate(1000, 1000)))
+print("OUT collection has %d parameters; image_coordinate_jac_parm is %s, image_coordinate_jac_parm_fd %s, collinearity_residual_jacobian %s (the last 3 columns are the ground point)" % (n, an.shape, fd.shape, cr.shape))
+print("OUT the first columns of image_coordinate_jac_parm are parameters 17 on: %s" % bool(np.allclose(an[:, :3], fd[:, 17:20], rtol=1e-2)))

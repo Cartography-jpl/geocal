@@ -75,6 +75,10 @@ and not chased (decision 5).
 | 46 | The gradient of `x ** 0` at `x = 0` is NaN: `pow` computes `gradient * exponent * pow(value, exponent - 1)` (`auto_derivative.h:833`), 0 times infinity. The value is 1 and the gradient should be 0. `x ** 2` and `x ** 1` at 0 are right | W | V (a corner) | py | old | confirmed (`0046`) | F4 (AutoDerivative: every operator against finite difference) |
 | 47 | **`Geocentric.latitude` and `height_reference_surface` are not what the `GroundCoordinate` interface promises.** The interface says the latitude is geodetic for the Earth and the height is above the reference surface (`ground_coordinate.h:61`, `:80`); `Geocentric` returns its geocentric latitude and the height along the radius: for the point `Geodetic(45, 10, 700 km)` it gives 44.8266 and 700003.557. Code that converts through `convert_to_cf` is right (`MapInfo.coordinate`, `distance`); code that reads `.latitude` of a `GroundCoordinate` it was handed is 0.19 degrees (21 km) off if that is a `Geocentric`. 54 calls of `latitude()` in `lib/` not yet read for this (F3) | W | V | py | old | confirmed (`0047`) | F4 (coordinates: each class there and back) |
 | 48 | `DatumGeoid96.undulation` has a step at the date line: -9.5142 m at longitude 179.99 and at 180, -9.5900 m at -180 and at -179.99 (latitude 34.2; 5 cm at the equator). The grid is not interpolated across the wrap | W (centimeters) | V | py | old | confirmed (`0048`) | F4 (Datum: date line) |
+| 49 | **`OffsetImageGroundConnection.parameter_with_derivative` raises once gradients are set, when the connection inside has no parameters.** The getter sizes its result with the number of variables of the *inner* connection's parameters (`image_ground_connection.cc:460`: `res(2 + rest.rows(), rest.number_variable())`), 0 when there are none, and then assigns the line and sample offset, which have 2 after `add_identity_gradient`: "Size of gradient in AutoDerivative doesn't match value you are trying to assign. Size of destination is 0 and size of source is 2". A second `add_identity_gradient` raises the same. An offset over an RPC image or an orbit model without parameters, the plain use, can't be given gradients twice or have them read | E | V | py | old | confirmed (`0049`) | F4 (WithParameter: identity gradient) |
+| 50 | **`IgcArray.image_coordinate_jac_parm(i, gc)` has the image's columns only, not the collection's.** With the default `Assume_igc_independent`, `add_identity_gradient` gives each image its own gradient (`igc_array.cc:164`) and the collection's `image_coordinate_jac_parm` is the base class's, which returns the image's jacobian as it is (`igc_collection.h:107`): 2 x 17 for image 1 of two images with 17 parameters each, where the collection has 34 and those 17 columns are parameters 17 to 33. `image_coordinate_jac_parm_fd` of the same collection is 2 x 34, and `collinearity_residual_jacobian` places the columns (`igc_array.cc:140`), so the bundle adjustment is right; nothing in `lib/` or `python/` calls the collection's `image_coordinate_jac_parm`. The parameter jacobian of the collection, read as such, puts image 1's derivatives on image 0's parameters | W | V | py | old | confirmed (`0050`: (2, 17) against (2, 34)) | F4 (IgcCollection: a column per parameter) |
+| 51 | `RasterImage.read` of a `UInt32` image wraps values of 2^31 and above to negative numbers, with no error: 4294967295 reads as -1, 3000000000 as -1294967296. `read` returns `int`. `read_double` and `interpolate` are right. Every GDAL driver tried (GTiff, ENVI, HFA, NITF) | W | V (a valid file) | py | old | confirmed (`0051`) | F4 (every element type written and read back) |
+| 52 | **`GdalRasterImage.read_all_bands` of a floating point file returns images whose `read_double` is truncated to integers.** The bands are `MemoryRasterImageRef<float>` (or `<double>`), which overrides `unchecked_read_double` and not `read_double` (`memory_raster_image.h:169`), so `read_double` is the base class's: the `int` read cast back (`raster_image.cc:411`). 1.5 reads as 1.0, -2.25 as -2.0, 1e30 and 3e9 as -2147483648. `interpolate` on the same image is right, so the two disagree. The same file opened one band at a time is right. `read_all_bands` exists to read a multiband file in one pass; for a float file it silently gives integers | W | V | py | old | confirmed (`0052`) | F4 (multiband against each band) |
 
 Findings 1 and 2 are the same kind: a C++ object that holds a plain reference to another, handed to python
 with nothing keeping the other alive. Both are valid python. Finding 32 is a third. Findings 3 to 6 are in classes the earlier probe
@@ -440,6 +444,83 @@ so GDAL may refuse first; `misc_array_function.cc:153` has the same product.
 1,306 overloads had no call that returned (110 for lack of a value of the type, the rest because every
 combination tried raised); values are made from the object, so they are valid and ordinary: the degenerate ones
 are F4's.
+
+### F4: conformance, each interface over every class that has it (2026-11-28, the Fable session, at `c0f994348`)
+
+Tools: `conform_drv.py` with `conform_one.py` (one check function per interface, run on every factory object
+whose class has the interface, with input made from the object: its own corners, its own time range, its own
+ground points), `conform_files.py` (files written and read back, and one file read with other tile sizes),
+`conform_report.py` and `conform_accepted.tsv` (README). A check is a number against a tolerance or a
+condition; a call that raises is counted apart and read. No `hypothesis`: the input is fixed points chosen per
+interface (corners, edges, just outside, the middle), which was enough to find what is below, and a failure
+needs no shrinking.
+
+| Interface | Classes with an object | What is checked |
+|---|---|---|
+| `WithParameter` | 75 | mask, names and subset agree; set to itself; set then get; the unmasked left alone; the value after a set is in the pickled copy; `add_identity_gradient` gives the identity |
+| `Camera` | 13 | `frame_coordinate(sc_look_vector(fc))` at corners, edges and off the detector, every band; `frame_line_coordinate`; value against `_with_derivative`; d look / d frame coordinate and d frame coordinate / d parameter against finite differences |
+| `Orbit` | 30 | orbit against its `orbit_data`; fixed against inertial through the time; velocity against the finite difference of position; look vectors there and back with and without aberration; a rotation keeps angles; value against derivative form; d position / d time against the velocity; d / d parameter against finite differences; outside the range raises |
+| `TimeTable` | 5 | `image_coordinate(time(ic))`; monotonic; within the range; value against derivative form; outside raises |
+| `ImageGroundConnection` | 12 | `image_coordinate(ground_coordinate(ic))` to 0.01 pixel, also on a DEM at 0 and 1500 m; `_with_status`; the ground point on the ray and in front of the sensor; `jac_cf` and `jac_parm` against finite differences; resolution positive |
+| `IgcCollection` | 5, and a collection of two images made for it | the collection's `image_coordinate` is the image's; a column of the jacobian per parameter of the collection |
+| `RasterImage`, `RasterImageMultiBand` | 36, 9 | a window against its pieces and its rows; `read` against `read_double`; one pixel; `interpolate` at and between pixels; padding inside and over each corner; outside raises; map coordinates there and back; multiband against each band |
+| `Dem`, `Datum` | 13, 3 | `surface_point`, `distance_to_surface` 25 m above and below; `intersect` straight down and 30 degrees off; no step along a line; undulation at the poles and the date line |
+| `CoordinateConverter`, the Earth coordinate classes | 7 | 140 seed points (poles, date line, -400 m to 700 km) there and back |
+| `MapInfo` | 1, with 6 maps made for it (south up, west to the right, across the date line, rotated 30 degrees, UTM, 0 to 360) | index and coordinate there and back; corners; `subset`, `scale`, `cover`, `intersection`, `map_union` and their algebra |
+| `Time` | 1 | every conversion there and back; the leap seconds of 2015 and 2016; the epochs; parse and print |
+| `AutoDerivative` | 1 | 24 operators and functions at 3 or 4 points each, and 6 of two variables: value against python, gradient against a finite difference |
+| Files (`conform_files.py`) | | 7 element types x 6 drivers (GTiff, tiled GTiff, ENVI, HFA, NITF, VICAR) and `VicarRasterImage`'s 5 types, written in blocks across 8 x 8 tiles and read back four ways; three band files; two test files read with six tile settings; a DEM with four |
+
+Numbers: 147 classes, 312 objects, 147 distinct checks, 29,407 checks made, 703 failed, 614 calls raised; 632
+more in the file checks, 23 failed. A whole run is 1.5 minutes with 11 processes. Time: about seven hours, most
+of it reading the failures.
+
+**What the failures were.** 444 of the 703 are test objects, not the library, each read and listed with its
+reason in `conform_accepted.tsv` (the MSPI test camera whose two transforms differ by 2 to 3 pixels, as its
+unit test says; an archive camera with a made up transform; orbits of two points or made up numbers; a staring
+scan that sees a ground point on several lines; a Mars DEM given Earth points; refraction, where the ground
+point is rightly off the unrefracted ray). The other 259 are **findings 36 to 50**, and the file checks gave
+**51 and 52**: 17 findings, all old (each program run under 1.28, the same result). Nothing in `MapInfo`'s
+algebra, the time tables, the datum and coordinate conversions (but 47 and 48), the tile handling, or the
+write and read of any type and driver (but 51).
+
+**Checks of mine that were wrong, found in the reading** (rule 5 turned on the checks): a finite difference
+step of 1e-6 for a parameter of 4e-7; the identity gradient compared exactly; the default of
+`ci_look_vector` includes aberration; `image_coordinate_jac_parm` needs `add_identity_gradient` first (the base
+class says so); a time table allows a border of one framelet; an orbit valid for all time tested at 1961;
+`dem_foot.tif` is in feet. Each was fixed in the check, none recorded.
+
+**The method on known bugs (rule 5).** Not tested by taking a fix back. What stands in for it: 17 bugs of the
+kind it was built for, each confirmed apart from the tool; and the three F4-tagged entries of `known_bugs.tsv`
+whose check exists here in general form (`RR-4.1`, a float array written and read back: `conform_files.py`
+writes float arrays to every type; `T38`, a view with the wrong stride: read against pieces; `T16`, the DEM
+intersection accuracy: `intersect` on the surface).
+
+**Noted, not findings:**
+
+* `MspiCamera` and `GroundMspiIgc` can't be checked for a round trip with the test configuration; no test in
+  the tree checks `frame_coordinate(sc_look_vector(fc))` for an `MspiCamera` (for F10).
+* `OrbitListCache` with knots 75 microseconds apart gives a velocity 0.1% off: `Time` resolves 1e-7 s. Positions
+  are not affected.
+* `position_cf` against `position_ci` converted differs by meters for interpolated orbits whose data is made up
+  (each frame is interpolated separately; the item carried in the modernization log, `from_cf_`). With
+  consistent data they agree.
+* `RsmImageGroundConnection.ground_coordinate` returns a point outside the RSM's valid heights with no sign,
+  and `image_coordinate` of that point then fails (the test objects have a DEM at 0 m and an RSM valid from
+  383 m).
+* A `GdalDem` height differs by 9e-9 m between tile settings (not bit for bit; the 1e-11 m item again).
+* The VICAR GDAL driver asked for `UInt16` or `UInt32` fails with "GetRasterDataType doesn't match type T".
+  `VicarRasterImage.write` takes whole lines only, and says so.
+* `OgrCoordinateConverter` there and back is 5 mm off at 700 km height; it raises at the poles for a state
+  plane zone.
+* `ArgusOrbit`'s position and velocity part within 10 ms of its last row.
+* `CameraRadialDistortion`'s round trip is good to 1.5e-4 pixel (its iteration), `GlasGfmCamera`'s to 5e-6.
+
+**Not covered.** The AirMSPI classes and 6 DEM and 12 image classes with no object here (JPL data: rifle);
+MSP as a reference for RPC and RSM (rifle); SPICE as an independent reference for the frames (the time checks
+use known epochs and leap seconds, not a second toolkit); `IgcCollectionRollingShutter`, `IgcCollectionOrbitData`
+and `IgcMultiplePass` with images in them (the factory's are empty); a python subclass of each interface
+through the trampolines (the note below, still open); random input.
 
 ## 4. Notes for later steps
 

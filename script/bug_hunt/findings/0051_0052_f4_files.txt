@@ -1,0 +1,18 @@
+# 0051 RasterImage.read of a UInt32 image holding 4294967295 and 3000000000
+G = GdalRasterImage
+im = G("u32.tif", "GTiff", 1, 2, 1, G.UInt32)
+im.write(0, 0, np.array([[4294967295.0, 3000000000.0]]))
+im.close()
+im = G("u32.tif")
+print("OUT read_double:", np.array(im.read_double(0, 0, 1, 2)).ravel(), "read:", np.array(im.read(0, 0, 1, 2)).ravel(), im.read(0, 0))
+#--
+# 0052 GdalRasterImage.read_all_bands of a Float32 file holding 1.5, -2.25, 1e30, 3e9
+G = GdalRasterImage
+d = np.array([[1.5, -2.25], [1e30, 3e9]])
+mb = GdalMultiBand("f32.tif", "GTiff", 2, 2, 2, G.Float32)
+for b in range(2):
+    mb.raster_image(b).write(0, 0, d)
+    mb.raster_image(b).close()
+del mb
+r = G.read_all_bands("f32.tif")
+print("OUT", np.array(r[0].read_double(0, 0, 2, 2)).ravel(), "; one band opened alone:", np.array(G("f32.tif", 1).read_double(0, 0, 2, 2)).ravel())

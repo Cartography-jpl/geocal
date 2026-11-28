@@ -57,9 +57,14 @@ and not chased (decision 5).
 | 28 | **`MaterialDetect.material_dif(..., Class_id)` and `material_raster_image(Class_id)` return all zeros for a class id the IBIS file doesn't have.** The loop over the classes matches nothing and the distance stays 0 (`material_detect.cc:268`), with no error. A distance of zero reads as a perfect match to the material | W | I | py | old | confirmed (`0028`, `material_dif` with class 77) | the other session, while fixing finding 21's test, 2026-11-21 |
 | 29 | **`RsmAdjustableParameterA.read_tre_string` and `RsmDirectCovarianceA.read_tre_string` take the 36 parameter index fields (2 characters each) with no check against the number of parameters.** An index of 99 in a TRE with 20 parameters reads with no error. The index is then used unchecked: `full_parameter_(i) = Parm(parm_index(i) - 1)` in the read itself (`rsm_adjustable_parameter_a.cc:297`, a read past the end of a 20 element array) and `res(parm_index(i) - 1) = ...` in `parameter()` (`:280`, a write past the end). A repeated index is not checked either. Not covered by the count check of finding 26 (the field is an index, not a count) | C (by reading: a heap read and write past the end; not run under ASan) | I (a bad TRE) | C++ | old | confirmed that it reads with no error, 2.0 and 1.28 (`0029`); the out of range access by reading | review of fix batch 2b, 2026-11-21 |
 | 30 | **Methods documented at their definition in the `.cc` file have no docstring in 2.0.** `NB_DOXYGEN_INPUT` (`lib/lib.am:60`) is the installed headers only, so doxygen never sees the `///` comments in the `.cc` files (about 4350 such lines in 173 files): `RsmGrid.read_tre_string`, `RsmGrid.tre_string`, all of `MaterialDetect`'s own methods and the like have only the signature. A member documented in the header, or inherited from a class that is, has its text. 1.28 had the text for all of them | A (documentation) | V | py | new | confirmed (`0030`: no text in 2.0, text in 1.28) | the other session noticed `MaterialDetect`; cause found 2026-11-21 |
+| 31 | **A DEM set on an `AveragedImageGroundConnection` or a `MagnifyBilinearImageGroundConnection` is lost when the object is pickled.** `igc.dem = SimpleDem(500)` sets only the wrapper's own `dem_` (`image_ground_connection.h:463`). The object then uses 500 m, the underlying igc keeps its 100 m, and the archive holds only the underlying igc (`raster_averaged.cc`, `save`), so `load` takes the DEM from it again (`raster_averaged.cc:256`; `magnify_bilinear.h:110` is the same). The copy computes ground points at 100 m, with no error. Any use through `multiprocessing` or a saved shelve gets the old DEM. These two are the only wrappers that take `dem_ptr()` of the wrapped igc | W | V | py | old | confirmed (`0031`: object 500.0, copy 100.0, in 2.0 and 1.28) | F5 (set oracle) |
+| 32 | **A band of a `MemoryMultiBand` is unusable once the `MemoryMultiBand` is gone.** Its bands are `MemoryRasterImageRef<int>` on a plain pointer into the `MemoryMultiBand`'s array (`memory_multi_band.cc:44`), and nothing keeps the array alive. `MemoryMultiBand(...).raster_image(0).read_all()` returns garbage. `WorldView2CloudMask(MemoryMultiBand(...), ...)` built from a temporary, the natural way to write it, keeps two such bands (`worldview2_cloudmask.cc`) and returns a wrong mask with no error (values `[0 2]` where all are 2). The same kind as findings 1 and 2. `GdalRasterImage::read_all_bands` shows the fix: its bands share ownership of one buffer (`gdal_raster_image.cc:679`) | W (C possible) | V | py | old | confirmed (`0032`, `0032b`; valgrind: invalid read of freed memory; sanitizer: heap use after free in `MemoryRasterImageRef<int>::read_into`, `memory_raster_image.h:186`) | F5 (read twice gave two answers; then the sanitizer run of the same oracle) |
+| 33 | `ImageMaskImage.area_any_masked(line, sample, 0, n)` (an area with no lines and at least one sample) is a segmentation fault: `blitz::any` over an expression with a first extent of 0 (`image_mask_image.cc:65`). Reached also through `ImageMaskAveraged` and `CombinedImageMask`. No samples (`..., 1, 0`) returns `False`, a negative size raises. The only such call in `lib/` that can get an empty array (`ground_mask_image.cc:54` always has at least one pixel) | C | I (an empty area: a caller's loop can make one) | py | old | confirmed (`0033`) | F5 (argument oracle) |
+| 34 | `ArrayAd_double_1.cols` returns garbage: it reads the second extent of a one dimensional array. `rows` is right | W | V (a property that has no meaning for the class) | py | old (1.28 printed garbage for it in the oracle run; the program's 1.28 half fails on pickling) | confirmed in 2.0 (`0034`) | F5 (copy oracle) |
+| 35 | **`Dem.intersect` and `intersect_start_length` with a resolution of 0 never return.** The step is `Resolution / d` (`dem.cc:70`), so the search never moves, and the test that is meant to stop a search that doesn't converge needs the height to *grow* over 100,000 steps (`dem.cc:86`); with a height that stays the same it runs for ever. Every DEM class inherits it. A negative or NaN resolution is not checked either. A caller that computes the resolution (a pixel size rounded down to 0) hangs with no message | C (a hang) | I | py | old | confirmed (`0035`: TIMEOUT in 2.0 and 1.28) | F5 (argument oracle; it also held up the oracle run itself for six hours, see the step record) |
 
 Findings 1 and 2 are the same kind: a C++ object that holds a plain reference to another, handed to python
-with nothing keeping the other alive. Both are valid python. Findings 3 to 6 are in classes the earlier probe
+with nothing keeping the other alive. Both are valid python. Finding 32 is a third. Findings 3 to 6 are in classes the earlier probe
 had no object for (§3).
 
 ## 3. The record of each step
@@ -337,6 +342,91 @@ error in file .../memory_map_...` (1.28 opened both with no error, as a file of 
 |---|---|---|
 | 29 | `0029` | fixed: `RuntimeError: Parameter index 99 in TRE is not in 1 to the number of parameters, 20` |
 | 30 | `0030` | fixed: all four methods have their text. Over the installed module, 3430 public members of the bound classes, 755 still with no text (enum values, `print_to_string` and the like, python-added methods); no member has its text twice from the header and the `.cc` (45 repeat a sentence, all sets of overloads). Still lost: a `///` block followed by `namespace {` before its function, in five RSM files (`rsm_adjustable_parameter.cc`, `_a.cc`, `_b.cc`, `rsm_direct_covariance_a.cc`, `rsm_indirect_covariance_b.cc`), e.g. `RsmAdjustableParameterA.tre_string` |
+
+### F5: oracles that need no expected value (2026-11-27, the Fable session, at `f2ae997f5`)
+
+Tools: `oracle_drv.py` with `oracle_one.py` (no arguments) and `oracle_args.py` (methods with arguments), and
+the two report scripts (README). Class-agnostic: an observation is every property and every no-argument method
+of a factory object, normalized; the checks are that it is the same read twice, from a pickled copy, from another
+process, and, for each settable property, from the object set after a read, the pickled copy of that, and a fresh
+object set before any read (the first against the third is a stale cache, the second against the third a member
+that isn't saved). For methods with arguments a plan of calls is made per object from the signatures, with
+argument values by type made from the object itself; it is replayed twice, on a copy, in reverse order, and each
+value is compared with its `_with_derivative` form. Everything is run again under 1.28 and in the sanitizer
+build. Results in `geocal-build/bug_hunt/oracle_*`.
+
+| Run | Size | Time | Result |
+|---|---|---|---|
+| No arguments, 2.0 | 358 classes, 632 objects, 8,547 observations (521 an exception), 2,229 settable properties, 926 set | 6 min, 10 processes | findings 31, 32, 34; the notes below |
+| No arguments, 1.28 | 437 classes, 682 objects, 8,179 observations | 13 min, 6 processes | 44 classes with a crash on a call that doesn't crash in 2.0 (below) |
+| No arguments, 2.0 against 1.28 | 277 classes and 577 objects in both, 6,670 observations | | **no regression**; every difference read |
+| No arguments, sanitizer build | 356 classes, 8,287 observations | about an hour, 11 processes | one report: finding 32. Four classes run out of memory reading a whole-world image under the sanitizer (`Landsat7Panchromatic`, `SrtmDemData`, `SrtmLwmData`, `UsgsDemData`), expected. `Rsm` and `RsmMultiSection` not finished (the fit after each set, 30 minutes each) |
+| With arguments, 2.0 | 4,115 overloads with arguments, 110 with a type the recipes have no value for, a call that returns for 2,809; 4,897 calls replayed, 106 with a derivative form | 7 min, 11 processes | findings 33, 35 |
+| With arguments, 1.28 (the 2.0 plans) | 468 objects in both, 4,747 calls compared | 2 min | **no regression** |
+| With arguments, sanitizer build | 355 classes, 4,860 calls | 9 min, 6 processes | one report: finding 32 again |
+| Without the parent (`BH_DROP_ROOT=1`), sanitizer build | 348 classes, 607 objects, 7,867 observations | 29 min, 11 processes | **nothing new**: finding 32 and the four out-of-memory classes again. Six Rsm classes not finished (`Rsm`, `RsmGrid`, `RsmId`, `RsmIndirectCovarianceB`, `RsmMultiSection`, `RsmRationalPolynomial`): slow, not hung (the other-process check starts a sanitizer python per property set; `Rsm` and `RsmId` take 2 minutes in the plain build). Finding 1's objects give no report, as fixed |
+
+Time: about five hours of work for the step, and **six hours lost** to a run that hung. Finding 35's call never
+returns; the driver was meant to put such a call on its skip list and run the class again, but the progress file
+named the wrong call (the state check after it wrote its own lines), so the same call was retried 40 times at ten
+minutes each, in two classes, while every other class had finished in the first minutes. I was waiting for a
+completion notice with no time limit. Changed: the progress file names the call and its arguments before it is
+made; a class gets at most `BH_RETRY` runs and `BH_BUDGET` seconds and is then reported UNFINISHED; every long
+run goes under `timeout`. Two more slips of the same session, both caught: an old run left going while its
+replacement wrote the same directory, and scripts edited while a run was reading them (four classes failed and
+were run again). And the wrappers dropped `BH_` settings given in front of `py128.sh` (a clean environment), so a
+"1.28 argument replay" was the no-argument run a second time; `env.sh` now passes them through.
+
+**The method tested on known bugs (rule 5).** The 1.28 run is the test: 1.28 still has the bugs fixed since
+`swig-final`, and the no-argument oracle reports 44 classes with a crash there that 2.0 doesn't have:
+`change_to_geodetic` and `change_to_geodetic360` on an image with no `MapInfo` (23 image classes; T61 of
+`known_bugs.tsv` is its `is_geodetic_360` form), `front` and `back` of an empty vector (5 classes),
+`quaternion_orbit_data` of the orbit classes (11), `GdalBase.map_info` and the like, `RasterImageTileIterator.end`
+(finding 2), `RsmId.ground_domain_vertex` and a ground coordinate taken from it. (Which of these is a library
+bug and which SWIG's handling of a vector was not sorted out; 2.0 crashes on none.) The sanitizer run found finding 32 by itself, the kind of findings 1
+and 2. Not tested by taking a fix back in a worktree: no build was made for it.
+
+**Read and not findings** (each looked at; listed so a rerun doesn't start again from them):
+
+* Values that are not set before use, so two reads or two versions differ: `DemMatch.diagnostic`,
+  `Fft2dBackward.data_out`, a table-built `ArrayAd`, `MemoryRasterImageFloat`, `PhaseCorrelationMatcher`'s
+  `correlation_last_match`, a default `RsmLowOrderPolynomial` evaluated before a fit, the result of a failed
+  `SurfaceImageToImageMatch.match` (1.28 only).
+* `Ipi` and `GroundMspiIgc` `image_coordinate` differ by about 1e-5 pixel between two calls (the solver starts
+  from the last result), `IgcRollingShutter`'s copy by 1e-10, `frame_coordinate` against its derivative form by
+  7e-7 pixel. **Accepted by the maintainer 2026-11-27:** image coordinates mean something to about 0.1 pixel and
+  round trips need 0.01.
+* The length of `sc_look_vector` is 1 on one path and not on another, direction the same. **Not a defect
+  (maintainer, 2026-11-27):** only the direction of a look vector is meant.
+* `MspiCamera.ypr` is not unique at a pitch of 90 degrees (the look vectors are the same).
+* A copied exception has a new source location and stack trace. The driver count of GDAL differs by version.
+* `MagnifyBilinear` differs from 1.28 as `RELEASE_NOTES_2.0.md` says (centering); the Rsm fits differ at 1e-8
+  (Eigen for GSL); objects that hold a freed parent (findings 1, 32) differ at random.
+* `GdalRasterImage.coordinate(gc)` differs from 1.28 by 5e-8 pixel (`dem_foot.tif`); not traced (PROJ or GDAL
+  version, or the 1e-11 m `GdalDem` item carried from the modernization log).
+* `principal_point_with_derivative(band, fc)` is a setter with the name of a getter: the argument oracle took
+  it for a query, and the reverse-order check then differed for `MspiCamera` (its printed form doesn't show the
+  principal point, so the change was not seen). The other cameras were caught as mutators.
+* A ray from an Earth point into a `MolaDemFile` (a Mars DEM) raises "failed to converge" after 20 s at a
+  resolution of 0.3 m: the mix of planets is not checked, the error is.
+* 2.0 returns an empty array for a read of no lines or no samples where 1.28 raised.
+* Classes that serialize in C++ and are `pickle=False` in the table (`QuickBirdTimeTable`,
+  `IgcMapProjectedMultiBand`, `ImagePointDisplay`, `MaterialDetect`, `PanSharpen`, `SubRasterImageMultiBand`,
+  `WorldView2CloudMask`): known.
+
+**Open, for the maintainer** (asked 2026-11-27, to come back to): `RsmGrid.clone()` returns an empty grid where
+`RsmRationalPolynomial.clone()` copies; setting `rpc` on a `GdalRasterImage` opened read only is lost with no
+error; an `IbisFile` open for write and pickled before it is flushed gives an empty copy.
+
+**For F3** (read, not confirmed): `GdalRasterImage::read_all_bands` computes its buffer size as an `int` product
+(`gdal_raster_image.cc:668`, `:680`: `number_line() * number_sample() * n`), which overflows from 2^31 pixels in
+all (four bands of 32768 x 32768 make a size of 0). A VRT of that size gave "RasterIO failed" in both versions,
+so GDAL may refuse first; `misc_array_function.cc:153` has the same product.
+
+**What the oracles don't cover.** 69 classes have no factory object (the AirMSPI and JPL-data classes mostly);
+1,306 overloads had no call that returned (110 for lack of a value of the type, the rest because every
+combination tried raised); values are made from the object, so they are valid and ordinary: the degenerate ones
+are F4's.
 
 ## 4. Notes for later steps
 

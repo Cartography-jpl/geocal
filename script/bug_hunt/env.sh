@@ -14,3 +14,11 @@ export BH_DIR BH_REPO BH_WORK GEOCAL_BUILD_ROOT
 mkdir -p "$BH_WORK/work"
 # A clean environment, so this shell's pixi env doesn't leak into another one.
 BH_CLEAN="env -i HOME=$HOME USER=$USER TERM=dumb PATH=$HOME/.pixi/bin:/usr/bin:/bin BH_DIR=$BH_DIR BH_REPO=$BH_REPO BH_WORK=$BH_WORK GEOCAL_BUILD_ROOT=$GEOCAL_BUILD_ROOT"
+# The caller's other BH_ settings (BH_JOBS, BH_ORACLE, BH_TIMEOUT...) go
+# through, so "BH_X=1 py128.sh ..." works. Not a value with a blank in it:
+# give that inside the clean environment ("py.sh env BH_X='a b' ...").
+for v in $(compgen -v BH_); do
+    case "$v" in BH_DIR | BH_REPO | BH_WORK | BH_CLEAN | BH_PAM | BH_CD) continue ;; esac
+    case "${!v}" in *[[:space:]]* | "") continue ;; esac
+    BH_CLEAN="$BH_CLEAN $v=${!v}"
+done

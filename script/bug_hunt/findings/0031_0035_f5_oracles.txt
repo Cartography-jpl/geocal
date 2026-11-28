@@ -1,0 +1,49 @@
+# 0031 a DEM set on an AveragedImageGroundConnection is lost in a pickled copy
+import pickle
+src = open(U + "golden/cxx/AveragedImageGroundConnection.xml").read().replace("@GEOCAL_TEST_DATA@/", U)
+open("avg.xml", "w").write(src)
+igc = read_shelve("avg.xml")
+igc.dem = SimpleDem(500.0)
+c = pickle.loads(pickle.dumps(igc))
+ic = ImageCoordinate(2, 2)
+print("OUT set 500: object %.1f, underlying %.1f, copy %.1f; height of a ground point: object %.1f, copy %.1f" % (igc.dem.h, igc.original_image_ground_connection.dem.h, c.dem.h, igc.ground_coordinate(ic).height_reference_surface, c.ground_coordinate(ic).height_reference_surface))
+#--
+# 0032 a band of a MemoryMultiBand read after the MemoryMultiBand is gone
+import gc
+def img():
+    m = MemoryRasterImage(200, 300)
+    m.write(0, 0, np.full((200, 300), 7, dtype=np.int32))
+    return m
+b = MemoryMultiBand(RasterImageMultiBandVariable([img(), img()])).raster_image(0)
+gc.collect()
+junk = [np.full(60000, 3, dtype=np.int32) for _ in range(200)]
+print("OUT band of a dropped MemoryMultiBand, values (all 7 is right):", np.unique(b.read_all())[:5])
+#--
+# 0032b WorldView2CloudMask built from a temporary MemoryMultiBand
+import gc
+def img():
+    m = MemoryRasterImage(200, 300)
+    m.write(0, 0, np.full((200, 300), 150, dtype=np.int32))
+    return m
+w = WorldView2CloudMask(MemoryMultiBand(RasterImageMultiBandVariable([img() for _ in range(8)])), 10, 0.5, 0.5)
+gc.collect()
+junk = [np.full(60000, 0, dtype=np.int32) for _ in range(400)]
+print("OUT cloud mask, values (all 2 is right):", np.unique(w.read_all()))
+#--
+# 0033 ImageMaskImage.area_any_masked of an area with no lines
+m = MemoryRasterImage(10, 10)
+m.write(0, 0, np.zeros((10, 10), dtype=np.int32))
+print("OUT", ImageMaskImage(m).area_any_masked(0, 0, 0, 1))
+#--
+# 0034 cols of a one dimensional ArrayAd (2 values, 3 variables) and of its pickled copy
+import pickle
+a = ArrayAd_double_1(np.array([1.0, 2.0]), np.zeros((2, 3)))
+c = pickle.loads(pickle.dumps(a))
+print("OUT rows", a.rows, c.rows, "cols 0 in both:", a.cols == 0 and c.cols == 0)
+#--
+# 0035 Dem.intersect with a resolution of 0 never returns (TIMEOUT is the finding; an exception is right)
+cf = Geodetic(45, 15, 700e3).convert_to_cf()
+p = np.array(cf.position)
+lv = CartesianFixedLookVector(*(-p / np.linalg.norm(p)))
+print("OUT resolution 30:", SimpleDem(100).intersect(cf, lv, 30).height_reference_surface.__round__(3))
+print("OUT resolution 0:", SimpleDem(100).intersect(cf, lv, 0.0))

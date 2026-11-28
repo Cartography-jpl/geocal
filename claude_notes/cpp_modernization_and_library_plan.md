@@ -3929,6 +3929,10 @@ other repositories.
     frenchpeas `cxx-python-skeleton` (and `maintain_1.28`, if the fixes
     are backported); on rifle check framework and the other AFIDS
     repositories.
+* **autoconf m4: `ac_spice.m4` for conda-forge's `cspice`** (2026-11-28, the env update to the new afids packages;
+  `claude_notes/env_update_2026_11_28_cspice.md`). conda-forge's `cspice` has its headers in `include/cspice` and a
+  shared `libcspice.so`; the local spice package had them in `include/` with a static library. Push upstream with
+  the other m4 changes. (Committed by the maintainer; add the hash here.)
 * **cxx-python-skeleton: the stable ABI flags in `nanobind/nanobind.am`** (2026-11-27, Phase 9). geocal's copy,
   `cxx_python_rules/nanobind/nanobind.am`, compiles nanobind's core and the module with `$(NB_PYTHON_CPPFLAGS)`
   instead of `$(PYTHON_CPPFLAGS)`. It needs the `ac_nanobind.m4` change above (which defines

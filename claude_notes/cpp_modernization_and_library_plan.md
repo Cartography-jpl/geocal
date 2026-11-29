@@ -3966,7 +3966,7 @@ other repositories.
   `AC_SEARCH_LIB`); `afids_common.m4`, `ac_hdfeos5.m4`, `ac_boost.m4`, `ac_msp.m4`, `ac_mspi_shared.m4`,
   `ac_afids.m4`, `ac_afids_data.m4`, `ac_vicar_gdalplugin.m4`. geocal's and afids' `ac_search_lib.m4` are
   identical; push with the other m4 changes. Also `geocal.pc` has no rpaths in 2.0 (configure strips them; ECOSTRESS's
-  `afids_location.m4` adds its own), and `maintain_1.28` writes them as `-Wl,-rpath` (`172bf7d7c`).
+  `afids_location.m4` adds its own), and `maintain_1.28` writes them as `-Wl,-rpath` (`172bf7d7c`). The leak fixes are ported to `maintain_1.28` too (`a83963ac6`): push both branches.
 * ~~**libblitz build 1002**~~: done 2026-11-15 (in the channel, pinned in
   `env/`). Still to do: the `env/osx` lock, on a Mac (it doesn't pin
   libblitz; macOS Blitz always had the llvm header).

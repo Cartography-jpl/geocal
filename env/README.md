@@ -50,7 +50,9 @@ can't move to GDAL 3.13: conda-forge's Boost 1.84 needs icu 75 and GDAL 3.13 a n
 **CSPICE from conda-forge (2026-11-28).** The environments take `cspice` from conda-forge; the afids channel's own
 `spice` package is no longer used (the afids packages of 2026-11-28 depend on `cspice`). The conda-forge package
 has a shared `libcspice.so` and its headers in `include/cspice`, which `configure` looks for (`config/m4/ac_spice.m4`)
-beside the old place, `include`. `osx/` still names `spice`: it changes when the osx afids packages are rebuilt.
+beside the old place, `include`. `osx/pixi.toml` names `cspice` and `vicar-gdalplugin >=1.14` too (2026-11-29), but
+its `pixi.lock` is the old one (afids `spice`, plugin 1.13): it can only be solved again on a Mac, once the osx afids
+packages are rebuilt against `cspice` and there is an osx-arm64 plugin 1.14.
 
 **afids packages without `/opt` leaks (2026-11-29).** afids `_6`, afids-carto and afids-xvd `_4`, vicar, vicar-rtl
 and vicar-gdalplugin one build later, itcl `_6`, tix `_7`, libblitz `_1003` (pinned in `pixi.toml`): the same

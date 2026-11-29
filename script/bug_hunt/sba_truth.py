@@ -27,6 +27,8 @@ function of latitude and longitude at each pixel's ground point.
            these tie points. (The four images are 1.7 km apart seen from
            727 km, so a ray intersection is good to 100 m or so and
            TiePointCollect rightly keeps few points.)
+  dem      DemMatch on each pair of the three stereo images: the heights of
+           the points it returns against the DEM the images were made with.
   stereo   TiePointCollect on three images of the same ground looking 8
            degrees forward, down and 8 degrees back (an IgcArray; it has
            no parameters, so no adjustment): the matches and the ground
@@ -380,7 +382,7 @@ def part_collect(col, dem, box, check, true_ic):
     adjust(col, tpcol, dem, truth, check, true_ic, "collected tie points", None, 0.3)
 
 
-def part_stereo(col0, dem, box, check, true_ic):
+def stereo_igcs(col0, dem):
     igcs = []
     c = geocal.ImageCoordinate(N / 2, N / 2)
     g0 = col0.image_ground_connection(0).ground_coordinate(c)
@@ -416,6 +418,11 @@ def part_stereo(col0, dem, box, check, true_ic):
         igc.image = img
         igcs.append(igc)
         print(f"   stereo image tilt {tilt:+.0f} degrees at {dt:+.2f} s")
+    return igcs
+
+
+def part_stereo(col0, dem, box, check, true_ic):
+    igcs = stereo_igcs(col0, dem)
     col = geocal.IgcArray(igcs)
     tpcol, _ = geocal.TiePointCollect(col).tie_point_grid(12, 12, dem=dem, border=20)
     errs, d = [], []
@@ -440,12 +447,44 @@ def part_stereo(col0, dem, box, check, true_ic):
     )
 
 
+def part_dem(col0, dem, box, check, true_ic):
+    igcs = stereo_igcs(col0, dem)
+    for name, a, b in (
+        ("forward and down", 0, 1),
+        ("forward and back", 0, 2),
+        ("down and back", 1, 2),
+    ):
+        m = geocal.IgcImageToImageMatch(igcs[a], igcs[b], geocal.CcorrLsmMatcher())
+        dm = geocal.DemMatch(m, geocal.RayIntersect(igcs[a], igcs[b]), 30.0)
+        pts = dm.surface_point(30, 30, N - 30, N - 30, 12, 12)
+        if len(pts) == 0:
+            print(
+                f"DemMatch {name}: no points ({dm.number_point} tried, {dm.number_match} matched)"
+            )
+            continue
+        err = np.array(
+            [
+                h - dem.height_reference_surface(geocal.Geodetic(la, lo))
+                for la, lo, h in pts[:, :3]
+            ]
+        )
+        bad = abs(np.median(err)) > 10 or np.percentile(np.abs(err), 90) > 60
+        print(
+            f"DemMatch {name}: {dm.number_point} points tried, {dm.number_match} matched,"
+            f" {dm.number_success} kept; height minus the true height at the same place (m):"
+            f" median {np.median(err):+.1f}, 90 percent within {np.percentile(np.abs(err), 90):.1f},"
+            f" max {np.abs(err).max():.1f}; the DEM's hills are +-180 m"
+            + ("  WRONG" if bad else "")
+        )
+
+
 PARTS = {
     "exact": part_exact,
     "noise": part_noise,
     "jacobian": part_jacobian,
     "collect": part_collect,
     "stereo": part_stereo,
+    "dem": part_dem,
 }
 
 if __name__ == "__main__":

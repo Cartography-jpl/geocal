@@ -876,8 +876,12 @@ away once there is noise (its only test is a correlation of 0.3), and a band lim
 `PhaseCorrelationMatcher`. Neither is a fault of the matcher; both are success reported where the match is
 wrong, which the callers (`TiePointCollect`'s ray intersection test, `DemMatch`'s epipolar test) catch later.
 
-Not done: `DemMatch`, `DemGenerate` and `SurfaceImageToImageMatch` on a simulated stereo pair (candidate
-K19 with it); `IgcImageToImageMatch` alone (it is inside `TiePointCollect`); `picmtch5` and
+Added later the same day: **`DemMatch` on the stereo pairs** (`sba_truth.py dem`): of 289 points 119 are
+matched and kept in each overlapping pair, and their heights are the true ones without bias (median -0.7
+and -1.1 m) and within 18 m for 90 percent, which is what a 0.035 pixel match gives at this base; the hills
+are 360 m from bottom to top.
+
+Not done: `DemGenerate` and `SurfaceImageToImageMatch` (candidate K19 with them); `IgcImageToImageMatch` alone (it is inside `TiePointCollect`); `picmtch5` and
 `TiePointCollectPicmtch` (K15); `PyramidImageMatcher`; the python tie point path with a `Pool`; rolling
 shutter, RSM and RPC connections in part 3 (F4 covered their geometry; the projection classes are the same
 code for any connection); `IgcCollectionRollingShutter` in part 4; the argument oracle's "returned but
@@ -971,6 +975,18 @@ Still open in §2.1: K5, K14, K15, K17, K18, K19, K21 (need `picmtch5`, ISIS, a 
 reading).
 
 Time: 16 minutes of the sub-agent, half an hour to run again and record.
+
+### The reruns of the cheap steps (plan §8.5; 2026-11-29, the Fable session, at `bde29f419`)
+
+| Step | What ran | Result |
+|---|---|---|
+| F1, traps | `cxx_suites.sh fptrap` on today's build: 220 suites | 13 trap, the same 13 as after fix batch 1 (each read then: NaN on purpose, values discarded, tests that feed zero); none of the suites added since traps |
+| F1, the sanitizer run of the typed probe | `typed_drv.py --asan` on today's sanitizer build: 401 lines | 359 classes with nothing (357 after fix batch 1). Every one of the 42 failing or slow calls was there after fix batch 1 (the unchecked sizes of findings 15 and 56 and their kind, recorded then); three of that run's are gone (`RsmGrid`'s negative sizes, fixed). **Nothing new** from the bindings and classes added since |
+| F6 | `api_dump.py` now against the dump of 2026-11-19 (the doxygen half of `api_compare.py` was not made again) | 358 classes and 7,846 members (356 and 7,790). **No member gone**, no property turned method; `Fftw2dForward` and `Backward` renamed `Fft2d...` (in the release notes); `ArchivePath` and `ThreadSafety` new; 46 new members; two signatures longer by an argument with a default |
+| F6, read again | every `__init__` line of sections C and F of the November report | **The report had finding 93 in it** (line 190: "`OrbitCorrection.__init__(Orb_uncorr)`: no 2.0 signature with 1 arguments") and it was passed over when the 128 lines of section C were read as "results that 1.28 showed as arguments". Read again, 93 is the only constructor that 1.28 had and 2.0 lacks, apart from the `(size, value)` form of the 15 `Vector_` helper classes (python sequences in 2.0). The header side lists 16 constructors with no binding of that length; none was in 1.28 either |
+
+Not run again, by the review's decision: the C++ static tools of F2, valgrind, the random order, the time
+zone and path runs. vulture and ruff's unused argument report: not run again today (to do before F13).
 
 ## 4. Notes for later steps
 

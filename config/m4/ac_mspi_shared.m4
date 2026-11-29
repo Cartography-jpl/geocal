@@ -31,7 +31,8 @@ if test "x$want_mspi_shared" = "xyes"; then
 	  PKG_CHECK_MODULES([MSPI_SHARED], [MSPI-Shared], [succeeded=yes], [succeeded=no])
           if test "$succeeded" = "no"; then
 
-             for ac_path_tmp in $prefix $CONDA_PREFIX $THIRDPARTY /data/smyth/MSPI-Shared/install ; do
+             AFIDS_SEARCH_DIRS([/data/smyth/MSPI-Shared/install])
+             for ac_path_tmp in $afids_search_dirs ; do
                 if test -e "$ac_path_tmp/lib/libMSPI-Shared.la" && test -r "$ac_path_tmp/lib/libMSPI-Shared.la"; then
                    MSPI_SHARED_LIBS="-Wl,-rpath,$ac_path_tmp/lib -L$ac_path_tmp/lib -lMSPI-Shared"
                    MSPI_SHARED_CFLAGS="-I$ac_path_tmp/include"

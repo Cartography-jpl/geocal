@@ -313,6 +313,7 @@ am__aclocal_m4_deps = $(top_srcdir)/config/m4_local/ac_eigen.m4 \
 	$(top_srcdir)/config/m4/ac_vicar_rtl.m4 \
 	$(top_srcdir)/config/m4/afids_common.m4 \
 	$(top_srcdir)/config/m4/afids_python.m4 \
+	$(top_srcdir)/config/m4/afids_search_dirs.m4 \
 	$(top_srcdir)/config/m4/ax_boost_base.m4 \
 	$(top_srcdir)/config/m4/ax_boost_date_time.m4 \
 	$(top_srcdir)/config/m4/ax_boost_filesystem.m4 \

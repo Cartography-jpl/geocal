@@ -9,7 +9,13 @@ AC_CONFIG_FILES([script/setup_geocal.csh script/setup_geocal.sh])
 AC_CONFIG_FILES([script/conda_wrapper.sh])
 AC_CONFIG_FILES([script/setup_afids_env.csh script/setup_afids_env.sh script/vicarb])
 AC_CONFIG_FILES([lib/GeoCalCore/Support/global_fixture_default.cc])
-AC_CONFIG_FILES([geocal.pc])
+# geocal.pc has no rpaths: the program linking against geocal decides where
+# its libraries are found (conda's compilers add $PREFIX/lib; elsewhere add
+# -Wl,-rpath,`pkg-config --variable=libdir geocal`). The *_LIBS variables it
+# uses carry the rpaths configure found for building libgeocal, so strip them
+# (both -Wl,-rpath,DIR and the -RDIR of the afids .pc files).
+AC_CONFIG_FILES([geocal.pc],
+  [sed -e 's/ *-Wl,-rpath,[[^ ]]*//g' -e 's/ *-R *[[/$]][[^ ]]*//g' geocal.pc > geocal.pc.tmp && mv -f geocal.pc.tmp geocal.pc])
 # geocal_build_config.h (autoheader) is private to the build;
 # geocal_config.h (from a hand-written template) is installed, with
 # geocal_external_config.h, which just includes it.
@@ -113,9 +119,9 @@ AC_CARTO(optional)
 # in NEEDED, but a linker that doesn't follow libgeocal's rpath (conda's,
 # which looks for it under its sysroot) can only find them if they are
 # named. The make variables these hold ($(CURSES_LIB) and the like) mean
-# nothing to pkg-config, so drop them, and turn -R (from the afids .pc
-# files) into -Wl,-rpath, which gcc and clang accept.
-GEOCAL_PC_EXTRA_LIBS=`echo " $VICAR_RTL_LIBS $CARTO_LIBS" | sed -e 's/\$([[A-Za-z0-9_]]*)//g' -e 's/ -R\([[^ ]]\)/ -Wl,-rpath,\1/g' -e 's/  */ /g' -e 's/^ //'`
+# nothing to pkg-config, so drop them. (Their rpaths are stripped from the
+# whole of geocal.pc, see AC_CONFIG_FILES above.)
+GEOCAL_PC_EXTRA_LIBS=`echo " $VICAR_RTL_LIBS $CARTO_LIBS" | sed -e 's/\$([[A-Za-z0-9_]]*)//g' -e 's/  */ /g' -e 's/^ //'`
 AC_SUBST([GEOCAL_PC_EXTRA_LIBS])
 
 #=================================================================

@@ -3953,8 +3953,20 @@ other repositories.
   afids channel** (maintainer, 2026-11-15: eventually; remind at the end
   of the plan). Pull the
   updated `config/m4` into the afids-carto and vicar-rtl repositories, then
-  rebuild afids-conda-channel. (Their `carto.pc` and `vicar-rtl.pc` are
-  fine as they are; geocal's configure converts their `-R` for `geocal.pc`.)
+  rebuild afids-conda-channel. (Their `carto.pc` and `vicar-rtl.pc` no longer
+  have rpaths: vicar-rtl `3ae50d3`, afids-carto `fdad20a`, 2026-11-28, so the
+  packages need rebuilding; geocal strips rpaths from `geocal.pc` either way.)
+* **autoconf m4: conda package build leaks and pkg-config rpaths** (2026-11-28, from rifle's
+  `claude_notes/conda_build_configure_leaks.md`, done with the afids-repo session, which has the same changes as
+  afids-repo `313d518`, `2c20133`, `8584529`, `9e7a754`). New `afids_search_dirs.m4` (`AFIDS_SEARCH_DIRS`: in a
+  conda package build only `$prefix $PREFIX` are searched, never `/opt/afids*` or the system); `ac_search_lib.m4`
+  (the search dirs, static `.a` accepted, the first module's prefix, and `-Wl,-rpath` added for the non-system
+  `-L` directories of a library found through pkg-config, outside conda builds); `ac_hdf5.m4` (`hdf5_cpp hdf5_hl
+  hdf5`, since conda's `hdf5.pc` has only `-lhdf5`); `ac_spice.m4` (`-isystem`, conda-forge layout through
+  `AC_SEARCH_LIB`); `afids_common.m4`, `ac_hdfeos5.m4`, `ac_boost.m4`, `ac_msp.m4`, `ac_mspi_shared.m4`,
+  `ac_afids.m4`, `ac_afids_data.m4`, `ac_vicar_gdalplugin.m4`. geocal's and afids' `ac_search_lib.m4` are
+  identical; push with the other m4 changes. Also `geocal.pc` has no rpaths in 2.0 (configure strips them; ECOSTRESS's
+  `afids_location.m4` adds its own), and `maintain_1.28` writes them as `-Wl,-rpath` (`172bf7d7c`).
 * ~~**libblitz build 1002**~~: done 2026-11-15 (in the channel, pinned in
   `env/`). Still to do: the `env/osx` lock, on a Mac (it doesn't pin
   libblitz; macOS Blitz always had the llvm header).

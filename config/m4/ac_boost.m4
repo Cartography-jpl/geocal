@@ -17,9 +17,10 @@
 # This is a thin wrapper around the Autoconf Archive macros AX_BOOST_BASE,
 # AX_BOOST_REGEX etc., which do the actual search. The --with-boost=DIR
 # and --with-boost-libdir=DIR options come from AX_BOOST_BASE. If the user
-# doesn't give --with-boost, we first look for boost in $prefix,
-# $CONDA_PREFIX, $THIRDPARTY and /opt/afids_support, before falling back to
-# the normal AX_BOOST_BASE search.
+# doesn't give --with-boost, we first look for boost in the directories of
+# AFIDS_SEARCH_DIRS ($prefix, $CONDA_PREFIX, $THIRDPARTY and
+# /opt/afids_support; only $prefix and $PREFIX in a conda package build),
+# before falling back to the normal AX_BOOST_BASE search.
 #
 # Not finding this library might or might not indicate an error. If you
 # want an error to occur if we don't find the library, then specify
@@ -36,7 +37,8 @@ boost_missing=no
 # AX_BOOST_BASE doesn't look in our usual places, so if the user didn't give
 # --with-boost, point it at the first place we find boost.
 if test "x${with_boost+set}" != "xset"; then
-    for ac_boost_path_tmp in $prefix $CONDA_PREFIX $THIRDPARTY /opt/afids_support ; do
+    AFIDS_SEARCH_DIRS([/opt/afids_support])
+    for ac_boost_path_tmp in $afids_search_dirs ; do
         if test -r "$ac_boost_path_tmp/include/boost/version.hpp"; then
             with_boost="$ac_boost_path_tmp"
             break

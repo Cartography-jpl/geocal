@@ -505,6 +505,28 @@ read_shelve` is unchanged. SWIG-era `.json` shelves of C++ objects still
 load. GeoCal itself stopped using the sqlite shelve earlier in 2.0 (see
 "Other changes").
 
+### `geocal.pc` has no rpaths
+
+`pkg-config --libs geocal` no longer gives rpaths (`-Wl,-rpath,<dir>` or
+libtool's `-R<dir>`) for geocal's library directory or its dependencies'. The
+program linking against geocal decides where its libraries are found, so a
+build no longer records the install locations of the machine geocal was built
+on in every program linked against it. In a conda or pixi env, builds that
+use `$LDFLAGS` (configure, make and cmake do) are unchanged: the conda
+compiler activation puts `-Wl,-rpath,$PREFIX/lib` there, and conda-build and
+rattler-build relocate it. A hand typed `g++ ... $(pkg-config --libs geocal)`
+needs `$LDFLAGS` added. Elsewhere, add the rpath yourself, for example
+`-Wl,-rpath,$(pkg-config --variable=libdir geocal)`, or one for every `-L`
+directory in `pkg-config --libs geocal` if the dependencies are installed in
+other places (ECOSTRESS's configure does this). Without it, the program needs
+`LD_LIBRARY_PATH` to run.
+
+This is deliberately left out of 1.28: a program built against 1.x outside
+conda would stop running without notice. 1.28's `geocal.pc` keeps its rpaths,
+changed only from `-R<dir>` (which gcc and clang reject) to
+`-Wl,-rpath,<dir>`, so `pkg-config --libs geocal` works for a plain gcc or
+clang link there too.
+
 ## Build notes
 
 ### ISIS and MSPI-Shared are tested in separate environments
@@ -840,9 +862,10 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   (`/tmp` if `TMPDIR` is long), removed when the process exits. Also in
   1.28.
 - `pkg-config --libs geocal` now works for a plain gcc or clang link, not
-  only through libtool: `geocal.pc` uses `-Wl,-rpath,<dir>` where it had
-  libtool's `-R<dir>` (which gcc and clang reject), and also names VICAR RTL
-  and carto, which conda's linker otherwise can't find.
+  only through libtool: `geocal.pc` no longer has libtool's `-R<dir>` (which
+  gcc and clang reject), and it names VICAR RTL and carto, which conda's
+  linker otherwise can't find. (2.0 also removed the rpaths, see "`geocal.pc`
+  has no rpaths" above. 1.28 has the `-R` to `-Wl,-rpath` change only.)
 - Three keyword argument names changed to match the C++ definitions:
   `Rpc.generate_rpc(..., Nln=20, Nsmp=20, ...)` (was `Nlat`, `Nlon`; they
   are the number of grid divisions in line and sample, not latitude and

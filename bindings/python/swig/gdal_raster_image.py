@@ -190,6 +190,13 @@ class GdalRasterImage(geocal_swig.raster_image_tiled_file.RasterImageTiledFile):
         GeoCal::GdalRasterImage::GdalRasterImage
         Constructor to read and/or update an existing file.  
 
+        Opening a `*.img` file for update can fail ("Trouble opening file") with GDAL
+        3.13 and later even when the file is fine: GDAL's MiraMonRaster driver, tried
+        before ENVI, claims `.img` names and refuses update access, and GDAL doesn't go
+        on to ENVI. This is a GDAL problem. Use the constructor that takes
+        Allowed_drivers and name the driver, e.g. GdalRasterImage(Fname, Band_id,
+        "ENVI", "", "", Number_tile, true), or set GDAL_SKIP=MiraMonRaster.  
+
         """
         _gdal_raster_image.GdalRasterImage_swiginit(self, _gdal_raster_image.new_GdalRasterImage(*args))
     read_all_bands = _swig_new_static_method(_gdal_raster_image.GdalRasterImage_read_all_bands)

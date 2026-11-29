@@ -13840,7 +13840,7 @@ SWIGINTERN PyObject *_wrap_GdalRasterImage__v_gcps(PyObject *self, PyObject *arg
   }
   {
     // Treat as pointer for the purposes of the macro
-    /*@SWIG:/ssdata/smyth/geocal-repo/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
+    /*@SWIG:/data2/smythdata/geocal-1.28/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
     // Copy out dimensions and stride from blitz array
     npy_intp dims[2], stride[2];
     for(int i = 0; i < 2; ++i) {
@@ -16763,6 +16763,13 @@ static PyMethodDef SwigMethods[] = {
 		"GeoCal::GdalRasterImage::GdalRasterImage\n"
 		"Constructor to read and/or update an existing file.  \n"
 		"\n"
+		"Opening a `*.img` file for update can fail (\"Trouble opening file\") with GDAL\n"
+		"3.13 and later even when the file is fine: GDAL's MiraMonRaster driver, tried\n"
+		"before ENVI, claims `.img` names and refuses update access, and GDAL doesn't go\n"
+		"on to ENVI. This is a GDAL problem. Use the constructor that takes\n"
+		"Allowed_drivers and name the driver, e.g. GdalRasterImage(Fname, Band_id,\n"
+		"\"ENVI\", \"\", \"\", Number_tile, true), or set GDAL_SKIP=MiraMonRaster.  \n"
+		"\n"
 		""},
 	 { "GdalRasterImage_read_all_bands", _wrap_GdalRasterImage_read_all_bands, METH_O, "\n"
 		"GdalRasterImage_read_all_bands(std::string const & Fname) -> Vector_RasterImage\n"
@@ -17036,6 +17043,13 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"\n"
 		"GeoCal::GdalRasterImage::GdalRasterImage\n"
 		"Constructor to read and/or update an existing file.  \n"
+		"\n"
+		"Opening a `*.img` file for update can fail (\"Trouble opening file\") with GDAL\n"
+		"3.13 and later even when the file is fine: GDAL's MiraMonRaster driver, tried\n"
+		"before ENVI, claims `.img` names and refuses update access, and GDAL doesn't go\n"
+		"on to ENVI. This is a GDAL problem. Use the constructor that takes\n"
+		"Allowed_drivers and name the driver, e.g. GdalRasterImage(Fname, Band_id,\n"
+		"\"ENVI\", \"\", \"\", Number_tile, true), or set GDAL_SKIP=MiraMonRaster.  \n"
 		"\n"
 		""},
 	 { "GdalRasterImage_read_all_bands", _wrap_GdalRasterImage_read_all_bands, METH_O, "\n"

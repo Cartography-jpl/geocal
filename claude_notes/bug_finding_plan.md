@@ -8,7 +8,8 @@ did and found is in `bug_hunt_findings.md`.
 fix plan. The fixes are a separate piece of work after it.
 
 Contents: 1 why a separate phase; 2 what the bugs found so far show; 3 rules; 4 the steps (F0 to F14); 5 order,
-machines and effort; 6 what the phase delivers; 7 decisions for the maintainer.
+machines and effort; 6 what the phase delivers; 7 decisions for the maintainer; 8 the changes made after the
+review of 2026-11-29 (a new step F4b, and changes to F11, F12, F13, F14 and the reruns: **read §8 with §4**).
 
 ## 1. Why a separate phase
 
@@ -227,6 +228,9 @@ map projections, MSP for RSM and RPC on rifle.
 
 Cost: one to two weeks. This is the step most likely to find wrong numbers.
 
+**F4b (added 2026-11-29, §8.1):** the algorithm classes (matchers, feature detection, resampling, ray casting,
+the tie point to bundle adjustment chain) against truth made for the purpose.
+
 ### F5. Oracles that need no knowledge of the class
 
 These run over all 357 classes through the factory, calling every method whose arguments can be generated
@@ -356,6 +360,8 @@ Cost: four days and two nights of machine time.
 
 ### F11. Reading, by people who haven't read it
 
+**Changed 2026-11-29 (§8.3): the unfinished F3 sweeps over the files not reached come first.**
+
 After the machine steps, because their results say where to read.
 
 1. The files the risk map ranks first (about 40 files, 15,000 lines) are read in full, each by **two sessions
@@ -372,6 +378,8 @@ After the machine steps, because their results say where to read.
 Cost: one to two weeks.
 
 ### F12. Real work, end to end, on rifle
+
+**Changed 2026-11-29 (§8.2): the checks against truth are the main part, the 1.28 comparison a smoke test.**
 
 Small tests can all pass while a real run differs. With the data only rifle has:
 
@@ -400,6 +408,8 @@ Cost: about four weeks, of which T1 to T3 (about eight days) give most of the va
 
 ### F13. Putting it together
 
+**Added 2026-11-29 (§8.6): before item 1 the candidates table is run down; after item 5 a final review.**
+
 1. Remove duplicates; for each finding, the sibling search of rule 6.
 2. The estimate of what is left (§6).
 3. A **proposed fix plan** in the form the reviews used: decisions for the maintainer (which to fix in 2.0,
@@ -420,7 +430,8 @@ Order by what is cheap and likely to find most first:
 | 2 | F6, F2 | Scripts and tools, no test writing |
 | 3 | F5, F4 | The oracles: the main step for wrong results |
 | 4 | F3, F8, F10 | Sweeps and audits, ordered by what 1 to 3 found |
-| 5 | F7, F9, F14 (T0 to T4, T6) | Outside input, the environment and the third party libraries |
+| 5 | F7, F9, F14 (T0 to T3; T4 and T6 only if time is left, §8.5) | Outside input, the environment and the third party libraries |
+| 5b | F4b, the two binding probes (§8.1, §8.4) | Added by the review of 2026-11-29: where a larger bug could still hide |
 | 6 | F11 | Reading, aimed by everything before |
 | 7 | F12, F14 (T5) | rifle, once frenchpeas has nothing new |
 | 8 | F13 | The list and the fix plan |
@@ -465,3 +476,110 @@ test.
 | 4 | Review pass 3 | **This phase takes it over** (F9 and F11) rather than running it separately |
 | 5 | How far to go on invalid input that 1.28 also crashes on | **Record, don't chase.** The re-review covered this class well; the time goes to wrong results on valid input |
 | 6 | Who does it | **Sessions that didn't write the code under test**, more than one for F11. The session that owns the plan keeps the list and writes F13's fix plan with the finders |
+
+## 8. Changes after the review of 2026-11-29
+
+The maintainer asked, with F0 to F10 done and F7, F9 and part of F14 run, whether the 87 findings say the rest
+of the phase should change. The finder and a session that had read none of it (given the plan, the findings
+and the step records, and no opinion) came to the same reading; the maintainer agreed to the changes below.
+
+**What the findings show.** Every wrong number found is old (in 1.28 too); the five findings new in 2.0 (12,
+17, 24, 30, 87) are binding and infrastructure behaviour. The comparison of 2.0 with 1.28 found no numeric
+difference in about 11,000 comparisons; checks that know the right answer found about 25 wrong results, F4
+and F3 about 12 each. F7 and F9 gave mostly crashes on damaged input (the one that matters is 84, write errors
+through GDAL are silent). So the modernization looks sound for numbers, and what is still hidden is most
+likely old and in a place where nothing knows the answer.
+
+### 8.1 New step F4b: the algorithm classes against truth
+
+The gap. `conform_one.py` has no interface for `ImageMatcher`, `FeatureDetector`, the resamplers, the ray
+casters, `Ipi`, the RSM pieces or `DemMatch`. In the F5 comparison every `match` and `match_mask` call of the
+matchers "worked" and returned NaN with success false, in both versions (`oracle_args_2.0/CcorrMatcher.json`),
+`ForstnerFeatureDetector` returned an empty list, `RayCasterResampler` and `DemMatch` returned nothing: one
+failure compared with another. `PhaseCorrelationMatcher` is where FFTW became pocketfft. The tests are thin
+here (`tp_collect_test.py`: `len(tpcol) > 90`; `sba_bin_test.py`: `chisq < 2.5`; `sba_end_to_end_test.py`: no
+check), the bundle adjustment residuals and the serial tie point path moved from python to C++ in 2.0, and
+finding 8 came from this area by chance.
+
+1. **Matchers** (`CcorrMatcher`, `LsmMatcher`, `CcorrLsmMatcher`, `PhaseCorrelationMatcher`,
+   `IgcImageToImageMatch`, and `picmtch5` where it runs): a textured image and the same image shifted by a
+   known amount (whole pixels and fractions, both axes; a small rotation and scale for the least squares
+   ones), at 8 bit, 16 bit and larger value ranges, with and without noise, near the image edge, with a mask.
+   The match is right to the accuracy the class states, the reported uncertainty is of the size of the real
+   error, and failure is reported where there is no texture.
+2. **Feature detection**: `ForstnerFeatureDetector` on synthetic corners at known places; the grid functions
+   (`ip_grid`) cover the image and stay inside it.
+3. **Resampling and projection**: `Resampler`, `IgcMapProjected`, `RayCasterResampler`, `MapReprojectedImage`
+   and the averaged and magnified forms against a pixel by pixel computation in python from `image_coordinate`,
+   `ground_coordinate` and `interpolate`, over a simulated connection with a known DEM; `IgcRayCaster` against
+   `ground_coordinate` of each pixel; `DemMatch` on a simulated stereo pair with a known surface.
+4. **The chain**: a simulated bundle adjustment. Known orbit, cameras and DEM; images made with
+   `IgcSimulated`; tie points collected (`TiePointCollect` and the serial C++ path); the parameters disturbed
+   by a known amount; `sba` returns to the truth within what the tie point noise allows, and the jacobians it
+   uses agree with finite differences. This also runs the python only numerical code that so far was only
+   read (`tie_point_collect.py`, `simultaneous_bundle_adjustment.py`, `dem_generate.py`).
+5. The argument oracle reports "returned, but a failure flag, NaN or an empty result" apart from "worked",
+   and the classes where every call was of that kind are listed (they have had no check at all).
+
+Rule 5: each part is first shown to catch a known bug of its kind (finding 8 for the matchers, 60 for the
+resamplers, 36 or 50 for the jacobians). Cost: three to four days on frenchpeas.
+
+### 8.2 F12: truth first
+
+The pipelines of 1.28 against 2.0 stay, as a smoke test: that comparison is the one that found nothing, and it
+can't see an old bug. The main part of the rifle session becomes:
+
+1. MSP against geocal for RPC and RSM (item 2 as written), including the F10.3 question of the multi-section
+   RSM that geocal writes and MSP refuses.
+2. `conform_drv.py` and `oracle_drv.py` run on rifle over real objects: real orbits, cameras and RSMs, the
+   AirMSPI classes (never run in this phase, and not under the thread sanitizer either), the ten classes that
+   need JPL data, the classes with no factory object.
+3. Finding 71 and the open F8.3 questions that need ISIS or VICAR data.
+4. F4b's chain on a real scene where there is ground truth to compare with.
+
+About two days more than planned.
+
+### 8.3 F11: finish the sweeps first
+
+F3 gave the most wrong results per hour and read about half of what its greps listed (130 of 318 range checks,
+120 of 300 coordinate casts, 50 of 105 `mutable` members, 50 of 280 array function bodies). Not reached: the
+`rsm_*` files, `resampler.cc`, `tiled_file.h`, `shared_tile_cache.h`, `geocal_gdal`, the HDF files, `Oco3/`,
+most of `Mspi/` and `Msp/`, the CartLab VICAR files, most binding lambda bodies. F11 starts with those, one
+reader per pattern, for the patterns that paid: line and sample against x and y, the half pixel, `<` against
+`<=` at the last element, a setter that doesn't notify, a wrapper that doesn't observe, `read_double` not
+overridden. The two readers over the top of the risk map come after, and skip the files that F3, F4 and the
+mutation runs already covered well. No change in cost.
+
+### 8.4 The binding layer: two probes still open
+
+The regressions that were found are here. (a) Python subclasses through the trampolines (the note in
+`bug_hunt_findings.md` §4 from finding 24): for every class with `NB_TRAMPOLINE`, a subclass that overrides
+only what is pure, used from python and through a C++ holder, then one that overrides each virtual. (b) Code
+the sessions didn't write: the ECOSTRESS python tests (`/data2/smythdata/ecostress-level1`, branch
+`geocal_2.0`) run against 2.0, if it installs here; MAIA and OCO-3 on rifle. Half a day each.
+
+### 8.5 Where less is spent
+
+* **Reruns.** F2's C++ tools are not run again (no finding, used up); vulture and ruff's unused argument
+  report are (cheap, 20 findings). Of F1 only the sanitizer run of the typed probe and the trap run; not
+  valgrind, the random order, the time zones or the paths. F6 as planned (scripted).
+* **F7.** Archives are trusted input (maintainer, 2026-11-29): no more archive damage or fuzzing after the
+  run in progress. Fuzzing stays for what comes from outside (TRE and DES strings, VICAR labels, time strings).
+* **F14.** T0 to T3 and the procedure (T7). T4's many tile case and T6 (sanitizer builds of the libraries)
+  only if time is left: they guard against env changes, they don't find present bugs.
+* **F10 items 2 to 4** get no more time; the lists go to the fix plan.
+
+### 8.6 F13: the candidates, and a final review
+
+1. **The candidates table.** About 25 items seen by reading and never run are only in step records (F3: 13,
+   among them `CcorrMatcher::match_mask` and the last offset, `ConstantSpacingFrameletTimeTable` and the half
+   line, the resampler's two half pixel rules, `RsmMultiSection::clone` and the z range; F8.3:
+   `TiePointCollectPicmtch` and image 2's map, `mars_fix_projection` in the southern hemisphere; F5: three open
+   questions; F10: `dem_generate.py:330`, `dem_map_info.cc:74` and `:256`). They get a numbered table in
+   `bug_hunt_findings.md` now, and each is run as a small program (or closed as not a bug) before F13 starts.
+   About a day.
+2. **A final review**, as the last thing: a session that took no part reads the full findings list, the step
+   records and this plan and is asked what was not looked at and which "not done" lines matter. Its answer
+   goes to the maintainer with the fix plan.
+
+Net cost: about six days added, about the same taken out.

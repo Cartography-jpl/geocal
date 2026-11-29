@@ -25,7 +25,8 @@ hang costs one case. Outcomes:
   HANG   over the time limit (a finding)
 Results: $BH_WORK/damage[_asan]/READER.I.jsonl, one line per case.
 BH_JOBS processes, BH_TIMEOUT seconds a case (20, 60 under the sanitizer),
-BH_CASES a multiplier for the number of random cases (1).
+BH_CASES a multiplier for the number of random cases (1), BH_MEM_GB the
+memory one read may take (4).
 """
 
 import concurrent.futures as cf
@@ -36,6 +37,7 @@ import json
 import os
 import random
 import re
+import resource
 import shutil
 import signal
 import subprocess
@@ -48,6 +50,9 @@ ASAN = "libasan" in os.environ.get("LD_PRELOAD", "")
 TIMEOUT = int(os.environ.get("BH_TIMEOUT", "60" if ASAN else "20"))
 JOBS = int(os.environ.get("BH_JOBS", "6"))
 MULT = float(os.environ.get("BH_CASES", "1"))
+# Memory a read may take (GB): a damaged count can ask for any amount, and
+# a few of those at once take the machine down.
+MEM_GB = int(os.environ.get("BH_MEM_GB", "4"))
 SIZE_CAP = 700_000  # larger sources are left out (each case copies the file)
 
 # --------------------------------------------------------------------------
@@ -210,9 +215,8 @@ def read_xml(p):
 
 
 def bin_sources():
-    import geocal_cxx
-
     import factory
+    import geocal_cxx
 
     for f in factory.archive_files():
         if os.path.getsize(factory.U + f) > SIZE_CAP:
@@ -269,9 +273,36 @@ TRE = [
 ]
 
 
+def rsm_ids():
+    """RsmId objects that have a TRE form (the factory's use a coordinate
+    converter the TRE can't hold): a plain one and one with every field."""
+    import factory
+    import geocal
+
+    igc = factory.instances("RpcImageGroundConnection")[0][1]
+    rpc = igc.rpc
+    r = geocal.Rsm(
+        geocal.RsmRationalPolynomial(3, 3, 3, 3, 3, 3, 3, 3),
+        geocal.GeodeticRadianConverter(),
+    )
+    hmin = rpc.height_offset - rpc.height_scale
+    hmax = rpc.height_offset + rpc.height_scale
+    r.fit(igc, hmin, hmax)
+    r.fill_in_ground_domain_vertex(igc, hmin, hmax)
+    yield r.rsm_id.tre_string()
+    rid = r.rsm_id
+    rid.timing = geocal.RsmIdTiming(2, 3, 0.1, 0.2)
+    rid.image_sequence_identifier = "iseq"
+    rid.sensor_identifier = "sena"
+    rid.image_acquistion_time = geocal.Time.time_pgs(100.0)
+    yield rid.tre_string()
+
+
 def tre_sources():
     import factory
 
+    for i, s in enumerate(rsm_ids()):
+        yield f"RsmId.made{i}", "RsmId.tre", s.encode("latin-1")
     for c in TRE:
         for i, (_, o) in enumerate(factory.instances(c)):
             try:
@@ -365,7 +396,13 @@ READERS = {
     "gdal": (src_file(*GD), lambda p: image(g("GdalRasterImage")(p)), False),
     "gdal_multi": (
         src_file("mul.tif"),
-        lambda p: summ([image(x) for x in g("GdalMultiBand")(p).raster_image]),
+        lambda p: summ(
+            [
+                image(m.raster_image(i))
+                for m in [g("GdalMultiBand")(p)]
+                for i in range(m.number_band)
+            ]
+        ),
         False,
     ),
     "ibis": (src_file("argus.ibis"), lambda p: summ(g("IbisFile")(p)), False),
@@ -441,6 +478,8 @@ def one(read, fname, data, top):
             os.dup2(fd, 2)
             os.dup2(fd, 1)
             os.chdir(d)
+            if not ASAN:  # the sanitizer has its own limit, set in drive()
+                resource.setrlimit(resource.RLIMIT_AS, (MEM_GB << 30, MEM_GB << 30))
             try:
                 r = {"out": "OK", "detail": read(p).replace(d, "")}
             except BaseException as e:  # noqa: BLE001  every exception is a result
@@ -480,8 +519,14 @@ def one(read, fname, data, top):
         if os.WIFSIGNALED(st) or san or not txt:
             frames = re.findall(r"#\d+ 0x\w+ in ([^\n]*)", err)
             ours = [f for f in frames if "GeoCal" in f or "geocal" in f][:3]
+            # The sanitizer's memory limit (drive()) is this probe's own:
+            # the plain build raises bad_alloc there.
+            big = san and re.search(
+                r"out of memory|allocation-size-too-big|requested allocation size",
+                san.group(1),
+            )
             res = {
-                "out": "CRASH",
+                "out": "BIGALLOC" if big else "CRASH",
                 "detail": (san.group(1) if san else f"signal {os.WTERMSIG(st)}")[:300],
                 "where": ours or frames[:3],
             }
@@ -497,6 +542,9 @@ def worker(name, i, n, out):
     sys.path.insert(0, R)
     sources, read, text = READERS[name]
     top = tempfile.mkdtemp(prefix="damage_")
+    # The factory writes scratch copies of the archives in the current
+    # directory: each worker needs its own, or the shards race.
+    os.chdir(top)
     with open(out, "w") as log:
 
         def put(**k):
@@ -569,6 +617,13 @@ def drive(names):
         n = JOBS if nm in ("xml", "bin") else 1
         jobs += [(nm, i, n) for i in range(n)]
 
+    env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
+    if ASAN:
+        env["ASAN_OPTIONS"] = (
+            env.get("ASAN_OPTIONS", "")
+            + f":max_allocation_size_mb={MEM_GB * 500}:hard_rss_limit_mb={MEM_GB * 1000}"
+        )
+
     def run(j):
         nm, i, n = j
         f = os.path.join(out, f"{nm}.{i}.jsonl")
@@ -577,7 +632,7 @@ def drive(names):
             capture_output=True,
             text=True,
             check=False,
-            env=dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1"),
+            env=env,
         )
         with open(f) as fh:
             lines = fh.read().splitlines()
@@ -597,7 +652,7 @@ def report(d):
             rows += [json.loads(x) for x in fh if x.strip()]
     readers = sorted({r["reader"] for r in rows})
     print(
-        f"{'reader':14}{'sources':>8}{'cases':>7}{'EXC':>7}{'named':>7}{'OK same':>8}{'OK diff':>8}{'CRASH':>7}{'HANG':>6}"
+        f"{'reader':14}{'sources':>8}{'cases':>7}{'EXC':>7}{'named':>7}{'OK same':>8}{'OK diff':>8}{'CRASH':>7}{'HANG':>6}{'BIGALLOC':>9}"
     )
     for nm in readers:
         rr = [
@@ -616,6 +671,7 @@ def report(d):
             f"{c(lambda r: r['out'] == 'OK' and r.get('same')):8}"
             f"{c(lambda r: r['out'] == 'OK' and not r.get('same')):8}"
             f"{c(lambda r: r['out'] == 'CRASH'):7}{c(lambda r: r['out'] == 'HANG'):6}"
+            f"{c(lambda r: r['out'] == 'BIGALLOC'):9}"
         )
     for r in rows:
         if r["case"] == "orig" and r["out"] != "OK":

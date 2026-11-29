@@ -452,3 +452,13 @@ session should:
   OSP's `landsat_day_band`/`landsat_night_band`). EMIT was exposed (band 3/4 subset at 2x). Suspect outputs are
   those whose VRT read took the threaded path: a downsampling `create_subset_file` (or another read of at least
   1 Mpixel from a VRT with two or more non-overlapping VICAR sources) with GDAL >= 3.10 and plugin < 1.14.
+
+## Maintainer decision (2026-11-29)
+
+No process wide `VRT_NUM_THREADS=1` in geocal: it would also slow VRT reads of formats that are thread safe,
+including ones read by derived classes in other repositories. vicar-gdalplugin >= 1.14, enforced (the pixi envs,
+and a run requirement in the geocal conda package), is enough for now. A lock in geocal can't do it: GDAL's VRT
+worker threads call the plugin directly. Left for a later look, not scheduled: the plugin's `rtl_mutex()` and
+geocal's `serial_io_mutex()` are two locks, so a geocal thread in the RTL and a GDAL worker in the plugin are
+not kept apart; one lock in the VICAR RTL library that both take would close that. See the notes of the same
+date in `bug_hunt_findings.md` (section 4).

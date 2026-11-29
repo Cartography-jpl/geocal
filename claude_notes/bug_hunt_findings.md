@@ -119,6 +119,7 @@ and not chased (decision 5).
 | 90 | **`CcorrMatcher` searches one pixel less on one side, and matches the truncated reference location.** The loop over offsets stops before the last one (`ccorr_matcher.cc:143`: `i < target.extent(0) - templ.extent(0)`), so with the default sizes the match is found from 14 pixels before the guess to 13 after, not 14: with the true place 14 pixels after the guess it returns success at another place. And the reference location is truncated to a whole pixel (`:71`) and the result is the match of that pixel, so for a reference location of 100.7 the result is 0.7 pixel low, with a reported uncertainty of 0.5. `CcorrLsmMatcher` then starts the least squares step from it. Candidate K1 of §2.1 | W | V | py | old (same numbers in 1.28) | confirmed (`match_truth.py`; the two cases in the F4b record) | F4b.1 |
 | 91 | **The interpolation type of a CSEPHB or CSATTB DES isn't checked.** `PosCsephb::des_read` and `AttCsattb::des_read` store the one digit field as the enum whatever it is (`orbit_des.cc:446`, `:647`). With a 5 or 9 there the object is made, and `pos_vel` returns memory never set (`[0, 0, 6.9e-310]`): none of the three branches is taken and nothing raises. The DES comes from a NITF file, so from outside | W | I | py | old | confirmed (`0091`); found by the fuzzer (10,365 inputs, all this) | F7.2 |
 | 92 | **More numbers in RSM TREs used unchecked** (siblings of 23 and 26, from the fuzzer). `RsmMultiSection::read_tre_string` converts lines and samples per section times the count to `int` with no check (`rsm_multi_section.cc:570`, `:572`): `4e+12` there is undefined behaviour (the sanitizer build stops; an ordinary build gets a meaningless `max_line`). `RsmGrid::read_tre_string` with a count that passes its checks asks for 3.2 GB in one allocation (one input) | C | I | py | old | by the fuzzer (503 inputs and 1; `geocal-build/bug_hunt/fuzz/out/tre_ms`, `tre_grid`); reproduced with the harness, not as a python program | F7.2 |
+| 93 | **A python subclass of `OrbitCorrection` can't be given its orbit.** The class is made to be subclassed (a trampoline; a director in 1.28). C++ has `OrbitCorrection(Orb_uncorr)` and a default constructor; 1.28 exposed both, 2.0 binds only the default one (`orbit_correction_nb.cc:174`: `abstract_init<>(c)`), and `orbit_uncorrected` has no setter: `super().__init__(orb)` is `TypeError`, and a subclass made without it has no orbit to correct (`orbit_uncorrected` is `None`). The other eight subclassable classes have the constructors 1.28 had (compared). No subclass of it in geocal's python or tests; ECOSTRESS and framework not found to have one | A | V | py | new | confirmed, 2.0 against 1.28 (`0093`) | plan §8.4 (`trampoline_probe.py`) |
 
 Findings 1 and 2 are the same kind: a C++ object that holds a plain reference to another, handed to python
 with nothing keeping the other alive. Both are valid python. Finding 32 is a third. Findings 3 to 6 are in classes the earlier probe
@@ -813,10 +814,27 @@ Tools written: `tier_a.py` (T1, T2), `large_file.py` (T4, shared with F7.3). Res
 | T2 Thread watch | The number of threads before and after each read | A `GdalRasterImage` read of a mosaic VRT over VICAR tiles leaves 3 threads (GDAL's VRT pool): the in-process case of the VRT problem exists, and only the plugin's lock (1.14) makes it right. The maintainer's decision of 2026-11-29 is in §4 |
 | T4 Large | `large_file.py` above | all right |
 
-Rule 5 could not be met for T1: the VRT thread problem can't be reproduced here, since every env on this
-machine has plugin 1.14; the layout that showed it (a mosaic of BASIC compressed tiles through
-`gdal_translate`) is among the 143. To do, in this order (plan §8.5): T0 the inventory and thresholds, T3 the
-GDAL 3.9.2 env beside the present one, T7 the procedure; T4's many tile case and T6 only if time is left.
+**Rule 5 for T1, met after all** (corrected the same day: the first version of this record said every env here
+has plugin 1.14; the env of the 1.28 build, `geocal-build-1.28/build-pixi`, has GDAL 3.11.4 with plugin
+1.13). `py128.sh tier_a.py --only vicar_basic` there: the write and read of single BASIC compressed files is
+right, and the first in-process read of the 2 x 2 mosaic VRT over them ends the process (`free(): unaligned
+chunk detected in tcache 2`, two threads in the reader at once; `tier_a_128_plugin113.txt`). So tier A reaches
+the VRT problem with the unfixed plugin and is clean with 1.14. For the test target: the mosaic reads belong
+in a child process, so that a crash is a reported failure and the other cases still run.
+
+**T0, the inventory** (2026-11-29): `claude_notes/third_party_inventory.md`: each process wide library, the
+ways in, who holds which lock, the threads that are not ours, the thresholds a test has to pass, and what an
+env update checks against it. What it shows that wasn't written down: `IbisFile` calls the VICAR library with
+no lock (it is not marked thread safe, so only python threads could meet it); `mars_nest` runs `gdalwarp
+-multi -wo NUM_THREADS=20` (`python/bin/mars_nest:282`), which reaches the plugin from GDAL's threads when a
+file is VICAR; that HDF5 is built thread safe is assumed and checked by nothing; tier A has no decimated
+read, overview, nodata region or projected map yet.
+
+To do, in this order (plan §8.5): T3 the old env beside the present one, T7 the procedure; T4's many tile
+case and T6 only if time is left. For T3 the plan names a GDAL 3.9.2 env: none exists here and the plugin is
+built per GDAL minor version (3.13, and 3.11 for gcc14), so it needs a plugin package for 3.9 first
+(afids-conda-package, another repository); the comparison that can be run today is GDAL 3.11.5 (`build-gcc14`)
+against 3.13.3, both after the 3.10 change.
 Tier A in `make check` and the thread watch as a test fixture are test support, so fix work.
 
 ### F4b: the algorithm classes against truth (2026-11-29, the Fable session, at `dcdf5b984`)
@@ -855,6 +873,35 @@ code for any connection); `IgcCollectionRollingShutter` in part 4; the argument 
 failed" report (plan §8.1 item 5).
 
 Time: about four hours, half of it machine time.
+
+### The binding probes of plan §8.4 (2026-11-29, the Fable session, at `58c3f4d24`)
+
+**(a) Python subclasses through the trampolines** (`trampoline_probe.py`, result
+`geocal-build/bug_hunt/trampoline_probe.txt`). For `Camera`, `Orbit`, `ImageGroundConnection`, `IgcCollection`
+and `CalcRaster`: a python subclass that holds a real C++ object and passes every function the trampoline can
+dispatch (the `NB_OVERRIDE` names, read from the binding file) on to it, given to C++ code that uses the class
+(an `OrbitDataImageGroundConnection` and an `Ipi` on a python camera or orbit, `IgcMapProjected`, `IgcArray`,
+`IgcSimulated`, `OffsetImageGroundConnection` on a python connection, `collinearity_residual` and
+`SimultaneousBundleAdjustment` on a python collection), and the same code run on the real object: 153
+operations, **all the same** (differences 0, or 2e-11 where the base class's own iteration runs). A second
+subclass with only the pure functions works too, for the three interfaces (finding 24's case among them).
+**93**: `OrbitCorrection` can't be subclassed usefully. C++ reached 32 of the 87 override names in python;
+the others were not called by anything here (the `_with_derivative` and `_subset` parameter forms, the look
+vector forms, most of `IgcCollection`, which C++ uses through `collinearity_residual` alone): the lists are in
+the result file. Not tried: `WithParameter`, `CalcRasterMultiBand`, `RsmIndirectCovariance`.
+
+Seen on the way, not findings: nanobind's message for a property with no setter has no name in it
+(`property '' of 'X' object has no setter`; 1.28 named it); a base class that is a virtual base in C++
+(`ImageGroundConnection` for `OrbitDataImageGroundConnection`) is not a python base, as `CLAUDE.md` says, so
+`ImageGroundConnection.ground_coordinate(igc, ic)` with a C++ connection is a `TypeError`.
+
+**(b) Code the sessions didn't write: not possible yet.** The python package of ECOSTRESS on its `geocal_2.0`
+branch is still built on its SWIG module (`ecostress_swig`, 21 files of `python/ecostress` use it), so its
+python tests can't run against geocal 2.0 until its bindings are ported, which is the downstream plan's
+work. The C++ side is covered by `ecostress_archive_check`. To do when that port exists; MAIA and OCO-3 on
+rifle the same.
+
+Time: about an hour.
 
 ## 4. Notes for later steps
 

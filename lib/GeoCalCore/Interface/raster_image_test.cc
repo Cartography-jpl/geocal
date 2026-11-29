@@ -492,7 +492,7 @@ BOOST_AUTO_TEST_CASE(read_into_strided)
       Array<int, 2> expect = img->read(l0, s0, nl, ns);
       Array<int, 2> big(nl + 3, 2 * ns);
       big = -1;
-      Array<int, 2> view = big(Range(2, nl + 1), Range(0, 2 * ns - 1, 2));
+      Array<int, 2> view = big(Range(2, nl + 1), Range(0, 2 * ns - 2, 2));
       img->read_into(l0, s0, to_mdspan(view));
       BOOST_CHECK(all(view == expect));
       // The other columns and rows are untouched.
@@ -531,7 +531,7 @@ BOOST_AUTO_TEST_CASE(write_from_strided)
   for(int i = 0; i < 6; ++i)
     for(int j = 0; j < 8; ++j)
       src(i, j) = 10 * i + j;
-  Array<int, 2> every_other = src(Range(0, 5, 2), Range(1, 7, 2)); // 3 x 4
+  Array<int, 2> every_other = src(Range(0, 4, 2), Range(1, 7, 2)); // 3 x 4
   Array<int, 2> reversed = src(Range(5, 0, -1), Range::all());
   Array<double, 2> srcd(cast<double>(every_other));
   MemoryRasterImage mem(10, 10);

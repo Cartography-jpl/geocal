@@ -13,15 +13,15 @@ environments:
     - url: file://fake-afids-conda-channel/
     packages:
       linux-64:
-      - conda: fake-afids-conda-channel/linux-64/afids-1.27-hb0f4dca_5.conda
-      - conda: fake-afids-conda-channel/linux-64/afids-carto-1.06-hb0f4dca_3.conda
-      - conda: fake-afids-conda-channel/linux-64/afids-xvd-1.06-hb0f4dca_3.conda
-      - conda: fake-afids-conda-channel/linux-64/itcl-4.2.2-hb0f4dca_5.conda
-      - conda: fake-afids-conda-channel/linux-64/libblitz-1.0.2-hb0f4dca_1002.conda
-      - conda: fake-afids-conda-channel/linux-64/tix-8.4.3-hb0f4dca_6.conda
-      - conda: fake-afids-conda-channel/linux-64/vicar-1.14-hb0f4dca_3.conda
-      - conda: fake-afids-conda-channel/linux-64/vicar-gdalplugin-1.14-hb0f4dca_2.conda
-      - conda: fake-afids-conda-channel/linux-64/vicar-rtl-1.11-hb0f4dca_3.conda
+      - conda: fake-afids-conda-channel/linux-64/afids-1.27-hb0f4dca_6.conda
+      - conda: fake-afids-conda-channel/linux-64/afids-carto-1.06-hb0f4dca_4.conda
+      - conda: fake-afids-conda-channel/linux-64/afids-xvd-1.06-hb0f4dca_4.conda
+      - conda: fake-afids-conda-channel/linux-64/itcl-4.2.2-hb0f4dca_6.conda
+      - conda: fake-afids-conda-channel/linux-64/libblitz-1.0.2-hb0f4dca_1003.conda
+      - conda: fake-afids-conda-channel/linux-64/tix-8.4.3-hb0f4dca_7.conda
+      - conda: fake-afids-conda-channel/linux-64/vicar-1.14-hb0f4dca_4.conda
+      - conda: fake-afids-conda-channel/linux-64/vicar-gdalplugin-1.14-hb0f4dca_3.conda
+      - conda: fake-afids-conda-channel/linux-64/vicar-rtl-1.11-hb0f4dca_4.conda
       - conda: fake-afids-conda-channel/noarch/afids-data-1.12-h4616a5c_2.conda
       - conda: fake-afids-conda-channel/noarch/pynitf-1.16-pyh4616a5c_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
@@ -641,10 +641,10 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/websocket-client-1.9.2-pyh5ded981_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
 packages:
-- conda: fake-afids-conda-channel/linux-64/afids-1.27-hb0f4dca_5.conda
+- conda: fake-afids-conda-channel/linux-64/afids-1.27-hb0f4dca_6.conda
   subdir: linux-64
-  sha256: 55115411718359c60dad17a234e7d7f0fd091fef2d5d06974183a1915ddc1053
-  md5: e7422abd2763103f4d983a41b8132299
+  sha256: 153e3c9eebfb52d99dc3430f0693e10923bee204edc4a1f7d662c5b5a52d8ea3
+  md5: 94a6b7ed62602d43573b5f9d5e340485
   depends:
   - afids-data
   - vicar
@@ -661,76 +661,75 @@ packages:
   - libgfortran5 >=16.2.0
   - libgfortran
   - libgcc >=16
-  - fftw >=3.3.11,<4.0a0
-  - libtiff >=4.7.2,<4.8.0a0
-  - tk >=8.6.13,<8.7.0a0
-  - afids-carto >=1.6,<1.7.0a0
-  - cspice >=67,<68.0a0
   - openssl >=3.6.5,<4.0a0
-  - geotiff >=1.7.4,<1.8.0a0
-  - gsl >=2.8,<2.9.0a0
+  - fftw >=3.3.11,<4.0a0
+  - tk >=8.6.13,<8.7.0a0
   - ncurses >=6.6,<7.0a0
+  - afids-carto >=1.6,<1.7.0a0
+  - libtiff >=4.7.2,<4.8.0a0
+  - cspice >=67,<68.0a0
+  - geotiff >=1.7.4,<1.8.0a0
   - vicar-rtl >=1.11,<1.12.0a0
+  - gsl >=2.8,<2.9.0a0
   channel: file://fake-afids-conda-channel
   license: BSD-3-Clause
-  size: 2521945
-  timestamp: 1795900330240
-- conda: fake-afids-conda-channel/linux-64/afids-carto-1.06-hb0f4dca_3.conda
+  size: 2522023
+  timestamp: 1795912822318
+- conda: fake-afids-conda-channel/linux-64/afids-carto-1.06-hb0f4dca_4.conda
   subdir: linux-64
-  sha256: 767cfa34bbfe722c7a5a97bbd68d27fe6ba5c417456de225e5273dda563f8f2a
-  md5: 3428aa3674c6d56bb5115ab7521e38a3
+  sha256: 3567f174acf4c60ce259d58613ec99a075e51ec98f0f347ba31e27694d29b290
+  md5: c5d62a29e9e45f64a29656921c7444ab
   depends:
-  - libgcc >=16
   - libgfortran5 >=16.2.0
   - libgfortran
   - libgcc >=16
   - libstdcxx >=16
   - libgcc >=16
-  - gsl >=2.8,<2.9.0a0
   - vicar-rtl >=1.11,<1.12.0a0
+  - gsl >=2.8,<2.9.0a0
   channel: file://fake-afids-conda-channel
   license: BSD-3-Clause
   run_exports:
     weak:
     - afids-carto >=1.6,<1.7.0a0
-  size: 235938
-  timestamp: 1795895032930
-- conda: fake-afids-conda-channel/linux-64/afids-xvd-1.06-hb0f4dca_3.conda
+  size: 235894
+  timestamp: 1795911813706
+- conda: fake-afids-conda-channel/linux-64/afids-xvd-1.06-hb0f4dca_4.conda
   subdir: linux-64
-  sha256: 98ea24893aede66080d640876438dc3baed80334ae9b32d1ce0683a30e4ca540
-  md5: b2c74f29541f4078abfc0cce1ef2d4ba
+  sha256: b9a461461f4fc33122732357828a0e6ab26056b20a8d4a24353988104bc34cfe
+  md5: 55d1478fbde535ef5c21311a0a7ce9bc
   depends:
+  - libgcc >=16
   - libgfortran5 >=16.2.0
   - libgfortran
   - libgcc >=16
   - libstdcxx >=16
   - libgcc >=16
   - xorg-libx11 >=1.8.14,<2.0a0
-  - vicar-rtl >=1.11,<1.12.0a0
-  - xorg-libxmu >=1.3.1,<2.0a0
   - xorg-libxt >=1.3.1,<2.0a0
+  - xorg-libxmu >=1.3.1,<2.0a0
+  - vicar-rtl >=1.11,<1.12.0a0
   - openmotif >=2.3.8,<3.0a0
   channel: file://fake-afids-conda-channel
   license: BSD-3-Clause
-  size: 451674
-  timestamp: 1795895804187
-- conda: fake-afids-conda-channel/linux-64/itcl-4.2.2-hb0f4dca_5.conda
+  size: 451764
+  timestamp: 1795911850555
+- conda: fake-afids-conda-channel/linux-64/itcl-4.2.2-hb0f4dca_6.conda
   subdir: linux-64
-  sha256: 518bd2612d812fa30af30ee6b240c6ee49132685f6355a4219640682abb4170c
-  md5: 7ec531b5335cf9ad9c388b54bb056901
+  sha256: f932bc7431d36a541e2223ff660adecc2dcc52a948f6d016f83c0594787a475a
+  md5: 80ef84ca188ac984352e045e8112c810
   depends:
   - libgcc >=16
   - tk >=8.6.13,<8.7.0a0
   channel: file://fake-afids-conda-channel
   license: LicenseRef-itcl
-  size: 173017
-  timestamp: 1795896187975
-- conda: fake-afids-conda-channel/linux-64/libblitz-1.0.2-hb0f4dca_1002.conda
+  size: 173018
+  timestamp: 1795912279552
+- conda: fake-afids-conda-channel/linux-64/libblitz-1.0.2-hb0f4dca_1003.conda
   subdir: linux-64
-  sha256: da1a4f91db55324458d3fabec4835c873cebe840ad2d95fd6cc8f087098151f5
-  md5: 1df1c4def0a7c828d9ee89532b9c3ffd
+  sha256: e81ccee37d2518cef292372b871dcd5ae43b81772a6ae460f7d25633cc6badfd
+  md5: 4e1f8be0a3cf20e9c80ab9d25978d111
   depends:
-  - libgcc >=16
   - libstdcxx >=16
   - libgcc >=16
   channel: file://fake-afids-conda-channel
@@ -738,24 +737,24 @@ packages:
   run_exports:
     weak:
     - libblitz >=1.0.2,<1.0.3.0a0
-  size: 187598
-  timestamp: 1794756706275
-- conda: fake-afids-conda-channel/linux-64/tix-8.4.3-hb0f4dca_6.conda
+  size: 189436
+  timestamp: 1795912464858
+- conda: fake-afids-conda-channel/linux-64/tix-8.4.3-hb0f4dca_7.conda
   subdir: linux-64
-  sha256: e74e813496a5d7e79855034e9c4739b342d4d51004efbba1da28e34bd1c35093
-  md5: c482ee5275f0f13709e4dccce487db47
+  sha256: 2ba4d32fdd2e2626256e602f407d242e0644eb276e5423a16e8d352b44e15c0b
+  md5: d477786ac7163fc98432659bfe5ba903
   depends:
   - libgcc >=16
-  - tk >=8.6.13,<8.7.0a0
   - xorg-libx11 >=1.8.14,<2.0a0
+  - tk >=8.6.13,<8.7.0a0
   channel: file://fake-afids-conda-channel
   license: LicenseRef-tix
-  size: 2096187
-  timestamp: 1795896174518
-- conda: fake-afids-conda-channel/linux-64/vicar-1.14-hb0f4dca_3.conda
+  size: 2096175
+  timestamp: 1795912263828
+- conda: fake-afids-conda-channel/linux-64/vicar-1.14-hb0f4dca_4.conda
   subdir: linux-64
-  sha256: 96ade433522b436f318df10e509d95df75040ef017e6e8e353214d8eb85ff524
-  md5: 3fa711443906f4fa06aa74b12274ccbb
+  sha256: 40a71a33f7a839648db9dab524c637382d2209643e1feb4e73b75091d219d0f0
+  md5: 8d5212a32d7518a200ef8fdc9c2eb424
   depends:
   - libgfortran5 >=16.2.0
   - libgfortran
@@ -766,27 +765,30 @@ packages:
   - vicar-rtl >=1.11,<1.12.0a0
   channel: file://fake-afids-conda-channel
   license: BSD-3-Clause
-  size: 1912742
-  timestamp: 1795896139528
-- conda: fake-afids-conda-channel/linux-64/vicar-gdalplugin-1.14-hb0f4dca_2.conda
+  size: 1912762
+  timestamp: 1795912239330
+- conda: fake-afids-conda-channel/linux-64/vicar-gdalplugin-1.14-hb0f4dca_3.conda
   subdir: linux-64
-  sha256: df637413d198a5c34da3764e44a87b3d753c0d3df2e2542b485556fcc43b9732
-  md5: b27d7818bce9ea013e37fb5e9c08417f
+  sha256: 9466c8297699d127628b74e95b34af8ed88162db2ed7a975e42306faed5bbb32
+  md5: c20c0d42425e6bbfa997310f63a1e549
   depends:
   - libstdcxx >=16
   - libgcc >=16
-  - geotiff >=1.7.4,<1.8.0a0
-  - vicar-rtl >=1.11,<1.12.0a0
+  - libgfortran5 >=16.2.0
+  - libgfortran
+  - libgcc >=16
   - libgdal-core >=3.13.3,<3.14.0a0
   - libgdal >=3.13.3,<3.14.0a0
+  - vicar-rtl >=1.11,<1.12.0a0
+  - geotiff >=1.7.4,<1.8.0a0
   channel: file://fake-afids-conda-channel
   license: BSD-3-Clause
-  size: 198857
-  timestamp: 1795899914218
-- conda: fake-afids-conda-channel/linux-64/vicar-rtl-1.11-hb0f4dca_3.conda
+  size: 199199
+  timestamp: 1795911727012
+- conda: fake-afids-conda-channel/linux-64/vicar-rtl-1.11-hb0f4dca_4.conda
   subdir: linux-64
-  sha256: 9707f16ee3701df30cbd574566531afd6c5d08836492fb9f66002adda9c4f99f
-  md5: 7de7334592e378fdfc15f20ab1cd42b3
+  sha256: 6b8f00899bf0873fdbe08a53c9ede48e82b40f675a3e159f5f1e973ff46055ac
+  md5: 13025136be4be2ad8de61d7456baba04
   depends:
   - libstdcxx >=16
   - libgcc >=16
@@ -799,8 +801,8 @@ packages:
   run_exports:
     weak:
     - vicar-rtl >=1.11,<1.12.0a0
-  size: 2592341
-  timestamp: 1795894919178
+  size: 2592375
+  timestamp: 1795911691054
 - conda: fake-afids-conda-channel/noarch/afids-data-1.12-h4616a5c_2.conda
   subdir: noarch
   sha256: 72ef097f0f9d4f5567b2899ed94281614e81381c8895456b6b46cffde24bd9ad

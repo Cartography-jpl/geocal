@@ -51,3 +51,10 @@ can't move to GDAL 3.13: conda-forge's Boost 1.84 needs icu 75 and GDAL 3.13 a n
 `spice` package is no longer used (the afids packages of 2026-11-28 depend on `cspice`). The conda-forge package
 has a shared `libcspice.so` and its headers in `include/cspice`, which `configure` looks for (`config/m4/ac_spice.m4`)
 beside the old place, `include`. `osx/` still names `spice`: it changes when the osx afids packages are rebuilt.
+
+**afids packages without `/opt` leaks (2026-11-29).** afids `_6`, afids-carto and afids-xvd `_4`, vicar, vicar-rtl
+and vicar-gdalplugin one build later, itcl `_6`, tix `_7`, libblitz `_1003` (pinned in `pixi.toml`): the same
+sources, rebuilt so that nothing from the build machine's `/opt/afids*` or system directories gets in. No change in
+geocal's results (`claude_notes/env_update_2026_11_29_afids_leaks.md`). A side by side env made by hand (copying
+`pixi.toml`) needs `pixi config set --local run-post-link-scripts insecure` too, as `create-env` does: without it
+afids-data's post-link script doesn't run and `$SPICEDATA/geocal.ker` keeps the package's build path.

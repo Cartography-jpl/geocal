@@ -92,7 +92,7 @@ ptpython = "*"
 # Use the afids build of libblitz, which patches the blitz headers to fix
 # GCC compiler warnings, also installs blitz/llvm/bzconfig.h (for clang)
 # and never has Blitz's Boost.Serialization (see afids-conda-package/libblitz).
-libblitz = { version = "1.0.2.*", build = "*_1002", channel = "fake-afids-conda-channel" }
+libblitz = { version = "1.0.2.*", build = "*_1003", channel = "fake-afids-conda-channel" }
 conda = "*"
 pandas-stubs = "*"
 # nanobind for the Python bindings (Phase 6 of

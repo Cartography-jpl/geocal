@@ -12,6 +12,9 @@
 #   spice_numbers.py   numbers that go through CSPICE, as text
 #   bin_compare.py     small runs of the python programs, their files read back
 #   conform_files.py   every element type and driver written and read back
+#   env_char.py        the characterization suite: PROJ conversions, VRT and
+#                      gdal_translate over generated tiles, create_subset_file,
+#                      gdalwarp, map and RPC metadata per driver, HDF5
 # and prints SAME or the differences for each. Takes about five minutes.
 . "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 [ $# -ge 2 ] || { sed -n '2,16p' "${BASH_SOURCE[0]}"; exit 2; }
@@ -31,6 +34,7 @@ for b in "$1" "$2"; do
     run "python $BH_DIR/spice_numbers.py" > "$out/spice_$n.txt"
     run "python $BH_DIR/bin_compare.py $out/bin_$n.json" > "$out/bin_$n.log"
     run "python $BH_DIR/conform_files.py $out/files_$n.json" > "$out/files_$n.log"
+    run "python $BH_DIR/env_char.py $out/char_$n.txt" > "$out/char_$n.log"
 done
 a=${names[0]}
 b=${names[1]}
@@ -42,3 +46,5 @@ python3 "$BH_DIR/bin_compare.py" --compare "bin_$a.json" "bin_$b.json" | tail -1
 python3 "$BH_DIR/bin_compare.py" --compare "bin_$a.json" "bin_$b.json" | grep -v ": same$\|commands, " | head -40
 echo "== file checks ($(tail -1 "files_$b.log"))"
 cmp "files_$a.json" "files_$b.json" && diff "files_$a.log" "files_$b.log" && echo SAME
+echo "== characterization suite ($(wc -l < "char_$b.txt") lines)"
+python3 "$BH_DIR/env_char.py" --compare "char_$a.txt" "char_$b.txt"

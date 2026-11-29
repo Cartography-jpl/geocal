@@ -120,6 +120,7 @@ and not chased (decision 5).
 | 91 | **The interpolation type of a CSEPHB or CSATTB DES isn't checked.** `PosCsephb::des_read` and `AttCsattb::des_read` store the one digit field as the enum whatever it is (`orbit_des.cc:446`, `:647`). With a 5 or 9 there the object is made, and `pos_vel` returns memory never set (`[0, 0, 6.9e-310]`): none of the three branches is taken and nothing raises. The DES comes from a NITF file, so from outside | W | I | py | old | confirmed (`0091`); found by the fuzzer (10,365 inputs, all this) | F7.2 |
 | 92 | **More numbers in RSM TREs used unchecked** (siblings of 23 and 26, from the fuzzer). `RsmMultiSection::read_tre_string` converts lines and samples per section times the count to `int` with no check (`rsm_multi_section.cc:570`, `:572`): `4e+12` there is undefined behaviour (the sanitizer build stops; an ordinary build gets a meaningless `max_line`). `RsmGrid::read_tre_string` with a count that passes its checks asks for 3.2 GB in one allocation (one input) | C | I | py | old | by the fuzzer (503 inputs and 1; `geocal-build/bug_hunt/fuzz/out/tre_ms`, `tre_grid`); reproduced with the harness, not as a python program | F7.2 |
 | 93 | **A python subclass of `OrbitCorrection` can't be given its orbit.** The class is made to be subclassed (a trampoline; a director in 1.28). C++ has `OrbitCorrection(Orb_uncorr)` and a default constructor; 1.28 exposed both, 2.0 binds only the default one (`orbit_correction_nb.cc:174`: `abstract_init<>(c)`), and `orbit_uncorrected` has no setter: `super().__init__(orb)` is `TypeError`, and a subclass made without it has no orbit to correct (`orbit_uncorrected` is `None`). The other eight subclassable classes have the constructors 1.28 had (compared). No subclass of it in geocal's python or tests; ECOSTRESS and framework not found to have one | A | V | py | new | confirmed, 2.0 against 1.28 (`0093`) | plan §8.4 (`trampoline_probe.py`) |
+| 94 | **A `make dist` tarball can't be built.** Unpacked in a clean directory and configured, `make all` stops at once ("No rule to make target 'cxx_python_rules/py.typed'"). Of the files of the repository that a build or an install uses, 168 are not in the tarball: all 75 `python/geocal/*.py` with `__init__.pyi`, `py.typed` and the data files; the rules library's headers (`cxx_python_rules/nanobind/blitz_array.h`, `cxx_python_rules_nb.h`, `gc_shared_ptr.h`, `iostream.h`, `std_array.h`, `type_registry.h`) and `cxx_python_rules.am`; `thirdparty/pocketfft/pocketfft_hdronly.h`; `lib/GeoCalCore/Support/geocal_internal_config.h.in`; `gdal_multi_file.h` and `.cc`; two `config/m4` files. The list: `geocal-build/bug_hunt/dist_missing_files.txt`. Whether 1.28's tarball had its python files was not checked; the nanobind and pocketfft files are new in 2.0. Nothing here uses `make dist` (the conda packages are built from a checkout), so the effect is on anyone who expects the autotools target to work | E (the build) | V | build | new at least in part | confirmed by the build (`without_builds.sh dist`) | F9.3 |
 
 Findings 1 and 2 are the same kind: a C++ object that holds a plain reference to another, handed to python
 with nothing keeping the other alive. Both are valid python. Finding 32 is a third. Findings 3 to 6 are in classes the earlier probe
@@ -787,7 +788,7 @@ Tools written: `fault.py` (9.1), `full_disk.py`, `env_probe.py` (9.2), `without_
 | 9.1 Failing system calls | `strace` makes one call on one file fail under the existing C++ tests: each of the 128 suites that touch files is surveyed, then run once per (file, call, error, which call): writes (ENOSPC, EIO), opens (EACCES, EMFILE), close, `ftruncate`, `fsync`, `mmap`, and reads of the test data (EIO). **2,052 runs** | 691 gave an exception (550 name the file), 61 a failed check with no exception, 738 passed (most: the test doesn't look at that file again, or the read was of a SPICE text kernel already loaded), 49 crashed, none hung. Read and grouped: **83** (44 of the crashes: a failed write, truncate or close of a VICAR or IBIS file, then the close in the destructor; the other 5 are candidate K26), **84** (GDAL write errors are silent: the passes and failed checks on `.tif` and plugin files), **85** (MSPI configuration), **86** (SPICE binary kernel). The archive writers are right: a temporary file and a rename, the old file kept |
 | The same without strace | `full_disk.py`: nine writers under a file size limit | The three GDAL routes end with no error and a 4,096 byte file (84); VICAR, IBIS, the shelves, pickle and h5py raise |
 | 9.2 The environment | 11 variables (`SPICEDATA`, `AFIDS_VDEV_DATA`, `ELEV_ROOT`, `TREX_DATA`, `TREX_LWM_DATA`, `MARS_KERNEL`, `CIB1_ROOT`, `SHELVE_JOB_DIR`, `PBS_ARRAYID`, `HOME`, `TMPDIR`), each unset, empty, a directory that doesn't exist, a file, an empty directory, and 5,000 characters | No crash and no hang; every case raises. **87** (a long `SPICEDATA` and a forked child) came from reading `spice_helper.cc` for this |
-| 9.3 The builds no directory uses | `--with-spice=no`, `--with-vicar-rtl=no`, `--with-hdf5=no`, `--with-hdfeos5=no`, no plugin, `--without-python-bindings`, and a `make dist` tarball unpacked elsewhere; each configured, built, `make check` | `--with-spice=no`: configure refuses ("The SPICE library is required by GeoCal"), so the code under `#ifndef HAVE_SPICE` (the built in leap second table among it) can be built by no one: dead code for the fix plan. No HDF5: **88**, the tests don't compile. No VICAR, no HDF-EOS, no plugin: built, and `make check` passes but for finding 89's test (and candidate K27 once, in the no plugin build). `--without-python-bindings` and the tarball: still running when this was written; in the next record |
+| 9.3 The builds no directory uses | `--with-spice=no`, `--with-vicar-rtl=no`, `--with-hdf5=no`, `--with-hdfeos5=no`, no plugin, `--without-python-bindings`, and a `make dist` tarball unpacked elsewhere; each configured, built, `make check` | `--with-spice=no`: configure refuses ("The SPICE library is required by GeoCal"), so the code under `#ifndef HAVE_SPICE` (the built in leap second table among it) can be built by no one: dead code for the fix plan. No HDF5: **88**, the tests don't compile. No VICAR, no HDF-EOS, no plugin: built, and `make check` passes but for finding 89's test (and candidate K27 once, in the no plugin build). `--without-python-bindings`: built, `make check` passes but for 89's test. The `make dist` tarball: **94**, it can't be built |
 | 9.4 Other | `from geocal import *` exports what the release notes say; the copied files (`cxx_python_rules`, `config/m4`) differ from the skeleton's in about 20 and 14 files, which the modernization plan tracks (§11, §12) | nothing new |
 | 9.5 Running out | 20,000 open, read, drop rounds per file class (10 classes) and 3,000 write rounds (3), watching descriptors and memory; then objects held until opening fails with the limit on open files at 300 | No leak. Every class raises at the limit, the objects opened before still work, and opening works again after they are dropped. (GDAL's message doesn't say "too many open files") |
 
@@ -903,6 +904,41 @@ rifle the same.
 
 Time: about an hour.
 
+### F14 T3: the GDAL 3.11 env against the 3.13 env (2026-11-29, the Fable session, at `4b23c973c`)
+
+The maintainer's decision the same day: 3.11 against 3.13 is enough for now (a 3.9 env, from before the VRT
+threading change, needs a plugin package built for GDAL 3.9 first). Tool written: `env_char.py`, the
+characterization suite of `third_party_testing_plan.md` section 4, now the fourth part of `env_compare.sh`.
+It writes about 1,080 lines of digests and numbers: 10 projections by 7 points through OGR/PROJ by geocal
+and by `osgeo`, there and back; a VRT over two BASIC compressed VICAR tiles and over two GeoTIFF tiles of
+1,200 x 1,200 with exact content, and `gdal_translate` of each 12 ways (plain, `-ot Int16`, a window, half
+size with six resamplings, a third with two, doubled) and `-separate`; `create_subset_file` six ways;
+`gdalwarp` to UTM with three resamplings; the map, projection and RPC written and read back for five drivers
+with `gdalinfo` of each; a test HDF5 file by `HdfFile` and by `h5py`.
+
+`env_compare.sh build-gcc14 build-pixi` (GDAL 3.11.5, PROJ 9.7.0, numpy 2.3.3, gcc 14, plugin 1.14 against
+GDAL 3.13.3, PROJ 9.9.0, numpy 2.5.2; geocal built from today's tree in both). Result
+`geocal-build/bug_hunt/envcmp_gdal311_313.txt`:
+
+| Part | Result |
+|---|---|
+| CSPICE numbers (35 lines), 24 program runs, 632 file checks | the same |
+| PROJ conversions (70 by geocal, 70 by `osgeo`, `to_utm`) | the same to the last digit printed (a micrometre) |
+| VRT reads, every `gdal_translate` resampling, `-separate`, `create_subset_file` | the same digests; the exact cases are right in both |
+| map, projection, RPC and `gdalinfo` per driver; HDF5 | the same (but for the date in the VICAR label, now left out of the suite) |
+| **`gdalwarp -r bilinear` and `-r cubic` to Int16** | **differ**: bilinear in 27 percent of the pixels by one count (as many up as down), cubic in 6 percent by one or two; nearest neighbour is the same. No entry of the GDAL release notes for 3.12.0 to 3.13.3 names a change in the warper's bilinear or cubic arithmetic (read by a sub-agent; the float to integer conversion changes of 3.13.1 are its best guess, with low confidence), so the cause is not established |
+
+What the difference touches in geocal: `CartLabMultifile.create_image_chip` (`cart_lab_multifile_extension.py:93`,
+`gdalwarp` with the caller's resampling, usually bilinear) and `mars_nest` (`:282`, bilinear). Their outputs
+change by a count in a quarter of the pixels between the two GDAL versions: nothing for matching, but a test
+or a downstream comparison that expects identical chips across an env update will fail for this reason.
+Neither version is known to be the right one (the difference has no bias).
+
+Not done: the comparison on rifle with real data (T5); `-r average` and the other kernels in `gdalwarp`; the
+overview and decimated read cases (not in tier A either); explaining the warp difference by bisecting GDAL.
+
+Time: about an hour and a half.
+
 ## 4. Notes for later steps
 
 * **A new check for F5, from finding 1: an object against its parent's lifetime.** For every object the factory
@@ -941,8 +977,10 @@ Time: about an hour.
   plugin are not kept apart; one lock both use would have to live in the VICAR RTL library (a small
   addition, not a thread safe RTL). The tier A thread watch (F14 T2) shows the in-process case exists: a
   `GdalRasterImage` read of a mosaic VRT over VICAR tiles starts 3 GDAL worker threads.
-  **Decided the same day: plugin >= 1.14, enforced, is enough for now.** For the fix plan: a
-  `vicar-gdalplugin >=1.14` run requirement in the geocal conda package (the pixi envs have it; `env/osx` since
-  today), and perhaps a version item in the plugin's driver metadata so geocal can refuse an older one (it
+  **Decided the same day: plugin >= 1.14, enforced, is enough for now.** Where it is enforced (checked
+  2026-11-29): the pixi envs (`env/osx` since today) and the 2.x conda recipe (`afids-conda-package/geocal-2/
+  recipe.yaml`, host and run). **Not in the 1.x recipe** (`afids-conda-package/geocal/recipe.yaml` names the
+  plugin with no version), and the 1.28 env on frenchpeas has plugin 1.13 with GDAL 3.11.4, where tier A's
+  mosaic read crashes (the F14 record). For the fix plan: the same requirement in the 1.x recipe, and perhaps a version item in the plugin's driver metadata so geocal can refuse an older one (it
   reports none today). The scoped `VRT_NUM_THREADS=1` in `create_subset_file` stays. **For later, not now:** one
   lock in the VICAR RTL that the plugin and geocal both take, which would close the two locks gap above.

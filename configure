@@ -3548,6 +3548,9 @@ ac_config_files="$ac_config_files script/setup_afids_env.csh script/setup_afids_
 
 ac_config_files="$ac_config_files lib/GeoCalCore/Support/global_fixture_default.cc"
 
+# geocal.pc: libtool's -RDIR (from the shared m4 macros, in the *_LIBS
+# variables it uses) as -Wl,-rpath,DIR, which gcc and clang accept, so
+# pkg-config --libs geocal works for a plain link. (2.0 drops the rpaths.)
 ac_config_files="$ac_config_files geocal.pc"
 
 ac_config_headers="$ac_config_headers lib/GeoCalCore/Support/geocal_config.h lib/GeoCalCore/Support/geocal_external_config.h"
@@ -34768,6 +34771,7 @@ printf "%s\n" "$as_me: executing $ac_file commands" >&6;}
 
 
   case $ac_file$ac_mode in
+    "geocal.pc":F) sed -e 's/\([ =]\)-R *\([/$][^ ]*\)/\1-Wl,-rpath,\2/g' geocal.pc > geocal.pc.tmp && mv -f geocal.pc.tmp geocal.pc ;;
     "depfiles":C) test x"$AMDEP_TRUE" != x"" || {
   # Older Autoconf quotes --file arguments for eval, but not when files
   # are listed without --file.  Let's play safe and only enable the eval

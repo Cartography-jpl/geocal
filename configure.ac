@@ -8,7 +8,11 @@ AC_CONFIG_FILES([script/setup_geocal.csh script/setup_geocal.sh])
 AC_CONFIG_FILES([script/conda_wrapper.sh])
 AC_CONFIG_FILES([script/setup_afids_env.csh script/setup_afids_env.sh script/vicarb])
 AC_CONFIG_FILES([lib/GeoCalCore/Support/global_fixture_default.cc])
-AC_CONFIG_FILES([geocal.pc])
+# geocal.pc: libtool's -RDIR (from the shared m4 macros, in the *_LIBS
+# variables it uses) as -Wl,-rpath,DIR, which gcc and clang accept, so
+# pkg-config --libs geocal works for a plain link. (2.0 drops the rpaths.)
+AC_CONFIG_FILES([geocal.pc],
+  [sed -e 's/\([[ =]]\)-R *\([[/$]][[^ ]]*\)/\1-Wl,-rpath,\2/g' geocal.pc > geocal.pc.tmp && mv -f geocal.pc.tmp geocal.pc])
 AC_CONFIG_HEADERS([lib/GeoCalCore/Support/geocal_config.h lib/GeoCalCore/Support/geocal_external_config.h])
 # We have the top directory for GeoCal as a variable. This allows the
 # full AFIDS system to include this in a subdirectory. For this standalone

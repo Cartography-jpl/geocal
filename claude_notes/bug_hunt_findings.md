@@ -960,11 +960,11 @@ the table. The two that matter most are 95 and 96 (slope and aspect of every `De
 edges, and through south where it should go through north) and 97 (the Mars projection fix skipped south of
 the equator).
 
-Sibling search for 95, the test `i + 1 >= number` taking the last row for outside: `dem_map_info.cc:74`, `:94`
-and `:256`, `memory_dem.h:99` (the same four in `MemoryDem`'s own interpolation: the last row and column of a
-`MemoryDem` can't be read between pixel centres either), and `ground_mask_image.cc:30` (finding 100). Where a
-value is interpolated between `i` and `i + 1` the test is right for the last cell; where it is used for a
-pixel itself (95, 100) it is one short.
+Sibling search for 95, the test `i + 1 >= number` taking the last row for outside: five places.
+`dem_map_info.cc:74` and `:94` (finding 95) and `ground_mask_image.cc:30` (finding 100) use it for a pixel
+itself, where it is one short. `dem_map_info.cc:256` (`height_datum_at`) and `memory_dem.h:99` (`jacobian`)
+interpolate between `i` and `i + 1`, where it is right for every cell and refuses only a point at or past the
+centre of the last row or column (the "two readings" of K20's height part).
 
 Still open in §2.1: K5, K14, K15, K17, K18, K19, K21 (need `picmtch5`, ISIS, a very large file, or are
 "untested, not known wrong"), K26 and K27 (seen once, not located), and K28, K29 (new, from the sub-agent's

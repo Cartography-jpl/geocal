@@ -65,6 +65,7 @@ its full path: the current directory is the scratch directory.
 | `known_bugs.tsv` | The bugs already found and fixed, each with its fix commit and the steps that ought to find it: for testing a new method before trusting it (plan §3 rule 5) |
 | `risk_map.py` | Ranks the source files by uncovered lines, change since `swig-final` and earlier findings |
 | `findings/` | One small program per finding, named by the finding's number |
+| `candidates/` | One small program per candidate of the findings file's §2.1 (something seen by reading), named by the candidate's number: it prints what the code returns and what is right. A confirmed one is referred to from its finding |
 
 ## Testing a method on a known bug
 

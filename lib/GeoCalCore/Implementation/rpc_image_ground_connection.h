@@ -11,6 +11,10 @@ namespace GeoCal {
   functions only read the Rpc, so they can be called from several
   threads at once if the DEM, image and masks can. The non-const ones
   (the parameter setters, rpc() for writing) need exclusive use.
+
+  A parameter change notifies the observers (see
+  ImageGroundConnection). A change of the Rpc in place, through rpc()
+  or rpc_ptr(), isn't seen: call notify_change() after it.
 *******************************************************************/
 
 class RpcImageGroundConnection : virtual public ImageGroundConnection {

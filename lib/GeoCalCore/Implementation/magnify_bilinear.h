@@ -96,9 +96,13 @@ private:
 /****************************************************************/ /**
   This create an ImageGroundConnection that is magnified the same
   way MagnifyBilinear does.
+
+  It observes the original connection, and passes its changes on.
 *******************************************************************/
 
-class MagnifyBilinearImageGroundConnection : public ImageGroundConnection {
+class MagnifyBilinearImageGroundConnection
+  : public ImageGroundConnection,
+    public Observer<ImageGroundConnection> {
 public:
   //-----------------------------------------------------------------------
   /// Constructor.
@@ -109,6 +113,17 @@ public:
   {
     dem_ = Ig_original->dem_ptr();
     // No raster image or title
+    ig_->add_observer(*this);
+  }
+
+  //-----------------------------------------------------------------------
+  /// The original connection changed: pass it on.
+  //-----------------------------------------------------------------------
+
+  void notify_update(
+      [[maybe_unused]] const ImageGroundConnection& Observed_object) override
+  {
+    notify_change();
   }
 
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,

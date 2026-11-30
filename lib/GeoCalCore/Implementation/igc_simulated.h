@@ -34,9 +34,13 @@ namespace GeoCal {
   resulting data a few times, you may want to use a
   MemoryRasterImage to generate a copy once and keep it in
   memory.
+
+  It observes the ImageGroundConnection, and drops its calculated tiles
+  when that changes (see CalcRaster and ImageGroundConnection). A change
+  of the map projected image isn't seen until clear_cache().
 *******************************************************************/
 
-class IgcSimulated : public CalcRaster {
+class IgcSimulated : public CalcRaster, public Observer<ImageGroundConnection> {
 public:
   IgcSimulated(const std::shared_ptr<ImageGroundConnection>& Igc,
                const std::shared_ptr<RasterImage>& Map_projected_image,
@@ -44,6 +48,16 @@ public:
                int Number_tile_line = -1, int Number_tile_sample = -1,
                double Fill_value = 0.0);
   void print(std::ostream& Os) const override;
+
+  //-----------------------------------------------------------------------
+  /// The connection changed: drop the calculated tiles.
+  //-----------------------------------------------------------------------
+
+  void notify_update(
+      [[maybe_unused]] const ImageGroundConnection& Observed_object) override
+  {
+    clear_cache();
+  }
   const std::shared_ptr<ImageGroundConnection>& igc() const { return igc_; }
   int avg_factor() const { return avg_factor_; }
   bool read_into_memory() const { return read_into_memory_; }

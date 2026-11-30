@@ -97,6 +97,7 @@ void RpcImageGroundConnection::parameter(const blitz::Array<double, 1>& Parm)
   for(std::size_t i = 0; i < rpc_->fit_sample_numerator.size(); ++i)
     rpc_->sample_numerator[i] = Parm(j++);
   rpc_->height_offset = Parm(j++);
+  notify_change();
 }
 
 Array<double, 2> RpcImageGroundConnection::image_coordinate_jac_cf(

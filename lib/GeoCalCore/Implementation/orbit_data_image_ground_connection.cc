@@ -15,9 +15,11 @@ void OrbitDataImageGroundConnection::serialize(Archive& ar,
       GEOCAL_NVP(max_h);
   // Only on load: each save added the observer again, which made every
   // later orbit update slower (finding 98).
-  if constexpr(Archive::is_loading::value)
+  if constexpr(Archive::is_loading::value) {
     if(orb)
       orb->add_observer(*this);
+    observe_replace<Camera>(*this, observed_camera_, cam);
+  }
   if(version >= 1)
     // Older versions didn't have this.
     ar& GEOCAL_NVP_(velocity_aberration);

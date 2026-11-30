@@ -11,13 +11,20 @@ namespace GeoCal {
   This is a ImageGroundConnection where the connection is made by
   OrbitData and a Camera.
 
+  It observes its orbit (if made from one) and camera, and passes their
+  changes on to its own observers (see ImageGroundConnection), as do its
+  setters. The refraction and velocity aberration objects aren't
+  observed: replacing one is seen, a change in place isn't (call
+  notify_change()).
+
   Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
   can be called from several threads at once, if the objects it
   holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
 class OrbitDataImageGroundConnection : public virtual ImageGroundConnection,
-                                       public Observer<Orbit> {
+                                       public Observer<Orbit>,
+                                       public Observer<Camera> {
 public:
   GEOCAL_THREAD_SAFE(OrbitDataImageGroundConnection)
   void
@@ -50,6 +57,7 @@ public:
       od(Od), cam(Cam), refraction_(Ref), velocity_aberration_(Vabb),
       res(Resolution), b(Band), max_h(Max_height)
   {
+    observe_replace<Camera>(*this, observed_camera_, cam);
   }
 
   //-----------------------------------------------------------------------
@@ -76,10 +84,21 @@ public:
   {
     od = orb->orbit_data(TimeWithDerivative(Tm));
     orb->add_observer(*this);
+    observe_replace<Camera>(*this, observed_camera_, cam);
   }
   void notify_update(const Orbit& Orb) override
   {
     od = Orb.orbit_data(od->time_with_derivative());
+    notify_change();
+  }
+
+  //-----------------------------------------------------------------------
+  /// Our camera changed: pass it on.
+  //-----------------------------------------------------------------------
+
+  void notify_update([[maybe_unused]] const Camera& Observed_object) override
+  {
+    notify_change();
   }
   blitz::Array<double, 7>
   cf_look_vector_arr([[maybe_unused]] int ln_start,
@@ -211,7 +230,11 @@ public:
   /// Set orbit data that we are using
   //-----------------------------------------------------------------------
 
-  void orbit_data(const std::shared_ptr<OrbitData>& Od) { od = Od; }
+  void orbit_data(const std::shared_ptr<OrbitData>& Od)
+  {
+    od = Od;
+    notify_change();
+  }
 
   bool has_time() const override { return true; }
   Time pixel_time([[maybe_unused]] const ImageCoordinate& Ic) const override
@@ -229,7 +252,12 @@ public:
   /// Set Camera that we are using
   //-----------------------------------------------------------------------
 
-  void camera(const std::shared_ptr<Camera>& C) { cam = C; }
+  void camera(const std::shared_ptr<Camera>& C)
+  {
+    cam = C;
+    observe_replace<Camera>(*this, observed_camera_, cam);
+    notify_change();
+  }
 
   //-----------------------------------------------------------------------
   /// Resolution in meters that we examine Dem out. This affects how
@@ -245,7 +273,11 @@ public:
   /// resolution of the Dem
   //-----------------------------------------------------------------------
 
-  void resolution(double R) { res = R; }
+  void resolution(double R)
+  {
+    res = R;
+    notify_change();
+  }
 
   //-----------------------------------------------------------------------
   /// Camera band we are using.
@@ -257,7 +289,11 @@ public:
   /// Set camera band we are using.
   //-----------------------------------------------------------------------
 
-  void band(int B) { b = B; }
+  void band(int B)
+  {
+    b = B;
+    notify_change();
+  }
 
   //-----------------------------------------------------------------------
   /// Maximum height that we expect to see in the Dem.
@@ -269,7 +305,11 @@ public:
   /// Set Maximum height that we expect to see in the Dem.
   //-----------------------------------------------------------------------
 
-  void max_height(double Max_h) { max_h = Max_h; }
+  void max_height(double Max_h)
+  {
+    max_h = Max_h;
+    notify_change();
+  }
 
   //-----------------------------------------------------------------------
   /// Refraction object we are using. May be null if we aren't including
@@ -281,7 +321,11 @@ public:
   /// Set refraction object we are using. May be null if we aren't including
   /// refraction.
   //-----------------------------------------------------------------------
-  void refraction(const std::shared_ptr<Refraction>& Ref) { refraction_ = Ref; }
+  void refraction(const std::shared_ptr<Refraction>& Ref)
+  {
+    refraction_ = Ref;
+    notify_change();
+  }
 
   //-----------------------------------------------------------------------
   /// VelocityAberration object we are using. May be null if we are using
@@ -299,6 +343,7 @@ public:
   void velocity_aberration(const std::shared_ptr<VelocityAberration>& Vabb)
   {
     velocity_aberration_ = Vabb;
+    notify_change();
   }
 
   int number_line() const override { return cam->number_line(band()); }
@@ -311,6 +356,8 @@ private:
   std::shared_ptr<Camera> cam;
   std::shared_ptr<Refraction> refraction_;
   std::shared_ptr<VelocityAberration> velocity_aberration_;
+  // The camera we observe (cam, unless it was replaced since).
+  std::weak_ptr<Camera> observed_camera_;
   double res{};
   int b{};
   double max_h{};

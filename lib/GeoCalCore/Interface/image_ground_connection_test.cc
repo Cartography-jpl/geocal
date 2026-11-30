@@ -816,4 +816,95 @@ BOOST_AUTO_TEST_CASE(serialize)
   BOOST_CHECK_EQUAL(oir->sample_offset(), 2.0);
 }
 
+// The setters that change the results notify the observers, and the
+// wrappers pass on the changes of the connection they wrap, also after
+// a serialization round trip (finding 124)
+BOOST_AUTO_TEST_CASE(setters_notify)
+{
+  auto toy = std::make_shared<ToyIgc>();
+  CountObserver<ImageGroundConnection> c;
+  toy->add_observer(c);
+  toy->dem(std::make_shared<SimpleDem>(10.0));
+  BOOST_CHECK_EQUAL(c.count, 1);
+  toy->image(std::make_shared<MemoryRasterImage>(10, 10));
+  BOOST_CHECK_EQUAL(c.count, 2);
+  toy->image_multi_band(mb_of(10, 10));
+  BOOST_CHECK_EQUAL(c.count, 3);
+  toy->image_mask(std::shared_ptr<ImageMask>());
+  BOOST_CHECK_EQUAL(c.count, 4);
+  toy->ground_mask(std::shared_ptr<GroundMask>());
+  BOOST_CHECK_EQUAL(c.count, 5);
+  toy->notify_change();
+  BOOST_CHECK_EQUAL(c.count, 6);
+  // The title doesn't change the results
+  toy->title("Other");
+  BOOST_CHECK_EQUAL(c.count, 6);
+  toy->remove_observer(c);
+  toy->dem(std::make_shared<SimpleDem>(20.0));
+  BOOST_CHECK_EQUAL(c.count, 6);
+
+  // Each wrapper passes on a change of the connection it wraps, and
+  // notifies for its own setters
+  std::vector<std::shared_ptr<ImageGroundConnection>> wrapper{
+      std::make_shared<OffsetImageGroundConnection>(toy, 1.0, 2.0),
+      std::make_shared<OffsetImageGroundConnection>(toy, 0, 0, 10, 10),
+      std::make_shared<ImageGroundConnectionCopy>(toy),
+      std::make_shared<AveragedImageGroundConnection>(toy, 2, 2),
+      std::make_shared<MagnifyBilinearImageGroundConnection>(toy, 2)};
+  for(const auto& w : wrapper) {
+    CountObserver<ImageGroundConnection> cw;
+    w->add_observer(cw);
+    toy->dem(std::make_shared<SimpleDem>(30.0));
+    BOOST_CHECK_EQUAL(cw.count, 1);
+    toy->notify_change();
+    BOOST_CHECK_EQUAL(cw.count, 2);
+    w->dem(std::make_shared<SimpleDem>(40.0));
+    BOOST_CHECK_EQUAL(cw.count, 3);
+  }
+
+  // After a serialization round trip the loaded wrappers observe the
+  // loaded connection
+  if(!have_serialize_supported())
+    return;
+  Time tmin = Time::parse_time("2003-01-01T11:11:00Z");
+  KeplerOrbit orb;
+  std::shared_ptr<ImageGroundConnection> igc =
+      std::make_shared<OrbitDataImageGroundConnection>(
+          orb.orbit_data(tmin), std::make_shared<SimpleCamera>(),
+          std::make_shared<SimpleDem>(100),
+          std::make_shared<MemoryRasterImage>(10, 1504));
+  std::vector<std::shared_ptr<ImageGroundConnection>> wrapper2{
+      std::make_shared<OffsetImageGroundConnection>(igc, 1.0, 2.0),
+      std::make_shared<ImageGroundConnectionCopy>(igc),
+      std::make_shared<AveragedImageGroundConnection>(igc, 2, 2),
+      std::make_shared<MagnifyBilinearImageGroundConnection>(igc, 2)};
+  for(const auto& w : wrapper2) {
+    // Saving doesn't add observers to the original
+    CountObserver<ImageGroundConnection> co;
+    w->add_observer(co);
+    std::string d = serialize_write_string(w);
+    std::shared_ptr<ImageGroundConnection> wr =
+        serialize_read_string<ImageGroundConnection>(d);
+    CountObserver<ImageGroundConnection> cw;
+    wr->add_observer(cw);
+    std::shared_ptr<ImageGroundConnection> inner;
+    if(auto o = std::dynamic_pointer_cast<OffsetImageGroundConnection>(wr))
+      inner = o->original_image_ground_connection();
+    else if(auto cp = std::dynamic_pointer_cast<ImageGroundConnectionCopy>(wr))
+      inner = cp->igc_original();
+    else if(auto a =
+                std::dynamic_pointer_cast<AveragedImageGroundConnection>(wr))
+      inner = a->original_image_ground_connection();
+    else if(auto m =
+                std::dynamic_pointer_cast<MagnifyBilinearImageGroundConnection>(
+                    wr))
+      inner = m->original_image_ground_connection();
+    BOOST_REQUIRE(inner);
+    inner->dem(std::make_shared<SimpleDem>(200));
+    BOOST_CHECK_EQUAL(cw.count, 1);
+    // The saved one didn't see the loaded copy's change
+    BOOST_CHECK_EQUAL(co.count, 0);
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()

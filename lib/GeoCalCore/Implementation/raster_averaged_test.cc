@@ -52,6 +52,42 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_EQUAL(rarr(0, 1), expected);
 }
 
+// The image isn't observed: a pixel read after the image is written
+// keeps the old value until clear_cache() (finding 124's documented
+// case), for the single and multiband versions
+BOOST_AUTO_TEST_CASE(clear_cache)
+{
+  auto data = std::make_shared<MemoryRasterImage>(20, 20, 10);
+  RasterAveraged ra(data, 2, 2);
+  BOOST_CHECK_EQUAL(ra.read(3, 4), 10);
+  for(int i = 0; i < 20; ++i)
+    for(int j = 0; j < 20; ++j)
+      data->write(i, j, 50);
+  BOOST_CHECK_EQUAL(ra.read(3, 4), 10);
+  BOOST_CHECK_CLOSE(ra.read_double(3, 4, 1, 1)(0, 0), 50.0, 1e-10);
+  ra.clear_cache();
+  BOOST_CHECK_EQUAL(ra.read(3, 4), 50);
+  // Clearing before any read, or twice, is fine
+  RasterAveraged ra2(data, 2, 2);
+  ra2.clear_cache();
+  ra2.clear_cache();
+  BOOST_CHECK_EQUAL(ra2.read(3, 4), 50);
+
+  auto mb = std::make_shared<RasterImageMultiBandVariable>();
+  mb->add_raster_image(data);
+  mb->add_raster_image(data);
+  RasterAveragedMultiBand ramb(mb, 2, 2);
+  BOOST_CHECK_EQUAL(ramb.raster_image(1).read(3, 4), 50);
+  BOOST_CHECK_CLOSE(ramb.read_double(3, 4, 1, 1)(1, 0, 0), 50.0, 1e-10);
+  for(int i = 0; i < 20; ++i)
+    for(int j = 0; j < 20; ++j)
+      data->write(i, j, 70);
+  BOOST_CHECK_EQUAL(ramb.raster_image(1).read(3, 4), 50);
+  ramb.clear_cache();
+  BOOST_CHECK_EQUAL(ramb.raster_image(1).read(3, 4), 70);
+  BOOST_CHECK_CLOSE(ramb.read_double(3, 4, 1, 1)(1, 0, 0), 70.0, 1e-10);
+}
+
 BOOST_AUTO_TEST_CASE(basic_mb_test)
 {
   std::shared_ptr<RasterImage> data(new MemoryRasterImage(11, 10));

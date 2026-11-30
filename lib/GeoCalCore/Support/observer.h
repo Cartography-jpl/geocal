@@ -218,4 +218,26 @@ protected:
   std::list<std::weak_ptr<Observer<T>>> olist;
   std::vector<std::shared_ptr<Observer<T>>> ref_list;
 };
+
+//-----------------------------------------------------------------------
+/// Observe New, which replaces the object Observed remembers: stop
+/// observing the old one (if it is still alive and isn't New) and
+/// observe New (if it isn't null and isn't the old one). Observed is a
+/// weak pointer, so it doesn't keep the old object alive. For a class
+/// that observes an object a setter can replace.
+//-----------------------------------------------------------------------
+
+template<class T>
+void observe_replace(Observer<T>& Obs, std::weak_ptr<T>& Observed,
+                     const std::shared_ptr<T>& New)
+{
+  std::shared_ptr<T> old = Observed.lock();
+  if(old == New)
+    return;
+  if(old)
+    old->remove_observer(Obs);
+  if(New)
+    New->add_observer(Obs);
+  Observed = New;
+}
 }

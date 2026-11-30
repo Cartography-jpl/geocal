@@ -184,6 +184,15 @@ BOOST_AUTO_TEST_CASE(adjustable_parameters_nested)
   auto pad = ig.parameter_with_derivative();
   BOOST_CHECK_EQUAL(pad.rows(), 20);
   ig.parameter_with_derivative(pad);
+  // The parameter setters notify the observers (finding 124)
+  CountObserver<ImageGroundConnection> c;
+  ig.add_observer(c);
+  ig.parameter(p);
+  BOOST_CHECK_EQUAL(c.count, 1);
+  ig.parameter_with_derivative(pad);
+  BOOST_CHECK_EQUAL(c.count, 2);
+  ig.dem(std::make_shared<SimpleDem>(1000));
+  BOOST_CHECK_EQUAL(c.count, 3);
 }
 
 BOOST_AUTO_TEST_CASE(serialize)

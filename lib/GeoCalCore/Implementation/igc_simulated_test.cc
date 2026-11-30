@@ -138,6 +138,21 @@ BOOST_AUTO_TEST_CASE(options)
   BOOST_CHECK(os.str().contains("Read into memory: false"));
 }
 
+// Pixel reads follow a change of the connection (finding 124)
+BOOST_AUTO_TEST_CASE(follows_igc_change)
+{
+  SyntheticIgcSim t;
+  IgcSimulated sim(t.igc, t.gimg, 1);
+  double before = sim.unchecked_read_double(300, 4);
+  t.igc->dem(std::make_shared<SimpleDem>(5000));
+  double after = sim.unchecked_read_double(300, 4);
+  BOOST_CHECK(std::abs(after - before) > 1e-3);
+  BOOST_CHECK_CLOSE(after, sim.read_double(300, 4, 1, 1)(0, 0), 1e-10);
+  BOOST_CHECK_CLOSE(
+      after, IgcSimulated(t.igc, t.gimg, 1).unchecked_read_double(300, 4),
+      1e-10);
+}
+
 BOOST_AUTO_TEST_CASE(fill_value_outside)
 {
   SyntheticIgcSim t;

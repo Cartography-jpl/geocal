@@ -27,6 +27,7 @@ void IgcRollingShutter::load(Archive& ar,
   ar& GEOCAL_NVP_(orbit) & GEOCAL_NVP_(time_table) & GEOCAL_NVP(cam) &
       GEOCAL_NVP_(refraction) & GEOCAL_NVP_(roll_direction) & GEOCAL_NVP(res) &
       GEOCAL_NVP(b) & GEOCAL_NVP(max_h) & GEOCAL_NVP_(time_tolerance);
+  observe_replace<Camera>(*this, observed_camera_, cam);
   orbit(orbit_);
 }
 
@@ -58,6 +59,7 @@ void IgcRollingShutter::initialize(
     throw Exception("We currently only support roll line direction");
 
   calc_time_tolerance();
+  observe_replace<Camera>(*this, observed_camera_, cam);
   orbit(Orb);
 }
 
@@ -495,9 +497,11 @@ void IgcRollingShutter::print(std::ostream& Os) const
 void IgcRollingShutter::camera(const std::shared_ptr<Camera>& C)
 {
   cam = C;
+  observe_replace<Camera>(*this, observed_camera_, cam);
   clear_object();
   add_object(orbit_);
   add_object(cam);
+  notify_change();
 }
 
 //-----------------------------------------------------------------------
@@ -531,4 +535,5 @@ void IgcRollingShutter::notify_update([[maybe_unused]] const Orbit& Orb)
       od2->time() - od1->time());
   qinterp = IgcRollingShutterHelper::QuaternionInterpolate(
       od1->sc_to_cf(), od2->sc_to_cf(), od1->time(), od2->time() - od1->time());
+  notify_change();
 }

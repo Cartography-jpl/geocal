@@ -95,6 +95,7 @@ void init_calc_raster_multi_band(nb::module_& m)
         "band"_a, doc("raster_image_ptr"));
     c.def_prop_ro("data", nb::overload_cast<>(&CalcRasterMultiBand::data_ptr),
                   doc("data_ptr"));
+    c.def("clear_cache", &CalcRasterMultiBand::clear_cache, doc("clear_cache"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<CalcRasterMultiBand>();

@@ -6,6 +6,7 @@
 #include "constant_raster_image.h"
 #include "ecr.h"
 #include "refraction_sdp.h"
+#include "quaternion_camera.h"
 #include <sstream>
 using namespace GeoCal;
 
@@ -279,6 +280,61 @@ BOOST_AUTO_TEST_CASE(include_refraction)
     ecr.position[static_cast<std::size_t>(i)] -= eps;
     BOOST_CHECK_CLOSE((ic2.line - ic0.line) / eps, jac(0, i), 1e-1);
     BOOST_CHECK_CLOSE((ic2.sample - ic0.sample) / eps, jac(1, i), 1e-1);
+  }
+}
+
+// The setters notify the observers, as do a change of the orbit and the
+// camera (following a replaced camera), also after a serialization round
+// trip (finding 124)
+BOOST_AUTO_TEST_CASE(setters_notify)
+{
+  Time tmin = Time::parse_time("2003-01-01T11:11:00Z");
+  auto orb = std::make_shared<KeplerOrbit>();
+  auto cam = std::make_shared<QuaternionCamera>(
+      boost::math::quaternion<double>(1, 0, 0, 0), 100, 100, 0.01, 0.01, 100.0,
+      FrameCoordinate(49.5, 49.5));
+  auto igc0 = std::make_shared<OrbitDataImageGroundConnection>(
+      orb, tmin, cam, std::make_shared<SimpleDem>(100),
+      std::make_shared<MemoryRasterImage>(100, 100));
+  std::vector<std::shared_ptr<OrbitDataImageGroundConnection>> igcs{igc0};
+  if(have_serialize_supported())
+    igcs.push_back(serialize_read_string<OrbitDataImageGroundConnection>(
+        serialize_write_string(igc0)));
+  for(const auto& igc : igcs) {
+    CountObserver<ImageGroundConnection> c;
+    igc->add_observer(c);
+    int n = 0;
+    igc->dem(std::make_shared<SimpleDem>(10.0));
+    BOOST_CHECK_EQUAL(c.count, ++n);
+    igc->resolution(20);
+    BOOST_CHECK_EQUAL(c.count, ++n);
+    igc->band(0);
+    BOOST_CHECK_EQUAL(c.count, ++n);
+    igc->max_height(5000);
+    BOOST_CHECK_EQUAL(c.count, ++n);
+    igc->refraction(std::shared_ptr<Refraction>());
+    BOOST_CHECK_EQUAL(c.count, ++n);
+    igc->velocity_aberration(std::shared_ptr<VelocityAberration>());
+    BOOST_CHECK_EQUAL(c.count, ++n);
+    auto o = std::dynamic_pointer_cast<KeplerOrbit>(igc->orbit());
+    BOOST_REQUIRE(o);
+    o->inclination(o->inclination() + 1e-3);
+    BOOST_CHECK_EQUAL(c.count, ++n);
+    igc->orbit_data(igc->orbit_data());
+    BOOST_CHECK_EQUAL(c.count, ++n);
+    auto cm = std::dynamic_pointer_cast<QuaternionCamera>(igc->camera());
+    cm->focal_length(90.0);
+    BOOST_CHECK(c.count > n);
+    n = c.count;
+    auto cam2 = std::make_shared<QuaternionCamera>(
+        boost::math::quaternion<double>(1, 0, 0, 0), 100, 100, 0.01, 0.01,
+        100.0, FrameCoordinate(49.5, 49.5));
+    igc->camera(cam2);
+    BOOST_CHECK_EQUAL(c.count, ++n);
+    cm->focal_length(80.0);
+    BOOST_CHECK_EQUAL(c.count, n);
+    cam2->focal_length(80.0);
+    BOOST_CHECK(c.count > n);
   }
 }
 

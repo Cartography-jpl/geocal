@@ -243,6 +243,60 @@ BOOST_AUTO_TEST_CASE(camera_replaced)
   }
 }
 
+// The connection's observers are told of a change of the DEM, the Ipi
+// (its setters), the Ipi's camera and orbit, following a camera or orbit
+// the Ipi replaces, also after a serialization round trip (finding 124)
+BOOST_AUTO_TEST_CASE(setters_notify)
+{
+  IpiIgcSetup t;
+  std::vector<std::shared_ptr<IpiImageGroundConnection>> igcs{t.igc};
+  if(have_serialize_supported())
+    igcs.push_back(serialize_read_string<IpiImageGroundConnection>(
+        serialize_write_string(t.igc)));
+  for(const auto& igc : igcs) {
+    CountObserver<ImageGroundConnection> c;
+    igc->add_observer(c);
+    int n = 0;
+    igc->dem(std::make_shared<SimpleDem>(10.0));
+    BOOST_CHECK_EQUAL(c.count, ++n);
+    igc->image(std::make_shared<MemoryRasterImage>(1000, 1000));
+    BOOST_CHECK_EQUAL(c.count, ++n);
+    igc->refraction(std::shared_ptr<Refraction>());
+    BOOST_CHECK_EQUAL(c.count, ++n);
+    igc->velocity_aberration(std::shared_ptr<VelocityAberration>());
+    BOOST_CHECK_EQUAL(c.count, ++n);
+    igc->ipi_ptr()->band(0);
+    BOOST_CHECK_EQUAL(c.count, ++n);
+    auto cam =
+        std::dynamic_pointer_cast<QuaternionCamera>(igc->ipi()->camera());
+    cam->focal_length(90.0);
+    BOOST_CHECK(c.count > n);
+    n = c.count;
+    auto orb = std::dynamic_pointer_cast<KeplerOrbit>(igc->ipi()->orbit());
+    BOOST_REQUIRE(orb);
+    orb->inclination(orb->inclination() + 1e-3);
+    BOOST_CHECK_EQUAL(c.count, ++n);
+    // A replaced camera and orbit: the new ones are observed, the old
+    // ones aren't
+    auto cam2 = std::make_shared<QuaternionCamera>(
+        boost::math::quaternion<double>(1, 0, 0, 0), 1, 1000, 0.01, 0.01, 50.0,
+        FrameCoordinate(0, 499.5));
+    igc->ipi_ptr()->camera(cam2);
+    BOOST_CHECK_EQUAL(c.count, ++n);
+    auto orb2 = std::make_shared<KeplerOrbit>();
+    igc->ipi_ptr()->orbit(orb2);
+    BOOST_CHECK_EQUAL(c.count, ++n);
+    cam->focal_length(80.0);
+    orb->inclination(orb->inclination() + 1e-3);
+    BOOST_CHECK_EQUAL(c.count, n);
+    cam2->focal_length(25.0);
+    BOOST_CHECK(c.count > n);
+    n = c.count;
+    orb2->inclination(orb2->inclination() + 1e-3);
+    BOOST_CHECK_EQUAL(c.count, ++n);
+  }
+}
+
 BOOST_AUTO_TEST_CASE(threads)
 {
   // Several threads sharing one IpiImageGroundConnection, calling

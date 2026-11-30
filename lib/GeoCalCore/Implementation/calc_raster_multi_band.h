@@ -16,6 +16,11 @@ namespace GeoCal {
   data). The last area calculated is kept, since each band reads the
   same area in turn.
 
+  The bands are CalcRasters, whose pixel reads go through kept tiles
+  (see CalcRaster): a change of an input that isn't observed is not seen
+  until clear_cache() is called. IgcMapProjectedMultiBand observes its
+  ImageGroundConnection and calls it when that changes.
+
   Thread safety: not safe to read from several threads at once, even
   through the const functions: reading keeps the last area (last_,
   lstart, sstart) without a lock. Use one object per thread, or read
@@ -43,6 +48,8 @@ public:
   //-----------------------------------------------------------------------
 
   blitz::Array<double, 3>& data_ptr() { return python_data_; }
+
+  void clear_cache() const;
 protected:
   //-----------------------------------------------------------------------
   /// Calculate the data for the area starting at Lstart, Sstart into

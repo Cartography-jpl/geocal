@@ -85,6 +85,7 @@ void init_calc_raster(nb::module_& m)
     cxx_python_rules_nb::abstract_init<const RasterImage&, int>(
         c, "Img"_a, "Number_tile"_a = 4);
     c.def_prop_ro("number_tile", &CalcRaster::number_tile, doc("number_tile"));
+    c.def("clear_cache", &CalcRaster::clear_cache, doc("clear_cache"));
     c.def_prop_ro("data", nb::overload_cast<>(&CalcRaster::data_ptr),
                   doc("data_ptr"));
     cxx_python_rules_nb::printable(c);

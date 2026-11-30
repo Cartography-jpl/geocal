@@ -21,7 +21,7 @@ GEOCAL_IMPLEMENT(IpiImageGroundConnection);
 #endif
 
 //-----------------------------------------------------------------------
-/// Observe our Ipi and its camera.
+/// Observe our Ipi, and its camera and orbit.
 //-----------------------------------------------------------------------
 
 void IpiImageGroundConnection::observe_ipi()
@@ -31,21 +31,14 @@ void IpiImageGroundConnection::observe_ipi()
 }
 
 //-----------------------------------------------------------------------
-/// Observe the Ipi's camera (and stop observing one it replaced), and
-/// clear the look vector cache.
+/// Observe the Ipi's camera and orbit (and stop observing ones it
+/// replaced), and clear the look vector cache.
 //-----------------------------------------------------------------------
 
 void IpiImageGroundConnection::observe_camera()
 {
-  std::shared_ptr<Camera> old = observed_camera_.lock();
-  const std::shared_ptr<Camera>& cam = ipi_->camera();
-  if(old != cam) {
-    if(old)
-      old->remove_observer(*this);
-    if(cam)
-      cam->add_observer(*this);
-    observed_camera_ = cam;
-  }
+  observe_replace<Camera>(*this, observed_camera_, ipi_->camera());
+  observe_replace<Orbit>(*this, observed_orbit_, ipi_->orbit());
   std::scoped_lock lck(sc_look_vector_cache_mutex);
   sc_look_vector_cache.reset();
 }

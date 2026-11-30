@@ -459,6 +459,8 @@ void init_image_ground_connection(nb::module_& m)
         "Gc"_a, "Eps"_a, doc("image_coordinate_jac_parm_fd"));
     c.def("cover", &ImageGroundConnection::cover, "Mi"_a, "boundary"_a = 0,
           doc("cover"));
+    c.def("notify_change", &ImageGroundConnection::notify_change,
+          doc("notify_change"));
     c.def(
         "pixel_time",
         [](const ImageGroundConnection& self,
@@ -801,6 +803,8 @@ void init_image_ground_connection(nb::module_& m)
           "Eps"_a, doc("image_coordinate_jac_parm_fd"));
     c.def("cover", &OffsetImageGroundConnection::cover, "Mi"_a,
           "boundary"_a = 0, doc("cover"));
+    c.def("notify_change", &OffsetImageGroundConnection::notify_change,
+          doc("notify_change"));
     c.def("pixel_time", &OffsetImageGroundConnection::pixel_time, "Ic"_a,
           doc("pixel_time"));
     c.def("resolution_meter",
@@ -1090,6 +1094,8 @@ void init_image_ground_connection(nb::module_& m)
           "Eps"_a, doc("image_coordinate_jac_parm_fd"));
     c.def("cover", &ImageGroundConnectionCopy::cover, "Mi"_a, "boundary"_a = 0,
           doc("cover"));
+    c.def("notify_change", &ImageGroundConnectionCopy::notify_change,
+          doc("notify_change"));
     c.def("pixel_time", &ImageGroundConnectionCopy::pixel_time, "Ic"_a,
           doc("pixel_time"));
     c.def("resolution_meter",

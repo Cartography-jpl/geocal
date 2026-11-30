@@ -26,7 +26,10 @@ template<class Archive>
 void IgcMapProjectedBase::load([[maybe_unused]] Archive& ar,
                                [[maybe_unused]] const unsigned int version)
 {
-  // Nothing more to do
+  // Observers aren't saved: observe the connection again. igc_ was
+  // saved made from it as it is now.
+  note_source();
+  igc_original_->add_observer(*this);
 }
 
 template<class Archive>
@@ -76,11 +79,23 @@ IgcMapProjectedBase::IgcMapProjectedBase(
         floor(Mi.resolution_meter() /
               Igc->resolution_meter(ImageCoordinate(
                   Igc->number_line() / 2.0, Igc->number_sample() / 2.0))));
+  make_igc();
+  igc_original_->add_observer(*this);
+}
+
+//-----------------------------------------------------------------------
+/// Make igc_ from igc_original_: averaged, an in memory copy, or
+/// igc_original_ itself.
+//-----------------------------------------------------------------------
+
+void IgcMapProjectedBase::make_igc()
+{
+  const std::shared_ptr<ImageGroundConnection>& Igc = igc_original_;
   if(avg_factor_ > 1)
     igc_ = std::make_shared<AveragedImageGroundConnection>(
-        Igc, avg_factor_, avg_factor_, Read_into_memory);
+        Igc, avg_factor_, avg_factor_, read_into_memory_);
   else {
-    if(Read_into_memory) {
+    if(read_into_memory_) {
       igc_ = std::make_shared<ImageGroundConnectionCopy>(Igc);
       if(Igc->image())
         igc_->image(memory_raster_image_copy(*Igc->image()));
@@ -90,6 +105,49 @@ IgcMapProjectedBase::IgcMapProjectedBase(
     } else
       igc_ = Igc;
   }
+  note_source();
+}
+
+//-----------------------------------------------------------------------
+/// Note what of igc_original_ igc_ is made from.
+//-----------------------------------------------------------------------
+
+void IgcMapProjectedBase::note_source()
+{
+  // Using igc_original_ itself, there is nothing to make again (and
+  // holding these would keep a replaced DEM or image alive)
+  if(igc_ == igc_original_) {
+    src_dem_.reset();
+    src_image_.reset();
+    src_image_mb_.reset();
+    src_image_mask_.reset();
+    src_ground_mask_.reset();
+    return;
+  }
+  src_dem_ = igc_original_->dem_ptr();
+  src_image_ = igc_original_->image();
+  src_image_mb_ = igc_original_->image_multi_band();
+  src_image_mask_ = igc_original_->image_mask();
+  src_ground_mask_ = igc_original_->ground_mask();
+}
+
+//-----------------------------------------------------------------------
+/// The connection changed: make our copy of it again if its DEM, image
+/// or masks were replaced, and drop the calculated data. Needs
+/// exclusive use (as the change of the connection does).
+//-----------------------------------------------------------------------
+
+void IgcMapProjectedBase::notify_update(
+    [[maybe_unused]] const ImageGroundConnection& Observed_object)
+{
+  if(igc_ != igc_original_ &&
+     (src_dem_ != igc_original_->dem_ptr() ||
+      src_image_ != igc_original_->image() ||
+      src_image_mb_ != igc_original_->image_multi_band() ||
+      src_image_mask_ != igc_original_->image_mask() ||
+      src_ground_mask_ != igc_original_->ground_mask()))
+    make_igc();
+  clear_calc_cache();
 }
 
 //-----------------------------------------------------------------------

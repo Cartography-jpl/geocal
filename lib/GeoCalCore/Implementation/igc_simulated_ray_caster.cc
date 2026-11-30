@@ -14,6 +14,9 @@ void IgcSimulatedRayCaster::serialize(
   ar& GEOCAL_NVP_(igc) & GEOCAL_NVP_(number_integration_step) &
       GEOCAL_NVP_(fill_value) & GEOCAL_NVP_(raycast_resolution) &
       GEOCAL_NVP_(max_height) & GEOCAL_NVP_(img);
+  // Observers aren't saved: observe the connection again after a load.
+  if constexpr(Archive::is_loading::value)
+    igc_->add_observer(*this);
 }
 
 GEOCAL_IMPLEMENT(IgcSimulatedRayCaster);
@@ -45,6 +48,7 @@ IgcSimulatedRayCaster::IgcSimulatedRayCaster(
     number_tile_sample_ = number_sample();
   else
     number_tile_sample_ = Number_tile_sample;
+  igc_->add_observer(*this);
 }
 
 // See base class for description

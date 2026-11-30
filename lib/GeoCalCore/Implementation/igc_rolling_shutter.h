@@ -94,11 +94,17 @@ private:
   shutter and interpolating. If this is *not* true of the orbit data,
   then there will be significant errors in the calculations done by
   this class.
+
+  It observes its orbit and camera, and passes their changes on to its
+  own observers (see ImageGroundConnection), as do its setters. The
+  time table and refraction objects aren't observed: replacing one is
+  seen, a change in place isn't (call notify_change()).
 *******************************************************************/
 
 class IgcRollingShutter : public virtual ImageGroundConnection,
                           public virtual WithParameterNested,
-                          public Observer<Orbit> {
+                          public Observer<Orbit>,
+                          public Observer<Camera> {
 public:
   enum RollDirection { ROLL_LINE_DIRECTION, ROLL_SAMPLE_DIRECTION };
 
@@ -132,6 +138,15 @@ public:
   }
 
   void notify_update(const Orbit& Orb) override;
+
+  //-----------------------------------------------------------------------
+  /// Our camera changed: pass it on.
+  //-----------------------------------------------------------------------
+
+  void notify_update([[maybe_unused]] const Camera& Observed_object) override
+  {
+    notify_change();
+  }
 
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
                       std::shared_ptr<CartesianFixed>& P) const override;
@@ -219,7 +234,11 @@ public:
   /// resolution of the Dem
   //-----------------------------------------------------------------------
 
-  void resolution(double R) { res = R; }
+  void resolution(double R)
+  {
+    res = R;
+    notify_change();
+  }
 
   //-----------------------------------------------------------------------
   /// Camera band we are using.
@@ -231,7 +250,11 @@ public:
   /// Set camera band we are using.
   //-----------------------------------------------------------------------
 
-  void band(int B) { b = B; }
+  void band(int B)
+  {
+    b = B;
+    notify_change();
+  }
 
   //-----------------------------------------------------------------------
   /// Maximum height that we expect to see in the Dem.
@@ -243,7 +266,11 @@ public:
   /// Set Maximum height that we expect to see in the Dem.
   //-----------------------------------------------------------------------
 
-  void max_height(double Max_h) { max_h = Max_h; }
+  void max_height(double Max_h)
+  {
+    max_h = Max_h;
+    notify_change();
+  }
 
   //-----------------------------------------------------------------------
   /// Refraction object we are using. May be null if we aren't including
@@ -257,7 +284,11 @@ public:
   /// refraction.
   //-----------------------------------------------------------------------
 
-  void refraction(const std::shared_ptr<Refraction>& Ref) { refraction_ = Ref; }
+  void refraction(const std::shared_ptr<Refraction>& Ref)
+  {
+    refraction_ = Ref;
+    notify_change();
+  }
 
   //-----------------------------------------------------------------------
   /// Roll direction that rolling shutter moves.
@@ -335,6 +366,8 @@ private:
   }
   std::shared_ptr<TimeTable> time_table_;
   std::shared_ptr<Camera> cam;
+  // The camera we observe (cam, unless it was replaced since).
+  std::weak_ptr<Camera> observed_camera_;
   std::shared_ptr<Refraction> refraction_;
   RollDirection roll_direction_ = ROLL_LINE_DIRECTION;
   double res{};

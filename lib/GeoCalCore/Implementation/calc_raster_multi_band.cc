@@ -107,6 +107,22 @@ Array<double, 3> CalcRasterMultiBand::read_double(int Lstart, int Sstart,
 }
 
 //-----------------------------------------------------------------------
+/// Drop the last area calculated and the bands' tiles, so the next
+/// reads calculate again. Call this after an input changed that we
+/// don't observe (see the class comment and CalcRaster).
+//-----------------------------------------------------------------------
+
+void CalcRasterMultiBand::clear_cache() const
+{
+  last_.free();
+  lstart = -1;
+  sstart = -1;
+  for(int i = 0; i < number_band(); ++i)
+    if(auto* c = dynamic_cast<const CalcRaster*>(&raster_image(i)))
+      c->clear_cache();
+}
+
+//-----------------------------------------------------------------------
 /// Initialize data. This uses the given tile size if supplied, or it
 /// gets the tile size from the Img it not.
 //-----------------------------------------------------------------------

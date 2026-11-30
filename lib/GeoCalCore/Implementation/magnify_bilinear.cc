@@ -15,6 +15,9 @@ void MagnifyBilinearImageGroundConnection::serialize(
   // arguments, which lost a DEM set later.)
   ar& GEOCAL_BASE_OBJECT_NVP(ImageGroundConnection);
   ar& GEOCAL_NVP_(ig) & GEOCAL_NVP_(magfactor);
+  // Observers aren't saved: observe the original again after a load.
+  if constexpr(Archive::is_loading::value)
+    ig_->add_observer(*this);
 }
 
 GEOCAL_IMPLEMENT(MagnifyBilinearImageGroundConnection);

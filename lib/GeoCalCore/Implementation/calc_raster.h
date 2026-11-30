@@ -28,9 +28,23 @@ namespace GeoCal {
   walk as thread safe: its own tiles have no lock. So a derived class
   that lists members calls CalcRaster::thread_safety_members first.
 
+  Pixel reads (read, read_double of one pixel, interpolate) go through
+  the kept tiles; area reads (read_double of an area, copy) calculate
+  again. So a tile calculated before an input changed is stale. The
+  classes based on an ImageGroundConnection (IgcMapProjected,
+  IgcSimulated, IgcSimulatedRayCaster, IgcMapProjectedMultiBand) observe
+  it and drop their tiles when it changes (its setters, its parameters,
+  the orbit, camera or connection it wraps; see ImageGroundConnection).
+  A change of an input that isn't observed is not seen until
+  clear_cache() is called: an image written to (RasterAveraged's image,
+  say), a DEM or image file changed on disk, an object changed in place
+  that doesn't notify, or anything a python subclass's calc uses.
+
   Thread safety: as marked by the derived class. calc is called from
   several threads at once (for different areas) in a class marked
-  thread safe.
+  thread safe. clear_cache (and so a change of an observed input) needs
+  exclusive use: no read in another thread, and no reader() kept from
+  before.
 *******************************************************************/
 
 //-----------------------------------------------------------------------
@@ -81,6 +95,8 @@ public:
   //-----------------------------------------------------------------------
 
   int number_tile() const { return number_tile_; }
+
+  void clear_cache() const;
 protected:
   //-----------------------------------------------------------------------
   /// Calculate the data for the area starting at Lstart, Sstart, into

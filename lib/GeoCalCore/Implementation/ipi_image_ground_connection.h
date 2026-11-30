@@ -35,11 +35,19 @@ struct ScLookVectorCache {
   from an archive need exclusive use, as does
   image_coordinate_jac_parm_fd (see ImageGroundConnection), and changing
   the camera while another thread uses it (the camera's rule).
+
+  It observes its Ipi, and the Ipi's camera and orbit (following a
+  camera or orbit the Ipi replaces), and passes their changes on to its
+  own observers (see ImageGroundConnection). The Ipi's time table,
+  refraction and velocity aberration aren't observed: replacing one
+  through the Ipi is seen, a change in place isn't (call
+  notify_change()).
 *******************************************************************/
 
 class IpiImageGroundConnection : public virtual ImageGroundConnection,
                                  public Observer<Camera>,
-                                 public Observer<Ipi> {
+                                 public Observer<Ipi>,
+                                 public Observer<Orbit> {
 public:
   GEOCAL_THREAD_SAFE(IpiImageGroundConnection)
   void
@@ -70,18 +78,31 @@ public:
 
   void notify_update([[maybe_unused]] const Camera& Observed_object) override
   {
-    std::scoped_lock lck(sc_look_vector_cache_mutex);
-    sc_look_vector_cache.reset();
+    {
+      std::scoped_lock lck(sc_look_vector_cache_mutex);
+      sc_look_vector_cache.reset();
+    }
+    notify_change();
   }
 
   //-----------------------------------------------------------------------
-  /// Our Ipi changed (a setter): observe its camera if it is a new one,
-  /// and clear the cache (finding 142).
+  /// Our Ipi changed (a setter): observe its camera and orbit if they
+  /// are new ones, and clear the cache (finding 142).
   //-----------------------------------------------------------------------
 
   void notify_update([[maybe_unused]] const Ipi& Observed_object) override
   {
     observe_camera();
+    notify_change();
+  }
+
+  //-----------------------------------------------------------------------
+  /// The Ipi's orbit changed: pass it on.
+  //-----------------------------------------------------------------------
+
+  void notify_update([[maybe_unused]] const Orbit& Observed_object) override
+  {
+    notify_change();
   }
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
                       std::shared_ptr<CartesianFixed>& P) const override
@@ -260,8 +281,10 @@ protected:
 private:
   void observe_ipi();
   void observe_camera();
-  // The camera we observe: the Ipi's, unless it was replaced since.
+  // The camera and orbit we observe: the Ipi's, unless they were
+  // replaced since.
   std::weak_ptr<Camera> observed_camera_;
+  std::weak_ptr<Orbit> observed_orbit_;
   std::shared_ptr<Ipi> ipi_;
   double res{}, max_h{};
   // Look vectors for cf_look_vector_arr, replaced (never changed) under

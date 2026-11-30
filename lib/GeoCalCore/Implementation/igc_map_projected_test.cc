@@ -532,6 +532,103 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK_MATRIX_CLOSE_TOL(d1, d2, 1e-8);
 }
 
+// Pixel reads follow a change of the connection (finding 124): after the
+// DEM or the camera changes, a pixel read (through the kept tiles) agrees
+// with read_double and with a new object, for each way the connection is
+// used (as is, an in memory copy, averaged, on a grid) and through a
+// wrapper.
+BOOST_AUTO_TEST_CASE(follows_igc_change)
+{
+  struct Config {
+    int grid, avg;
+    bool mem;
+  };
+  const int ln = 30, smp = 35;
+  for(const Config& cfg : {Config{.grid = 1, .avg = 1, .mem = false},
+                           Config{.grid = 1, .avg = 1, .mem = true},
+                           Config{.grid = 3, .avg = 1, .mem = true},
+                           Config{.grid = 1, .avg = 2, .mem = true},
+                           Config{.grid = 1, .avg = 2, .mem = false},
+                           Config{.grid = 3, .avg = 2, .mem = true}})
+    for(int kind = 0; kind < 3; ++kind) {
+      BOOST_TEST_CONTEXT("grid " << cfg.grid << " avg " << cfg.avg << " mem "
+                                 << cfg.mem << " kind " << kind)
+      {
+        auto ig = std::make_shared<OrbitDataImageGroundConnection>(
+            igc->orbit_data(), cam, dem, img);
+        std::shared_ptr<ImageGroundConnection> top = ig;
+        if(kind == 2)
+          top = std::make_shared<OffsetImageGroundConnection>(ig, 0.0, 0.0);
+        auto make = [&] {
+          return std::make_shared<IgcMapProjected>(*mi, top, cfg.grid, cfg.avg,
+                                                   cfg.mem, -1, -1, -5.0);
+        };
+        std::shared_ptr<IgcMapProjected> mp = make();
+        double before = mp->unchecked_read_double(ln, smp);
+        if(kind == 0)
+          ig->dem(std::make_shared<SimpleDem>(3000));
+        else
+          ig->camera(std::make_shared<SimpleCamera>(0, 0, 0, 123.8e-3 * 1.01,
+                                                    18e-6, 18e-6, nimg, nimg));
+        double after = mp->unchecked_read_double(ln, smp);
+        BOOST_CHECK(std::abs(after - before) > 1e-3);
+        BOOST_CHECK_CLOSE(after, mp->read_double(ln, smp, 1, 1)(0, 0), 1e-10);
+        BOOST_CHECK_CLOSE(after, make()->unchecked_read_double(ln, smp), 1e-10);
+      }
+    }
+}
+
+// The set oracle (fix plan 2, C9): the object changed later, its pickled
+// copy changed the same way and a new object agree (finding 124)
+BOOST_AUTO_TEST_CASE(follows_igc_change_serialized)
+{
+  if(!have_serialize_supported())
+    return;
+  const int ln = 30, smp = 35;
+  for(int avg : {1, 2}) {
+    auto ig = std::make_shared<OrbitDataImageGroundConnection>(
+        igc->orbit_data(), cam, dem, img);
+    auto mp =
+        std::make_shared<IgcMapProjected>(*mi, ig, 1, avg, true, -1, -1, -5.0);
+    mp->unchecked_read_double(ln, smp);
+    auto mpr =
+        serialize_read_string<IgcMapProjected>(serialize_write_string(mp));
+    mpr->unchecked_read_double(ln, smp);
+    ig->dem(std::make_shared<SimpleDem>(3000));
+    mpr->igc_original()->dem(std::make_shared<SimpleDem>(3000));
+    double fresh = IgcMapProjected(*mi, ig, 1, avg, true, -1, -1, -5.0)
+                       .unchecked_read_double(ln, smp);
+    BOOST_CHECK_CLOSE(mp->unchecked_read_double(ln, smp), fresh, 1e-10);
+    BOOST_CHECK_CLOSE(mpr->unchecked_read_double(ln, smp), fresh, 1e-10);
+  }
+}
+
+// The same for IgcMapProjectedMultiBand
+BOOST_AUTO_TEST_CASE(multi_band_follows_igc_change)
+{
+  const int ln = 30, smp = 35;
+  std::shared_ptr<RasterImageMultiBandVariable> mb =
+      std::make_shared<RasterImageMultiBandVariable>();
+  mb->add_raster_image(img);
+  mb->add_raster_image(img);
+  for(int avg : {1, 2}) {
+    std::shared_ptr<ImageGroundConnection> igc_mb = multi_band_igc(mb);
+    auto make = [&] {
+      return std::make_shared<IgcMapProjectedMultiBand>(*mi, igc_mb, 1, avg,
+                                                        true, -1, -1, -5.0);
+    };
+    auto mpm = make();
+    double before = mpm->raster_image(1).unchecked_read_double(ln, smp);
+    mpm->read_double(ln, smp, 1, 1);
+    igc_mb->dem(std::make_shared<SimpleDem>(3000));
+    double after = mpm->raster_image(1).unchecked_read_double(ln, smp);
+    BOOST_CHECK(std::abs(after - before) > 1e-3);
+    BOOST_CHECK_CLOSE(after, mpm->read_double(ln, smp, 1, 1)(1, 0, 0), 1e-10);
+    BOOST_CHECK_CLOSE(
+        after, make()->raster_image(1).unchecked_read_double(ln, smp), 1e-10);
+  }
+}
+
 BOOST_AUTO_TEST_CASE(image_mask)
 {
   // A map pixel whose image coordinate is in the square up to one pixel

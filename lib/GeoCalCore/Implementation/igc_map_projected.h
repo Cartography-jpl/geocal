@@ -15,9 +15,19 @@ namespace GeoCal {
   a CalcRaster, which then shares its tiles between threads, 8.8).
   read_double_parallel uses threads itself, under the same condition.
   IgcMapProjectedMultiBand isn't marked.
+
+  It observes the ImageGroundConnection it was given: when that changes
+  (see ImageGroundConnection), the calculated tiles are dropped, and if
+  its DEM, image or masks were replaced, the averaged or in memory copy
+  of it we use is made again (with the same averaging factor). So the
+  results follow the connection, as a new object's would. Changes the
+  connection can't see (an image written to, a file changed on disk)
+  need clear_cache() (and, for a new image with Read_into_memory, a new
+  object).
 *******************************************************************/
 
-class IgcMapProjectedBase : public Printable<IgcMapProjectedBase> {
+class IgcMapProjectedBase : public Printable<IgcMapProjectedBase>,
+                            public Observer<ImageGroundConnection> {
 public:
   const std::shared_ptr<ImageGroundConnection>& igc_original() const
   {
@@ -33,6 +43,8 @@ public:
   //-----------------------------------------------------------------------
 
   virtual void print(std::ostream& Os) const { Os << "IgcMapProjectedBase"; }
+
+  void notify_update(const ImageGroundConnection& Observed_object) override;
 protected:
   IgcMapProjectedBase(const MapInfo& Mi,
                       const std::shared_ptr<ImageGroundConnection>& Igc,
@@ -48,7 +60,25 @@ protected:
   bool interpolate_ic(int Start_line, int Start_sample,
                       blitz::Array<double, 2>& Ic_line,
                       blitz::Array<double, 2>& Ic_sample) const;
+
+  //-----------------------------------------------------------------------
+  /// Drop the calculated data (the derived class's tiles), after the
+  /// connection changed.
+  //-----------------------------------------------------------------------
+
+  virtual void clear_calc_cache() const {}
   IgcMapProjectedBase() = default;
+private:
+  void make_igc();
+  void note_source();
+  // What of igc_original_ igc_ was made from, when igc_ is an averaged
+  // or in memory copy: made again when one of these is replaced.
+  std::shared_ptr<Dem> src_dem_;
+  std::shared_ptr<RasterImage> src_image_;
+  std::shared_ptr<RasterImageMultiBand> src_image_mb_;
+  std::shared_ptr<ImageMask> src_image_mask_;
+  std::shared_ptr<GroundMask> src_ground_mask_;
+protected:
   GEOCAL_SERIALIZABLE_WITH_SPLIT();
 };
 
@@ -125,6 +155,7 @@ public:
 protected:
   void calc(int Lstart, int Sstart,
             blitz::Array<double, 2>& Res) const override;
+  void clear_calc_cache() const override { clear_cache(); }
   IgcMapProjected() = default;
 private:
   void calc_region(blitz::Array<double, 2>& Res, int Lstart, int Sstart) const;
@@ -190,6 +221,7 @@ public:
 protected:
   void calc(int Lstart, int Sstart,
             blitz::Array<double, 3>& Res) const override;
+  void clear_calc_cache() const override { clear_cache(); }
   IgcMapProjectedMultiBand() = default;
 private:
   void calc_no_grid(blitz::Array<double, 3>& Res, int Lstart, int Sstart) const;

@@ -130,6 +130,8 @@ void init_igc_rolling_shutter(nb::module_& m)
           doc("image_coordinate_jac_parm_fd"));
     c.def("cover", &IgcRollingShutter::cover, "Mi"_a, "boundary"_a = 0,
           doc("cover"));
+    c.def("notify_change", &IgcRollingShutter::notify_change,
+          doc("notify_change"));
     c.def("pixel_time", &IgcRollingShutter::pixel_time, "Ic"_a,
           doc("pixel_time"));
     c.def("resolution_meter",

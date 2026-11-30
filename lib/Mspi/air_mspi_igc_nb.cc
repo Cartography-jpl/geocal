@@ -125,6 +125,7 @@ void init_air_mspi_igc(nb::module_& m)
           &AirMspiIgc::image_coordinate_jac_parm_fd, "Gc"_a, "Eps"_a,
           doc("image_coordinate_jac_parm_fd"));
     c.def("cover", &AirMspiIgc::cover, "Mi"_a, "boundary"_a = 0, doc("cover"));
+    c.def("notify_change", &AirMspiIgc::notify_change, doc("notify_change"));
     c.def("pixel_time", &AirMspiIgc::pixel_time, "Ic"_a, doc("pixel_time"));
     c.def("resolution_meter",
           nb::overload_cast<const ImageCoordinate&>(

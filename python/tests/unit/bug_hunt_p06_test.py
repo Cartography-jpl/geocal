@@ -225,11 +225,7 @@ def test_f098_save_doesnt_add_observers():
 # --- 124: CalcRaster pixel reads ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 124: CalcRaster pixel reads go stale when its inputs change",
-)
-def test_f124_calc_raster_pixel_read_after_dem_change():
+def f124_igc():
     t = Time.parse_time(T0)
     cam = geocal.QuaternionCamera(
         geocal.quat_rot("x", np.radians(15.0)),
@@ -247,15 +243,118 @@ def test_f124_calc_raster_pixel_read_after_dem_change():
     img.write(
         0, 0, (np.arange(nl)[:, None] * 7 + np.arange(ns)[None, :] * 3).astype(np.int32)
     )
-    igc = IpiImageGroundConnection(ipi, SimpleDem(100.0), img)
+    return IpiImageGroundConnection(ipi, SimpleDem(100.0), img)
+
+
+@pytest.mark.parametrize(
+    "args", [(1, 1, False), (), (10, 2, True)], ids=["as_is", "default", "grid_avg"]
+)
+def test_f124_calc_raster_pixel_read_after_dem_change(args):
+    igc = f124_igc()
     mi = igc.cover(geocal.cib01_mapinfo(1.0))
-    mp = geocal.IgcMapProjected(mi, igc, 1, 1, False)
+    mp = geocal.IgcMapProjected(mi, igc, *args)
     ln, sm = mi.number_y_pixel // 2, mi.number_x_pixel // 2
-    mp.read(ln, sm)
+    before = mp.read(ln, sm)
     igc.dem = SimpleDem(300.0)
-    fresh = geocal.IgcMapProjected(mi, igc, 1, 1, False).read(ln, sm)
+    fresh = geocal.IgcMapProjected(mi, igc, *args).read(ln, sm)
+    assert fresh != before
     assert mp.read(ln, sm) == fresh
-    assert mp.read(ln, sm) == mp.read_double(ln, sm, 1, 1)[0, 0]
+    assert mp.read(ln, sm) == int(mp.read_double(ln, sm, 1, 1)[0, 0])
+
+
+def test_f124_through_wrapper_and_orbit():
+    # A change of the camera of the connection a wrapper wraps, and of the
+    # Ipi's orbit, reach the map projected image
+    igc = f124_igc()
+    off = geocal.OffsetImageGroundConnection(igc, 0, 0)
+    mi = igc.cover(geocal.cib01_mapinfo(1.0))
+    ln, sm = 75, 89
+    for change in ("camera", "orbit"):
+        mp = geocal.IgcMapProjected(mi, off, 1, 1, False)
+        before = mp.read(ln, sm)
+        if change == "camera":
+            igc.ipi.camera = geocal.QuaternionCamera(
+                geocal.quat_rot("x", np.radians(15.001)),
+                1,
+                256,
+                2e-3,
+                2e-3,
+                2.85e3,
+                geocal.FrameCoordinate(0, 128),
+            )
+        else:
+            orb = igc.ipi.orbit
+            orb.argument_of_perigee = orb.argument_of_perigee + 1e-4
+        fresh = geocal.IgcMapProjected(mi, off, 1, 1, False).read(ln, sm)
+        assert fresh != before
+        assert mp.read(ln, sm) == fresh
+
+
+def test_f124_set_oracle():
+    # The object set later, its pickled copy set the same way, and a fresh
+    # object agree (fix plan 2, C9)
+    igc = f124_igc()
+    mi = igc.cover(geocal.cib01_mapinfo(1.0))
+    ln, sm = 75, 89
+    mp = geocal.IgcMapProjected(mi, igc)
+    mp.read(ln, sm)
+    mp2 = pickle.loads(pickle.dumps(mp))
+    mp2.read(ln, sm)
+    igc.dem = SimpleDem(300.0)
+    mp2.igc_original.dem = SimpleDem(300.0)
+    fresh = geocal.IgcMapProjected(mi, igc).read(ln, sm)
+    assert mp.read(ln, sm) == fresh
+    assert mp2.read(ln, sm) == fresh
+
+
+def test_f124_clear_cache():
+    # The image under a RasterAveraged isn't observed: a write is seen
+    # after clear_cache (the documented rule)
+    img = MemoryRasterImage(20, 20)
+    img.write(0, 0, np.full((20, 20), 10, dtype=np.int32))
+    ra = geocal.RasterAveraged(img, 2, 2)
+    assert ra.read(3, 4) == 10
+    img.write(0, 0, np.full((20, 20), 50, dtype=np.int32))
+    assert ra.read(3, 4) == 10
+    ra.clear_cache()
+    assert ra.read(3, 4) == 50
+
+
+class _F124Calc(geocal.CalcRaster):
+    def __init__(self):
+        geocal.CalcRaster.__init__(self, 10, 10)
+        self.value = 1.0
+
+    def calc(self, lstart, sstart):
+        self.data[:, :] = self.value
+
+
+def test_f124_python_calc_raster_clear_cache():
+    c = _F124Calc()
+    assert c.read(2, 3) == 1
+    c.value = 5.0
+    assert c.read(2, 3) == 1
+    c.clear_cache()
+    assert c.read(2, 3) == 5
+
+
+def test_f124_notify_change():
+    # A change the connection can't see (its Rpc changed in place) is seen
+    # after notify_change
+    img = MemoryRasterImage(10, 10)
+    img.write(
+        0, 0, (np.arange(10)[:, None] * 10 + np.arange(10)[None, :]).astype(np.int32)
+    )
+    igc = geocal.RpcImageGroundConnection(simple_rpc(), SimpleDem(), img)
+    mi = geocal.MapInfo(geocal.GeodeticConverter(), 10.0, 20.0, 10.01, 19.99, 10, 10)
+    mp = geocal.IgcMapProjected(mi, igc, 1, 1, False)
+    before = mp.read(5, 5)
+    igc.rpc.sample_offset = igc.rpc.sample_offset + 2
+    fresh = geocal.IgcMapProjected(mi, igc, 1, 1, False).read(5, 5)
+    assert fresh != before
+    assert mp.read(5, 5) == before
+    igc.notify_change()
+    assert mp.read(5, 5) == fresh
 
 
 # --- 126: GdalMultiBand.set_map_info and set_rpc reach the bands ---

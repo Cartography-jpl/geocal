@@ -39,6 +39,7 @@ IgcSimulated::IgcSimulated(
     number_tile_sample_ = number_sample();
   else
     number_tile_sample_ = Number_tile_sample;
+  igc_->add_observer(*this);
 }
 
 // See base class for description

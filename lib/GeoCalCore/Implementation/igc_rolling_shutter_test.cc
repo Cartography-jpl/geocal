@@ -154,6 +154,59 @@ BOOST_AUTO_TEST_CASE(time_table_setter_tolerance)
   }
 }
 
+// The setters notify the observers, as do a change of the orbit and the
+// camera (following a replaced camera), also after a serialization round
+// trip (finding 124)
+BOOST_AUTO_TEST_CASE(setters_notify)
+{
+  if(!orb)
+    return;
+  std::vector<std::shared_ptr<IgcRollingShutter>> igcs{igc};
+  if(have_serialize_supported())
+    igcs.push_back(
+        serialize_read_string<IgcRollingShutter>(serialize_write_string(igc)));
+  for(const auto& ig : igcs) {
+    CountObserver<ImageGroundConnection> c;
+    ig->add_observer(c);
+    int n = 0;
+    ig->dem(std::make_shared<SimpleDem>(10.0));
+    BOOST_CHECK_EQUAL(c.count, ++n);
+    ig->resolution(20);
+    BOOST_CHECK_EQUAL(c.count, ++n);
+    ig->band(0);
+    BOOST_CHECK_EQUAL(c.count, ++n);
+    ig->max_height(5000);
+    BOOST_CHECK_EQUAL(c.count, ++n);
+    ig->refraction(std::shared_ptr<Refraction>());
+    BOOST_CHECK_EQUAL(c.count, ++n);
+    ig->time_table(ig->time_table());
+    BOOST_CHECK_EQUAL(c.count, ++n);
+    ig->orbit(ig->orbit());
+    BOOST_CHECK_EQUAL(c.count, ++n);
+    auto o = std::dynamic_pointer_cast<OrbitOffsetCorrection>(ig->orbit());
+    BOOST_REQUIRE(o);
+    blitz::Array<double, 1> p = o->parameter();
+    o->parameter(p);
+    BOOST_CHECK(c.count > n);
+    n = c.count;
+    auto cm = std::dynamic_pointer_cast<QuaternionCamera>(ig->camera());
+    BOOST_REQUIRE(cm);
+    cm->focal_length(cm->focal_length());
+    BOOST_CHECK(c.count > n);
+    n = c.count;
+    auto cam2 = std::make_shared<QuaternionCamera>(
+        quat_rot("zyx", 0.1, 0.2, 0.3), 3375, 3648, 1.0 / 2500000,
+        1.0 / 2500000, 1.0, FrameCoordinate(1688.0, 1824.5),
+        QuaternionCamera::LINE_IS_Y);
+    ig->camera(cam2);
+    BOOST_CHECK_EQUAL(c.count, ++n);
+    cm->focal_length(cm->focal_length());
+    BOOST_CHECK_EQUAL(c.count, n);
+    cam2->focal_length(cam2->focal_length());
+    BOOST_CHECK(c.count > n);
+  }
+}
+
 BOOST_AUTO_TEST_CASE(cf_look_vector)
 {
   // Skip test if we don't have HDF5 support

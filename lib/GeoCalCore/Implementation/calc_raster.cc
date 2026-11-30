@@ -162,6 +162,29 @@ std::unique_ptr<RasterImage::Reader> CalcRaster::reader() const
 }
 
 //-----------------------------------------------------------------------
+/// Drop the calculated tiles, so the next reads calculate again. Call
+/// this after an input changed that we don't observe (see the class
+/// comment). Needs exclusive use: no read in another thread, and no
+/// reader() kept from before.
+//-----------------------------------------------------------------------
+
+void CalcRaster::clear_cache() const
+{
+  switch(mode_.load(std::memory_order_acquire)) {
+  case SHARED:
+    shared_->clear();
+    break;
+  case OWN:
+    for(Array<double, 2>& t : tile)
+      t.free();
+    next_swap = 0;
+    break;
+  default:
+    break; // Nothing read yet.
+  }
+}
+
+//-----------------------------------------------------------------------
 /// This object's own tile containing Line and Sample (a class not
 /// marked thread safe), calculating it if needed.
 //-----------------------------------------------------------------------

@@ -2388,6 +2388,46 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   - `VicarFile` reads its map again after `label_set` or `label_delete` of a
     GEOTIFF label (it kept the map it had read; with the labels deleted it
     still reported it).
+  - **Image ground connections are observable, and the `CalcRaster`s made
+    on one follow it** (finding 124). `IgcMapProjected` (and the other
+    `CalcRaster`s) keep the tiles they calculated, and pixel reads (`read`,
+    `interpolate`) go through them while area reads calculate again: after
+    `igc.dem = ...`, `read(75, 89)` of an `IgcMapProjected` stayed 12664
+    where `read_double` of the pixel and a new object gave 7719. With the
+    defaults (`Read_into_memory`, or an averaging factor above 1) even
+    `read_double` kept the old DEM, through the in memory or averaged copy
+    of the connection it made.
+    - `ImageGroundConnection` is an `Observable`. Its setters (`dem`,
+      `image`, `image_multi_band`, `image_mask`, `ground_mask`) notify, as
+      do the derived classes' setters (`OrbitDataImageGroundConnection`
+      and `IgcRollingShutter`: `camera`, `orbit_data`, `orbit`,
+      `time_table`, `resolution`, `band`, `max_height`, `refraction`,
+      `velocity_aberration`) and parameter setters
+      (`RpcImageGroundConnection`, `RsmImageGroundConnection`). A
+      connection passes on the changes of what it observes:
+      `IpiImageGroundConnection` its `Ipi` and the Ipi's camera and orbit
+      (now also the orbit, following a replaced one), the orbit data and
+      rolling shutter connections their orbit and camera, and the wrappers
+      (`OffsetImageGroundConnection`, `ImageGroundConnectionCopy` and so
+      `ScaleImageGroundConnection`, `AveragedImageGroundConnection`,
+      `MagnifyBilinearImageGroundConnection`) the connection they wrap.
+      Observers aren't saved; a loaded connection observes again.
+    - A change a connection can't see isn't passed on: an object changed in
+      place (`igc.rpc.sample_offset = ...`, a `Refraction`'s settings, a
+      `TimeTable`), or a python subclass's own state. Call the new
+      `igc.notify_change()` after one.
+    - `IgcMapProjected`, `IgcMapProjectedMultiBand`, `IgcSimulated` and
+      `IgcSimulatedRayCaster` observe their connection and drop their tiles
+      when it changes. `IgcMapProjected` also makes its in memory or
+      averaged copy of the connection again when the connection's DEM,
+      image or masks are replaced (with the averaging factor it had).
+    - New `CalcRaster.clear_cache()` and `CalcRasterMultiBand.clear_cache()`
+      drop the kept tiles. **The rule: pixel reads of a `CalcRaster` are
+      cached; a change of an input the class doesn't observe is not seen
+      until `clear_cache()`**: an image written to (`RasterAveraged` over
+      an image written later kept the old average), a DEM or image file
+      changed on disk, or anything a python subclass's `calc` uses. It
+      needs exclusive use (no read in another thread).
 - Phase 11, fix plan 2, step P7: RSM and RPC.
   - `Rpc.generate_rpc` samples the whole image and height range: the fit
     grid goes from the first to the last line and sample (an integer

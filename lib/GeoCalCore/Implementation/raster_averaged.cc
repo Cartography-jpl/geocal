@@ -67,6 +67,8 @@ void AveragedImageGroundConnection::load(
   init();
   if(d)
     dem_ = d;
+  // Observers aren't saved: observe the connection again.
+  ig_->add_observer(*this);
 }
 
 GEOCAL_IMPLEMENT(RasterAveraged);
@@ -259,6 +261,7 @@ AveragedImageGroundConnection::AveragedImageGroundConnection(
     ignore_zero_(Ignore_zero)
 {
   init();
+  ig_->add_observer(*this);
 }
 
 void AveragedImageGroundConnection::init()

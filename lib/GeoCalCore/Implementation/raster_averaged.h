@@ -236,12 +236,17 @@ private:
   calculation. You can either have the image averaged on the fly, or
   have it done once and kept in memory.
 
+  It observes the connection it averages, and passes its changes on.
+  Our DEM, image and masks are set up from that connection's when we
+  are made; a change of its DEM or image later doesn't change ours.
+
   Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
   can be called from several threads at once, if the objects it
   holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
-class AveragedImageGroundConnection : public virtual ImageGroundConnection {
+class AveragedImageGroundConnection : public virtual ImageGroundConnection,
+                                      public Observer<ImageGroundConnection> {
 public:
   // Forwards to the image ground connection it averages, whose image
   // and mask it reads through RasterAveraged and ImageMaskAveraged.
@@ -293,6 +298,16 @@ public:
     return ig_;
   }
   void print(std::ostream& Os) const override;
+
+  //-----------------------------------------------------------------------
+  /// The connection we average changed: pass it on.
+  //-----------------------------------------------------------------------
+
+  void notify_update(
+      [[maybe_unused]] const ImageGroundConnection& Observed_object) override
+  {
+    notify_change();
+  }
 
   blitz::Array<double, 1> parameter() const override
   {

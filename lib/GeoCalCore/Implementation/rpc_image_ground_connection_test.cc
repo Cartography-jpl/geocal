@@ -131,4 +131,26 @@ BOOST_AUTO_TEST_CASE(serialize)
       serialize_read_string<RpcImageGroundConnection>(d);
 }
 
+// The parameter setters notify the observers (finding 124)
+BOOST_AUTO_TEST_CASE(setters_notify)
+{
+  RpcImageGroundConnection ig(rpc, std::make_shared<SimpleDem>(1017),
+                              std::make_shared<MemoryRasterImage>(100, 300));
+  ig.fit_height_offset(true);
+  CountObserver<ImageGroundConnection> c;
+  ig.add_observer(c);
+  blitz::Array<double, 1> p = ig.parameter();
+  ig.parameter(p);
+  BOOST_CHECK_EQUAL(c.count, 1);
+  ig.parameter_with_derivative(ig.parameter_with_derivative());
+  BOOST_CHECK_EQUAL(c.count, 2);
+  ig.dem(std::make_shared<SimpleDem>(1000));
+  BOOST_CHECK_EQUAL(c.count, 3);
+  // A change in place through rpc() isn't seen, notify_change() tells
+  ig.rpc().height_offset += 1;
+  BOOST_CHECK_EQUAL(c.count, 3);
+  ig.notify_change();
+  BOOST_CHECK_EQUAL(c.count, 4);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

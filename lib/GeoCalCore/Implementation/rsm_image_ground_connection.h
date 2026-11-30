@@ -6,6 +6,10 @@ namespace GeoCal {
 /****************************************************************/ /**
   This is a ImageGroundConnection where the connection is made by a
   Rsm.
+
+  A parameter change notifies the observers (see
+  ImageGroundConnection). A change of the Rsm in place, through rsm(),
+  isn't seen: call notify_change() after it.
 *******************************************************************/
 
 class RsmImageGroundConnection : virtual public ImageGroundConnection,
@@ -102,6 +106,7 @@ public:
   void parameter(const blitz::Array<double, 1>& Parm) override
   {
     WithParameterNested::parameter(Parm);
+    notify_change();
   }
   ArrayAd<double, 1> parameter_with_derivative() const override
   {
@@ -110,6 +115,7 @@ public:
   void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override
   {
     WithParameterNested::parameter_with_derivative(Parm);
+    notify_change();
   }
 protected:
   RsmImageGroundConnection() = default;

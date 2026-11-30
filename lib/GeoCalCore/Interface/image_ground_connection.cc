@@ -29,6 +29,9 @@ void OffsetImageGroundConnection::serialize(Archive& ar,
   ar& GEOCAL_BASE_OBJECT_NVP(ImageGroundConnection);
   ar& GEOCAL_NVP2("original_image_ground_connection", ig_) &
       GEOCAL_NVP_(line_offset) & GEOCAL_NVP_(sample_offset);
+  // Observers aren't saved: observe the original again after a load.
+  if constexpr(Archive::is_loading::value)
+    ig_->add_observer(*this);
 }
 
 template<class Archive>
@@ -37,6 +40,9 @@ void ImageGroundConnectionCopy::serialize(Archive& ar,
 {
   ar& GEOCAL_BASE_OBJECT_NVP(ImageGroundConnection);
   ar& GEOCAL_NVP2("original_image_ground_connection", igc);
+  // Observers aren't saved: observe the connection again after a load.
+  if constexpr(Archive::is_loading::value)
+    igc->add_observer(*this);
 }
 
 GEOCAL_IMPLEMENT(ImageGroundConnection);
@@ -74,6 +80,7 @@ void ImageGroundConnection::image_mask(
   image_mask_ = Image_mask;
   if(!image_mask_)
     image_mask_ = std::make_shared<CombinedImageMask>();
+  notify_change();
 }
 
 void ImageGroundConnection::ground_mask(
@@ -82,6 +89,7 @@ void ImageGroundConnection::ground_mask(
   ground_mask_ = Ground_mask;
   if(!ground_mask_)
     ground_mask_ = std::make_shared<CombinedGroundMask>();
+  notify_change();
 }
 
 //-----------------------------------------------------------------------

@@ -185,6 +185,8 @@ void init_rsm_image_ground_connection(nb::module_& m)
           "Eps"_a, doc("image_coordinate_jac_parm_fd"));
     c.def("cover", &RsmImageGroundConnection::cover, "Mi"_a, "boundary"_a = 0,
           doc("cover"));
+    c.def("notify_change", &RsmImageGroundConnection::notify_change,
+          doc("notify_change"));
     c.def("pixel_time", &RsmImageGroundConnection::pixel_time, "Ic"_a,
           doc("pixel_time"));
     c.def("resolution_meter",

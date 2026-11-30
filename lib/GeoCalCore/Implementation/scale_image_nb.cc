@@ -131,6 +131,8 @@ void init_scale_image(nb::module_& m)
           "Eps"_a, doc("image_coordinate_jac_parm_fd"));
     c.def("cover", &ScaleImageGroundConnection::cover, "Mi"_a, "boundary"_a = 0,
           doc("cover"));
+    c.def("notify_change", &ScaleImageGroundConnection::notify_change,
+          doc("notify_change"));
     c.def("pixel_time", &ScaleImageGroundConnection::pixel_time, "Ic"_a,
           doc("pixel_time"));
     c.def("resolution_meter",

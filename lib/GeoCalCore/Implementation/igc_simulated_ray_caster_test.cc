@@ -150,6 +150,35 @@ BOOST_AUTO_TEST_CASE(serialization)
     std::cerr << d;
   std::shared_ptr<IgcSimulatedRayCaster> rcastd =
       serialize_read_string<IgcSimulatedRayCaster>(d);
+  // The loaded object observes its connection (finding 124). Small
+  // tiles, so a pixel read doesn't ray cast the whole image.
+  auto rcast2 =
+      std::make_shared<IgcSimulatedRayCaster>(igc, img2, 1, -1, 10e3, 20, 10);
+  std::shared_ptr<IgcSimulatedRayCaster> rcast2d =
+      serialize_read_string<IgcSimulatedRayCaster>(
+          serialize_write_string(rcast2));
+  rcast2d->unchecked_read_double(10, 5);
+  rcast2d->igc()->dem(std::make_shared<SimpleDem>(3000));
+  BOOST_CHECK_CLOSE(rcast2d->unchecked_read_double(10, 5),
+                    rcast2d->read_double(10, 5, 1, 1)(0, 0), 1e-4);
+}
+
+// Pixel reads follow a change of the connection (finding 124)
+BOOST_AUTO_TEST_CASE(follows_igc_change)
+{
+  // Small tiles, so a pixel read doesn't ray cast the whole image
+  IgcSimulatedRayCaster rcast(igc, gimg, 1, -1, 10e3, 20, 10);
+  double before = rcast.unchecked_read_double(10, 5);
+  igc->dem(std::make_shared<SimpleDem>(3000));
+  double after = rcast.unchecked_read_double(10, 5);
+  BOOST_CHECK(std::abs(after - before) > 1e-3);
+  // The ray caster's start differs between a tile and a single pixel
+  // area, which changes the result slightly
+  BOOST_CHECK_CLOSE(after, rcast.read_double(10, 5, 1, 1)(0, 0), 1e-4);
+  BOOST_CHECK_CLOSE(after,
+                    IgcSimulatedRayCaster(igc, gimg, 1, -1, 10e3, 20, 10)
+                        .unchecked_read_double(10, 5),
+                    1e-10);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

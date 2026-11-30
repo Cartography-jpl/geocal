@@ -11,7 +11,9 @@
 #include "ground_mask.h"
 #include "image_mask.h"
 #include "with_parameter.h"
+#include "observer.h"
 #include <memory>
+#include <mutex>
 #include <blitz/array.h>
 
 namespace GeoCal {
@@ -63,15 +65,55 @@ public:
   This doesn't hurt anything, for other code and because of how boost
   deals with multiple inheritance is required.
 
+  The connection is an Observable: the observers are told when it
+  changes in a way that can change its results. The setters here (the
+  DEM, the image, the masks) notify, as do the derived classes' setters
+  and parameter changes, and a connection passes on the changes of the
+  objects it observes (an IpiImageGroundConnection its Ipi, orbit and
+  camera, a wrapper like AveragedImageGroundConnection the connection it
+  wraps, ...; see each class). A change the class can't see (an object
+  changed in place through a reference, a file changed on disk, a python
+  subclass's own state) isn't passed on: call notify_change() after it.
+  Observers aren't saved; a loaded connection observes what it held
+  again. The igc based CalcRasters (IgcMapProjected, IgcSimulated, ...)
+  use this to drop their calculated tiles.
+
   Thread safety: depends on the derived class and the objects it uses
   (orbit, camera, DEM, image). image_coordinate_jac_parm_fd changes the
   parameters while it runs (it isn't const), so nothing else may use the
-  object then. A python subclass is never thread safe.
+  object then. A python subclass is never thread safe. Adding and
+  removing observers can be done from several threads at once (under a
+  lock); a setter (and so the notification) needs exclusive use of the
+  object, as before.
 *******************************************************************/
 
 class ImageGroundConnection : public Printable<ImageGroundConnection>,
-                              public virtual WithParameter {
+                              public virtual WithParameter,
+                              public Observable<ImageGroundConnection> {
 public:
+  void add_observer(Observer<ImageGroundConnection>& Obs) override
+  {
+    const std::scoped_lock lk(observer_mutex_);
+    add_observer_do(Obs, *this);
+  }
+  void remove_observer(Observer<ImageGroundConnection>& Obs) override
+  {
+    const std::scoped_lock lk(observer_mutex_);
+    remove_observer_do(Obs, *this);
+  }
+
+  //-----------------------------------------------------------------------
+  /// Tell the observers that this connection changed. The setters call
+  /// this. Call it yourself after a change the connection can't see: an
+  /// object it holds changed in place (an Rpc changed through rpc(), a
+  /// Refraction's settings), or the state of a python subclass.
+  //-----------------------------------------------------------------------
+
+  void notify_change()
+  {
+    const std::scoped_lock lk(observer_mutex_);
+    notify_update_do(*this);
+  }
   void
   thread_safety_members(std::vector<const GenericObject*>& Res) const override
   {
@@ -232,7 +274,11 @@ public:
   //-----------------------------------------------------------------------
 
   virtual std::shared_ptr<RasterImage> image() const { return image_; }
-  virtual void image(const std::shared_ptr<RasterImage>& Img) { image_ = Img; }
+  virtual void image(const std::shared_ptr<RasterImage>& Img)
+  {
+    image_ = Img;
+    notify_change();
+  }
 
   //-----------------------------------------------------------------------
   /// Underlying RasterImageMultiBand (if present)
@@ -246,6 +292,7 @@ public:
   image_multi_band(const std::shared_ptr<RasterImageMultiBand>& Img_mb)
   {
     image_mb_ = Img_mb;
+    notify_change();
   }
 
   //-----------------------------------------------------------------------
@@ -490,7 +537,11 @@ public:
   /// Set the DEM to use in ground_coordinate.
   //-----------------------------------------------------------------------
 
-  void dem(const std::shared_ptr<Dem>& D) { dem_ = D; }
+  void dem(const std::shared_ptr<Dem>& D)
+  {
+    dem_ = D;
+    notify_change();
+  }
 
   //-----------------------------------------------------------------------
   /// Dem used by ground_coordinate
@@ -572,6 +623,10 @@ protected:
   /// GLAS/GFM ids (see platform_id), empty if not known.
   std::string platform_id_, payload_id_, sensor_id_;
 private:
+  // Guards the observer list (Observable isn't thread safe). Recursive:
+  // an observer may add or remove observers here while it is notified
+  // (IgcMapProjected makes a new wrapper of us).
+  std::recursive_mutex observer_mutex_;
   GEOCAL_SERIALIZABLE();
 };
 
@@ -580,9 +635,12 @@ private:
   of a given one. This would be used for example when a image is
   subsetted to create a ImageGroundConnection to go with that
   subsetted image.
+
+  It observes the original connection, and passes its changes on.
 *******************************************************************/
 
-class OffsetImageGroundConnection : public virtual ImageGroundConnection {
+class OffsetImageGroundConnection : public virtual ImageGroundConnection,
+                                    public Observer<ImageGroundConnection> {
 public:
   //-----------------------------------------------------------------------
   /// Constructor.
@@ -597,6 +655,7 @@ public:
                             Ig_original->ground_mask()),
       ig_(Ig_original), line_offset_(Line_offset), sample_offset_(Sample_offset)
   {
+    ig_->add_observer(*this);
     if(image_mask_)
       image_mask_ = std::make_shared<OffsetImageMask>(
           image_mask_, line_offset_.value(), sample_offset_.value());
@@ -615,6 +674,7 @@ public:
                             Ig_original->ground_mask()),
       ig_(Ig_original), line_offset_(-Lstart), sample_offset_(-Sstart)
   {
+    ig_->add_observer(*this);
     if(image_mask_)
       image_mask_ = std::make_shared<OffsetImageMask>(
           image_mask_, line_offset_.value(), sample_offset_.value());
@@ -624,6 +684,16 @@ public:
     if(image_mb_)
       image_mb_ = std::make_shared<SubRasterImageMultiBand>(
           image_mb_, Lstart, Sstart, Number_line, Number_sample);
+  }
+
+  //-----------------------------------------------------------------------
+  /// The original connection changed: pass it on.
+  //-----------------------------------------------------------------------
+
+  void notify_update(
+      [[maybe_unused]] const ImageGroundConnection& Observed_object) override
+  {
+    notify_change();
   }
 
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
@@ -774,12 +844,17 @@ private:
   create a copy, and then modify the image etc. without changing the
   underlying ImageGroundConnection.
 
+  It observes the connection it copies, and passes its changes on (a
+  change of that connection's DEM or image doesn't change ours, but it
+  is passed on all the same).
+
   Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
   can be called from several threads at once, if the objects it
   holds can (thread_safety() checks the whole object).
 *******************************************************************/
 
-class ImageGroundConnectionCopy : public virtual ImageGroundConnection {
+class ImageGroundConnectionCopy : public virtual ImageGroundConnection,
+                                  public Observer<ImageGroundConnection> {
 public:
   GEOCAL_THREAD_SAFE(ImageGroundConnectionCopy)
   void
@@ -794,6 +869,7 @@ public:
   {
     initialize(Igc->dem_ptr(), Igc->image(), Igc->image_multi_band(),
                Igc->title(), Igc->image_mask(), Igc->ground_mask());
+    igc->add_observer(*this);
   }
   ImageGroundConnectionCopy(const std::shared_ptr<ImageGroundConnection>& Igc,
                             const std::shared_ptr<Dem>& d,
@@ -805,6 +881,17 @@ public:
     : igc(Igc)
   {
     initialize(d, Img, Img_mb, Title, Img_mask, Ground_mask);
+    igc->add_observer(*this);
+  }
+
+  //-----------------------------------------------------------------------
+  /// The connection we copy changed: pass it on.
+  //-----------------------------------------------------------------------
+
+  void notify_update(
+      [[maybe_unused]] const ImageGroundConnection& Observed_object) override
+  {
+    notify_change();
   }
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
                       std::shared_ptr<CartesianFixed>& P) const override

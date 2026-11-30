@@ -299,10 +299,14 @@ private:
   int number_line_binary_{};
   int number_byte_binary_{};
   int number_sample_binary_{};
+  /// True if the data (integer or real, whichever this file has) are in
+  /// the other byte order from this host's (INTFMT for integers,
+  /// REALFMT for reals).
   bool swap_needed_{};
   data_type type_ = VICAR_BYTE;
   std::shared_ptr<std::fstream> f_;
   std::map<std::string, std::string> label_;
+  bool raster_is_point() const;
   std::string read_label(int& lblsize);
   void process_label(const std::string& label);
   void initialize(const ArchivePath& Fname, access_type Access = READ,
@@ -418,6 +422,34 @@ template<> inline int VicarLiteFile::to_int<double, false>(const char* c) const
   return static_cast<int>(*reinterpret_cast<const double*>(c));
 }
 
+// Real data in the other byte order (REALFMT IEEE on a little endian
+// host, RIEEE on a big endian one).
+template<class T> inline T vicar_lite_swapped(const char* c)
+{
+  T res;
+  char* cr = reinterpret_cast<char*>(&res);
+  for(std::size_t i = 0; i < sizeof(T); ++i)
+    cr[i] = c[sizeof(T) - 1 - i];
+  return res;
+}
+
+template<class T> inline void vicar_lite_set_swapped(T v, char* c)
+{
+  const char* cr = reinterpret_cast<const char*>(&v);
+  for(std::size_t i = 0; i < sizeof(T); ++i)
+    c[i] = cr[sizeof(T) - 1 - i];
+}
+
+template<> inline int VicarLiteFile::to_int<float, true>(const char* c) const
+{
+  return static_cast<int>(vicar_lite_swapped<float>(c));
+}
+
+template<> inline int VicarLiteFile::to_int<double, true>(const char* c) const
+{
+  return static_cast<int>(vicar_lite_swapped<double>(c));
+}
+
 template<>
 inline double VicarLiteFile::to_double<uint8_t, true>(const char* c) const
 {
@@ -459,6 +491,18 @@ template<>
 inline double VicarLiteFile::to_double<double, false>(const char* c) const
 {
   return *reinterpret_cast<const double*>(c);
+}
+
+template<>
+inline double VicarLiteFile::to_double<float, true>(const char* c) const
+{
+  return vicar_lite_swapped<float>(c);
+}
+
+template<>
+inline double VicarLiteFile::to_double<double, true>(const char* c) const
+{
+  return vicar_lite_swapped<double>(c);
 }
 
 //-----------------------------------------------------------------------
@@ -511,6 +555,16 @@ inline void VicarLiteFile::from_int<double, false>(const int& I, char* c) const
 {
   *(reinterpret_cast<double*>(c)) = static_cast<double>(I);
 }
+template<>
+inline void VicarLiteFile::from_int<float, true>(const int& I, char* c) const
+{
+  vicar_lite_set_swapped(static_cast<float>(I), c);
+}
+template<>
+inline void VicarLiteFile::from_int<double, true>(const int& I, char* c) const
+{
+  vicar_lite_set_swapped(static_cast<double>(I), c);
+}
 
 template<>
 inline void VicarLiteFile::from_double<uint8_t, true>(const double& I,
@@ -560,6 +614,18 @@ inline void VicarLiteFile::from_double<double, false>(const double& I,
 {
   *(reinterpret_cast<double*>(c)) = static_cast<double>(I);
 }
+template<>
+inline void VicarLiteFile::from_double<float, true>(const double& I,
+                                                    char* c) const
+{
+  vicar_lite_set_swapped(static_cast<float>(I), c);
+}
+template<>
+inline void VicarLiteFile::from_double<double, true>(const double& I,
+                                                     char* c) const
+{
+  vicar_lite_set_swapped(I, c);
+}
 
 //-----------------------------------------------------------------------
 /// Read data as an int.
@@ -579,6 +645,12 @@ inline int VicarLiteFile::read_int(int B, int L, int S) const
           &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
     case VICAR_FULL:
       return to_int<int32_t, true>(
+          &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
+    case VICAR_FLOAT:
+      return to_int<float, true>(
+          &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
+    case VICAR_DOUBLE:
+      return to_int<double, true>(
           &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
     default:
       throw Exception("Unrecognized type");
@@ -623,6 +695,12 @@ inline double VicarLiteFile::read_double(int B, int L, int S) const
           &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
     case VICAR_FULL:
       return to_double<int32_t, true>(
+          &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
+    case VICAR_FLOAT:
+      return to_double<float, true>(
+          &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
+    case VICAR_DOUBLE:
+      return to_double<double, true>(
           &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
     default:
       throw Exception("Unrecognized type");
@@ -680,6 +758,20 @@ inline void VicarLiteFile::read_int(int B, int L, int S, int Nb, int Nl, int Ns,
           for(int k = S + number_sample_binary_;
               k < S + Ns + number_sample_binary_; ++k, ++Res)
             *Res = to_int<int32_t, true>(&(data_raw->data()(i, j, k, 0)));
+      break;
+    case VICAR_FLOAT:
+      for(int i = B; i < B + Nb; ++i)
+        for(int j = L; j < L + Nl; ++j)
+          for(int k = S + number_sample_binary_;
+              k < S + Ns + number_sample_binary_; ++k, ++Res)
+            *Res = to_int<float, true>(&(data_raw->data()(i, j, k, 0)));
+      break;
+    case VICAR_DOUBLE:
+      for(int i = B; i < B + Nb; ++i)
+        for(int j = L; j < L + Nl; ++j)
+          for(int k = S + number_sample_binary_;
+              k < S + Ns + number_sample_binary_; ++k, ++Res)
+            *Res = to_int<double, true>(&(data_raw->data()(i, j, k, 0)));
       break;
     default:
       throw Exception("Unrecognized type");
@@ -758,6 +850,20 @@ inline void VicarLiteFile::read_double(int B, int L, int S, int Nb, int Nl,
               k < S + Ns + number_sample_binary_; ++k, ++Res)
             *Res = to_double<int32_t, true>(&(data_raw->data()(i, j, k, 0)));
       break;
+    case VICAR_FLOAT:
+      for(int i = B; i < B + Nb; ++i)
+        for(int j = L; j < L + Nl; ++j)
+          for(int k = S + number_sample_binary_;
+              k < S + Ns + number_sample_binary_; ++k, ++Res)
+            *Res = to_double<float, true>(&(data_raw->data()(i, j, k, 0)));
+      break;
+    case VICAR_DOUBLE:
+      for(int i = B; i < B + Nb; ++i)
+        for(int j = L; j < L + Nl; ++j)
+          for(int k = S + number_sample_binary_;
+              k < S + Ns + number_sample_binary_; ++k, ++Res)
+            *Res = to_double<double, true>(&(data_raw->data()(i, j, k, 0)));
+      break;
     default:
       throw Exception("Unrecognized type");
     }
@@ -832,6 +938,14 @@ inline void VicarLiteFile::write_int(int B, int L, int S, int V) const
       from_int<int32_t, true>(
           V, &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
       break;
+    case VICAR_FLOAT:
+      from_int<float, true>(
+          V, &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
+      break;
+    case VICAR_DOUBLE:
+      from_int<double, true>(
+          V, &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
+      break;
     default:
       throw Exception("Unrecognized type");
     }
@@ -878,6 +992,14 @@ inline void VicarLiteFile::write_double(int B, int L, int S, double V) const
       break;
     case VICAR_FULL:
       from_double<int32_t, true>(
+          V, &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
+      break;
+    case VICAR_FLOAT:
+      from_double<float, true>(
+          V, &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
+      break;
+    case VICAR_DOUBLE:
+      from_double<double, true>(
           V, &(data_raw->data()(B, L, S + number_sample_binary_, 0)));
       break;
     default:

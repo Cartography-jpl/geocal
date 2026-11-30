@@ -367,7 +367,9 @@ struct SynthVicar {
   std::string extra;      // Extra label text, goes after the standard labels
   std::string eol_labels; // If not empty, labels after the data
   bool omit_intfmt = false;
-  int truncate_bytes = 0; // Chop this many bytes off end of the file
+  std::string realfmt;       // REALFMT label, if not empty
+  bool realfmt_high = false; // Write real data big endian (with realfmt)
+  int truncate_bytes = 0;    // Chop this many bytes off end of the file
 
   // Write the file
   void write(const std::string& fname) const
@@ -383,6 +385,8 @@ struct SynthVicar {
         << "  NS=" << ns << "  NB=" << nb << "  NBB=" << nbb << "  NLB=" << nlb;
     if(!omit_intfmt)
       lbl << "  INTFMT='" << intfmt << "'";
+    if(!realfmt.empty())
+      lbl << "  REALFMT='" << realfmt << "'";
     lbl << "  " << extra << "  ";
     std::string body = lbl.str();
     int lblsize = 100 + static_cast<int>(body.size());
@@ -393,6 +397,8 @@ struct SynthVicar {
     label.resize(static_cast<std::size_t>(lblsize), ' ');
     std::string data = label;
     bool high = (intfmt == "HIGH");
+    if(!realfmt.empty() && (fmt == "REAL" || fmt == "DOUB"))
+      high = realfmt_high;
     std::string rec_binary(static_cast<std::size_t>(nbb), '\x07');
     data.append(std::string(
         static_cast<size_t>(nlb) * static_cast<std::size_t>(recsize), '\x05'));
@@ -499,15 +505,9 @@ BOOST_AUTO_TEST_CASE(synthetic_all_types)
           BOOST_CHECK_EQUAL(f.file_name(), "test_out/synth.img");
           bool swapped =
               ((std::string(intfmt) == "HIGH") != host_is_big_endian());
-          bool is_float = (ifmt >= 3);
-          // The code doesn't support byte swapped floating point data,
-          // it throws an exception. Not much to do about this except
-          // document it.
-          if(swapped && is_float) {
-            BOOST_CHECK_THROW(f.read_int(0, 0, 0), Exception);
-            BOOST_CHECK_THROW(f.read_double(0, 0, 0), Exception);
-            continue;
-          }
+          // Byte swapped floating point data are read too (bug hunt
+          // finding 135: they raised). With no REALFMT label, real data
+          // have INTFMT's byte order.
           for(int b = 0; b < 3; ++b)
             for(int l = 0; l < 4; ++l)
               for(int s = 0; s < 7; ++s) {
@@ -520,7 +520,7 @@ BOOST_AUTO_TEST_CASE(synthetic_all_types)
           // Block reads, over more than one band
           std::vector<int> ri(size_t{2} * 3 * 4);
           std::vector<double> rd(size_t{2} * 3 * 4);
-          if(!(swapped && ifmt == 3)) {
+          {
             f.read_int(1, 1, 2, 2, 3, 4, &ri[0]);
             f.read_double(1, 1, 2, 2, 3, 4, &rd[0]);
             int k = 0;
@@ -558,11 +558,6 @@ BOOST_AUTO_TEST_CASE(synthetic_update)
         {
           VicarLiteFile f("test_out/synth_update.img", VicarLiteFile::UPDATE);
           BOOST_CHECK(f.access() == VicarLiteFile::UPDATE);
-          if(swapped && ifmt >= 3) {
-            BOOST_CHECK_THROW(f.write_int(0, 1, 2, 5), Exception);
-            BOOST_CHECK_THROW(f.write_double(0, 1, 2, 5.0), Exception);
-            continue;
-          }
           f.write_int(1, 2, 3, 99);
           BOOST_CHECK_EQUAL(f.read_double(1, 2, 3), 99);
           f.write_double(0, 1, 2, 42.0);
@@ -595,6 +590,44 @@ BOOST_AUTO_TEST_CASE(synthetic_swapped_full_read_int)
   VicarLiteFile f("test_out/synth_swapped_full.img");
   BOOST_CHECK_EQUAL(f.read_double(0, 2, 3), synth_value("FULL", 0, 2, 3));
   BOOST_CHECK_EQUAL(f.read_int(0, 2, 3), synth_value("FULL", 0, 2, 3));
+}
+
+BOOST_AUTO_TEST_CASE(synthetic_realfmt)
+{
+  // Bug hunt finding 182: real data take their byte order from REALFMT,
+  // not INTFMT. A VAX REALFMT is refused when the file is opened, so
+  // vicar_open falls back to the VICAR library (finding 135).
+  make_test_out();
+  for(const char* fmt : {"REAL", "DOUB"})
+    for(const char* intfmt : {"LOW", "HIGH"})
+      for(bool high : {false, true}) {
+        SynthVicar sv;
+        sv.fmt = fmt;
+        sv.intfmt = intfmt;
+        sv.realfmt = high ? "IEEE" : "RIEEE";
+        sv.realfmt_high = high;
+        sv.write("test_out/synth_realfmt.img");
+        BOOST_TEST_CONTEXT(std::string(fmt) + " " + intfmt + " " + sv.realfmt)
+        {
+          VicarLiteFile f("test_out/synth_realfmt.img");
+          BOOST_CHECK_EQUAL(f.read_double(0, 2, 3),
+                            synth_value_double(fmt, 0, 2, 3));
+          std::vector<double> rd(size_t{2} * 3);
+          f.read_double(0, 1, 2, 1, 2, 3, &rd[0]);
+          BOOST_CHECK_EQUAL(rd[4], synth_value_double(fmt, 0, 2, 3));
+        }
+      }
+  SynthVicar sv;
+  sv.fmt = "REAL";
+  sv.realfmt = "VAX";
+  sv.write("test_out/synth_vax.img");
+  BOOST_CHECK_THROW(VicarLiteFile("test_out/synth_vax.img"), Exception);
+  // Integer data don't look at REALFMT
+  sv.fmt = "HALF";
+  sv.write("test_out/synth_vax_half.img");
+  VicarLiteFile fh("test_out/synth_vax_half.img");
+  BOOST_CHECK_EQUAL(fh.read_int(0, 2, 3),
+                    static_cast<int>(synth_value_double("HALF", 0, 2, 3)));
 }
 
 BOOST_AUTO_TEST_CASE(synthetic_float_fractional)
@@ -929,6 +962,28 @@ BOOST_AUTO_TEST_CASE(synthetic_map_info)
     BOOST_CHECK_THROW(VicarLiteDem("test_out/synth_mi.img", false,
                                    std::make_shared<NoDatum>(), 2),
                       Exception);
+  }
+  // The same matrix with pixel is point: it maps the pixel centres, so
+  // the map is half a pixel up and left (bug hunt finding 129: it was
+  // read as pixel is area). Forcing pixel is area reads it as before.
+  sv.extra = geotiff_extra(
+      "MODELTRANSFORMATIONTAG='(0.5,0,0,10,0,-0.25,0,20,0,0,0,0,0,0,0,1)'  "
+      "GTMODELTYPEGEOKEY='2(MODELTYPEGEOGRAPHIC)'  "
+      "GTRASTERTYPEGEOKEY='2(RASTERPIXELISPOINT)'  "
+      "GEOGELLIPSOIDGEOKEY='7030(ELLIPSE_WGS84)'");
+  sv.write("test_out/synth_mi.img");
+  {
+    VicarLiteFile f("test_out/synth_mi.img");
+    MapInfo mi = f.map_info();
+    BOOST_CHECK(mi.is_point());
+    BOOST_CHECK_CLOSE(mi.ulc_x(), 10.0 - 0.25, 1e-8);
+    BOOST_CHECK_CLOSE(mi.ulc_y(), 20.0 + 0.125, 1e-8);
+    std::shared_ptr<GroundCoordinate> g = mi.ground_coordinate(0, 0);
+    BOOST_CHECK_CLOSE(g->longitude(), 10.0, 1e-8);
+    BOOST_CHECK_CLOSE(g->latitude(), 20.0, 1e-8);
+    VicarLiteFile fa("test_out/synth_mi.img", VicarLiteFile::READ, true);
+    BOOST_CHECK_CLOSE(fa.map_info().ulc_x(), 10.0, 1e-8);
+    BOOST_CHECK(!fa.map_info().is_point());
   }
   // Transformation tag with rotation, which we don't support
   sv.extra = geotiff_extra(

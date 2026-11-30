@@ -71,10 +71,6 @@ def write_vicar(fname, typ="BYTE", prop="", intfmt="LOW", realfmt="RIEEE", data=
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 129: VicarLiteFile ignores GTRASTERTYPEGEOKEY (pixel is point)",
-)
 def test_f129_lite_pixel_is_point_map(isolated_dir):
     prop = GEO.format(rt=POINT, tags=MAT.format(a=0.5, b=0, c=0, d=-0.25, x=10, y=20))
     write_vicar("p.img", prop=prop)
@@ -106,9 +102,6 @@ def make_rpc():
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True, reason="finding 129: VicarLiteFile::rpc drops the error terms"
-)
 def test_f129_lite_rpc_error_terms(isolated_dir):
     f = geocal.VicarRasterImage("rpc.img", "BYTE", 100, 100)
     f.set_rpc(make_rpc())
@@ -246,9 +239,6 @@ def big_endian_real(src, dst):
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True, reason="finding 135: vicar_open gives lite for a big endian REAL file"
-)
 def test_f135_big_endian_real_vicar_open(isolated_dir):
     f = geocal.VicarRasterImage("little.img", "REAL", 3, 4)
     a = np.array([[10 * i + j + 0.25 for j in range(4)] for i in range(3)])
@@ -420,9 +410,6 @@ def test_f99_memory_map_array_closes_on_throw(isolated_dir):
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True, reason="finding 182: VicarLiteFile ignores REALFMT (INTFMT=LOW, IEEE)"
-)
 def test_f182_lite_realfmt(isolated_dir):
     vals = np.array([[1.5, -2.25, 3.0, 4.0, 5.0], [0, 0, 0, 0, 0]] * 2)
     data = struct.pack(">" + "f" * (NL * NS), *vals.ravel()[: NL * NS])

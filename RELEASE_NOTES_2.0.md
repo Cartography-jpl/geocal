@@ -2466,6 +2466,16 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     (FULLR/FULLC), `RsmMultiSection` (the test object now has degree 1
     denominators), `RsmRpPlusGrid` (version 1, and the fit changes above).
 - Phase 11, fix plan 2, step P8: files and readers.
+  - `VicarLiteFile` (so `VicarLiteRasterImage`, `VicarLiteDem` and
+    `vicar_open`): a pixel is point map written as a transformation matrix
+    is read at the pixel centres (it was half a pixel off, unlike the VICAR
+    library and GDAL); the RPC's `error_bias` and `error_random` are read
+    (they were 0); real data take their byte order from `REALFMT`, not
+    `INTFMT` (a file with `INTFMT=LOW` and `REALFMT=IEEE` read as tiny
+    numbers), and big endian `REAL` and `DOUB` files are read (every read
+    raised "Unrecognized type", and `vicar_open` chose the lite reader
+    anyway); a file with `REALFMT=VAX` is refused when opened, so
+    `vicar_open` falls back to the VICAR library.
   - `MemoryMapArray` closes its file when its constructor throws (each
     failed `DidDatum` of a file too small left a file descriptor open).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are

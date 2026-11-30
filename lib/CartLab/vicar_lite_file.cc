@@ -238,28 +238,40 @@ void VicarLiteFile::initialize(const ArchivePath& Fname, access_type Access,
 
   //-----------------------------------------------------------------------
   // Determine endianess of data, and if it doesn't match that of this
-  // system then set swap_needed_ to true.
+  // system then set swap_needed_ to true. Integer data use INTFMT and
+  // real data REALFMT (bug hunt finding 182: real data took INTFMT's
+  // order). A file with no REALFMT keeps the old behavior, the order of
+  // INTFMT.
   //-----------------------------------------------------------------------
 
+#ifdef WORDS_BIGENDIAN
+  const bool host_big_endian = true;
+#else
+  const bool host_big_endian = false;
+#endif
   std::string intfmt = "LOW";
   if(has_label("INTFMT"))
     intfmt = (*label_.find("INTFMT")).second;
-  if(intfmt == "LOW") {
-#ifdef WORDS_BIGENDIAN
-    swap_needed_ = true;
-#else
-    swap_needed_ = false;
-#endif
-  } else if(intfmt == "HIGH") {
-#ifdef WORDS_BIGENDIAN
-    swap_needed_ = false;
-#else
-    swap_needed_ = true;
-#endif
-  } else {
+  if(intfmt != "LOW" && intfmt != "HIGH")
     throw Exception("Unrecognized intfmt " + intfmt + " in file " +
                     file_name());
-  }
+  if(type_ == VICAR_FLOAT || type_ == VICAR_DOUBLE) {
+    std::string realfmt = (intfmt == "LOW" ? "RIEEE" : "IEEE");
+    if(has_label("REALFMT"))
+      realfmt = (*label_.find("REALFMT")).second;
+    if(realfmt == "RIEEE")
+      swap_needed_ = host_big_endian;
+    else if(realfmt == "IEEE")
+      swap_needed_ = !host_big_endian;
+    else
+      // VAX floating point, which this class doesn't convert. Refuse
+      // the file, so vicar_open falls back to the VICAR library
+      // (finding 135).
+      throw Exception("VicarLiteFile can't read real data with REALFMT " +
+                      realfmt + " (file " + file_name() +
+                      "); use VicarFile or VicarRasterImage");
+  } else
+    swap_needed_ = (intfmt == "HIGH") != host_big_endian;
 
   //-----------------------------------------------------------------------
   // Memory map data.
@@ -427,6 +439,21 @@ void VicarLiteFile::process_label(const std::string& label)
 }
 
 //-----------------------------------------------------------------------
+/// True if GTRASTERTYPEGEOKEY says pixel is point (and we aren't
+/// forcing pixel is area).
+//-----------------------------------------------------------------------
+
+bool VicarLiteFile::raster_is_point() const
+{
+  if(force_area_pixel_ || !has_label("GEOTIFF GTRASTERTYPEGEOKEY"))
+    return false;
+  std::istringstream ise(label<std::string>("GTRASTERTYPEGEOKEY", "GEOTIFF"));
+  int rt_id = 0;
+  ise >> rt_id;
+  return rt_id == 2; // RasterPixelIsPoint
+}
+
+//-----------------------------------------------------------------------
 /// Read metadata for MapInfo.
 //-----------------------------------------------------------------------
 
@@ -496,8 +523,17 @@ MapInfo VicarLiteFile::map_info() const
                       fname_.description());
     blitz::Array<double, 1> param(6);
     param = a[0][3], a[0][0], a[0][1], a[1][3], a[1][0], a[1][1];
+    // Pixel is point: the matrix maps pixel centres, MapInfo the
+    // upper left corner of a pixel, so move half a pixel in each
+    // direction (bug hunt finding 129: this was ignored here, as the
+    // VICAR library and GDAL don't).
+    bool is_point = raster_is_point();
+    if(is_point) {
+      param(0) -= 0.5 * (param(1) + param(2));
+      param(3) -= 0.5 * (param(4) + param(5));
+    }
     MapInfo res(std::shared_ptr<CoordinateConverter>(new GeodeticConverter),
-                param, number_sample(), number_line());
+                param, number_sample(), number_line(), is_point);
     return res;
   }
   string t1 = label<string>("MODELTIEPOINTTAG", "GEOTIFF");
@@ -528,16 +564,10 @@ MapInfo VicarLiteFile::map_info() const
   // pixel. That means we need to offset this by 1/2 pixel to match what
   // we expect in MapInfo. We check and see if the file has metadata
   // giving this information, and if so if we need to offset the pixel.
-  bool is_point = false;
-  if(has_label("GEOTIFF GTRASTERTYPEGEOKEY")) {
-    std::istringstream ise(label<string>("GTRASTERTYPEGEOKEY", "GEOTIFF"));
-    int rt_id;
-    ise >> rt_id;
-    if(rt_id == 2 && !force_area_pixel_) { // Point type
-      lon -= 0.5 * lon_scale;
-      lat -= 0.5 * lat_scale;
-      is_point = true;
-    }
+  bool is_point = raster_is_point();
+  if(is_point) {
+    lon -= 0.5 * lon_scale;
+    lat -= 0.5 * lat_scale;
   }
   MapInfo res(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), lon,
               lat, lon + number_sample() * lon_scale,
@@ -637,8 +667,14 @@ Rpc VicarLiteFile::rpc() const
   res.latitude_scale = parse_double(label<string>("RPC_FIELD11", g).c_str());
   res.longitude_scale = parse_double(label<string>("RPC_FIELD12", g).c_str());
   res.height_scale = parse_double(label<string>("RPC_FIELD13", g).c_str());
+  // The error terms (finding 129: they were always read as 0). VicarFile
+  // writes them; a file without them gets 0.
   res.error_bias = 0.0;
   res.error_random = 0.0;
+  if(has_label(g + " RPC_FIELD2"))
+    res.error_bias = parse_double(label<string>("RPC_FIELD2", g).c_str());
+  if(has_label(g + " RPC_FIELD3"))
+    res.error_random = parse_double(label<string>("RPC_FIELD3", g).c_str());
   for(int i = 1; i <= 20; ++i) {
     std::string is = std::to_string(i);
     res.line_numerator[static_cast<std::size_t>(i - 1)] =

@@ -88,6 +88,17 @@ public:
     res = true;
     return res;
   }
+
+  //-----------------------------------------------------------------------
+  /// Set the parameter mask. Not every class can: the default raises.
+  /// (WithParameterShare sets the mask of each of its objects through
+  /// this.)
+  //-----------------------------------------------------------------------
+
+  virtual void parameter_mask(const blitz::Array<bool, 1>& UNUSED(M))
+  {
+    throw Exception("This object's parameter mask can't be set directly");
+  }
   virtual blitz::Array<double, 1> parameter_subset() const;
   virtual void parameter_subset(const blitz::Array<double, 1>& P);
   virtual ArrayAd<double, 1> parameter_with_derivative_subset() const;
@@ -159,7 +170,7 @@ public:
   void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override;
   std::vector<std::string> parameter_name() const override;
   blitz::Array<bool, 1> parameter_mask() const override;
-  virtual void parameter_mask(const blitz::Array<bool, 1>& M);
+  void parameter_mask(const blitz::Array<bool, 1>& M) override;
 protected:
   //-----------------------------------------------------------------------
   /// Append the objects added with add_object, for the
@@ -177,6 +188,8 @@ protected:
   }
 private:
   std::vector<std::shared_ptr<WithParameter>> obj_list;
+  // Not used: kept so archives from before decision D9 load (the mask
+  // is read from the objects, see parameter_mask()).
   blitz::Array<bool, 1> parameter_mask_;
   GEOCAL_SERIALIZABLE();
 };

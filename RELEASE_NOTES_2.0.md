@@ -2262,6 +2262,12 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   - `SubCamera` has the parameters of its full camera (it had none, so a
     collection over a `SubCamera`, as for CTX sample subsets, fitted
     nothing). Setting them through the `SubCamera` notifies its observers.
+  - `WithParameterShare.parameter_mask` is read from its first object each
+    time (decision D9; it was a copy taken when the object was added, so a
+    mask set later, `cam.fit_focal_length = False`, wasn't seen), and its
+    setter sets every object's mask (it set a copy the objects didn't
+    see). `WithParameter` has a virtual mask setter, which raises for a
+    class whose mask can't be set; `QuaternionCamera` has one.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

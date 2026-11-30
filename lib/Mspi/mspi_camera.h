@@ -164,7 +164,7 @@ public:
   {
     return parameter_mask_;
   }
-  virtual void parameter_mask(const blitz::Array<bool, 1>& Pm);
+  void parameter_mask(const blitz::Array<bool, 1>& Pm) override;
   void print(std::ostream& Os) const override;
   void notify_update() override { notify_update_do(*this); }
 

@@ -36,7 +36,7 @@ public:
   void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override;
   virtual void print(std::ostream& Os) const;
   blitz::Array<bool, 1> parameter_mask() const override { return pm_; }
-  virtual void parameter_mask(const blitz::Array<bool, 1>& Pm);
+  void parameter_mask(const blitz::Array<bool, 1>& Pm) override;
 private:
   int first_not_less(const Time& x) const;
   blitz::Array<Time, 1> x_;

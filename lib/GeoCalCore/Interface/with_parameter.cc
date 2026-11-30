@@ -252,8 +252,6 @@ blitz::Array<bool, 1> WithParameterNested::parameter_mask() const
 void WithParameterShare::add_object(const std::shared_ptr<WithParameter>& Obj)
 {
   obj_list.push_back(Obj);
-  if(obj_list.size() == 1)
-    parameter_mask_.reference(Obj->parameter_mask().copy());
 }
 
 blitz::Array<double, 1> WithParameterShare::parameter() const
@@ -294,14 +292,30 @@ std::vector<std::string> WithParameterShare::parameter_name() const
   return obj_list[0]->parameter_name();
 }
 
+//-----------------------------------------------------------------------
+/// The mask is read live from the first object, as WithParameterNested
+/// reads its objects' masks (decision D9, finding 154: a copy was taken
+/// when the first object was added, so a mask set on the object later,
+/// cam.fit_focal_length = False, wasn't seen by the share).
+//-----------------------------------------------------------------------
+
 blitz::Array<bool, 1> WithParameterShare::parameter_mask() const
 {
-  return parameter_mask_;
+  if(obj_list.empty())
+    throw Exception("Need to have at least one object in WithParameterShare");
+  return obj_list[0]->parameter_mask();
 }
+
+//-----------------------------------------------------------------------
+/// Set the mask of every object (decision D9: this set a copy of our
+/// own, which the objects didn't see). Raises if an object's mask can't
+/// be set.
+//-----------------------------------------------------------------------
 
 void WithParameterShare::parameter_mask(const blitz::Array<bool, 1>& M)
 {
   if(M.rows() != parameter().rows())
     throw Exception("M is wrong size");
-  parameter_mask_.reference(M.copy());
+  for(const auto& obj : obj_list)
+    obj->parameter_mask(M);
 }

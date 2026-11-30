@@ -554,6 +554,17 @@ public:
   }
 
   //-----------------------------------------------------------------------
+  /// Set the parameter mask (the fit_* flags together).
+  //-----------------------------------------------------------------------
+
+  void parameter_mask(const blitz::Array<bool, 1>& M) override
+  {
+    if(M.rows() != parameter_mask_.rows())
+      throw Exception("Parameter mask is the wrong size");
+    parameter_mask_.reference(M.copy());
+  }
+
+  //-----------------------------------------------------------------------
   /// Indicate if we fit for camera euler epsilon.
   //-----------------------------------------------------------------------
 

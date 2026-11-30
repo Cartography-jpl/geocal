@@ -20,6 +20,10 @@ public:
     p_.reference(P.copy());
   }
   Array<bool, 1> parameter_mask() const override { return mask_; }
+  void parameter_mask(const Array<bool, 1>& M) override
+  {
+    mask_.reference(M.copy());
+  }
   std::vector<std::string> parameter_name() const override
   {
     std::vector<std::string> res;
@@ -184,10 +188,18 @@ BOOST_AUTO_TEST_CASE(share)
   // Mask comes from the first object
   Array<bool, 1> m = s.parameter_mask();
   BOOST_CHECK(m(0) && !m(1) && m(2));
+  // Read live (decision D9, finding 154: a copy taken when the first
+  // object was added)
+  t1->mask_(0) = false;
+  BOOST_CHECK(!s.parameter_mask()(0));
+  t1->mask_(0) = true;
+  // Setting the share's mask sets every object's
   Array<bool, 1> m2(3);
   m2 = true, true, false;
   s.parameter_mask(m2);
   BOOST_CHECK(s.parameter_mask()(1));
+  BOOST_CHECK(t1->parameter_mask()(1) && !t1->parameter_mask()(2));
+  BOOST_CHECK(t2->parameter_mask()(1) && !t2->parameter_mask()(2));
   BOOST_CHECK_THROW(s.parameter_mask(Array<bool, 1>(2)), Exception);
   // Setting the shared parameter sets every object
   Array<double, 1> p(3);

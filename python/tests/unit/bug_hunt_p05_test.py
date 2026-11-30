@@ -410,10 +410,6 @@ def test_f149_parse_time_fraction(s, ref, add):
 # --- 154: WithParameterShare reads the objects' masks live (D9) ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 154: WithParameterShare copies its first object's mask once",
-)
 def test_f154_with_parameter_share_mask_live():
     def cam():
         return geocal.QuaternionCamera(

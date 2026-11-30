@@ -1,0 +1,47 @@
+# Phase 10 on rifle: findings (F12, F14 T5)
+
+The rifle half of Phase 10 (brief: `phase10_rifle_brief.md`). Same columns as `bug_hunt_findings.md` §2, numbered
+from 201. Programs in `script/bug_hunt/findings_rifle/`. Scratch results in
+`/ldata/smyth/geocal-build/bug_hunt/rifle/`.
+
+## Summary (in progress)
+
+* Step 0 (rebuild) done. Item 1 (MSP against geocal) in progress: NGA's RSM sample set done.
+* Not yet run: items 2 to 6.
+
+## Findings
+
+| # | What | Effect | Input | Reach | Age | How | Step |
+|---|---|---|---|---|---|---|---|
+| 201 | **`Rsm::ground_coordinate_z` (so `ground_coordinate_approx_height` and `ground_coordinate` of every RSM) stops at 0.1 pixel.** `root(eq, xint, 0.1)` (`rsm.cc:373`) stops when the sum of the absolute line and sample residuals is below 0.1; the comment above says "0.01 pixel accuracy". On NGA's seven RSM sample files MSP reproduces NGA's expected ground points to about 1e-5 m, geocal is off by up to 2.9 cm (about 0.05 pixel), irregularly from point to point. The inverse (`image_coordinate`) agrees with MSP to 1e-6 pixel | W (small) | V | py | old (same line in `swig-final`) | confirmed (`0201`, `rsm_samples_compare.py`) | F12.1 |
+| 202 | **NGA's multi-section grid RSM samples (`i_6130d`, `i_6130e`) can't be read, and the error says nothing.** Their RSMGGA has initial x offsets of `-001` per plane, which STDI-0002 allows; `RsmGrid::read_tre_string` refuses any nonzero offset (`rsm_grid.cc:833` to `:842`), pynitf then keeps the TRE as `TreUnknown`, and `geocal_nitf_rsm.py:203` (`i.edition`) raises a bare `AttributeError` with no message. MSP reads `i_6130e` | A, E | V (a real NGA file) | py | old (same check in `swig-final`) | confirmed (`0202`) | F12.1 |
+
+## Earlier findings settled on rifle
+
+| # (frenchpeas) | Result on rifle |
+|---|---|
+| F10.3 (MSP refuses a multi-section RSM geocal writes) | **Not geocal's TRE format.** NGA's own multi-section rational polynomial samples (`i_6130c`, `i_6130g`), read by geocal and written back with geocal, are read by MSP and agree with the originals to 5e-9 m (`0203`). MSP gives the same refusal ("Model needs to be a RasterGM model") for NGA's own multi-section grid sample `i_6130d`, so the refusal is in what MSP accepts, not in how geocal writes. Which property of `rsm_ms_rp_np` triggers it is still open |
+
+## Step records
+
+### Step 0: rebuild (2026-11-29, about 1.5 h, mostly build time)
+* `build-pixi`: `make check` 222 passed, 0 failed; `installcheck` 2227 passed, 210 skipped, 3 xfailed.
+* `build-mspi-shared`: `check_all.sh --clean`, every step ok (warnings: 33, 0 new); Python tests with its preload
+  2248 passed, 3 failed (the known `LD_PRELOAD` ones: `run_tee*` x2, `job_database_check_and_run`), 186 skipped.
+* `airmspi_dem --run-long`: passed (10 min 37 s), the first full run of it.
+
+### F12.1 part 1: NGA's RSM sample set (2026-11-29)
+* `/bigdata/smyth/SampleRsm`: NGA's RSM test files `i_6130a`..`g` with NGA's expected values per case (the `.xls`
+  converted to CSV in `bug_hunt/rifle/samplersm` with a throwaway env). New tool `script/bug_hunt/rsm_samples_compare.py`:
+  forward (`ground_coordinate_approx_height`) and inverse (`image_coordinate`) for geocal, MSP and the spreadsheet,
+  compared pairwise. The spreadsheets have known errors (maintainer), so they are only a third vote.
+* Cases 1, 2, 6, 7 (rational polynomial, and multi-section RP for 3 and 7): geocal and MSP agree to 1e-6 pixel inverse
+  and to 3 cm forward (finding 201). Case 3 too, except two inverse rows whose spreadsheet ground points are
+  nonsense (2e32 pixel in both).
+* Spreadsheet errors found (both implementations agree against them): a copied latitude (case 1, r 6144 c 5120 h 500);
+  rows with lat/lon in other units (the height 0 diagonal of cases 1 to 3, 6 and 7, skipped); inverse expected
+  values 0.1 to 0.7 pixel from both implementations (all cases; both agree to 1e-9, so most likely a convention
+  or rounding in the spreadsheet), and several gross ones (77, 500, 1362, 3830 pixels).
+* Cases 4, 5 (multi-section grids): finding 202.
+* MSP prints "RSMIDA fullr/fullc/minr/maxr/minc/maxc number is out of range" for NGA's own files, so that warning
+  is not by itself evidence against a geocal file.

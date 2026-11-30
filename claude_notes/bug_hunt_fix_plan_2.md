@@ -731,7 +731,11 @@ what needs rifle is collected for one rifle session when it can run again:
   samples) pass D5's check. From P8: `AirMspiIgc` and `AirMspiIgcCollection` load with real AirMSPI
   camera models in build-mspi-shared (85's required gimbal keys). From P9: `golden-check` in build-mspi-shared (the hand
   edited `AirMspiIgc.xml`, 54's ids). From P10: MAIA and OCO-3 against one-record `PosCsephb` (now
-  raises) and `MemoryMultiBand` bands (now share the parent's memory).
+  raises) and `MemoryMultiBand` bands (now share the parent's memory). From 122 and the RPC pixel convention
+  (`rpc_and_nitf_corner_pixel_convention.md`): use MSP, if it can, as another vote on both questions: where MSP puts
+  RPC line/sample (0, 0) (pixel centre, as geocal and GDAL 3.13, or corner, as afids' `rpcfwd`), and which point of
+  the corner pixels it takes IGEOLO to be (outer corners, as afids and geocal after 122, or centres, as GDAL); mind
+  CSM's own image coordinate convention and what `IgcMsp` converts.
 
 **208 changes 206's fix (to confirm with the maintainer):** geocal's grid interpolation is a 3 point quadratic,
 not cubic. "Write the order geocal uses" would write 2, and NGA's samples use 3 (rifle's patched order 2 and 3

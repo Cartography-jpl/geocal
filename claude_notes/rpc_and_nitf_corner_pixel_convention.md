@@ -50,3 +50,9 @@ Phase 11, `gdal_rpc` wrote the outer corners (-0.5, N - 0.5) and `VicarFile` the
 GDAL, which was then reversed to match afids.
 
 MIL-STD-2500C's wording on IGEOLO was not found during the bug hunt.
+
+## Still to do: MSP as another vote (rifle)
+
+MSP (the NGA library, rifle only: `--with-msp`, `IgcMsp`) is an independent implementation of both. On rifle, check
+where MSP puts RPC line/sample (0, 0) and which point of the corner pixels it takes IGEOLO to be, minding CSM's own
+image coordinate convention and what `IgcMsp` converts. Listed in `bug_hunt_fix_plan_2.md` §16.

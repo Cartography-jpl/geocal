@@ -739,7 +739,12 @@ both agreed with MSP to the 201 tolerance). Recommended: implement the orders th
 and 3, with the 4 point Lagrange for 3) and honor the field on read, writing 3 by default; NGA's case 4 then
 checks the cubic against the independent evaluator here, and MSP on rifle.
 
-## 17. Decision 177 (`GdalDem` height units): open, to discuss 2026-11-30
+## 17. Decision 177 (`GdalDem` height units): **decided 2026-11-30 (maintainer): C, plus the height scale argument**
+
+Decided: option C below (the height unit the file states, from the band's unit type or a vertical CRS, else the
+horizontal unit as today), and an optional height scale argument that overrides both (for a mislabelled file).
+P5's `test_f177_*` is rewritten to C (its "no unit" case in a feet projection gives 30.48, not 100).
+
 
 `GdalDem` multiplies every height by the projection's horizontal linear unit (`linear_unit_scale()`,
 `GetLinearUnits()`, `geocal_gdal.cc:176`, used at `gdal_dem.h:92`; since 2014, so 1.28 too): 1.0 for metre and

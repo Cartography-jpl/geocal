@@ -2052,6 +2052,8 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     transposed, and an object that kept such an array (the `kappa_inverse`
     of `CameraRationalPolyomial`) pickled it transposed. The test is now on
     the strides (`is_c_contiguous`, in the rules library).
+  - `QuickMosaic` with a NaN fill value mosaics (it compared with `==`, so
+    every pixel stayed fill).
   - A write error that GDAL reports raises (a full disk, say): `flush`,
     `close` (when it closes the file) and `GdalMultiBand.close` check what
     GDAL returns and its last error, so a program that ended with status 0

@@ -315,9 +315,6 @@ def test_f183_raster_multifile_copy(tmp_path):
 # --- 184: QuickMosaic with a NaN fill value ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 184: QuickMosaic with NaN fill copies no pixel"
-)
 def test_f184_quick_mosaic_nan_fill():
     n = 10
     mi = MapInfo(geocal.GeodeticConverter(), 10.0, 11.0, 10.1, 10.9, n, n)

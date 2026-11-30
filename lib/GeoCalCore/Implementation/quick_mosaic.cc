@@ -1,4 +1,5 @@
 #include "quick_mosaic.h"
+#include <cmath>
 #include "ostream_pad.h"
 #include "geocal_serialize_support.h"
 
@@ -69,10 +70,14 @@ void QuickMosaic::calc(int Lstart, int Sstart,
           img_lstart, img_sstart, Res.rows(), Res.cols(), fill_value_));
     }
   }
+  // A NaN fill value never compares equal (Phase 10 finding 184).
+  const bool nan_fill = std::isnan(fill_value_);
+  auto is_fill = [&](double V) {
+    return nan_fill ? std::isnan(V) : V == fill_value_;
+  };
   for(int i = 0; i < Res.rows(); ++i)
     for(int j = 0; j < Res.cols(); ++j)
       for(int k = 0;
-          k < static_cast<int>(img_data.size()) && Res(i, j) == fill_value_;
-          ++k)
+          k < static_cast<int>(img_data.size()) && is_fill(Res(i, j)); ++k)
         Res(i, j) = img_data[static_cast<std::size_t>(k)](i, j);
 }

@@ -4,6 +4,7 @@
 #include "rsm_image_ground_connection.h"
 #include "rsm_fixture.h"
 #include "local_rectangular_coordinate.h"
+#include <array>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -177,6 +178,37 @@ BOOST_AUTO_TEST_CASE(polynomial_values)
   double dl, ds;
   adj->adjustment(gp, gadj, dl, ds);
   BOOST_CHECK(distance(*gadj, gp) < 1e-6);
+}
+
+// The jacobian with respect to the ground includes the adjustment's
+// dependence on the ground point (finding 165: it was the polynomial's
+// alone, 20% off with these corrections)
+BOOST_AUTO_TEST_CASE(image_coordinate_jacobian_with_adjustment)
+{
+  Rsm r(rp_from_rpc, cconv);
+  auto adj = make_adj(*this, r);
+  r.rsm_adjustable_parameter(adj);
+  blitz::Array<double, 1> p(4);
+  p = 20.0, -30.0, 5.0, 40.0;
+  adj->parameter(p);
+  double x = gp.longitude(), y = gp.latitude(), z = 1017;
+  blitz::Array<double, 2> jac = r.image_coordinate_jacobian(x, y, z);
+  std::array<double, 3> eps = {1e-6, 1e-6, 1.0};
+  std::array<double, 3> v = {x, y, z};
+  for(int k = 0; k < 3; ++k) {
+    std::size_t ku = static_cast<std::size_t>(k);
+    std::array<double, 3> vp = v, vm = v;
+    vp[ku] += eps[ku];
+    vm[ku] -= eps[ku];
+    ImageCoordinate icp, icm;
+    bool ok;
+    r.image_coordinate(vp[0], vp[1], vp[2], icp, ok);
+    r.image_coordinate(vm[0], vm[1], vm[2], icm, ok);
+    double dl = (icp.line - icm.line) / (2 * eps[ku]);
+    double ds = (icp.sample - icm.sample) / (2 * eps[ku]);
+    BOOST_CHECK_SMALL((jac(0, k) - dl) / std::max(fabs(dl), 1e-3), 1e-4);
+    BOOST_CHECK_SMALL((jac(1, k) - ds) / std::max(fabs(ds), 1e-3), 1e-4);
+  }
 }
 
 BOOST_AUTO_TEST_CASE(tre_round_trip_values)

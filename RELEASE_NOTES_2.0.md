@@ -2221,6 +2221,10 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     RSM classes remade). In the tests, the RPC that `generate_rpc` makes for
     a 1000 x 1000 corner of the test RPC no longer has a pole in the image
     (finding 158's case); the check for one is still to come.
+  - `Rsm.image_coordinate_jacobian` (and so `ground_coordinate_z`'s solve
+    and `RsmImageGroundConnection.image_coordinate_jac_cf`) includes the
+    derivative of an `RsmAdjustableParameter`'s adjustment (it was 3% to 20%
+    off with A or B corrections).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

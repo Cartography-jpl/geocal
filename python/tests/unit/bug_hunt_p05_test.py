@@ -534,10 +534,6 @@ def rsm_with_adjustment(kind):
     return rsm, xyz
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 165: Rsm.image_coordinate_jacobian leaves out the adjustment's derivative",
-)
 @pytest.mark.parametrize("kind", ["A", "B"])
 def test_f165_rsm_jacobian_with_adjustment(kind):
     rsm, (X, Y, Z) = rsm_with_adjustment(kind)

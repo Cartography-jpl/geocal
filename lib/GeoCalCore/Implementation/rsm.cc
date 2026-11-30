@@ -8,6 +8,7 @@
 #include "simple_dem.h"
 #include "planet_coordinate.h"
 #include "image_ground_connection.h"
+#include <array>
 #include <algorithm>
 #include <memory>
 #include <algorithm>
@@ -476,17 +477,47 @@ void Rsm::image_coordinate(double X, double Y, double Z, ImageCoordinate& Res,
 blitz::Array<double, 2> Rsm::image_coordinate_jacobian(double X, double Y,
                                                        double Z) const
 {
-  if(rparm) {
+  if(!rparm)
+    return rp->image_coordinate_jacobian(X, Y, Z);
+  // With an adjustment, the image coordinate is
+  // rp(adjusted X, Y, Z) + (line delta, sample delta), and both the
+  // adjusted point and the deltas depend on X, Y, Z (finding 165: this
+  // was rp's jacobian alone, 3% to 20% off). The adjustment's own
+  // derivative is a central difference; it is smooth and cheap (no
+  // iteration), so a small step is accurate.
+  auto adj = [&](double Xv, double Yv, double Zv) {
     std::shared_ptr<GroundCoordinate> gc =
-        coordinate_converter()->convert_from_coordinate(X, Y, Z);
+        coordinate_converter()->convert_from_coordinate(Xv, Yv, Zv);
     std::shared_ptr<GroundCoordinate> gcadj;
-    double lndelta, smpdelta;
-    rparm->adjustment(*gc, gcadj, lndelta, smpdelta);
-    double xadj, yadj, zadj;
-    coordinate_converter()->convert_to_coordinate(*gcadj, xadj, yadj, zadj);
-    return rp->image_coordinate_jacobian(xadj, yadj, zadj);
+    std::array<double, 5> r{};
+    rparm->adjustment(*gc, gcadj, r[3], r[4]);
+    coordinate_converter()->convert_to_coordinate(*gcadj, r[0], r[1], r[2]);
+    return r;
+  };
+  std::array<double, 5> a0 = adj(X, Y, Z);
+  blitz::Array<double, 2> jrp =
+      rp->image_coordinate_jacobian(a0[0], a0[1], a0[2]);
+  std::array<double, 3> range = {rp->max_x() - rp->min_x(),
+                                 rp->max_y() - rp->min_y(),
+                                 rp->max_z() - rp->min_z()};
+  blitz::Array<double, 2> res(2, 3);
+  for(int k = 0; k < 3; ++k) {
+    std::size_t ku = static_cast<std::size_t>(k);
+    double h = 1e-6 * (range[ku] > 0 ? range[ku] : 1.0);
+    std::array<double, 3> p = {X, Y, Z};
+    std::array<double, 3> m = {X, Y, Z};
+    p[ku] += h;
+    m[ku] -= h;
+    std::array<double, 5> ap = adj(p[0], p[1], p[2]);
+    std::array<double, 5> am = adj(m[0], m[1], m[2]);
+    std::array<double, 5> d{};
+    for(std::size_t i = 0; i < 5; ++i)
+      d[i] = (ap[i] - am[i]) / (2 * h);
+    for(int r = 0; r < 2; ++r)
+      res(r, k) = jrp(r, 0) * d[0] + jrp(r, 1) * d[1] + jrp(r, 2) * d[2] +
+                  d[3 + static_cast<std::size_t>(r)];
   }
-  return rp->image_coordinate_jacobian(X, Y, Z);
+  return res;
 }
 
 //-----------------------------------------------------------------------

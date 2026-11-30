@@ -6,7 +6,9 @@ from 201. Programs in `script/bug_hunt/findings_rifle/`. Scratch results in
 
 ## Summary (in progress)
 
-* Step 0 (rebuild) done. Item 1 (MSP against geocal) in progress: NGA's RSM sample set done.
+* Step 0 (rebuild) done. Item 1 (MSP against geocal) in progress: NGA's RSM sample set and 8 real RPC files done;
+  still to do: geocal-fitted and written RSMs over a grid with the corners and height ends, and findings 104, 105,
+  107, 109, 110, 158 against MSP.
 * Not yet run: items 2 to 6.
 
 ## Findings
@@ -15,6 +17,7 @@ from 201. Programs in `script/bug_hunt/findings_rifle/`. Scratch results in
 |---|---|---|---|---|---|---|---|
 | 201 | **`Rsm::ground_coordinate_z` (so `ground_coordinate_approx_height` and `ground_coordinate` of every RSM) stops at 0.1 pixel.** `root(eq, xint, 0.1)` (`rsm.cc:373`) stops when the sum of the absolute line and sample residuals is below 0.1; the comment above says "0.01 pixel accuracy". On NGA's seven RSM sample files MSP reproduces NGA's expected ground points to about 1e-5 m, geocal is off by up to 2.9 cm (about 0.05 pixel), irregularly from point to point. The inverse (`image_coordinate`) agrees with MSP to 1e-6 pixel | W (small) | V | py | old (same line in `swig-final`) | confirmed (`0201`, `rsm_samples_compare.py`) | F12.1 |
 | 202 | **NGA's multi-section grid RSM samples (`i_6130d`, `i_6130e`) can't be read, and the error says nothing.** Their RSMGGA has initial x offsets of `-001` per plane, which STDI-0002 allows; `RsmGrid::read_tre_string` refuses any nonzero offset (`rsm_grid.cc:833` to `:842`), pynitf then keeps the TRE as `TreUnknown`, and `geocal_nitf_rsm.py:203` (`i.edition`) raises a bare `AttributeError` with no message. MSP reads `i_6130e` | A, E | V (a real NGA file) | py | old (same check in `swig-final`) | confirmed (`0202`) | F12.1 |
+| 204 | **MSP and geocal differ by exactly half a pixel on one of two similar WorldView-2 files (open: which is right).** `10APR30183803-M1BS-052356630010_01_P001.NTF` and `10AUG01064635-M1BS-052382654060_01_P001.NTF` (`/bigdata/smyth/OlderStuff/CloudDataRaw`) have the same TREs (PIAIMC, RPC00B, STDIDC, USE00A) and IMD version 22.2. geocal reads RPC00B's LINE_OFF/SAMP_OFF as written in both. MSP's `image_coordinate` is +0.5 line and +0.5 sample from geocal's for the first file (2.09 m on the ground) and equal (1e-7 pixel) for the second. All other real RPC files checked agree to 3e-7 pixel (3 Dallas `rpc_*.ntf`, the other two WV2 strips, `unit_test_data/rpc.ntf`). Most likely MSP applies a pixel-center convention from some other header field of the first file; not yet traced | W (one of the two) | V | py | not checked | confirmed (`0204`, `rpc_msp_compare.py`) | F12.1 |
 
 ## Earlier findings settled on rifle
 
@@ -45,3 +48,9 @@ from 201. Programs in `script/bug_hunt/findings_rifle/`. Scratch results in
 * Cases 4, 5 (multi-section grids): finding 202.
 * MSP prints "RSMIDA fullr/fullc/minr/maxr/minc/maxc number is out of range" for NGA's own files, so that warning
   is not by itself evidence against a geocal file.
+
+### F12.1 part 2: real RPC files against MSP (2026-11-29)
+* New tool `script/bug_hunt/rpc_msp_compare.py` (`BH_PAM=YES`): grid with corners and last line/sample, heights at
+  the bottom, middle and top of each RPC's height range. 8 files: 4 WorldView-2 strips, 3 Dallas, `rpc.ntf`.
+* 7 agree to 3e-7 pixel inverse and 5 cm forward (the 5 cm is the forward solve tolerance, as in 201). One WV2 file
+  is half a pixel off: finding 204.

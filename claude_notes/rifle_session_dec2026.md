@@ -15,5 +15,6 @@ Logs in `/ldata/smyth/geocal-build/build-pixi/*_p16.log`. Update after each step
 Step 1 ok. Step 2: `make check` 223 of 224 pass (`make_check_p16.log`); `make install` ok.
 **Open item A:** `copernicus_dem/near_dateline` (`lib/CartLab/copernicus_dem_test.cc:34`) fails, also after install:
 `height_reference_surface(Geodetic(70, 179.99))` is 2.5585, test expects 2.56005 (0.06%; tolerance 1e-4 %). Needs the
-Copernicus tiles (`AFIDS_COPERNICUS_DEM`), so frenchpeas never ran it. Probably the Phase 11 P4 (D2, `32551acea`) pixel
+Copernicus tiles (`AFIDS_COPERNICUS_DEM`), so frenchpeas never ran it.
+**Decided (maintainer): update the expected value to 2.5585** (done in `copernicus_dem_test.cc`; rebuild and recheck after installcheck). Probably the Phase 11 P4 (D2, `32551acea`) pixel
 convention / edge interpolation change; not yet confirmed. Decide: update the expectation or fix. Not changed.

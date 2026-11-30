@@ -202,22 +202,45 @@ OrbitData::reference_surface_intersect_approximate(
   // atomic count on a pointer every thread reading this OrbitData
   // shares).
   const std::shared_ptr<CartesianFixed> pcf = position_cf();
+  CartesianFixedLookVector lv = cf_look_vector_corrected(
+      C.sc_look_vector(Fc, Band), Ref, Vabb, Height_reference_surface);
+  return pcf->reference_surface_intersect_approximate(lv,
+                                                      Height_reference_surface);
+}
+
+//-----------------------------------------------------------------------
+/// The look vector of Sl in CartesianFixed coordinates with the given
+/// velocity aberration and refraction applied, as
+/// reference_surface_intersect_approximate and surface_intersect use
+/// them: with no Vabb, the first order velocity aberration of
+/// cf_look_vector; with one, Vabb's. Both corrections depend on the
+/// ground point, taken where the look vector meets
+/// Height_reference_surface; the ray from position_cf along the
+/// result passes through the corrected ground point there. (Refraction
+/// bends the ray, so at other heights a straight ray is off by the
+/// bend, a small fraction of the refraction.)
+//-----------------------------------------------------------------------
+
+CartesianFixedLookVector OrbitData::cf_look_vector_corrected(
+    const ScLookVector& Sl, const std::shared_ptr<Refraction>& Ref,
+    const std::shared_ptr<VelocityAberration>& Vabb,
+    double Height_reference_surface) const
+{
   bool include_aberration = (Vabb ? false : true);
-  ScLookVector sl = C.sc_look_vector(Fc, Band);
-  CartesianFixedLookVector lv = cf_look_vector(sl, include_aberration);
+  CartesianFixedLookVector lv = cf_look_vector(Sl, include_aberration);
+  if(!Vabb && !Ref)
+    return lv;
+  const std::shared_ptr<CartesianFixed> pcf = position_cf();
   auto gc_uncorr = pcf->reference_surface_intersect_approximate(
       lv, Height_reference_surface);
   if(Vabb) {
-    CartesianFixedLookVector lv_vabb =
-        Vabb->velocity_aberration_apply(*pcf, *gc_uncorr, velocity_cf());
+    lv = Vabb->velocity_aberration_apply(*pcf, *gc_uncorr, velocity_cf());
+    if(!Ref)
+      return lv;
     gc_uncorr = pcf->reference_surface_intersect_approximate(
-        lv_vabb, Height_reference_surface);
+        lv, Height_reference_surface);
   }
-  if(!Ref)
-    return gc_uncorr;
-  lv = Ref->refraction_apply(*pcf, *gc_uncorr);
-  return pcf->reference_surface_intersect_approximate(lv,
-                                                      Height_reference_surface);
+  return Ref->refraction_apply(*pcf, *gc_uncorr);
 }
 
 //-----------------------------------------------------------------------

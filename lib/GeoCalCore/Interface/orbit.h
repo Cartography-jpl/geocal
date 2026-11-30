@@ -95,6 +95,11 @@ public:
       const std::shared_ptr<Refraction>& Ref = std::shared_ptr<Refraction>(),
       const std::shared_ptr<VelocityAberration>& Vabb =
           std::shared_ptr<VelocityAberration>()) const;
+  CartesianFixedLookVector
+  cf_look_vector_corrected(const ScLookVector& Sl,
+                           const std::shared_ptr<Refraction>& Ref,
+                           const std::shared_ptr<VelocityAberration>& Vabb,
+                           double Height_reference_surface = 0.0) const;
 
   double resolution_meter(const Camera& C, int Band = 0) const;
   double resolution_meter(const Camera& C, const FrameCoordinate& Fc,

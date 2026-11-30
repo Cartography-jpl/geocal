@@ -321,10 +321,6 @@ def test_f062_height_range_below_ellipsoid(isolated_dir):
 # --- 141: IpiImageGroundConnection.cf_look_vector_arr's frame line ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 141: Ipi cf_look_vector_arr takes the frame line from the loop index",
-)
 def test_f141_ipi_cf_look_vector_arr_framelet():
     igc, _ = framelet_igc()
     pix = 2e-3 / 700.0
@@ -596,10 +592,6 @@ def look_vector_gap(igc):
     return w
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 173: cf_look_vector leaves out the connection's velocity aberration and refraction",
-)
 @pytest.mark.parametrize("kind", ["Ipi", "OrbitData"])
 @pytest.mark.parametrize("name", ["exact", "none", "refraction"])
 def test_f173_cf_look_vector_matches_ground_coordinate(kind, name):

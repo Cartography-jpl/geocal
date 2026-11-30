@@ -113,10 +113,9 @@ public:
   /// bug, and simple reflects that we are talking about 2 different
   /// things here.
   ///
-  /// For an ImageGroundConnection that include Refraction, these look
-  /// vectors are *before* the Refraction correction has been
-  /// applied. This is because in general we need to know the ground
-  /// location before we can calculate refraction.
+  /// The look vectors follow the same convention as cf_look_vector
+  /// (below): from the sensor toward the ground, with the connection's
+  /// velocity aberration and refraction.
   //-----------------------------------------------------------------------
 
   virtual blitz::Array<double, 7>
@@ -126,13 +125,19 @@ public:
 
   //-----------------------------------------------------------------------
   /// Return look vector for given coordinate, along with a position
-  /// that lies along the direction of the look vector (so position of
-  /// satellite, or a position on the surface.
+  /// that lies along the direction of the look vector (the position of
+  /// the satellite, or a point above the ground).
   ///
-  /// For an ImageGroundConnection that include Refraction, these look
-  /// vectors are *before* the Refraction correction has been
-  /// applied. This is because in general we need to know the ground
-  /// location before we can calculate refraction.
+  /// The look vector points from the position toward the ground, so a
+  /// walk along it from the position (Dem::intersect, the ray casters)
+  /// meets the surface, and the ray meets the ground point that
+  /// ground_coordinate gives: an ImageGroundConnection with a velocity
+  /// aberration or refraction model applies it. Refraction bends the
+  /// ray, which a straight line can't follow: the ray goes through the
+  /// refracted point at the reference surface (height 0), and is off at
+  /// other heights by the bend, a small fraction of the refraction. A
+  /// connection with no sensor (an RPC or RSM) gives a point at the top
+  /// of its height range and the direction down through its range.
   //-----------------------------------------------------------------------
 
   virtual void cf_look_vector(const ImageCoordinate& Ic,

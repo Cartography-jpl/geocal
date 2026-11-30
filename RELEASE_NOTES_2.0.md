@@ -2274,6 +2274,20 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     height offset and a 10 m vector up, so `Dem.intersect` and
     `IgcRayCaster` walked away from the ground and failed. The interface's
     comment says so for every connection.
+  - `IpiImageGroundConnection` and `OrbitDataImageGroundConnection`
+    `cf_look_vector` (and the Ipi's `cf_look_vector_arr`, which the ray
+    casters use) apply the connection's velocity aberration and refraction
+    as `ground_coordinate` does, so the ray meets the ground point (it was
+    21 m off with `NoVelocityAberration`, 0.2 m with
+    `VelocityAberrationExact`, 2.8 m with refraction; with neither set it
+    is unchanged). With refraction the ray goes through the refracted point
+    at height 0 (refraction bends it; a straight ray is off at other
+    heights by a small fraction of the refraction). New
+    `OrbitData.cf_look_vector_corrected` (C++). The Ipi's
+    `cf_look_vector_arr` takes the frame line from the time table (it used
+    the loop index modulo the framelet size: up to 3 pixels off for a
+    framelet camera with a start line not a multiple of the framelet, and
+    for `IgcRayCaster`'s one line at a time).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

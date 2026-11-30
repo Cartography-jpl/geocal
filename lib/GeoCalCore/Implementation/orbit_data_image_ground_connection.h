@@ -94,10 +94,11 @@ public:
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
                       std::shared_ptr<CartesianFixed>& P) const override
   {
-    // We don't include refraction here. Not sure if this is important
-    // or not, we may need to revisit this
-    Lv = od->cf_look_vector(
-        cam->sc_look_vector(FrameCoordinate(Ic.line, Ic.sample), b));
+    // With our velocity aberration and refraction, as ground_coordinate
+    // uses them (see OrbitData::cf_look_vector_corrected)
+    Lv = od->cf_look_vector_corrected(
+        cam->sc_look_vector(FrameCoordinate(Ic.line, Ic.sample), b),
+        refraction_, velocity_aberration_);
     P = od->position_cf();
   }
   std::shared_ptr<GroundCoordinate>

@@ -1,5 +1,6 @@
 #include "ipi_image_ground_connection.h"
 #include "geocal_serialize_support.h"
+#include <cmath>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -102,10 +103,24 @@ blitz::Array<double, 7> IpiImageGroundConnection::cf_look_vector_arr(
   }
   const blitz::Array<ScLookVector, 4>& slv_arr = cache->sc_look_vector;
 
+  const std::shared_ptr<Refraction>& ref = ipi_->refraction();
+  const std::shared_ptr<VelocityAberration>& vabb = ipi_->velocity_aberration();
+  double fline_space = 1.0 / nsubpixel_line;
+  double fsamp_space = 1.0 / nsubpixel_sample;
+  double fline_start = fline_space / 2.0 - 0.5;
+  double fsamp_start = fsamp_space / 2.0 - 0.5;
   for(int i = 0; i < nline; ++i) {
     Time t;
     FrameCoordinate f;
     ipi_->time_table()->time(ImageCoordinate(i + ln_start, 0), t, f);
+    // The frame line is the one the time table gives for this image
+    // line (finding 141: this was i % nline_framelet, which is only right
+    // when ln_start is a multiple of the framelet size). Where it isn't a
+    // whole frame line the cached look vectors don't apply, and we
+    // calculate them.
+    int i_ind = static_cast<int>(std::lround(f.line));
+    bool use_cache = (std::fabs(f.line - i_ind) < 1e-6 && i_ind >= 0 &&
+                      i_ind < nline_framelet);
     std::vector<std::shared_ptr<OrbitData>> od;
     std::vector<std::shared_ptr<CartesianFixed>> pos;
     for(int k = 0; k < nintegration_step; ++k) {
@@ -116,13 +131,20 @@ blitz::Array<double, 7> IpiImageGroundConnection::cf_look_vector_arr(
       od.push_back(ipi_->orbit()->orbit_data(t + tint));
       pos.push_back(od[static_cast<std::size_t>(k)]->position_cf());
     }
-    int i_ind = i % nline_framelet;
     for(int j = 0; j < nsamp; ++j)
       for(int i2 = 0; i2 < nsubpixel_line; ++i2)
         for(int j2 = 0; j2 < nsubpixel_sample; ++j2) {
-          const ScLookVector& slv = slv_arr(i_ind, j + smp_start, i2, j2);
+          ScLookVector slv_calc;
+          if(!use_cache)
+            slv_calc = ipi_->camera()->sc_look_vector(
+                FrameCoordinate(f.line + fline_start + i2 * fline_space,
+                                j + smp_start + fsamp_start + j2 * fsamp_space),
+                ipi_->band());
+          const ScLookVector& slv =
+              use_cache ? slv_arr(i_ind, j + smp_start, i2, j2) : slv_calc;
           for(int k = 0; k < nintegration_step; ++k) {
-            lv = od[static_cast<std::size_t>(k)]->cf_look_vector(slv);
+            lv = od[static_cast<std::size_t>(k)]->cf_look_vector_corrected(
+                slv, ref, vabb);
             for(int k2 = 0; k2 < 3; ++k2) {
               result(i, j, i2, j2, k, 0, k2) =
                   pos[static_cast<std::size_t>(k)]

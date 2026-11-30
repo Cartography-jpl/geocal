@@ -74,14 +74,16 @@ public:
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
                       std::shared_ptr<CartesianFixed>& P) const override
   {
-    // We don't include refraction here. Not sure if this is important
-    // or not, we may need to revisit this
+    // With the Ipi's velocity aberration and refraction, as
+    // ground_coordinate uses them (see OrbitData::cf_look_vector_corrected)
     Time t;
     FrameCoordinate f;
     ipi_->time_table()->time(Ic, t, f);
-    Lv = ipi_->orbit()->cf_look_vector(
-        t, ipi_->camera()->sc_look_vector(f, ipi_->band()));
-    P = ipi_->orbit()->position_cf(t);
+    std::shared_ptr<OrbitData> od = ipi_->orbit()->orbit_data(t);
+    Lv = od->cf_look_vector_corrected(
+        ipi_->camera()->sc_look_vector(f, ipi_->band()), ipi_->refraction(),
+        ipi_->velocity_aberration());
+    P = od->position_cf();
   }
   blitz::Array<double, 7>
   cf_look_vector_arr(int ln_start, int smp_start, int nline, int nsamp,

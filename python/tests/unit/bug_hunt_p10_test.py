@@ -187,9 +187,6 @@ def test_f116_tie_point_collection_iterate_and_append():
 # --- 127: int product for a buffer size in read_all_bands ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 127: read_all_bands sizes its buffer with an int"
-)
 def test_f127_read_all_bands_int_product(isolated_dir):
     from osgeo import gdal
 

@@ -667,8 +667,12 @@ do_read_all(const GdalRasterImage& d)
 {
   const auto lk = d.gdal_data_base().lock();
   int n = d.gdal_data_base().data_set()->GetRasterCount();
-  std::shared_ptr<std::vector<T>> buf(new std::vector<T>(
-      static_cast<std::size_t>(d.number_line() * d.number_sample() * n)));
+  // The sizes in std::size_t: the int product wraps for an image of more
+  // than 2^31 values (finding 127).
+  auto band_size = static_cast<std::size_t>(d.number_line()) *
+                   static_cast<std::size_t>(d.number_sample());
+  std::shared_ptr<std::vector<T>> buf(
+      new std::vector<T>(band_size * static_cast<std::size_t>(n)));
   int status = d.gdal_data_base().data_set()->RasterIO(
       GF_Read, 0, 0, d.number_sample(), d.number_line(),
       static_cast<void*>(&(*buf->begin())), d.number_sample(), d.number_line(),
@@ -680,8 +684,8 @@ do_read_all(const GdalRasterImage& d)
   res.reserve(static_cast<std::size_t>(n));
   for(int i = 0; i < n; ++i)
     res.push_back(std::shared_ptr<RasterImage>(new MemoryRasterImageRef<T>(
-        buf, static_cast<std::size_t>(i * d.number_line() * d.number_sample()),
-        d.number_line(), d.number_sample())));
+        buf, static_cast<std::size_t>(i) * band_size, d.number_line(),
+        d.number_sample())));
   return res;
 }
 

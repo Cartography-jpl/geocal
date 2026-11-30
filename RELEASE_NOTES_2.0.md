@@ -2571,6 +2571,10 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   - A `TiePointCollection` iterates by index, as a list: items appended
     during the loop are seen (it read freed memory), and
     `tpcol.extend(tpcol)` adds each item once.
+  - `GdalRasterImage.read_all_bands` of an image of more than 2^31 values
+    reads it (the buffer size was an `int` product: a wrong error, or a
+    buffer too small and a crash). `ray_cast_ground_coordinate` raises for
+    more than 2^31 - 1 pixels.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

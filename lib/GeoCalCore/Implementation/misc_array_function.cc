@@ -6,6 +6,8 @@
 #include <vector>
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
+#include <limits>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -150,7 +152,14 @@ blitz::Array<double, 2> GeoCal::ray_cast_ground_coordinate(
     const std::shared_ptr<ImageGroundConnection>& Igc,
     const CoordinateConverter& Cconv)
 {
-  blitz::Array<double, 2> res(Igc->number_line() * Igc->number_sample(), 5);
+  // A row per pixel: the int product wraps for more than 2^31 pixels
+  // (the sibling of finding 127), and a blitz extent is an int.
+  auto npix = static_cast<std::int64_t>(Igc->number_line()) *
+              static_cast<std::int64_t>(Igc->number_sample());
+  if(npix > std::numeric_limits<int>::max())
+    throw Exception("ray_cast_ground_coordinate: the image has more than "
+                    "2^31 - 1 pixels, too many rows for the result");
+  blitz::Array<double, 2> res(static_cast<int>(npix), 5);
   // We use a really large resolution, to force the number of subpixels to
   // 1, but intersect with the DEM to a tenth of the pixel size. (This used
   // to use the large resolution for the intersection too, so the ground

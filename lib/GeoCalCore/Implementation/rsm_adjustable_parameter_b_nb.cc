@@ -170,8 +170,18 @@ void init_rsm_adjustable_parameter_b(nb::module_& m)
                 *Igc, H_min, H_max, Rsm_id, Triangulation_id);
           }),
           "Igc"_a, "H_min"_a, "H_max"_a, "Rsm_id"_a, "Triangulation_id"_a = "");
-    c.def("adjustment", &RsmAdjustableParameterB::adjustment, "Gc"_a,
-          "Gc_adjusted"_a, "Lndelta"_a, "Smpdelta"_a, doc("adjustment"));
+    // Returns (Gc_adjusted, Lndelta, Smpdelta) (the output arguments were
+    // lost, finding 114)
+    c.def(
+        "adjustment",
+        [](const RsmAdjustableParameterB& self, const GroundCoordinate& Gc) {
+          std::shared_ptr<GroundCoordinate> gc_adjusted;
+          double lndelta{};
+          double smpdelta{};
+          self.adjustment(Gc, gc_adjusted, lndelta, smpdelta);
+          return nb::make_tuple(gc_adjusted, lndelta, smpdelta);
+        },
+        "Gc"_a, doc("adjustment"));
     c.def("adjustment_with_derivative",
           &RsmAdjustableParameterB::adjustment_with_derivative, "Gc"_a,
           "Cf_adjusted"_a, "Lndelta"_a, "Smpdelta"_a,

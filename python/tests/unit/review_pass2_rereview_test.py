@@ -281,7 +281,7 @@ SIZE_CALLS = [
     "read_shelve(G['Rpc']).image_coordinate(np.ones(3), np.ones(2000), np.ones(3))",
     "read_shelve(G['Rpc']).image_coordinate(np.ones((2, 3)), np.ones((2, 3)), np.ones((3, 3)))",
     "read_shelve(G['MapInfo']).index_to_coordinate(np.ones(3), np.ones(3000))",
-    "read_shelve(G['MapInfo']).coordinate_to_index(np.ones(3), np.ones(30), np.ones(3), np.ones(3))",
+    "read_shelve(G['MapInfo']).coordinate_to_index(np.ones(3), np.ones(30))",
     "read_shelve(G['RsmRationalPolynomial']).fit_data(np.ones((3, 3)), 1, 1, 1, 1)",
     "read_shelve(G['Rsm']).compare_data(np.ones((3, 3)))",
     "read_shelve(G['Rsm']).compare_data_dist(np.ones((3, 3)))",

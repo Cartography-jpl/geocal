@@ -38,8 +38,18 @@ void init_rsm_adjustable_parameter_a(nb::module_& m)
           "Activate_image_correction"_a = false,
           "Activate_ground_rotation"_a = false,
           "Activate_ground_correction"_a = false);
-    c.def("adjustment", &RsmAdjustableParameterA::adjustment, "Gc"_a,
-          "Gc_adjusted"_a, "Lndelta"_a, "Smpdelta"_a, doc("adjustment"));
+    // Returns (Gc_adjusted, Lndelta, Smpdelta) (the output arguments were
+    // lost, finding 114)
+    c.def(
+        "adjustment",
+        [](const RsmAdjustableParameterA& self, const GroundCoordinate& Gc) {
+          std::shared_ptr<GroundCoordinate> gc_adjusted;
+          double lndelta{};
+          double smpdelta{};
+          self.adjustment(Gc, gc_adjusted, lndelta, smpdelta);
+          return nb::make_tuple(gc_adjusted, lndelta, smpdelta);
+        },
+        "Gc"_a, doc("adjustment"));
     c.def("adjustment_with_derivative",
           &RsmAdjustableParameterA::adjustment_with_derivative, "Gc"_a,
           "Cf_adjusted"_a, "Lndelta"_a, "Smpdelta"_a,

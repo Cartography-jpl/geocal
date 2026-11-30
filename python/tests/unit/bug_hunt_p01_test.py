@@ -103,10 +103,6 @@ def test_f112_image_coordinate_with_derivative_line_is_a_copy():
 # --- 113: MapInfo.coordinate_to_index with arrays returns the arrays ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 113: coordinate_to_index with arrays returns None, results lost",
-)
 def test_f113_coordinate_to_index_arrays():
     mi = MapInfo(geocal.GeodeticConverter(), 10, 20, 11, 19, 100, 100)
     x = np.array([10.1, 10.2, 10.3])
@@ -123,10 +119,6 @@ def test_f113_coordinate_to_index_arrays():
         mi.coordinate_to_index(x, y[:2])
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 113: coordinate_to_index with 2d arrays returns None",
-)
 def test_f113_coordinate_to_index_2d_arrays():
     mi = MapInfo(geocal.GeodeticConverter(), 10, 20, 11, 19, 100, 100)
     x = np.array([[10.1, 10.2, 10.3], [10.4, 10.5, 10.6]])
@@ -145,9 +137,6 @@ def test_f113_coordinate_to_index_2d_arrays():
 # --- 114: initial_guess and adjustment return their results ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 114: RsmBase.initial_guess loses its results"
-)
 def test_f114_initial_guess_returns_the_guess(rsm_rational_polynomial):
     rp = rsm_rational_polynomial
     # The guess of a rational polynomial is its x and y offset
@@ -158,10 +147,6 @@ def test_f114_initial_guess_returns_the_guess(rsm_rational_polynomial):
     assert r[1] == pytest.approx(rp.y_offset)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 114: RsmAdjustableParameterA.adjustment loses its results",
-)
 def test_f114_adjustment_returns_the_adjustment(igc_rpc, rsm_rational_polynomial):
     rsm_id = geocal.RsmId(rsm_rational_polynomial, geocal.GeodeticRadianConverter())
     ap = RsmAdjustableParameterA(igc_rpc, rsm_id, "triang-id")

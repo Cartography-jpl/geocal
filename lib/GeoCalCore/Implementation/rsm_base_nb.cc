@@ -40,8 +40,17 @@ void init_rsm_base(nb::module_& m)
           "X"_a, "Y"_a, "Z"_a, doc("image_coordinate"));
     c.def("image_coordinate_jacobian", &RsmBase::image_coordinate_jacobian,
           "X"_a, "Y"_a, "Z"_a, doc("image_coordinate_jacobian"));
-    c.def("initial_guess", &RsmBase::initial_guess, "Line"_a, "Sample"_a, "Z"_a,
-          "X_guess"_a, "Y_guess"_a, doc("initial_guess"));
+    // Returns (X_guess, Y_guess) (the output arguments were lost, finding
+    // 114)
+    c.def(
+        "initial_guess",
+        [](const RsmBase& self, double Line, double Sample, double Z) {
+          double x{};
+          double y{};
+          self.initial_guess(Line, Sample, Z, x, y);
+          return nb::make_tuple(x, y);
+        },
+        "Line"_a, "Sample"_a, "Z"_a, doc("initial_guess"));
     c.def("initial_guess_z", &RsmBase::initial_guess_z, "Line"_a, "Sample"_a,
           doc("initial_guess_z"));
     c.def(

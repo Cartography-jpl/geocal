@@ -2016,6 +2016,13 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     bindings; `AutoDerivativeDouble.gradient` is now a read only copy (a
     view changed with later arithmetic on the value). The rule is in the
     rules library (`cxx_python_rules_nb.h`), for every binding.
+  - `MapInfo.coordinate_to_index(x, y)` with arrays returns the two index
+    arrays, as `index_to_coordinate` does (it returned `None` and the
+    output arrays given were left 0); arrays of different shapes raise.
+    `RsmBase.initial_guess(line, sample, z)` returns `(x, y)` and
+    `RsmAdjustableParameter.adjustment(gc)` (and of `RsmAdjustableParameterA`
+    and `B`) returns `(gc_adjusted, line_delta, sample_delta)`; they lost
+    their results.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

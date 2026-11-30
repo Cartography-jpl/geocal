@@ -97,20 +97,36 @@ void init_map_info(nb::module_& m)
         },
         "Pixel_x_coordinate"_a, "Pixel_y_coordinate"_a,
         doc("coordinate_to_index"));
-    c.def("coordinate_to_index",
-          nb::overload_cast<const blitz::Array<double, 1>&,
-                            const blitz::Array<double, 1>&,
-                            blitz::Array<double, 1>&, blitz::Array<double, 1>&>(
-              &MapInfo::coordinate_to_index, nb::const_),
-          "Pixel_x_coordinate"_a, "Pixel_y_coordinate"_a, "Pixel_x_index"_a,
-          "Pixel_y_index"_a, doc("coordinate_to_index"));
-    c.def("coordinate_to_index",
-          nb::overload_cast<const blitz::Array<double, 2>&,
-                            const blitz::Array<double, 2>&,
-                            blitz::Array<double, 2>&, blitz::Array<double, 2>&>(
-              &MapInfo::coordinate_to_index, nb::const_),
-          "Pixel_x_coordinate"_a, "Pixel_y_coordinate"_a, "Pixel_x_index"_a,
-          "Pixel_y_index"_a, doc("coordinate_to_index"));
+    // The results are returned (bound directly, the output arguments were
+    // views that the C++ resized away from, finding 113)
+    c.def(
+        "coordinate_to_index",
+        [](const MapInfo& self,
+           const blitz::Array<double, 1>& Pixel_x_coordinate,
+           const blitz::Array<double, 1>& Pixel_y_coordinate) {
+          blitz::Array<double, 1> out0{};
+          blitz::Array<double, 1> out1{};
+          self.coordinate_to_index(Pixel_x_coordinate, Pixel_y_coordinate, out0,
+                                   out1);
+          return nb::make_tuple(out0, out1);
+        },
+        "Pixel_x_coordinate"_a, "Pixel_y_coordinate"_a,
+        doc("coordinate_to_index"));
+    // The results are returned (bound directly, the output arguments were
+    // views that the C++ resized away from, finding 113)
+    c.def(
+        "coordinate_to_index",
+        [](const MapInfo& self,
+           const blitz::Array<double, 2>& Pixel_x_coordinate,
+           const blitz::Array<double, 2>& Pixel_y_coordinate) {
+          blitz::Array<double, 2> out0{};
+          blitz::Array<double, 2> out1{};
+          self.coordinate_to_index(Pixel_x_coordinate, Pixel_y_coordinate, out0,
+                                   out1);
+          return nb::make_tuple(out0, out1);
+        },
+        "Pixel_x_coordinate"_a, "Pixel_y_coordinate"_a,
+        doc("coordinate_to_index"));
     c.def("subset",
           nb::overload_cast<int, int, int, int>(&MapInfo::subset, nb::const_),
           "x_index"_a, "y_index"_a, "nx_pixel"_a, "ny_pixel"_a, doc("subset"));

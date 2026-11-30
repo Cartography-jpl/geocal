@@ -19,8 +19,18 @@ void init_rsm_adjustable_parameter(nb::module_& m)
                                          nb::dynamic_attr(),
                                          nb::is_weak_referenceable());
     cxx_python_rules_nb::cxx_bases(c, {"WithParameter"});
-    c.def("adjustment", &RsmAdjustableParameter::adjustment, "Gc"_a,
-          "Gc_adjusted"_a, "Lndelta"_a, "Smpdelta"_a, doc("adjustment"));
+    // Returns (Gc_adjusted, Lndelta, Smpdelta) (the output arguments were
+    // lost, finding 114)
+    c.def(
+        "adjustment",
+        [](const RsmAdjustableParameter& self, const GroundCoordinate& Gc) {
+          std::shared_ptr<GroundCoordinate> gc_adjusted;
+          double lndelta{};
+          double smpdelta{};
+          self.adjustment(Gc, gc_adjusted, lndelta, smpdelta);
+          return nb::make_tuple(gc_adjusted, lndelta, smpdelta);
+        },
+        "Gc"_a, doc("adjustment"));
     c.def("adjustment_with_derivative",
           &RsmAdjustableParameter::adjustment_with_derivative, "Gc"_a,
           "Cf_adjusted"_a, "Lndelta"_a, "Smpdelta"_a,

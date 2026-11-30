@@ -754,4 +754,27 @@ BOOST_AUTO_TEST_CASE(quaternion_orbit_data_interpolate_threads)
   BOOST_CHECK_EQUAL(nbad.load(), 0);
 }
 
+// Each KeplerOrbit setter notifies the orbit's observers, so an image
+// ground connection on it follows (finding 65)
+BOOST_AUTO_TEST_CASE(kepler_orbit_setters_notify)
+{
+  auto k = std::make_shared<KeplerOrbit>();
+  CountObserver<Orbit> obs;
+  k->add_observer(obs);
+  k->epoch(k->epoch() + 1.0);
+  BOOST_CHECK_EQUAL(obs.count, 1);
+  k->semimajor_axis(k->semimajor_axis() + 1.0);
+  BOOST_CHECK_EQUAL(obs.count, 2);
+  k->argument_of_perigee(10.0);
+  BOOST_CHECK_EQUAL(obs.count, 3);
+  k->eccentricity(0.01);
+  BOOST_CHECK_EQUAL(obs.count, 4);
+  k->mean_anomoly(10.0);
+  BOOST_CHECK_EQUAL(obs.count, 5);
+  k->inclination(60.0);
+  BOOST_CHECK_EQUAL(obs.count, 6);
+  k->right_ascension(10.0);
+  BOOST_CHECK_EQUAL(obs.count, 7);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

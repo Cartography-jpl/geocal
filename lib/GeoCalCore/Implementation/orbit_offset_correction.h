@@ -60,6 +60,7 @@ public:
   void outside_is_error(bool Outside_is_error)
   {
     outside_is_error_ = Outside_is_error;
+    notify_update();
   }
 
   //-----------------------------------------------------------------------
@@ -93,7 +94,11 @@ public:
   {
     return use_local_north_coordinate_;
   }
-  void use_local_north_coordinate(bool V) { use_local_north_coordinate_ = V; }
+  void use_local_north_coordinate(bool V)
+  {
+    use_local_north_coordinate_ = V;
+    notify_update();
+  }
 
   //-----------------------------------------------------------------------
   /// If true, fit for the yaw correction.

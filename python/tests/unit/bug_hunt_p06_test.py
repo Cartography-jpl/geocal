@@ -110,9 +110,6 @@ def test_f064_orbit_list_cache_observes():
     assert np.linalg.norm(b - d) < 1.0
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 65: the KeplerOrbit setters don't notify"
-)
 def test_f065_kepler_orbit_setter_notifies():
     t = Time.parse_time(T0)
     k = KeplerOrbit()

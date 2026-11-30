@@ -69,6 +69,18 @@ BOOST_AUTO_TEST_CASE(basic)
   BOOST_CHECK_CLOSE(pos_combined->position[2], pos_original->position[2], 1e-6);
 }
 
+// add_orbit notifies the observers (finding 65)
+BOOST_AUTO_TEST_CASE(add_orbit_notifies)
+{
+  CombineOrbit co;
+  CountObserver<Orbit> obs;
+  co.add_observer(obs);
+  co.add_orbit(orb1);
+  BOOST_CHECK_EQUAL(obs.count, 1);
+  co.add_orbit(orb2);
+  BOOST_CHECK_EQUAL(obs.count, 2);
+}
+
 BOOST_AUTO_TEST_CASE(disjoint_orbits)
 {
   std::shared_ptr<CombineOrbit> corb = std::make_shared<CombineOrbit>();

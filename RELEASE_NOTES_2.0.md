@@ -2327,6 +2327,15 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     `pixel_time` of the connection they wrap, at the original image's
     position of their pixel (over a time based connection they said
     `has_time` False and `pixel_time` raised).
+  - Setters notify the object's observers, so an image ground connection
+    (or a wrapping orbit) made on the object follows the change: the
+    `KeplerOrbit` setters (`epoch`, `semimajor_axis`, `eccentricity`,
+    `inclination`, `right_ascension`, `argument_of_perigee`,
+    `mean_anomoly`; a connection kept its old orbit data, 2,354 km off after
+    `inclination = 60`), `OrbitOffsetCorrection.use_local_north_coordinate`
+    and `outside_is_error`, the `SensrbCamera` distortion setters,
+    `OrbitDes.naif_code`, `SpicePlanetOrbit.aberration_correction` and
+    `CombineOrbit.add_orbit`.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

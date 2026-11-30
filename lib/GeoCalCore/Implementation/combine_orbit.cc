@@ -134,6 +134,7 @@ void CombineOrbit::add_orbit(const std::shared_ptr<GeoCal::Orbit>& orb)
 
   // Keep the list sorted, for the binary search in orbit_data
   sort_orbit_list();
+  notify_update();
 }
 
 /// Sort orbit list by min_time, then max_time (so of two orbits starting

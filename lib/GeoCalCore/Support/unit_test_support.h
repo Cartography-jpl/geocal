@@ -2,6 +2,7 @@
 #include "global_fixture.h"
 #include "serialize_function.h"
 #include "generic_object.h"
+#include "observer.h"
 #include <boost/test/unit_test.hpp>
 #include <boost/test/tools/floating_point_comparison.hpp>
 #include <boost/core/demangle.hpp>
@@ -20,6 +21,17 @@
 #define BOOST_CHECK_MATRIX_CLOSE_TOL(A, B, tol)                                \
   BOOST_CHECK_LT(max(abs((A) - (B))), tol)
 #define BOOST_CHECK_MATRIX_CLOSE(A, B) BOOST_CHECK_MATRIX_CLOSE_TOL(A, B, 1e-8)
+
+//-----------------------------------------------------------------------
+/// Counts the notify_update calls it gets. Register it with
+/// add_observer on the object to watch.
+//-----------------------------------------------------------------------
+
+template<class T> class CountObserver : public GeoCal::Observer<T> {
+public:
+  void notify_update(const T& UNUSED(Observed_object)) override { ++count; }
+  int count = 0;
+};
 
 //-----------------------------------------------------------------------
 /// While it exists, the C++ global locale has a decimal comma and a

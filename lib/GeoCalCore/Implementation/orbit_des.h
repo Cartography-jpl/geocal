@@ -345,7 +345,11 @@ public:
   const std::shared_ptr<PosCsephb>& pos_csephb() const { return pos_; }
   const std::shared_ptr<AttCsattb>& att_csattb() const { return att_; }
   int naif_code() const { return naif_code_; }
-  void naif_code(int V) { naif_code_ = V; }
+  void naif_code(int V)
+  {
+    naif_code_ = V;
+    notify_update();
+  }
 
   //-----------------------------------------------------------------------
   /// Convert PosCsephb and AttCsattb to use CartesianFixed. If they

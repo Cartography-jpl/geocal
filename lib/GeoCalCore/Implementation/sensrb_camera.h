@@ -101,56 +101,88 @@ public:
   //-----------------------------------------------------------------------
 
   double k1() const { return p_distort_(0); }
-  void k1(double V) { p_distort_(0) = V; }
+  void k1(double V)
+  {
+    p_distort_(0) = V;
+    notify_update();
+  }
 
   //-----------------------------------------------------------------------
   /// Parameter describing nonlinearity.
   //-----------------------------------------------------------------------
 
   double k2() const { return p_distort_(1); }
-  void k2(double V) { p_distort_(1) = V; }
+  void k2(double V)
+  {
+    p_distort_(1) = V;
+    notify_update();
+  }
 
   //-----------------------------------------------------------------------
   /// Parameter describing nonlinearity.
   //-----------------------------------------------------------------------
 
   double k3() const { return p_distort_(2); }
-  void k3(double V) { p_distort_(2) = V; }
+  void k3(double V)
+  {
+    p_distort_(2) = V;
+    notify_update();
+  }
 
   //-----------------------------------------------------------------------
   /// Parameter describing nonlinearity.
   //-----------------------------------------------------------------------
 
   double p1() const { return p_distort_(3); }
-  void p1(double V) { p_distort_(3) = V; }
+  void p1(double V)
+  {
+    p_distort_(3) = V;
+    notify_update();
+  }
 
   //-----------------------------------------------------------------------
   /// Parameter describing nonlinearity.
   //-----------------------------------------------------------------------
 
   double p2() const { return p_distort_(4); }
-  void p2(double V) { p_distort_(4) = V; }
+  void p2(double V)
+  {
+    p_distort_(4) = V;
+    notify_update();
+  }
 
   //-----------------------------------------------------------------------
   /// Parameter describing nonlinearity.
   //-----------------------------------------------------------------------
 
   double b1() const { return p_distort_(5); }
-  void b1(double V) { p_distort_(5) = V; }
+  void b1(double V)
+  {
+    p_distort_(5) = V;
+    notify_update();
+  }
 
   //-----------------------------------------------------------------------
   /// Parameter describing nonlinearity.
   //-----------------------------------------------------------------------
 
   double b2() const { return p_distort_(6); }
-  void b2(double V) { p_distort_(6) = V; }
+  void b2(double V)
+  {
+    p_distort_(6) = V;
+    notify_update();
+  }
 
   //-----------------------------------------------------------------------
   /// Limit that radial distortion is valid for.
   //-----------------------------------------------------------------------
 
   double radial_distort_limit() const { return radial_distort_limit_; }
-  void radial_distort_limit(double V) { radial_distort_limit_ = V; }
+  void radial_distort_limit(double V)
+  {
+    radial_distort_limit_ = V;
+    notify_update();
+  }
 
   //-----------------------------------------------------------------------
   /// Calibration date. This is metadata used in the SENSRB TRE. This

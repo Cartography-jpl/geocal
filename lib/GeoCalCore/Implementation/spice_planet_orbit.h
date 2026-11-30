@@ -109,7 +109,11 @@ public:
   /// accepts (e.g., "LT").
   //-----------------------------------------------------------------------
   const std::string& aberration_correction() const { return abcorr_; }
-  void aberration_correction(const std::string& Abcorr) { abcorr_ = Abcorr; }
+  void aberration_correction(const std::string& Abcorr)
+  {
+    abcorr_ = Abcorr;
+    notify_update();
+  }
   void surface_intersect(const Time& T, const ScLookVector& Slv,
                          std::shared_ptr<GroundCoordinate>& Gc,
                          double& Light_time,

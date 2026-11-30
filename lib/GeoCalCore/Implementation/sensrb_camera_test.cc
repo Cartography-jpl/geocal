@@ -107,6 +107,9 @@ BOOST_AUTO_TEST_CASE(accessors)
   BOOST_CHECK_CLOSE(cam.radial_distort_limit(), 3000.0, 1e-8);
   BOOST_CHECK_EQUAL(cam.detection_type(), "IR");
   BOOST_CHECK_EQUAL(cam.calibration_date(), "20240102");
+  // Each distortion setter notifies the camera's observers (finding 65)
+  CountObserver<Camera> obs;
+  cam.add_observer(obs);
   cam.k1(0.1);
   cam.k2(0.2);
   cam.k3(0.3);
@@ -115,6 +118,7 @@ BOOST_AUTO_TEST_CASE(accessors)
   cam.b1(0.6);
   cam.b2(0.7);
   cam.radial_distort_limit(10.0);
+  BOOST_CHECK_EQUAL(obs.count, 8);
   cam.detection_type("VIS");
   cam.calibration_date("19990101");
   blitz::Array<double, 1> pexp(7);

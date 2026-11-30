@@ -418,8 +418,15 @@ BOOST_AUTO_TEST_CASE(outside_is_error)
   BOOST_CHECK_THROW(oc.position_ci(tk + 21), Exception);
   BOOST_CHECK_THROW(oc.acorr(tk - 1), Exception);
   BOOST_CHECK_THROW(oc.acorr(tk + 21), Exception);
-  // Switching the flag off allows it again
+  // Switching the flag off allows it again, and notifies (finding 65),
+  // as use_local_north_coordinate does
+  CountObserver<Orbit> obs;
+  oc.add_observer(obs);
   oc.outside_is_error(false);
+  BOOST_CHECK_EQUAL(obs.count, 1);
+  oc.use_local_north_coordinate(true);
+  BOOST_CHECK_EQUAL(obs.count, 2);
+  oc.use_local_north_coordinate(false);
   BOOST_CHECK_NO_THROW(oc.orbit_data(tk - 1));
   BOOST_CHECK_NO_THROW(oc.orbit_data(tk + 21));
 }

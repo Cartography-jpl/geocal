@@ -993,7 +993,11 @@ public:
   /// Set epoch that rest of data is for.
   //-----------------------------------------------------------------------
 
-  void epoch(const Time& Epoch) { epoch_ = Epoch; }
+  void epoch(const Time& Epoch)
+  {
+    epoch_ = Epoch;
+    notify_update();
+  }
 
   //-----------------------------------------------------------------------
   /// Semimajor axis in meters.
@@ -1009,6 +1013,7 @@ public:
   {
     a_ = Semimajor_axis;
     calc_freq_rev();
+    notify_update();
   }
 
   //-----------------------------------------------------------------------
@@ -1024,6 +1029,7 @@ public:
   void argument_of_perigee(double Ap_at_epoch)
   {
     ap_ = Ap_at_epoch * Constant::deg_to_rad;
+    notify_update();
   }
 
   //-----------------------------------------------------------------------
@@ -1036,7 +1042,11 @@ public:
   /// Set eccentricity of orbit.
   //-----------------------------------------------------------------------
 
-  void eccentricity(double Eccentricity) { e_ = Eccentricity; }
+  void eccentricity(double Eccentricity)
+  {
+    e_ = Eccentricity;
+    notify_update();
+  }
 
   //-----------------------------------------------------------------------
   /// Mean anomoly at epoch, in degrees.
@@ -1051,6 +1061,7 @@ public:
   void mean_anomoly(double Mean_anomaly_at_epoch)
   {
     ma_ = Mean_anomaly_at_epoch * Constant::deg_to_rad;
+    notify_update();
   }
 
   //-----------------------------------------------------------------------
@@ -1067,6 +1078,7 @@ public:
   {
     inc_ = Inclination * Constant::deg_to_rad;
     calc_r();
+    notify_update();
   }
 
   //-----------------------------------------------------------------------
@@ -1083,6 +1095,7 @@ public:
   {
     ra_ = Ra_ascending_node * Constant::deg_to_rad;
     calc_r();
+    notify_update();
   }
 
   //-----------------------------------------------------------------------

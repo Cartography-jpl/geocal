@@ -3914,6 +3914,7 @@ EXTRA_DIST = @libgeocal@/test_all.sh @libgeocal@/run_test_suite.sh \
 	@srcpython@/tests/bintest/pan_to_ms_igc_test.py \
 	@srcpython@/tests/bintest/picmtch5_test.py \
 	@srcpython@/tests/bintest/pomm_generate_model_test.py \
+	@srcpython@/tests/bintest/program_options_test.py \
 	@srcpython@/tests/bintest/rpcorrsmfwd_test.py \
 	@srcpython@/tests/bintest/rsm_improve_test.py \
 	@srcpython@/tests/bintest/rsm_project_test.py \

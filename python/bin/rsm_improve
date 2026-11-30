@@ -140,16 +140,23 @@ initial_igcfname = outbase + "_igccol_initial.xml"
 sba_igcfname = outbase + "_igccol_sba.xml"
 tp_igcfname = outbase + "_tp_sba.xml"
 geocal.write_shelve(initial_igcfname, igccol)
-subprocess.run(["sba", "--hold-gcp-fixed", "--verbose",
-                initial_igcfname, args.tiepoint_file, sba_igcfname,
+subprocess.run(["sba", "--hold-gcp-fixed"] +
+               (["--verbose"] if args.verbose else []) +
+               [initial_igcfname, args.tiepoint_file, sba_igcfname,
                 tp_igcfname], check=True)
 igccol_sba = geocal.read_shelve(sba_igcfname)
-try:
-    os.remove(args.output)
-except FileNotFoundError:
-    pass
+# An output that is the input is updated in place (removing it first
+# removed the input).
+in_place = (os.path.exists(args.output) and
+            os.path.samefile(args.image, args.output))
+if(not in_place):
+    try:
+        os.remove(args.output)
+    except FileNotFoundError:
+        pass
 if(img.has_rsm):
-    subprocess.run(["cp", args.image, args.output], check=True)
+    if(not in_place):
+        subprocess.run(["cp", args.image, args.output], check=True)
     f = geocal.VicarRasterImage(args.output, 1, geocal.VicarFile.UPDATE)
     # NITF file doesn't work yet, so use XML file
     f.set_rsm(igccol_sba.image_ground_connection(0).rsm,

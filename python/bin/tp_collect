@@ -366,7 +366,7 @@ try:
     # Ok if this fails, it just means args.output doesn't exist yet
     if(args.add_tp):
         tparr.extend(geocal.read_shelve(args.output))
-except (KeyError, RuntimeError):
+except (KeyError, RuntimeError, FileNotFoundError):
     pass
 
 for i in range(len(tparr)):

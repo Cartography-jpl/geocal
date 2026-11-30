@@ -27,6 +27,38 @@ try:
 except ImportError:
     have_jsonpickle = False
 
+if have_jsonpickle:
+
+    class _ReduceHandler(jsonpickle.handlers.BaseHandler):  # type: ignore[misc]
+        """jsonpickle doesn't use __reduce__ for an object that has
+        __getitem__ and append (it takes it for a list), and such a bound
+        class has no python state, so it was written as an empty object
+        (a TiePointCollection written to .json by tp_collect read back with
+        no tie points). This writes and reads it through its __reduce__,
+        as pickle does."""
+
+        def flatten(self, obj: Any, data: dict[str, Any]) -> dict[str, Any]:
+            f, args = obj.__reduce__()[:2]
+            data["py/reduce_args"] = [
+                self.context.flatten(f, reset=False),
+                self.context.flatten(args, reset=False),
+            ]
+            return data
+
+        def restore(self, data: dict[str, Any]) -> Any:
+            f, args = (
+                self.context.restore(v, reset=False) for v in data["py/reduce_args"]
+            )
+            return f(*args)
+
+    for _c in vars(geocal_cxx).values():
+        if (
+            isinstance(_c, type)
+            and jsonpickle.util.is_list_like(_c)
+            and _c.__reduce__ is not object.__reduce__
+        ):
+            jsonpickle.handlers.register(_c, _ReduceHandler)
+
 
 def _shelve_type(f: str) -> str:
     """Return "xml", "bin" or "json" for a shelve file name, or raise a

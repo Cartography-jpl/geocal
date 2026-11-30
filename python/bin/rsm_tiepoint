@@ -141,6 +141,8 @@ if(args.process_number_line):
     cmd.append("--process-number-line=%d" % args.process_number_line)
 if(args.process_number_sample):
     cmd.append("--process-number-sample=%d" % args.process_number_sample)
+if(args.grid_spacing):
+    cmd.append("--grid-spacing=%s" % args.grid_spacing)
 cmd.append(args.image)
 cmd.append(args.dem_file)
 if(args.verbose):

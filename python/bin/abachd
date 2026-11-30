@@ -18,7 +18,7 @@ usage='''Usage:
   abachd [options] --subset <start_line> <start_sample> 
         <number_line> <number_sample> <pre_pan> <post_pan> <post_ms> <output>
   abachd [options] --pre-ms --subset <start_line> <start_sample> 
-        <number_line> <number_sample> <pre_pan> <pres_ms> <post_pan> <output>
+        <number_line> <number_sample> <pre_pan> <pre_ms> <post_pan> <output>
   abachd [options] --no-ms --subset <start_line> <start_sample> 
         <number_line> <number_sample> <pre_pan> <post_pan> <output>
   abachd -h | --help

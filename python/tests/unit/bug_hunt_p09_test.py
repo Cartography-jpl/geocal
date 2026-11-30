@@ -82,10 +82,6 @@ def test_f55_shelve_image_multi_band_gdal(isolated_dir):
 
 
 @require_serialize
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 67: tp_collect --add-tp with a missing .json output fails",
-)
 def test_f67_tp_collect_add_tp_new_json(isolated_dir, stereo_unit_test_data):
     subprocess.check_call(
         [
@@ -123,6 +119,27 @@ def test_f67_tp_collect_add_tp_new_json(isolated_dir, stereo_unit_test_data):
     )
     assert r.returncode == 0, r.stderr[-500:]
     assert len(geocal.read_shelve("tpcol.json")) > 0
+
+
+@require_serialize
+def test_p9_json_list_like(isolated_dir):
+    """Seen with 67: a bound class with __getitem__ and append (jsonpickle
+    takes it for a list and doesn't use its __reduce__) was written to .json
+    as an empty object."""
+    tpcol = geocal.TiePointCollection()
+    for k in range(3):
+        tp = geocal.TiePoint(2)
+        tp.id = k + 1
+        tp.image_coordinate(1, geocal.ImageCoordinate(10 + k, 20), 0.1, 0.1)
+        tpcol.append(tp)
+    geocal.write_shelve("tpcol.json", tpcol)
+    r = geocal.read_shelve("tpcol.json")
+    assert len(r) == 3
+    assert r[2].id == 3
+    assert r[2].image_coordinate(1).line == 12
+    t = geocal.Vector_Time([geocal.Time.time_j2000(5.0)])
+    geocal.write_shelve("t.json", t)
+    assert geocal.read_shelve("t.json")[0].j2000 == 5.0
 
 
 # --- 70: GaussianStretch scales the maximum to 32768 in a 16 bit integer ---

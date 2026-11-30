@@ -221,6 +221,7 @@ EXTRA_DIST+= @srcpython@/tests/bintest/pan_sharpen_test.py
 EXTRA_DIST+= @srcpython@/tests/bintest/pan_to_ms_igc_test.py
 EXTRA_DIST+= @srcpython@/tests/bintest/picmtch5_test.py
 EXTRA_DIST+= @srcpython@/tests/bintest/pomm_generate_model_test.py
+EXTRA_DIST+= @srcpython@/tests/bintest/program_options_test.py
 EXTRA_DIST+= @srcpython@/tests/bintest/rpcorrsmfwd_test.py
 EXTRA_DIST+= @srcpython@/tests/bintest/rsm_improve_test.py
 EXTRA_DIST+= @srcpython@/tests/bintest/rsm_project_test.py

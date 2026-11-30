@@ -2201,6 +2201,8 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     is used: it matched it over a fixed box at latitude 10 to 20, so a
     0.5 m geographic map rotated at latitude 60 came out 0.471 m, at 75
     0.391 m.
+  - The gradient of `x ** 0` at `x = 0` is 0 (it was NaN, 0 times
+    infinity), and so is that of `0 ** y`.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

@@ -235,9 +235,6 @@ def test_f043_orbit_data_time_derivative(isolated_dir, unit_test_data, name):
 # --- 46: x ** 0 at 0 ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 46: the gradient of x ** 0 at x = 0 is NaN"
-)
 def test_f046_pow_zero_exponent_at_zero():
     x = AutoDerivativeDouble(0.0, 0, 1)
     r = x**0

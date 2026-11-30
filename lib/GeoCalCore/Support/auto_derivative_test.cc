@@ -339,6 +339,19 @@ BOOST_AUTO_TEST_CASE(math_values)
   BOOST_CHECK_CLOSE(std::pow(AD(3.0, 0, 1), 3.0).value(), 27.0, 1e-10);
   BOOST_CHECK_CLOSE(std::pow(2.0, AD(10.0, 0, 1)).value(), 1024.0, 1e-10);
   BOOST_CHECK_CLOSE(blitz::pow2(AD(-3.0, 0, 1)).value(), 9.0, 1e-10);
+  // x^0 at x = 0 and 0^y: the value is constant, so the gradient is 0
+  // (it was NaN, finding 46)
+  AD p0 = std::pow(AD(0.0, 0, 2), 0.0);
+  BOOST_CHECK_EQUAL(p0.value(), 1.0);
+  BOOST_CHECK_EQUAL(p0.number_variable(), 2);
+  BOOST_CHECK_EQUAL(p0.gradient()(0), 0.0);
+  BOOST_CHECK_EQUAL(p0.gradient()(1), 0.0);
+  AD p1 = std::pow(0.0, AD(2.0, 1, 2));
+  BOOST_CHECK_EQUAL(p1.value(), 0.0);
+  BOOST_CHECK_EQUAL(p1.gradient()(0), 0.0);
+  BOOST_CHECK_EQUAL(p1.gradient()(1), 0.0);
+  // Away from 0 the exponent 0 gives the same gradient as before, 0
+  BOOST_CHECK_EQUAL(std::pow(AD(2.0, 0, 1), 0.0).gradient()(0), 0.0);
   // Domain errors
   BOOST_CHECK_THROW(std::asin(AD(1.5, 0, 1)), Exception);
   BOOST_CHECK_THROW(std::asin(AD(-1.5, 0, 1)), Exception);

@@ -827,7 +827,13 @@ pow(const GeoCal::AutoDerivative<double>& base, const double exponent)
 {
   if(base.is_constant())
     return GeoCal::AutoDerivative<double>(::pow(base.value(), exponent));
-  else {
+  else if(exponent == 0) {
+    // x^0 is 1 everywhere, so its gradient is 0. The general form below
+    // is 0 * pow(0, -1), NaN at x = 0.
+    blitz::Array<double, 1> g(base.gradient().shape());
+    g = 0;
+    return GeoCal::AutoDerivative<double>(1.0, g);
+  } else {
     return GeoCal::AutoDerivative<double>(
         ::pow(base.value(), exponent),
         blitz::Array<double, 1>(base.gradient() * exponent *
@@ -840,7 +846,13 @@ pow(const double base, const GeoCal::AutoDerivative<double>& exponent)
 {
   if(exponent.is_constant())
     return GeoCal::AutoDerivative<double>(::pow(base, exponent.value()));
-  else {
+  else if(base == 0) {
+    // 0^y is 0 (or infinite for y <= 0) whatever y does, so its gradient is
+    // 0. The general form below is log(0) * 0, NaN.
+    blitz::Array<double, 1> g(exponent.gradient().shape());
+    g = 0;
+    return GeoCal::AutoDerivative<double>(::pow(base, exponent.value()), g);
+  } else {
     return GeoCal::AutoDerivative<double>(
         ::pow(base, exponent.value()),
         blitz::Array<double, 1>(exponent.gradient() * ::log(base) *

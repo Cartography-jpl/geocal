@@ -13,8 +13,11 @@ void CombineOrbit::serialize(Archive& ar,
 
   // On deserialization, sort the list (older archives may not have it
   // sorted)
-  if(Archive::is_loading::value)
+  if(Archive::is_loading::value) {
     sort_orbit_list();
+    for(const auto& o : orb_list_)
+      o->add_observer(*this);
+  }
 }
 
 GEOCAL_IMPLEMENT(CombineOrbit);
@@ -120,6 +123,7 @@ void CombineOrbit::add_orbit(const std::shared_ptr<GeoCal::Orbit>& orb)
 
   // All checks passed - add the orbit
   orb_list_.push_back(orb);
+  orb->add_observer(*this);
 
   // Update combined orbit's time range
   if(orb_list_.size() == 1) {

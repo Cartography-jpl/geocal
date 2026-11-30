@@ -200,6 +200,34 @@ BOOST_AUTO_TEST_CASE(sub_camera_test)
   BOOST_CHECK_CLOSE(f3.sample, f4.sample, 1e-4);
 }
 
+// A SubCamera observes its full camera, and passes its changes on (part
+// of finding 66), also after a serialization round trip
+BOOST_AUTO_TEST_CASE(sub_camera_observes_full_camera)
+{
+  auto full = std::make_shared<QuaternionCamera>(
+      boost::math::quaternion<double>(1, 0, 0, 0), 1, 256, 2e-3, 2e-3, 2.85e3,
+      FrameCoordinate(0, 128));
+  auto sub = std::make_shared<SubCamera>(full, 0, 28, 1, 200);
+  CountObserver<Camera> obs;
+  sub->add_observer(obs);
+  full->focal_length(2.0e3);
+  BOOST_CHECK_EQUAL(obs.count, 1);
+  // Setting the parameters through the SubCamera notifies, through the
+  // full camera (which may notify more than once for one set)
+  full->fit_focal_length(true);
+  int n = obs.count;
+  sub->parameter(sub->parameter());
+  BOOST_CHECK(obs.count > n);
+  if(!have_serialize_supported())
+    return;
+  auto r = serialize_read_string<SubCamera>(serialize_write_string(sub));
+  CountObserver<Camera> obs2;
+  r->add_observer(obs2);
+  std::dynamic_pointer_cast<QuaternionCamera>(r->full_camera())
+      ->focal_length(1.0e3);
+  BOOST_CHECK_EQUAL(obs2.count, 1);
+}
+
 // A SubCamera has the parameters of its full camera (finding 175: none)
 BOOST_AUTO_TEST_CASE(sub_camera_parameter)
 {

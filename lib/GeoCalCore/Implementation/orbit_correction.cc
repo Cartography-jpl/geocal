@@ -10,6 +10,9 @@ void OrbitCorrection::serialize(Archive& ar,
                                 [[maybe_unused]] const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(orb_uncorr);
+  // Only on load: saving must not add an observer again (finding 98).
+  if constexpr(Archive::is_loading::value)
+    orb_uncorr->add_observer(*this);
 }
 
 GEOCAL_IMPLEMENT(OrbitCorrection);

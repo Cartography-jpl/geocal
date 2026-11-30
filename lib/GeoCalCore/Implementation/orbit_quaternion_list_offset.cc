@@ -33,6 +33,9 @@ void OrbitScCoorOffset::serialize(Archive& ar,
 {
   ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(orbit_underlying) &
       GEOCAL_NVP_(pos_off);
+  // Only on load: saving must not add an observer again (finding 98).
+  if constexpr(Archive::is_loading::value)
+    orbit_underlying_->add_observer(*this);
 }
 
 GEOCAL_IMPLEMENT(OrbitQuaternionListOffset);
@@ -47,6 +50,7 @@ void OrbitQuaternionListOffset::init()
 {
   if(pos_off_.rows() != 3)
     throw Exception("Position offset needs to be size 3.");
+  orbit_underlying_->add_observer(*this);
   bool have_min_time = false;
   bool have_max_time = false;
   min_tm = orbit_underlying()->min_time();
@@ -62,6 +66,17 @@ void OrbitQuaternionListOffset::init()
       orbit_data_map[i.first] = std::shared_ptr<QuaternionOrbitData>();
     }
   }
+}
+
+// See base class for description
+void OrbitQuaternionListOffset::notify_update()
+{
+  {
+    std::scoped_lock lck(lazy_mutex);
+    for(time_map::value_type& i : orbit_data_map)
+      i.second.reset();
+  }
+  notify_update_do(*this);
 }
 
 // See base class for description

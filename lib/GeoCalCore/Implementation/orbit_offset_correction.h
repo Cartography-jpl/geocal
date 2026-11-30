@@ -177,8 +177,6 @@ public:
   boost::math::quaternion<AutoDerivative<double>>
   acorr_with_derivative(const TimeWithDerivative& T) const override;
   boost::math::quaternion<double> acorr(const Time& T) const override;
-protected:
-  void notify_update() override { notify_update_do(*this); }
 private:
   using att_map_type =
       std::map<Time, boost::math::quaternion<AutoDerivative<double>>>;

@@ -92,9 +92,6 @@ def test_f031_magnify_bilinear_igc_dem_pickle():
 # --- 64, 65, 66, 142: caches and observers ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 64: OrbitListCache never observes the orbit under it"
-)
 def test_f064_orbit_list_cache_observes():
     t = Time.parse_time(T0)
     oc = OrbitOffsetCorrection(KeplerOrbit(t - 100, t + 100))
@@ -127,10 +124,6 @@ def test_f065_kepler_orbit_setter_notifies():
     assert distance(g2, g3) < 1.0
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 66: an orbit correction of an orbit correction doesn't see the inner one change",
-)
 def test_f066_nested_orbit_correction_observes():
     t = Time.parse_time(T0)
     o1 = OrbitOffsetCorrection(KeplerOrbit())
@@ -153,10 +146,6 @@ def test_f066_nested_orbit_correction_observes():
     assert distance(g2, g3) < 1.0
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 66: OrbitTimeShift doesn't see the orbit it wraps change",
-)
 def test_f066_orbit_time_shift_observes():
     t = Time.parse_time(T0)
     inner = OrbitOffsetCorrection(KeplerOrbit())
@@ -210,10 +199,6 @@ def test_f142_ipi_camera_replaced():
 # --- 98: an observer added on every save ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 98: each save of an OrbitDataImageGroundConnection adds an observer",
-)
 def test_f098_save_doesnt_add_observers():
     t = Time.parse_time(T0)
     orb = OrbitOffsetCorrection(KeplerOrbit(t, t + 1000.0))

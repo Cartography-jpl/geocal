@@ -175,10 +175,14 @@ void OrbitListCache::print(std::ostream& Os) const
 void OrbitListCache::notify_update()
 {
   std::shared_ptr<QuaternionOrbitData> null;
-  // Throw away all cached values if underlying orbit changes.
-  std::scoped_lock lck(lazy_mutex);
-  for(time_map::value_type& i : orbit_data_map)
-    i.second = null;
+  // Throw away all cached values if underlying orbit changes, and pass
+  // the change on to our observers.
+  {
+    std::scoped_lock lck(lazy_mutex);
+    for(time_map::value_type& i : orbit_data_map)
+      i.second = null;
+  }
+  notify_update_do(*this);
 }
 
 std::shared_ptr<QuaternionOrbitData>
@@ -194,6 +198,7 @@ OrbitListCache::orbit_data_create(Time T) const
 
 void OrbitListCache::init()
 {
+  orbit_underlying_->add_observer(*this);
   std::shared_ptr<QuaternionOrbitData> null;
   for(int i = tt->min_line() - 1; i <= tt->max_line() + 1; ++i) {
     Time t;

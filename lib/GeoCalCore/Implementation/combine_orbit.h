@@ -14,7 +14,7 @@ namespace GeoCal {
   safe.
 *******************************************************************/
 
-class CombineOrbit : public GeoCal::Orbit {
+class CombineOrbit : public GeoCal::Orbit, public Observer<Orbit> {
 public:
   GEOCAL_THREAD_SAFE(CombineOrbit)
   void
@@ -54,6 +54,14 @@ public:
   std::shared_ptr<GeoCal::OrbitData>
   orbit_data(const GeoCal::TimeWithDerivative& T) const override;
   void print(std::ostream& Os) const override;
+
+  //-------------------------------------------------------------------------
+  /// One of our orbits changed: tell our observers.
+  //-------------------------------------------------------------------------
+
+  void notify_update(const Orbit& UNUSED(Orb)) override { notify_update(); }
+protected:
+  using Orbit::notify_update;
 private:
   std::vector<std::shared_ptr<Orbit>> orb_list_;
 

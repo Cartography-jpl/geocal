@@ -16,7 +16,7 @@ namespace GeoCal {
   known time error), but the simulation was what we originally
   developed this for.
 *******************************************************************/
-class OrbitTimeShift : public Orbit {
+class OrbitTimeShift : public Orbit, public Observer<Orbit> {
 public:
   OrbitTimeShift(const std::shared_ptr<Orbit>& Orbit_original,
                  double Time_shift);
@@ -39,7 +39,14 @@ public:
   //-----------------------------------------------------------------------
 
   double time_shift() const { return time_shift_; }
+
+  //-----------------------------------------------------------------------
+  /// The original orbit changed: tell our observers.
+  //-----------------------------------------------------------------------
+
+  void notify_update(const Orbit& UNUSED(Orb)) override { notify_update(); }
 protected:
+  using Orbit::notify_update;
   OrbitTimeShift() = default;
 private:
   std::shared_ptr<Orbit> orbit_original_;

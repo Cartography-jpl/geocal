@@ -12,6 +12,9 @@ void OrbitTimeShift::serialize(Archive& ar,
 {
   ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP_(orbit_original) &
       GEOCAL_NVP_(time_shift);
+  // Only on load: saving must not add an observer again (finding 98).
+  if constexpr(Archive::is_loading::value)
+    orbit_original_->add_observer(*this);
 }
 
 GEOCAL_IMPLEMENT(OrbitTimeShift);
@@ -30,6 +33,7 @@ OrbitTimeShift::OrbitTimeShift(const std::shared_ptr<Orbit>& Orbit_original,
                  Time::max_valid_time)),
     orbit_original_(Orbit_original), time_shift_(Time_shift)
 {
+  orbit_original_->add_observer(*this);
 }
 
 // See base class for description

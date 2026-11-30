@@ -9,6 +9,11 @@
 #include "geocal_quaternion.h"
 #include "aircraft_orbit_data.h"
 #include "orbit_quaternion_list.h"
+#include "orbit_quaternion_list_offset.h"
+#include "orbit_time_shift.h"
+#include "orbit_piecewise_correction.h"
+#include "combine_orbit.h"
+#include "time_table.h"
 #include "geodetic.h"
 #include "constant.h"
 #include "wgs84_constant.h"
@@ -766,6 +771,85 @@ BOOST_AUTO_TEST_CASE(threads)
   for(auto& w : workers)
     w.join();
   BOOST_CHECK_EQUAL(nbad.load(), 0);
+}
+
+// The orbits that wrap another observe it, and pass its changes on: a
+// change of the inner orbit reaches their observers and their results,
+// also after a serialization round trip (findings 64 and 66)
+BOOST_AUTO_TEST_CASE(wrappers_follow_inner_orbit)
+{
+  Time tk = kepler_time();
+  auto make_inner = [&]() {
+    auto inner = std::make_shared<OrbitOffsetCorrection>(kepler_orbit());
+    inner->insert_position_time_point(tk - 100);
+    inner->insert_position_time_point(tk + 100);
+    return inner;
+  };
+  blitz::Array<double, 1> off(3);
+  off = 0, 0, 0;
+  // Each wrapper, with the inner orbit it wraps
+  std::vector<std::pair<std::shared_ptr<Orbit>, std::shared_ptr<Orbit>>> w;
+  auto add = [&](const std::shared_ptr<Orbit>& Wrapper,
+                 const std::shared_ptr<Orbit>& Inner) {
+    w.emplace_back(Wrapper, Inner);
+    if(!have_serialize_supported())
+      return;
+    // The same from an archive: the inner orbit is the loaded one
+    auto r = serialize_read_string<Orbit>(serialize_write_string(Wrapper));
+    std::shared_ptr<Orbit> ri;
+    if(auto o1 = std::dynamic_pointer_cast<OrbitOffsetCorrection>(r))
+      ri = o1->orbit_uncorrected();
+    else if(auto o2 = std::dynamic_pointer_cast<OrbitTimeShift>(r))
+      ri = o2->orbit_original();
+    else if(auto o3 = std::dynamic_pointer_cast<OrbitScCoorOffset>(r))
+      ri = o3->orbit_underlying();
+    else if(auto o4 = std::dynamic_pointer_cast<CombineOrbit>(r))
+      ri = o4->orbit_list()[0];
+    else if(auto o5 = std::dynamic_pointer_cast<OrbitListCache>(r))
+      ri = o5->orbit_underlying();
+    BOOST_REQUIRE(ri);
+    w.emplace_back(r, ri);
+  };
+  auto i1 = make_inner();
+  add(std::make_shared<OrbitOffsetCorrection>(i1), i1);
+  auto i2 = make_inner();
+  add(std::make_shared<OrbitTimeShift>(i2, 0.0), i2);
+  auto i3 = make_inner();
+  add(std::make_shared<OrbitScCoorOffset>(i3, off), i3);
+  auto i4 = make_inner();
+  auto co = std::make_shared<CombineOrbit>();
+  co->add_orbit(i4);
+  add(co, i4);
+  auto i5 = make_inner();
+  add(std::make_shared<OrbitListCache>(
+          i5,
+          std::make_shared<ConstantSpacingTimeTable>(tk - 10, tk + 10, 1.0)),
+      i5);
+  for(std::size_t i = 0; i < w.size(); ++i) {
+    const std::shared_ptr<Orbit>& wrapper = w[i].first;
+    const std::shared_ptr<Orbit>& inner = w[i].second;
+    CountObserver<Orbit> obs;
+    wrapper->add_observer(obs);
+    std::array<double, 3> before = wrapper->position_cf(tk + 2.5)->position;
+    // The same offset at both time points
+    blitz::Array<double, 1> p = inner->parameter();
+    p = 1000, 2000, 3000, 1000, 2000, 3000;
+    inner->parameter(p);
+    BOOST_CHECK_MESSAGE(obs.count == 1, "wrapper " << i << " notified "
+                                                   << obs.count << " times");
+    std::array<double, 3> a = wrapper->position_cf(tk + 2.5)->position;
+    std::array<double, 3> e = inner->position_cf(tk + 2.5)->position;
+    double d = 0, moved = 0;
+    for(std::size_t j = 0; j < 3; ++j) {
+      d += (a[j] - e[j]) * (a[j] - e[j]);
+      moved += (a[j] - before[j]) * (a[j] - before[j]);
+    }
+    // These wrappers don't move the position (an offset of 0, a shift of
+    // 0, a cache interpolating), so each follows the inner orbit's move
+    // of about 3742 m
+    BOOST_CHECK_MESSAGE(std::sqrt(d) < 1.0, "wrapper " << i);
+    BOOST_CHECK_MESSAGE(std::sqrt(moved) > 3000.0, "wrapper " << i);
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

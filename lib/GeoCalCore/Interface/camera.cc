@@ -25,6 +25,9 @@ void SubCamera::serialize(Archive& ar, const unsigned int UNUSED(version))
   GEOCAL_BASE(SubCamera, Camera);
   ar& GEOCAL_NVP_(cam) & GEOCAL_NVP_(start_line) & GEOCAL_NVP_(start_sample) &
       GEOCAL_NVP_(number_line) & GEOCAL_NVP_(number_sample);
+  // Only on load: saving must not add an observer again (finding 98).
+  if constexpr(Archive::is_loading::value)
+    cam_->add_observer(*this);
 }
 
 template<class Archive>

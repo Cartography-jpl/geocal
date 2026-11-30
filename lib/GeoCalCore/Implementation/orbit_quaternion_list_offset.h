@@ -29,7 +29,8 @@ namespace GeoCal {
   OrbitQuaternionList).
 *******************************************************************/
 
-class OrbitQuaternionListOffset : public OrbitQuaternionList {
+class OrbitQuaternionListOffset : public OrbitQuaternionList,
+                                  public Observer<Orbit> {
 public:
   GEOCAL_THREAD_SAFE(OrbitQuaternionListOffset)
   void
@@ -72,6 +73,14 @@ public:
   }
 
   void print(std::ostream& Os) const override;
+
+  //-----------------------------------------------------------------------
+  /// The underlying orbit changed: throw away our cached orbit data and
+  /// tell our observers.
+  //-----------------------------------------------------------------------
+
+  void notify_update(const Orbit& UNUSED(Orb)) override { notify_update(); }
+  void notify_update() override;
 protected:
   std::shared_ptr<QuaternionOrbitData> orbit_data_create(Time T) const override;
   OrbitQuaternionListOffset() = default;
@@ -88,7 +97,7 @@ private:
   Like OrbitQuaternionListOffset, but for a more general orbit
 *******************************************************************/
 
-class OrbitScCoorOffset : public Orbit {
+class OrbitScCoorOffset : public Orbit, public Observer<Orbit> {
 public:
   //-----------------------------------------------------------------------
   /// Constructor. Add a fixed offset to the position in meters, in
@@ -102,6 +111,7 @@ public:
       orbit_underlying_(Orbit_underlying),
       pos_off_(Position_offset_sc_coordinate)
   {
+    orbit_underlying_->add_observer(*this);
   }
 
   //-----------------------------------------------------------------------
@@ -125,7 +135,14 @@ public:
   std::shared_ptr<OrbitData> orbit_data(Time T) const override;
   std::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override;
+
+  //-----------------------------------------------------------------------
+  /// The underlying orbit changed: tell our observers.
+  //-----------------------------------------------------------------------
+
+  void notify_update(const Orbit& UNUSED(Orb)) override { notify_update(); }
 protected:
+  using Orbit::notify_update;
   OrbitScCoorOffset() = default;
 private:
   // These needs to be a Orbit for boost serialization, however it is

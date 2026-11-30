@@ -76,8 +76,6 @@ public:
     return boost::math::quaternion<double>(1, 0, 0, 0);
   }
   OrbitPiecewiseCorrection() = default;
-protected:
-  void notify_update() override { notify_update_do(*this); }
 private:
   std::shared_ptr<PiecewiseLinear> e_corr_, n_corr_, u_corr_;
   GEOCAL_SERIALIZABLE();

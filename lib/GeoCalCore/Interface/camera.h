@@ -164,15 +164,28 @@ private:
 /****************************************************************/ /**
   This is an adapter of a Camera, that presents a subset of the
   full camera as a smaller camera.
+
+  We observe the full camera, and pass its changes on to our own
+  observers.
 *******************************************************************/
 
-class SubCamera : public Camera {
+class SubCamera : public Camera, public Observer<Camera> {
 public:
   SubCamera(const std::shared_ptr<Camera>& Cam, int Start_line,
             int Start_sample, int Number_line, int Number_sample)
     : cam_(Cam), start_line_(Start_line), start_sample_(Start_sample),
       number_line_(Number_line), number_sample_(Number_sample)
   {
+    cam_->add_observer(*this);
+  }
+
+  //-----------------------------------------------------------------------
+  /// The full camera changed: tell our observers.
+  //-----------------------------------------------------------------------
+
+  void notify_update(const Camera& UNUSED(Cam)) override
+  {
+    notify_update_do(*this);
   }
   double integration_time(int Band) const override
   {
@@ -223,7 +236,8 @@ public:
   //-----------------------------------------------------------------------
   /// The parameters are those of the full camera (finding 175: there
   /// were none, so a fit through a SubCamera fitted nothing). Setting
-  /// them through us notifies our observers.
+  /// them sets the full camera's, whose notification we pass on to our
+  /// observers.
   //-----------------------------------------------------------------------
 
   blitz::Array<double, 1> parameter() const override
@@ -233,7 +247,6 @@ public:
   void parameter(const blitz::Array<double, 1>& Parm) override
   {
     cam_->parameter(Parm);
-    notify_update_do(*this);
   }
   ArrayAd<double, 1> parameter_with_derivative() const override
   {
@@ -242,7 +255,6 @@ public:
   void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override
   {
     cam_->parameter_with_derivative(Parm);
-    notify_update_do(*this);
   }
   std::vector<std::string> parameter_name() const override
   {

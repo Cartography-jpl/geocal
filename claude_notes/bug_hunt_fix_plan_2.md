@@ -698,3 +698,23 @@ that skip without rifle's data, written when P7 starts.
 
 **Still open from Phase 10:** rifle items 4, 5 and 6, and the AirMSPI classes under the thread sanitizer: left open
 for now (maintainer, 2026-11-29).
+
+## 16. No rifle until next month (maintainer, 2026-11-29)
+
+rifle's monthly limit is used up: nothing runs there until December 2026. So Phase 11 goes on without it, and
+what needs rifle is collected for one rifle session when it can run again:
+
+* **Fixable here, checked on rifle later.** The RSM fixes of P15 (201, 202, 205, 206, with 104 and 105) are
+  made in P7 with frenchpeas's programs and the rifle programs that run without MSP (`0202` needs the NGA sample
+  files: copy the small ones to frenchpeas if the maintainer can, otherwise build an equivalent RSMGGA with a
+  nonzero offset in a test); MSP's agreement is the rifle check. 71 and 157 (ISIS subsets and the kernel list)
+  are fixed from the code and the rifle numbers, with python tests on a stand-in where possible, and checked on
+  the real cubes later. 139 (`l1b1_file_name`, `band`) is fixed by reading and checked in `build-mspi-shared`.
+* **The downstream gate per batch** (§14): ECOSTRESS through `ecostress_archive_check` and, where it builds
+  here, its `geocal_2.0` branch's tests; EMIT on frenchpeas (`/data2/smythdata/emit`) against the batch's list of
+  intended number changes; MAIA and OCO-3 wait for rifle (recorded per batch as "not run: rifle").
+* **The rifle session when it can run** (one brief, kept here and added to as batches land): the rifle brief's
+  open items 4 to 6 and the AirMSPI classes under the thread sanitizer; P16's rifle run (build-pixi and
+  build-mspi-shared, the ISIS and MSP tests); the MSP rechecks of P7's RSM fixes (`rsm_samples_compare.py`,
+  `rsm_fit_msp_compare.py`, `rpc_msp_compare.py`); 71 and 157 on the real cubes (`0214`, `0215`); 139 with
+  MSPI-Shared; MAIA and OCO-3 against the intended changes.

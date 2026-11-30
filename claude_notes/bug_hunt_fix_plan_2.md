@@ -760,5 +760,5 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   programs rerun by the plan's session give the right answer or a clear error. Rules library edits: plan §12 row.
   Seen on the way, for P0's list: `gdal_raster_image/nitf_driver_round_trip` fails in every `without_builds.sh`
   build (perhaps `GDAL_PAM_ENABLED=NO` in its environment); a forked child that ends with `os._exit` leaves its
-  small SPICE link directory in /tmp. Downstream: ECOSTRESS archive check 9 ok; EMIT not run yet; MAIA and OCO-3
+  small SPICE link directory in /tmp. Downstream: ECOSTRESS archive check 9 ok; EMIT and ECOSTRESS python use none of the changed APIs (grep for `coordinate_to_index`, `initial_guess`, `adjustment`, writes through `*_with_derivative` and `gradient`: none); MAIA and OCO-3
   not run (rifle).

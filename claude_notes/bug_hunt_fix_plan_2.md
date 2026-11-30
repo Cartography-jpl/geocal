@@ -1122,3 +1122,26 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   Seen, not fixed (P16's list): `OrbitQuaternionList::sc_look_vector(Time, const CartesianFixed&)` is ambiguous with
   `Orbit`'s defaulted overload; `QuickBirdOrbit` with no `.EPH` in the name uses the ephemeris file as attitude;
   doxygen warnings on `\\r`, `\\f` in `ifstream_cs.cc`'s comment.
+
+* **Decisions 177, 89, 122 and 84's comment done (2026-11-30, an Opus sub-agent; `39a02a262`, `cbe32865e`,
+  `f62d2a0d8`).** 177 (§17, option C plus the argument): `GdalDem` takes `Height_scale` (optional, last, saved:
+  class version 1, a version 0 archive loads as "not given"); otherwise the band's unit type if it is a length unit
+  (metre, international foot, US survey foot names; any other non-empty unit raises, naming `Height_scale`; "km" is
+  deliberately not in the table), then a vertical CRS's unit, then the projection's unit as before. New
+  `gdal_length_unit_scale`, `GdalBase::unit_type`, `GdalBase::vertical_linear_unit_scale`,
+  `GdalDem::height_scale`. `MolaDemFile` unchanged (GDAL's PDS driver sets no unit). 89: the PAM whitelist is now
+  GTiff, COG, VICAR, TileDB, MEM, VRT, from a survey of every GDAL 3.13.3 raster driver with PAM off (table in
+  `cbe32865e`'s message; NITF and JP2OpenJPEG keep it only through CreateCopy, which the MEM path covers). 84:
+  `gdal_flush_dataset`'s comment fixed. 122 (outer corners): `gdal_rpc` and `VicarFile`'s RPC setter write -0.5 and
+  size - 0.5, `map_info_from_nitf_corner` reads them as the outer corners; **beyond the brief**, `nitf_to_vicar`
+  computed its corners at 0.5 and size - 0.5 (neither convention) and now uses the outer corners (no test runs it).
+  **Intended number changes:** `GdalDem` only for files stating a height unit other than the projection's (a US foot
+  projection with band unit "m": 30.48 to 100); NITF corner labels half a pixel outward (`VicarFile` from the corner
+  centres, `gdal_rpc` back to before P4); `map_info_from_nitf_corner` maps half a pixel larger on each side;
+  `nitf_to_vicar`'s approximate map moves one pixel, onto the true corners.
+  Checks: `check_all.sh` all ok (224/224, lint fixed in the test file), installcheck 2443 passed, 287 skipped, 34
+  xfailed (+4 passed, 2 marks off), mypy clean. Finders: `k64` 100.0 in all three rows (was 30.4801 for US foot);
+  `f134` ok, 0.000 pixel. Downstream: EMIT and ECOSTRESS use none of the changed APIs (their `SrtmDem` is VICAR
+  CartLab); ECOSTRESS builds, archive check 9 ok.
+  Seen, not fixed (P16's list; GDAL's, not geocal's): GDAL's ENVI driver reads `units=Feet` as international feet
+  for both CRSs even when the CS string says US survey foot or metre; GDAL's PDS driver ignores `UNIT`.

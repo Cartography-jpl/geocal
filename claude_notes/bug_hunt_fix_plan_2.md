@@ -1145,3 +1145,29 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   CartLab); ECOSTRESS builds, archive check 9 ok.
   Seen, not fixed (P16's list; GDAL's, not geocal's): GDAL's ENVI driver reads `units=Feet` as international feet
   for both CRSs even when the CS string says US survey foot or metre; GDAL's PDS driver ignores `UNIT`.
+
+* **124 done (2026-11-30, an Opus sub-agent; `950941ac6`), (b) and (c) as decided.** `ImageGroundConnection` is
+  `Observable` (notify under a recursive mutex; `notify_change()` bound, for changes it can't see, such as an
+  `Rpc`/`Rsm` changed in place through `rpc()`); observers not saved, re-registered on load; new `observe_replace`
+  in `observer.h` (weak pointers). Notifying: the base setters (`dem`, `image`, `image_multi_band`, masks), the Ipi
+  connection (its `Ipi`, camera and now orbit), orbit data and rolling shutter connections (orbit, camera, their
+  setters), Rpc/Rsm `parameter`, and the wrappers (`Offset`, `Copy`/`Scale`, `Averaged`, `MagnifyBilinear`)
+  forward their inner connection. `IgcMapProjected` (and multiband), `IgcSimulated`, `IgcSimulatedRayCaster`
+  observe their connection and drop their tiles; `IgcMapProjected`'s in memory or averaged copy is remade when the
+  DEM, image or masks it was made from are replaced (**beyond the finding**: with the defaults even `read_double`
+  used the construction time DEM). (c): `clear_cache()` on `CalcRaster` and `CalcRasterMultiBand`, bound; the rule
+  (cached reads; an unobserved input, e.g. an image written to or a file changed on disk, needs `clear_cache()`)
+  in the class comments. The Mspi binding lines are not compiled here (rifle, §16's MSPI build covers it).
+  **Intended number changes:** only stale results: pixel reads of those `CalcRaster`s after a notified change
+  (finder: 1280 to 955), and `IgcMapProjected` area reads after a DEM/image/mask set on the connection.
+  Checks: `check_all.sh` all ok (224/224), installcheck 2451 passed, 287 skipped, 33 xfailed, mypy clean. The
+  finders `f137`/`f138` were never saved as programs; the agent wrote equivalents
+  (`scratchpad/d124/finders/`), rerun by the plan's session: all OK, `RasterAveraged` stale until `clear_cache()`
+  as documented. Downstream: ECOSTRESS builds, archive 9 ok; its `EcostressImageGroundConnection(Subset)` orbit
+  and camera setters don't notify, but nothing caches on them; EMIT's `EmitIgc` inherits the Ipi notifications,
+  uses no affected `CalcRaster`. No downstream results change. MAIA and OCO-3 not run (rifle).
+  Seen, not fixed (P16's list): `Offset`/`Averaged`/`MagnifyBilinear` connections copy the inner DEM at
+  construction (a DEM set later on the inner one doesn't reach their own `ground_coordinate`); `IgcRayCaster`
+  doesn't observe its connection; `GeometricModel` isn't observable (`GeometricModelImage` needs `clear_cache`);
+  `RpcImageGroundConnection::parameter` setter writes every numerator term regardless of the `fit_*` flags;
+  ECOSTRESS's connection setters don't notify.

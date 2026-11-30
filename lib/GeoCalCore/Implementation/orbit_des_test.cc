@@ -688,4 +688,37 @@ BOOST_AUTO_TEST_CASE(orbit_des_cartesian_fixed_planet)
                       pv(i), 1e-10);
 }
 
+BOOST_AUTO_TEST_CASE(nearest_neighbor_and_lagrange_ends)
+{
+  // Phase 11 findings 63 and 171
+  Time t = Time::parse_time("2015-02-03T10:00:00Z");
+  blitz::Array<double, 2> pos(5, 3);
+  for(int k = 0; k < 5; ++k) {
+    pos(k, 0) = k * 1000.0;
+    pos(k, 1) = 0;
+    pos(k, 2) = 7e6;
+  }
+  PosCsephb p(pos, t, 1.0, true, PosCsephb::NEAREST_NEIGHBOR);
+  BOOST_CHECK_CLOSE(p.pos_vel(t + 0.9)(0), 1000.0, 1e-8);
+  BOOST_CHECK_SMALL(p.pos_vel(t + 0.1)(0), 1e-8);
+  BOOST_CHECK_CLOSE(p.pos_vel(p.max_time())(0), 4000.0, 1e-8);
+  auto orb = std::make_shared<KeplerOrbit>(t, t + 600);
+  PosCsephb pl(*orb, 10.0, PosCsephb::LAGRANGE, PosCsephb::LAGRANGE_3);
+  auto err = [&](double T0) {
+    double e = 0;
+    for(double f = 0.05; f < 1; f += 0.1) {
+      Time tm = t + T0 + f * 10.0;
+      blitz::Array<double, 1> pv = pl.pos_vel(tm);
+      std::shared_ptr<CartesianInertial> pc = orb->position_ci(tm);
+      for(int i = 0; i < 3; ++i)
+        e = std::max(
+            e, std::abs(pv(i) - pc->position[static_cast<std::size_t>(i)]));
+    }
+    return e;
+  };
+  BOOST_CHECK(err(300.0) < 0.01);
+  BOOST_CHECK(err(0.0) < 0.02);
+  BOOST_CHECK(err(590.0) < 0.02);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

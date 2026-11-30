@@ -7,6 +7,7 @@
 #include "geocal_serialize_support.h"
 #include "tre_support.h"
 #include "nitf_support.h"
+#include <algorithm>
 #include <memory>
 #include <boost/algorithm/string.hpp>
 #include <regex>
@@ -177,6 +178,37 @@ inline bool need_sign_flip(const blitz::Array<double, 1>& a1,
   return false;
 }
 
+namespace {
+//-----------------------------------------------------------------------
+/// The index of the sample nearest T, for samples every Tstep from
+/// Min_time (N of them).
+//-----------------------------------------------------------------------
+
+int nearest_index(const Time& T, const Time& Min_time, double Tstep, int N)
+{
+  int i = static_cast<int>(floor((T - Min_time) / Tstep + 0.5));
+  return std::clamp(i, 0, N - 1);
+}
+
+//-----------------------------------------------------------------------
+/// The samples [Istart, Iend) a Lagrange interpolation of order Order
+/// uses for the interval starting at sample I, of N samples: Order + 1
+/// samples around the interval, shifted (not cut short) at the ends so
+/// the order is the same everywhere.
+//-----------------------------------------------------------------------
+
+void lagrange_window(int I, int N, int Order, int& Istart, int& Iend)
+{
+  int d = (Order - 1) / 2;
+  int npt = 2 * d + 2;
+  Istart = I - d;
+  if(Istart + npt > N)
+    Istart = N - npt;
+  Istart = std::max(Istart, 0);
+  Iend = std::min(Istart + npt, N);
+}
+} // namespace
+
 //-----------------------------------------------------------------------
 /// Return attitude quaternion for the given time.
 //-----------------------------------------------------------------------
@@ -190,7 +222,7 @@ boost::math::quaternion<double> AttCsattb::att_q(const Time& T) const
     --i;
   blitz::Array<double, 1> res(4);
   if(itype_ == NEAREST_NEIGHBOR)
-    res = att(i, ra);
+    res = att(nearest_index(T, min_time_, tstep_, att.rows()), ra);
   if(itype_ == LINEAR) {
     double f = (T - min_time_) / tstep_ - i;
     blitz::Array<double, 1> a1 = att(i + 1, ra).copy();
@@ -201,9 +233,8 @@ boost::math::quaternion<double> AttCsattb::att_q(const Time& T) const
     res = f * a1 + (1 - f) * a0;
   }
   if(itype_ == LAGRANGE) {
-    int d = (lagrange_order_ - 1) / 2;
-    int istart = std::max(0, i - d);
-    int iend = std::min(i + d + 2, att.rows());
+    int istart, iend;
+    lagrange_window(i, att.rows(), lagrange_order_, istart, iend);
     std::vector<Time> tm;
     std::vector<blitz::Array<double, 1>> a;
     for(int j = istart; j < iend; ++j) {
@@ -238,7 +269,8 @@ blitz::Array<double, 1> PosCsephb::pos_vel(const Time& T) const
     --i;
   blitz::Array<double, 1> res(6);
   if(itype_ == NEAREST_NEIGHBOR) {
-    res(blitz::Range(0, 2)) = pos(i, ra);
+    res(blitz::Range(0, 2)) =
+        pos(nearest_index(T, min_time_, tstep_, pos.rows()), ra);
     // Use linear interpolation for velocity, otherwise this will
     // always be zero.
     res(blitz::Range(3, 5)) = (pos(i + 1, ra) - pos(i, ra)) / tstep_;
@@ -249,9 +281,8 @@ blitz::Array<double, 1> PosCsephb::pos_vel(const Time& T) const
     res(blitz::Range(3, 5)) = (pos(i + 1, ra) - pos(i, ra)) / tstep_;
   }
   if(itype_ == LAGRANGE) {
-    int d = (lagrange_order_ - 1) / 2;
-    int istart = std::max(0, i - d);
-    int iend = std::min(i + d + 2, pos.rows());
+    int istart, iend;
+    lagrange_window(i, pos.rows(), lagrange_order_, istart, iend);
     std::vector<Time> tm;
     std::vector<blitz::Array<double, 1>> p;
     for(int j = istart; j < iend; ++j) {
@@ -288,7 +319,8 @@ PosCsephb::pos_vel(const TimeWithDerivative& T) const
     --i;
   blitz::Array<AutoDerivative<double>, 1> res(6);
   if(itype_ == NEAREST_NEIGHBOR) {
-    res(blitz::Range(0, 2)) = pos(i, ra);
+    res(blitz::Range(0, 2)) =
+        pos(nearest_index(T.value(), min_time_, tstep_, pos.rows()), ra);
     // Use linear interpolation for velocity, otherwise this will
     // always be zero.
     res(blitz::Range(3, 5)) = (pos(i + 1, ra) - pos(i, ra)) / tstep_;
@@ -299,9 +331,8 @@ PosCsephb::pos_vel(const TimeWithDerivative& T) const
     res(blitz::Range(3, 5)) = (pos(i + 1, ra) - pos(i, ra)) / tstep_;
   }
   if(itype_ == LAGRANGE) {
-    int d = (lagrange_order_ - 1) / 2;
-    int istart = std::max(0, i - d);
-    int iend = std::min(i + d + 2, pos.rows());
+    int istart, iend;
+    lagrange_window(i, pos.rows(), lagrange_order_, istart, iend);
     std::vector<Time> tm;
     std::vector<blitz::Array<double, 1>> p;
     for(int j = istart; j < iend; ++j) {
@@ -340,7 +371,7 @@ AttCsattb::att_q(const TimeWithDerivative& T) const
     --i;
   blitz::Array<AutoDerivative<double>, 1> res(4);
   if(itype_ == NEAREST_NEIGHBOR)
-    res = att(i, ra);
+    res = att(nearest_index(T.value(), min_time_, tstep_, att.rows()), ra);
   if(itype_ == LINEAR) {
     AutoDerivative<double> f = (T - min_time_) / tstep_ - i;
     blitz::Array<double, 1> a1 = att(i + 1, ra).copy();
@@ -351,9 +382,8 @@ AttCsattb::att_q(const TimeWithDerivative& T) const
     res = f * a1 + (1 - f) * a0;
   }
   if(itype_ == LAGRANGE) {
-    int d = (lagrange_order_ - 1) / 2;
-    int istart = std::max(0, i - d);
-    int iend = std::min(i + d + 2, att.rows());
+    int istart, iend;
+    lagrange_window(i, att.rows(), lagrange_order_, istart, iend);
     std::vector<Time> tm;
     std::vector<blitz::Array<double, 1>> a;
     for(int j = istart; j < iend; ++j) {

@@ -357,9 +357,8 @@ def test_f170_pos_csephb_one_record(itype, order):
     assert "RAISED" in r.stdout or "RIGHT" in r.stdout, r.stdout
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 170: AttCsattb of one record reads row -1"
-)
+# Passes since P4's fix of finding 63 (nearest neighbour takes the nearest
+# sample, clamped to the records there are)
 @pytest.mark.parametrize("itype,order", [("NEAREST_NEIGHBOR", "NO_LAGRANGE")])
 def test_f170_att_csattb_one_record(itype, order):
     r = run_py(

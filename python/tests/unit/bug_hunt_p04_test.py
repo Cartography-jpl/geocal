@@ -418,10 +418,6 @@ def test_f61_to_utm_date_line():
 # --- 63: nearest neighbour interpolation of PosCsephb and AttCsattb ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 63: PosCsephb nearest neighbour takes the sample before",
-)
 def test_f63_pos_csephb_nearest_neighbor():
     pos = np.array([[k * 1000.0, 0.0, 7e6] for k in range(5)])
     p = PosCsephb(pos, TM, 1.0, True, PosCsephb.NEAREST_NEIGHBOR)
@@ -430,10 +426,6 @@ def test_f63_pos_csephb_nearest_neighbor():
     assert np.array(p.pos_vel(p.max_time))[0] == pytest.approx(4000.0)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 63: AttCsattb nearest neighbour takes the sample before",
-)
 def test_f63_att_csattb_nearest_neighbor():
     orb = KeplerOrbit(TM, TM + 100.0)
     a = AttCsattb(orb, 10.0, AttCsattb.NEAREST_NEIGHBOR, AttCsattb.LAGRANGE_3)
@@ -452,7 +444,9 @@ def test_f63_att_csattb_nearest_neighbor():
         return 2 * math.acos(min(1.0, abs(float(np.dot(a1, a2)))))
 
     assert d(q9, q10) < d(q9, q0)
-    assert d(q9, q10) < 1e-9
+    # 2 * acos of a dot product within an ulp of 1 is about 3e-8 (acos(1 - e)
+    # is sqrt(2 e)), so 1e-9, as first written, can't be reached: 1e-7
+    assert d(q9, q10) < 1e-7
 
 
 # --- 101: change_to_geodetic360 across 0 raises (D7c) ---
@@ -561,10 +555,6 @@ def test_f174_igc_without_image_footprint():
 # --- 171: OrbitDes Lagrange windows shift at the ends ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 171: Lagrange interpolation clips its window at the ends",
-)
 def test_f171_pos_csephb_lagrange_ends():
     orb = KeplerOrbit(TM, TM + 600)
     p = PosCsephb(orb, 10.0, PosCsephb.LAGRANGE, PosCsephb.LAGRANGE_3)

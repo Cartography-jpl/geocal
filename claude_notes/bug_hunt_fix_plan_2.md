@@ -240,8 +240,10 @@ Under "Phase 10's second fix batch" (or one entry per step), as plan 1 did:
 * **Geometry (P5):** the jacobians of `CameraRadialDistortion` include the distortion (about 2% change at the
   detector edge); `ArgusCamera.frame_coordinate` uses the principal point; RPC and RSM `cf_look_vector` point down
   (D7b); `Rpc` and `Rsm` `ground_coordinate` round trip to 0.01 pixel; the default `image_coordinate_jac_cf` is a
-  central difference; the six orbits of 43 give derivatives (D8); `Time.time_unix` and `unix_time` count leap
-  seconds (results change by 10 to 37 s, D7d); `Geocentric.latitude` is geodetic as the interface says (D7a);
+  central difference; the six orbits of 43 give derivatives (D8); `Time.time_unix` and `unix_time` follow the POSIX
+  convention, which has no leap seconds, so they convert through UTC instead of a fixed offset from the PGS epoch
+  (results change by the leap seconds between 1993 and the time: 10 s for a time today, -18 s at 1970; D7d);
+  the comments on latitude and height in `GroundCoordinate` say each class returns its own (D7a, as decided in §14);
   `IgcArray.image_coordinate_jac_parm` has a column per parameter of the collection; `DemMapInfo.height_range` is
   right; `IpiImageGroundConnection`'s fast look vectors, and its collinearity residual includes refraction and
   aberration (bundle adjustments with refraction change by up to a pixel); wrapper connections report the size
@@ -657,4 +659,9 @@ maintainer decides with both in hand.
 * **The review's additions taken in:** the downstream gate per batch, per batch reruns of the conformance, oracle
   and F4b tools, 84 and 143 beside P2, and §3's estimate read as "more than found, no upper bound", with the
   severity list of the review.
+* **D7d, checked again at the maintainer's question:** unix time has no leap seconds (POSIX: every day is
+  86,400 s), and finding 44 is that geocal treats it as if it had: `time_unix(u)` is `u - 725846400` on the PGS
+  scale, which does count them (`geocal_time.h:200`, `:230`). So the fix makes geocal follow the convention, not
+  add leap seconds to unix time; §5's wording, which said "count leap seconds", is corrected. Before the fix, a
+  search for callers that compensate for the old offset (geocal, ECOSTRESS, EMIT), since they would then be off.
 * **D13 (1.28 and silent number changes):** to be answered.

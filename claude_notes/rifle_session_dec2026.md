@@ -39,3 +39,14 @@ install ok. pytest with the preload: 2533 passed, 186 skipped, 39 xfailed, 4 fai
 (item B again) and `misc_test::test_run_tee_file_and_multiline`, `test_run_tee_failure`,
 `job_database_check_and_run_test` (the `libtinfo` message from child `/bin/sh` under `LD_PRELOAD`: expected here, they
 run in build-pixi, where they passed). The AirMSPI classes' tests ran and passed.
+
+## Step 4: MSP rechecks (logs in `/ldata/smyth/geocal-build/build-pixi/p16_msp/`)
+`rsm_samples_compare.py`, all cases (`samples.log`), geocal at `cf253627c`:
+* Cases 1 to 3, 5 to 7 read; geocal against MSP: forward max 0.0017 to 0.0055 m (was 2.9 cm before the 201 fix),
+  inverse max 7e-7 pixel (case 5: 6.7e-4 pixel). Both differ from the spreadsheets as before (known errors).
+* **Open item C: case 4 (`i_6130d`, the multi-section grid, nonzero offsets) fails to read:** `RuntimeError: Can't read
+  the RSM of this image segment: its RSMGGA TRE can't be read. RsmGrid says: 'utf-8' codec can't decode byte 0x80 in
+  position 15855`. So the 202 fix gives a clear message but the file still doesn't read; the TRE has a binary byte where
+  the reader expects text (INTORD / cubic RSMGGA fields?). Case 4 is the one the fix plan says checks the cubic against
+  MSP. To investigate.
+* Message "fullr number is out of range" at the end of the log: not yet traced (MSP, case 4 or 7?).

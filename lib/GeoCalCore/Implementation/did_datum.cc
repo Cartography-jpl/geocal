@@ -1,5 +1,6 @@
 #include "did_datum.h"
 #include "geocal_serialize_support.h"
+#include <algorithm>
 #include <cmath>
 #include <memory>
 using namespace GeoCal;
@@ -55,6 +56,32 @@ void DidDatum::initialize(const std::string& Fname)
 }
 
 //-----------------------------------------------------------------------
+/// The grid point nearest map pixel coordinates y and x. The grid covers
+/// the globe: the rows are clamped at the poles (latitude -90 is half a
+/// pixel past the last row's centre) and the columns wrap at the date
+/// line (longitude 180 is longitude -180).
+//-----------------------------------------------------------------------
+
+int DidDatum::nearest_row(double Y) const
+{
+  if(!std::isfinite(Y))
+    throw Exception("DidDatum: undulation at a coordinate that isn't finite");
+  return std::clamp(static_cast<int>(floor(Y + 0.5)), 0,
+                    mi_.number_y_pixel() - 1);
+}
+
+int DidDatum::nearest_col(double X) const
+{
+  if(!std::isfinite(X))
+    throw Exception("DidDatum: undulation at a coordinate that isn't finite");
+  int n = mi_.number_x_pixel();
+  int col = static_cast<int>(floor(X + 0.5)) % n;
+  if(col < 0)
+    col += n;
+  return col;
+}
+
+//-----------------------------------------------------------------------
 /// Undulation, which is the distance form mean sea level to the
 /// reference ellipsoid, for the given ground location. This is in
 /// meters.
@@ -70,8 +97,8 @@ double DidDatum::undulation(const GroundCoordinate& Gc) const
 
   double x, y;
   mi_.coordinate(Gc, x, y);
-  int row = static_cast<int>(floor(y + 0.5));
-  int col = static_cast<int>(floor(x + 0.5));
+  int row = nearest_row(y);
+  int col = nearest_col(x);
 
   //-----------------------------------------------------------------------
   // We assemble the results from the byte level, so there isn't any
@@ -93,8 +120,8 @@ double DidDatum::undulation(const Geodetic& Gc) const
 
   double x, y;
   mi_.coordinate(Gc, x, y);
-  int row = static_cast<int>(floor(y + 0.5));
-  int col = static_cast<int>(floor(x + 0.5));
+  int row = nearest_row(y);
+  int col = nearest_col(x);
 
   //-----------------------------------------------------------------------
   // We assemble the results from the byte level, so there isn't any

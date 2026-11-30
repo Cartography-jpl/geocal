@@ -1,5 +1,7 @@
 #include "datum_geoid96.h"
 #include "geocal_serialize_support.h"
+#include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <memory>
 using namespace GeoCal;
@@ -77,35 +79,58 @@ void DatumGeoid96::open(const std::string& Fname)
 }
 
 //-----------------------------------------------------------------------
+/// The undulation at the file's image coordinate Ic. The grid covers
+/// the whole globe: samples wrap at the date line (sample -0.5 is
+/// sample number_sample() - 0.5, and between the last sample and the
+/// first the value is interpolated across the wrap), and the lines are
+/// clamped at the poles (the half pixel between the first or last
+/// line's centre and the pole takes that line's value).
+//-----------------------------------------------------------------------
+
+double DatumGeoid96::undulation_at(const ImageCoordinate& Ic) const
+{
+  const RasterImage& d = data();
+  int nl = d.number_line();
+  int ns = d.number_sample();
+  double ln = clamp_to_centres(Ic.line, nl);
+  // Wrap the sample to [0, ns)
+  double smp = std::fmod(Ic.sample, static_cast<double>(ns));
+  if(smp < 0)
+    smp += ns;
+  if(!std::isfinite(ln) || !std::isfinite(smp)) {
+    Exception e;
+    e << "DatumGeoid96: undulation at a coordinate that isn't finite";
+    throw e;
+  }
+  int i = std::min(static_cast<int>(floor(ln)), std::max(nl - 2, 0));
+  int j = std::min(static_cast<int>(floor(smp)), ns - 1);
+  double fl = ln - i;
+  double fs = smp - j;
+  int i2 = std::min(i + 1, nl - 1);
+  int j2 = (j + 1) % ns;
+  double v1 = d.unchecked_read_double(i, j);
+  double v2 = d.unchecked_read_double(i, j2);
+  double v3 = d.unchecked_read_double(i2, j);
+  double v4 = d.unchecked_read_double(i2, j2);
+  double t1 = v1 + (v2 - v1) * fs;
+  double t2 = v3 + (v4 - v3) * fs;
+  // Data is scaled by 100 to fit into a integer. So we multiple by
+  // 0.01 to get back the orginal data.
+  return (t1 + (t2 - t1) * fl) * 0.01;
+}
+
+//-----------------------------------------------------------------------
 /// Return the undulation for a given location.
 //-----------------------------------------------------------------------
 
 double DatumGeoid96::undulation(const GroundCoordinate& Gc) const
 {
-  // Data can be slightly out of range as we cross the dateline
-  // (sample 0). Truncate this is we are slightly past the ends.
-  ImageCoordinate ic = data().coordinate(Gc);
-  if(ic.sample < 0)
-    ic.sample = 0;
-  if(ic.sample >= data().number_sample() - 1)
-    ic.sample = data().number_sample() - 1 - 0.01;
-  // Data is scaled by 100 to fit into a integer. So we multiple by
-  // 0.01 to get back the orginal data.
-  return data().interpolate(ic) * 0.01;
+  return undulation_at(data().coordinate(Gc));
 }
 
 double DatumGeoid96::undulation(const Geodetic& Gc) const
 {
-  // Data can be slightly out of range as we cross the dateline
-  // (sample 0). Truncate this is we are slightly past the ends.
-  ImageCoordinate ic = data().coordinate(Gc);
-  if(ic.sample < 0)
-    ic.sample = 0;
-  if(ic.sample >= data().number_sample() - 1)
-    ic.sample = data().number_sample() - 1 - 0.01;
-  // Data is scaled by 100 to fit into a integer. So we multiple by
-  // 0.01 to get back the orginal data.
-  return data().interpolate(ic) * 0.01;
+  return undulation_at(data().coordinate(Gc));
 }
 
 //-----------------------------------------------------------------------

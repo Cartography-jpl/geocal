@@ -49,6 +49,8 @@ protected:
   DidDatum() = default;
 private:
   void initialize(const std::string& Fname);
+  int nearest_row(double Y) const;
+  int nearest_col(double X) const;
   ArchivePath fname_;
   MapInfo mi_; ///< MapInfo describing how data is
   ///stored.

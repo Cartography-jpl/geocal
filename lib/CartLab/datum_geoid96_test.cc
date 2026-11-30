@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include "geodetic.h"
 #include "datum_geoid96.h"
 #include "ecr.h"
 #include <filesystem>
@@ -68,10 +69,13 @@ BOOST_AUTO_TEST_CASE(synthetic_file)
   Ecr e(Geodetic(30.25, 100.75, 0));
   BOOST_CHECK_CLOSE(d.undulation(e), d.undulation(Geodetic(30.25, 100.75)),
                     1e-8);
-  // Before the first sample (just past the dateline), the sample is
-  // clamped to the first pixel center, lon 0.5
-  BOOST_CHECK_CLOSE(d.undulation(Geodetic(30.5, 0.2)),
-                    0.01 * (2 * 30.5 + 4 * 0.5), 1e-4);
+  // Before the first sample (just past the dateline) the samples wrap:
+  // lon 0.2 is 0.3 of the way from the last sample (lon 359.5) to the
+  // first (lon 0.5) (Phase 11 finding 48). The synthetic values jump
+  // there; the real geoid doesn't.
+  BOOST_CHECK_CLOSE(
+      d.undulation(Geodetic(30.5, 0.2)),
+      0.01 * (0.3 * (2 * 30.5 + 4 * 359.5) + 0.7 * (2 * 30.5 + 4 * 0.5)), 1e-4);
   std::ostringstream os;
   os << d;
   BOOST_CHECK(os.str().contains("Geoid 96 Datum"));
@@ -216,6 +220,26 @@ BOOST_AUTO_TEST_CASE(real_file_same_as_rtl)
           d->undulation(Geodetic(-89.9 + 1.37 * ilat, -179.97 + 2.11 * ilon)),
           rtl_undulation(img,
                          Geodetic(-89.9 + 1.37 * ilat, -179.97 + 2.11 * ilon)));
+}
+
+BOOST_AUTO_TEST_CASE(date_line_and_poles)
+{
+  // Phase 11 findings 48 and 133
+  if(!VicarFile::vicar_available())
+    return;
+  try {
+    DatumGeoid96 d;
+    for(double lat : {34.2, 0.0}) {
+      double u = d.undulation(Geodetic(lat, 180.0));
+      BOOST_CHECK_CLOSE(d.undulation(Geodetic(lat, -180.0)), u, 1e-8);
+      BOOST_CHECK(std::abs(d.undulation(Geodetic(lat, 179.99)) - u) < 0.03);
+      BOOST_CHECK(std::abs(d.undulation(Geodetic(lat, -179.99)) - u) < 0.03);
+    }
+    BOOST_CHECK(std::abs(d.undulation(Geodetic(90, 10)) - 13.61) < 0.3);
+    BOOST_CHECK(std::abs(d.undulation(Geodetic(-90, 10)) + 29.53) < 0.3);
+  } catch(const Exception&) {
+    BOOST_WARN_MESSAGE(false, "Skipping DatumGeoid96 test, data wasn't found");
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

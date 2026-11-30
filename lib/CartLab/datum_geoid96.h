@@ -56,6 +56,7 @@ private:
     return lite_ ? static_cast<const RasterImage&>(*lite_) : *rtl_;
   }
   void open(const std::string& Fname);
+  double undulation_at(const ImageCoordinate& Ic) const;
   GEOCAL_SERIALIZABLE_SPLIT();
 };
 

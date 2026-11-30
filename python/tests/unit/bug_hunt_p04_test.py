@@ -3,8 +3,7 @@
 # every centre 0 to n - 1; an area covers -0.5 to n - 0.5): findings 60, 95, 100,
 # 96, 58, 119, 156, 122 (D2b: corners at the centres of the corner pixels), 90,
 # 123, 102 (K4 and K7), 61, 63, 101 (D7c: raise), 48, 133, 120, 174, 171. Each
-# test is a strict xfail until the fix of its finding removes the mark, in the
-# same commit. The finder's programs are in script/bug_hunt/findings and
+# test was a strict xfail until the fix of its finding removed the mark. The finder's programs are in script/bug_hunt/findings and
 # script/bug_hunt/candidates.
 import math
 
@@ -461,9 +460,6 @@ def test_f101_change_to_geodetic360_across_zero():
 # --- 48, 133: DatumGeoid96 at the date line and the poles ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 48: DatumGeoid96 has a step at the date line"
-)
 def test_f48_geoid96_date_line():
     d = geocal.DatumGeoid96()
     for lat in (34.2, 0.0):
@@ -475,9 +471,6 @@ def test_f48_geoid96_date_line():
         assert d.undulation(Geodetic(lat, -179.99)) == pytest.approx(u180, abs=0.03)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 133: DatumGeoid96 raises within 0.024 degree of a pole"
-)
 @pytest.mark.parametrize(
     "lat,expect", [(90, 13.61), (89.99, 13.61), (-90, -29.53), (-89.99, -29.53)]
 )

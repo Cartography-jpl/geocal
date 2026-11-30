@@ -1192,8 +1192,8 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   against the independent evaluator inside the domain 7e-5 px or less; `rsm_samples_compare.py` unchanged; the
   plan's session reran `gridorder.py` against the code: geocal orders 1 and 3 equal numpy to 2e-11 px.
   `0206_intord.py` needs MSP (rifle, §16). Downstream: EMIT and ECOSTRESS use no RSM class.
-  **For the maintainer (open):** (1) old archives: exact old numbers (a legacy floor based order 2 for version 2
-  archives) or close is fine; (2) old geocal NITF files now read linear; (3) edges: keep the lower order fallback or
-  shift the window as the evaluator does.
+  **Decided 2026-11-30 (maintainer):** (1) old archives: close is fine (no legacy mode); (2) old geocal NITF files
+  read linear: honour the file, as MSP does; (3) edges: shift the window back inside the grid as the evaluator does
+  (full order at the edges; NaN nodes still fall back), a follow-up batch after D5.
   Seen, not fixed (P16's list): `RsmGrid::clone` drops the image identifier, edition and section numbers; `Rsm`
   image to ground differs from the evaluator at mm level inside the domain (solver tolerance, probably).

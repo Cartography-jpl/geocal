@@ -65,9 +65,15 @@ void DatumGeoid96::open(const std::string& Fname)
   rtl_.reset();
   try {
     lite_ = std::make_shared<VicarLiteRasterImage>(Fname);
+    // VicarLiteRasterImage opens a compressed file (for its labels) but
+    // can't read its data (finding 135)
+    if(lite_->is_compressed())
+      lite_.reset();
   } catch(const Exception&) {
-    rtl_ = std::make_shared<VicarRasterImage>(Fname);
+    lite_.reset();
   }
+  if(!lite_)
+    rtl_ = std::make_shared<VicarRasterImage>(Fname);
 }
 
 //-----------------------------------------------------------------------

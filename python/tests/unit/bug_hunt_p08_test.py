@@ -261,10 +261,6 @@ def test_f135_big_endian_real_vicar_open(isolated_dir):
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 135: DatumGeoid96 keeps a lite image of a compressed file",
-)
 def test_f135_geoid_compressed_file(isolated_dir):
     ref = geocal.DatumGeoid96()
     src = geocal.VicarLiteRasterImage(ref.file_name)

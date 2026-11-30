@@ -2037,6 +2037,9 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   - A child process made by `fork` keeps working with a `SPICEDATA` too
     long for CSPICE after its parent has exited: it makes its own short
     link to the kernel directory.
+  - `DatumGeoid96` reads a compressed (BASIC) geoid file again, through the
+    VICAR library (not thread safe); an uncompressed one is still read memory
+    mapped. New in 2.0, fixed.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

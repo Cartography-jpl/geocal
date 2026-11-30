@@ -130,9 +130,6 @@ def test_f67_tp_collect_add_tp_new_json(isolated_dir, stereo_unit_test_data):
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True, reason="finding 70: GaussianStretch maximum 32768 wraps to -32768"
-)
 def test_f70_gaussian_stretch_maximum(isolated_dir):
     from geocal.gaussian_stretch import GaussianStretch
 

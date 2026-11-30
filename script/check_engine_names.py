@@ -34,6 +34,8 @@ ALLOWED = {
     "rsm_multi_section.cc": "serializer for a blitz::Array of RsmBase pointers",
     "gdal_raster_image.cc": "save/load_construct_data (GdalRasterImage has no default constructor)",
     "gdal_raster_image.h": "declares save/load_construct_data (GdalRasterImage has no default constructor)",
+    "gdal_multi_band.cc": "save/load_construct_data (GdalMultiBand has no default constructor)",
+    "gdal_multi_band.h": "declares save/load_construct_data (GdalMultiBand has no default constructor)",
     "srtm_dem.h": "load_construct_data (SrtmDem has no default constructor)",
     "array_ad.cc": "registers the template ArrayAd<T, D> as a GenericObject (GEOCAL_BASE takes a name, not a template)",
     "blitz_array_serialize_support_test.cc": "test that reads and writes archives directly",

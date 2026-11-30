@@ -923,7 +923,7 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   observed. Options: (a) no persistent tiles for pixel reads (always right; pixel loops on a gridded
   `IgcMapProjected` 4 to 4g² times slower); (b) make `ImageGroundConnection` observable and have the igc based
   `CalcRaster`s observe it (covers 124's DEM case, not `RasterAveraged` over an image written later); (c) a public
-  `clear_cache()` and a documented "inputs must not change". The agent suggests (b) plus (c).
+  `clear_cache()` and a documented "inputs must not change". The agent suggests (b) plus (c). **Decided 2026-11-30 (maintainer): (b) and (c).**
   **Intended number changes** (all were stale results): pickled Averaged/MagnifyBilinear connections use their
   DEM; results after a setter or inner change follow it (the orbits, wrappers, `SubCamera`; fits through the
   wrappers now see their parameters move); Ipi `cf_look_vector_arr` and the ray casters after `ipi.camera = ...` or

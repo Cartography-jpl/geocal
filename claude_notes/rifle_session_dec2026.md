@@ -51,3 +51,15 @@ run in build-pixi, where they passed). The AirMSPI classes' tests ran and passed
   RasterGM model"). So case 4 gives no cubic-grid check; `i_6130e` (case 5) does, and agrees with MSP to 5.5 mm and
   6.7e-4 pixel (case 5 above). Could tell NGA. The reason text could name the byte offset: a small nicety, not done.
 * Message "fullr number is out of range" at the end of the log: not yet traced (MSP, case 4 or 7?).
+
+Step 4, `rsm_fit_msp_compare.py` on the Dallas RPC (`fit.log`; the script now fits degree 3 and 2 separately and reports
+a refused fit, since D5's pole check now raises for degree 3):
+* `rp3` and `ms_rp3`: geocal **refuses the fit** (denominator changes sign: -1.06 to 2.87), the D5 check works on the
+  real image (finding 205 / 158 now caught at fit time). Degree 2 (`rp2`, `ms_rp2`): MSP reads them, geocal against MSP
+  forward 4 mm, inverse 3e-7 px; against the RPC 5 mm.
+* `rp_grid`: forward 4 mm, inverse 0.0025 px against MSP.
+* **`grid`: still 0.158 m forward, 0.249 px inverse against MSP (finding 206, not fixed yet).** `0206_intord.py`: INTORD as
+  written is still 1; patched to 2 or 3, MSP and geocal agree to 4.5 and 4.1 mm. The 206/208 decision (orders 1 to 3,
+  honour on read, write 3) is not in the code at `cf253627c` (P7 hasn't done it). Recheck after it lands: expect 4 mm.
+  And this settles "which window MSP uses for an order 2 grid": at 4.5 mm (order 2) vs 4.1 mm (order 3) against geocal's
+  cubic, both are close; case 4/5 of NGA's samples (patched orders 2 and 3 both agreed, finding 206) don't separate them.

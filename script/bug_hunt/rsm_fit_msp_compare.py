@@ -24,11 +24,24 @@ hmax = rpc.height_offset + rpc.height_scale
 args = (igc, GeodeticRadianConverter(), hmin, hmax, 0, nl, 0, ns)
 
 def kinds():
-    r = RsmRationalPolynomial(3, 3, 3, 3, 3, 3, 3, 3); r.fit(*args); yield "rp", r
+    """Each kind is fitted on its own: a fit the pole check (D5) refuses is
+    reported and the kind goes on with degree 2 (the degree 3 fit of this
+    real image has a pole, finding 205)."""
+    def rp(d):
+        return RsmRationalPolynomial(d, d, d, d, d, d, d, d)
+    for d in (3, 2):
+        try:
+            r = rp(d); r.fit(*args); yield f"rp{d}", r
+        except RuntimeError as e:
+            print(f"rp{d}: geocal refuses the fit: {str(e)[:110]}")
     g = RsmGrid(35, 35, 4); g.total_number_row_digit = 8; g.total_number_col_digit = 8
     g.fit(*args); yield "grid", g
-    m = RsmMultiSection(nl, ns, 3, 2, RsmRationalPolynomial(3, 3, 3, 3, 3, 3, 3, 3)); m.fit(*args)
-    yield "ms_rp", m
+    for d in (3, 2):
+        try:
+            m = RsmMultiSection(nl, ns, 3, 2, rp(d)); m.fit(*args)
+            yield f"ms_rp{d}", m
+        except RuntimeError as e:
+            print(f"ms_rp{d}: geocal refuses the fit: {str(e)[:110]}")
     p = RsmRpPlusGrid(RsmRationalPolynomial(2, 2, 2, 1, 1, 1), RsmGrid(10, 10, 3)); p.fit(*args)
     yield "rp_grid", p
 

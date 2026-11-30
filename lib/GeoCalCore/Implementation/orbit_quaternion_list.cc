@@ -89,7 +89,8 @@ void OrbitQuaternionList::interpolate_or_extrapolate_data(
 /// between two points would.
 //-----------------------------------------------------------------------
 
-static std::shared_ptr<QuaternionOrbitData>
+namespace {
+std::shared_ptr<QuaternionOrbitData>
 one_point_orbit_data(const QuaternionOrbitData& Q, const TimeWithDerivative& T)
 {
   if(T.value() - Q.time() != 0) {
@@ -114,6 +115,7 @@ one_point_orbit_data(const QuaternionOrbitData& Q, const TimeWithDerivative& T)
   return std::make_shared<QuaternionOrbitData>(T, Q.position_ci(), p, v,
                                                Q.sc_to_ci_with_derivative());
 }
+} // namespace
 
 // See base class for description.
 std::shared_ptr<OrbitData> OrbitQuaternionList::orbit_data(Time T) const

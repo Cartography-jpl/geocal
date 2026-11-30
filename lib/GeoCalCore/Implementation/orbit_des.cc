@@ -821,7 +821,8 @@ void OrbitDes::print(std::ostream& Os) const
 /// sample inside the range gets the orbit data at T, as before.
 //-----------------------------------------------------------------------
 
-static std::shared_ptr<QuaternionOrbitData>
+namespace {
+std::shared_ptr<QuaternionOrbitData>
 orbit_data_for_conversion(const OrbitDes& orb, const Time& T)
 {
   bool inside = true;
@@ -843,6 +844,7 @@ orbit_data_for_conversion(const OrbitDes& orb, const Time& T)
   return std::make_shared<QuaternionOrbitData>(
       T, od->position_ci(), od->velocity_ci(), od->sc_to_ci());
 }
+} // namespace
 
 //-----------------------------------------------------------------------
 /// Switch from CartesianInertial to CartesianFixed or vice versa.

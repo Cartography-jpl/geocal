@@ -268,8 +268,8 @@ BOOST_AUTO_TEST_CASE(short_k_distort)
     BOOST_CHECK_SMALL(fc2.sample - fc2pad.sample, 1e-9);
     BOOST_CHECK_SMALL(fc2.line - fc.line, 1e-4);
     BOOST_CHECK_SMALL(fc2.sample - fc.sample, 1e-4);
-    FrameCoordinateWithDerivative fcd = cam.frame_coordinate_with_derivative(
-        ScLookVectorWithDerivative(lv), 0);
+    FrameCoordinateWithDerivative fcd =
+        cam.frame_coordinate_with_derivative(ScLookVectorWithDerivative(lv), 0);
     BOOST_CHECK_SMALL(fcd.line.value() - fc2pad.line, 1e-9);
   }
 }

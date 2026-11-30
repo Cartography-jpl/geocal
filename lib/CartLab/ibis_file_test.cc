@@ -155,6 +155,38 @@ BOOST_AUTO_TEST_CASE(set_column_type)
   BOOST_CHECK_THROW(f.set_column_type(0, IbisFile::VICAR_ASCII), Exception);
 }
 
+// set_column_type updates column_data_type, and the type survives a
+// flush (which closes the IBIS file) (finding 131)
+BOOST_AUTO_TEST_CASE(set_column_type_and_flush)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  std::vector<std::string> fmt(2);
+  fmt[0] = "HALF";
+  fmt[1] = "FULL";
+  {
+    IbisFile f("test_out/ibis_settype_flush.img", 3, fmt);
+    for(int i = 0; i < 3; ++i) {
+      f.data<VicarHalf>(i, 0) = static_cast<VicarHalf>(100 + i);
+      f.data<VicarFull>(i, 1) = 200 + i;
+    }
+  }
+  {
+    IbisFile f("test_out/ibis_settype_flush.img", IbisFile::UPDATE);
+    f.set_column_type(0, IbisFile::VICAR_DOUBLE);
+    BOOST_CHECK_EQUAL(f.column_data_type(0), IbisFile::VICAR_DOUBLE);
+    BOOST_CHECK_CLOSE(f.data<VicarDouble>(1, 0), 101.0, 1e-8);
+    f.data<VicarDouble>(0, 0) = 7;
+    f.flush();
+    f.data<VicarDouble>(1, 0) = 8;
+  }
+  IbisFile g("test_out/ibis_settype_flush.img");
+  BOOST_CHECK_EQUAL(g.data<VicarHalf>(0, 0), 7);
+  BOOST_CHECK_EQUAL(g.data<VicarHalf>(1, 0), 8);
+  BOOST_CHECK_EQUAL(g.data<VicarHalf>(2, 0), 102);
+  BOOST_CHECK_EQUAL(g.data<VicarFull>(2, 1), 202);
+}
+
 BOOST_AUTO_TEST_CASE(errors_and_print)
 {
   if(!VicarFile::vicar_available())

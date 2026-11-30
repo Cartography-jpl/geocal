@@ -352,8 +352,18 @@ void IbisFile::create_col()
 
 int IbisFile::ibis_fh() const
 {
-  if(ibis_fh_ == -1)
+  if(ibis_fh_ == -1) {
     unit_open();
+    // The column types set by set_column_type (IBIS keeps them only
+    // while the file is open: finding 131)
+    for(const auto& [i, val] : u_format_) {
+      int status =
+          IbisFile::IBISColumnSetw(ibis_fh_, const_cast<char*>("U_FORMAT"),
+                                   const_cast<char*>(val.c_str()), i + 1);
+      if(status != 1)
+        throw VicarException(status, "IBISColumnSet call failed");
+    }
+  }
   return ibis_fh_;
 }
 
@@ -511,6 +521,8 @@ void IbisFile::set_column_type(int i, data_type dt)
                                const_cast<char*>(val.c_str()), i + 1);
   if(status != 1)
     throw VicarException(status, "IBISColumnSet call failed");
+  u_format_[i] = val;
+  col_type[static_cast<std::size_t>(i)] = dt;
   switch(dt) {
   case VICAR_BYTE:
     col[static_cast<std::size_t>(i)].reset(

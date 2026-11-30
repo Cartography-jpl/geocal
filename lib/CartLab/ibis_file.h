@@ -2,6 +2,7 @@
 #include "vicar_file.h"
 #include "archive_path.h"
 #include <boost/type_index.hpp>
+#include <map>
 
 namespace GeoCal {
 class IbisFile;
@@ -298,6 +299,9 @@ private:
   int ncol{};
   std::vector<std::shared_ptr<IbisColumnBase>> col;
   std::vector<data_type> col_type;
+  // The U_FORMAT set by set_column_type, by column. IBIS forgets it when
+  // the file is closed (flush), so it is set again when it is opened.
+  std::map<int, std::string> u_format_;
   void unit_open(const char* Format = nullptr,
                  const char* Org = "COLUMN") const;
   void read_metadata();

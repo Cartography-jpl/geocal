@@ -341,10 +341,6 @@ def test_f128_multifile_old_lookup_after_360_and_back(isolated_dir):
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 131: IbisFile.set_column_type leaves col_type as it was",
-)
 def test_f131_ibis_set_column_type(isolated_dir):
     with geocal.IbisFile("b.ibis", 3, ["HALF", "FULL"]) as f:
         for i in range(3):
@@ -357,10 +353,6 @@ def test_f131_ibis_set_column_type(isolated_dir):
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 131: a flush after set_column_type loses the column",
-)
 def test_f131_ibis_set_column_type_flush(isolated_dir):
     with geocal.IbisFile("c.ibis", 3, ["HALF", "FULL"]) as f:
         for i in range(3):

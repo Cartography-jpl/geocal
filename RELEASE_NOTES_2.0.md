@@ -2098,6 +2098,98 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     With a correction the jacobian's ground part is a central difference.
     `IgcRollingShutter` stores a refraction that it uses nowhere (not in
     `image_coordinate` either), so its residual is consistent; unchanged.
+- Phase 11, fix plan 2, step P4: edges and pixel conventions (decision D2).
+  One convention, written in the class comments of `RasterImage` and
+  `MapInfo`: pixel i covers [i - 0.5, i + 0.5), with its centre at i. A
+  point read or interpolation is valid at every centre, 0 to n - 1
+  inclusive; the area of an image is -0.5 to n - 0.5, so the outer half of
+  an edge pixel is inside; where a value is needed there, it is the edge
+  centre's (one sided, the same at both edges). New helpers
+  `pixel_area_contains` and `clamp_to_centres` (C++, `bilinear_interpolate.h`).
+  These change numbers at the edges only:
+  - `RasterImage.interpolate` (and `interpolate_derivative`) accept the last
+    pixel centre, line `number_line - 1` and sample `number_sample - 1`
+    (they raised). A bilinear interpolation no longer reads a neighbour with
+    weight 0.
+  - The resamplers fill the edge pixels: `MapReprojectedImage`,
+    `GeometricModelImage`, `IgcMapProjected` (and `IgcMapProjectedMultiBand`),
+    `IgcSimulated`, `RpcImage`, `Rpc.rpc_project` and `RayCaster.next_radiance`
+    take a point anywhere in -0.5 to n - 0.5 of their input, with the edge
+    value in the outer half pixel. They gave 0 or the fill value from the
+    last centre on (and at a first centre computed as -1e-13), so
+    `MapReprojectedImage(m, m.map_info)` of an image had zeros in its first
+    and last column; at twice the resolution the outer row and column on
+    every side were zero.
+  - `DemMapInfo` (every DEM on a grid): the height is interpolated up to the
+    last row and column, and in the outer half pixel of every edge it is the
+    edge value (a point there raised, or gave the datum, with
+    `outside_dem_is_error` false). `gradient` (so `slope_riserun`,
+    `slope_degree`, `aspect`, `slope_and_aspect`) is right in the second to
+    last row and column (it was half) and defined in the last (it raised or
+    gave 0), with the same half slope across the edge as at the first row and
+    column. `MemoryDem.jacobian` follows the height. `slope_and_aspect`
+    interpolates the gradient vector for the aspect: between grid points
+    whose aspects are either side of north it went the long way round
+    through south (180 where 0 was right); elsewhere the aspect changes
+    slightly (the aspect of the interpolated gradient, not the interpolated
+    angle), the slope not at all.
+  - `GroundMaskImage.mask` and `region_masked` mask the border pixels (the
+    last row and column, and the outer half of every edge pixel, were
+    "outside", so not masked by default).
+  - `MapInfo.intersection` and `map_union` use the outer corners of the
+    other map: with another pixel size they were a pixel off (99 x 100 for a
+    map at half the resolution). Equal pixel sizes are unchanged.
+  - `MapInfo.change_to_geodetic360` raises for a map that crosses longitude 0
+    (decision D7c): it moved half of it.
+  - `MagnifyReplicate` and `MagnifyBilinear` no longer change the map of
+    their input (the input's pixel size was divided in place), and
+    `MagnifyReplicate`'s map moves by (m-1)/(2m^2) of a raw pixel (0.125 at
+    2): its first pixel is centred at raw (0.5 / m - 0.5), as its data and
+    `MagnifyBilinear` have it.
+  - `Ipi.image_coordinate` (and its `_with_derivative` forms) accept camera
+    samples -0.5 to number_sample - 0.5 (they took 0 to number_sample).
+  - NITF corners (decision D2b): `GdalRasterImage.set_rpc` (`gdal_rpc`)
+    writes `NITF_CORNERLAT`/`LON` at the centres of the corner pixels, as
+    GDAL writes and reads the NITF IGEOLO corners and as
+    `map_info_from_nitf_corner` reads them; it wrote the outer corners, so a
+    round trip was half a pixel off at each corner.
+  - `CcorrMatcher` tries the last offset of its search (the search was one
+    pixel short on one side of each direction), accepts a template or target
+    that ends on the last line or sample, and matches at a fractional
+    reference location: the template is centred on the nearest pixel and the
+    result moved by the fraction (it truncated, so a reference location of
+    100.7 gave a result 0.7 pixel low). `CcorrLsmMatcher` starts from that.
+    In the tests, `SurfaceImageToImageMatch` results moved by 0.02 and 0.1
+    pixel.
+  - `RayCasterResampler.final_rad_step` and `final_rad_step_double` read the
+    input image at the ray caster's samples (`RayCaster.start_sample`, new;
+    0 unless an `IgcRayCaster` has a `Start_sample`); they read from sample
+    0, so 100 samples to the left for a start sample of 100.
+  - `QuickBirdTimeTable.time` takes lines -0.5 to 0 (inside the first
+    pixel), and `image_coordinate` the times of the first and last half
+    lines.
+  - `Resampler` puts a point exactly on a map pixel edge in the pixel after
+    it (it rounded half to even), so it agrees with `determine_range`, which
+    now also takes index -0.5: a swath that only touched the map's edge was
+    filled by one and skipped by the other.
+  - `OgrCoordinate.to_utm` at longitude 180 is zone 60 (it was 0).
+  - `PosCsephb` and `AttCsattb` with nearest neighbour interpolation take
+    the nearest sample (they took the one before). Lagrange interpolation
+    shifts its window at the first and last intervals instead of cutting it
+    short: `LAGRANGE_3` was 0.54 m off there with 10 s samples, now as good
+    as in the middle.
+  - `DatumGeoid96` interpolates across the date line (a step of up to 8 cm
+    at longitude 180) and answers at the poles (it raised within 0.024
+    degree of them). `DidDatum` wraps at the date line and clamps at the
+    poles (it read past its grid at longitude 180 and latitude -90).
+  - `GdalRasterImage.overview(n)` has the overview's map and RPC (it had
+    the full resolution file's transform with the overview's size): a band
+    of another size than its dataset gets the dataset's map and RPC scaled
+    to its pixels.
+  - `RasterImage.footprint_geometry` and
+    `ImageGroundConnection.footprint_geometry` use the outer corners of the
+    corner pixels (they were half a pixel off), and the connection's size,
+    so one with no image works.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

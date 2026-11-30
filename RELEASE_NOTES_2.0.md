@@ -2034,6 +2034,9 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     for `dem_sigma`, `gcp_sigma`, `tp_sigma` and `psigma` (`ValueError`). The
     residuals were infinite, so the fit failed later with an unrelated
     message.
+  - A child process made by `fork` keeps working with a `SPICEDATA` too
+    long for CSPICE after its parent has exited: it makes its own short
+    link to the kernel directory.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

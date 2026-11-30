@@ -119,6 +119,18 @@ public:
 
   std::string short_dir(const std::string& Dir)
   {
+    // A forked child uses the directory of the process it was forked
+    // from while that exists. Once that process has exited (and removed
+    // it), the child makes its own (finding 87), which it removes when it
+    // exits.
+    if(!tdir.empty() && creator_pid != getpid()) {
+      std::error_code ec;
+      if(!std::filesystem::is_directory(tdir, ec)) {
+        tdir.clear();
+        dir_link.clear();
+        creator_pid = -1;
+      }
+    }
     auto i = dir_link.find(Dir);
     if(i != dir_link.end())
       return i->second;

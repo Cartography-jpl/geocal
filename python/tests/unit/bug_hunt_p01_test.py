@@ -244,10 +244,6 @@ def test_f159_zero_sigma_raises():
 # --- 87: a forked child that outlives its parent can use SPICE ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 87: the forked child needs the parent's removed SPICEDATA link",
-)
 def test_f87_forked_child_after_parent_exit(isolated_dir, tmp_path):
     code = textwrap.dedent(
         """

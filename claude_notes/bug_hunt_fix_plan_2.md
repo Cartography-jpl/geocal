@@ -240,10 +240,8 @@ Under "Phase 10's second fix batch" (or one entry per step), as plan 1 did:
 * **Geometry (P5):** the jacobians of `CameraRadialDistortion` include the distortion (about 2% change at the
   detector edge); `ArgusCamera.frame_coordinate` uses the principal point; RPC and RSM `cf_look_vector` point down
   (D7b); `Rpc` and `Rsm` `ground_coordinate` round trip to 0.01 pixel; the default `image_coordinate_jac_cf` is a
-  central difference; the six orbits of 43 give derivatives (D8); `Time.time_unix` and `unix_time` follow the POSIX
-  convention, which has no leap seconds, so they convert through UTC instead of a fixed offset from the PGS epoch
-  (results change by the leap seconds between 1993 and the time: 10 s for a time today, -18 s at 1970; D7d);
-  the comments on latitude and height in `GroundCoordinate` say each class returns its own (D7a, as decided in §14);
+  central difference; the six orbits of 43 give derivatives (D8); `Time.time_unix` and `unix_time` are documented as PGS plus a
+  fixed offset, not POSIX time (no change in value; D7d as decided in §14); the comments on latitude and height in `GroundCoordinate` say each class returns its own (D7a, as decided in §14);
   `IgcArray.image_coordinate_jac_parm` has a column per parameter of the collection; `DemMapInfo.height_range` is
   right; `IpiImageGroundConnection`'s fast look vectors, and its collinearity residual includes refraction and
   aberration (bundle adjustments with refraction change by up to a pixel); wrapper connections report the size
@@ -659,9 +657,13 @@ maintainer decides with both in hand.
 * **The review's additions taken in:** the downstream gate per batch, per batch reruns of the conformance, oracle
   and F4b tools, 84 and 143 beside P2, and §3's estimate read as "more than found, no upper bound", with the
   severity list of the review.
-* **D7d, checked again at the maintainer's question:** unix time has no leap seconds (POSIX: every day is
-  86,400 s), and finding 44 is that geocal treats it as if it had: `time_unix(u)` is `u - 725846400` on the PGS
-  scale, which does count them (`geocal_time.h:200`, `:230`). So the fix makes geocal follow the convention, not
-  add leap seconds to unix time; §5's wording, which said "count leap seconds", is corrected. Before the fix, a
-  search for callers that compensate for the old offset (geocal, ECOSTRESS, EMIT), since they would then be off.
-* **D13 (1.28 and silent number changes):** to be answered.
+* **D7d (finding 44), reviewed at the maintainer's question: not changed in 2.0, documented instead.**
+  `time_unix` and `unix_time` are not POSIX time and are not meant to be: they are a fixed offset from PGS
+  (`unix_time == pgs + 725846400`), a linear scale with no leap second handling. That is a convention used on
+  purpose: `UnixToolkitTimeInterface` relies on it (`time_unix` then its own leap second table,
+  `geocal_time.cc:152`), the test pins it (`swig_time_quaternion_test.py:26`), the serialization fixtures use it,
+  and framework's own `fp_time.h` uses the same offset. Changing it would break those and change every stored
+  value. The fix is the comments: say that it is PGS plus a fixed offset, equal to POSIX time only before the
+  first leap second after 1993, and that a POSIX time (from `time.time()`, a file's time) goes through
+  `Time.parse_time` of its UTC string. §5's release note line about `time_unix` is withdrawn.
+* **D13: no silent number changes into `maintain_1.28`** unless a 1.28 user asks; the other old fixes go as usual.

@@ -33,15 +33,17 @@ void MspiGimbal::read_config_file(const std::string& File_name,
   MspiConfigFile c(File_name);
   if(!Extra_config_file.empty())
     c.add_file(Extra_config_file);
-  if(c.have_key("gimbal_epsilon")) {
-    epsilon_ = c.value<double>("gimbal_epsilon");
-    psi_ = c.value<double>("gimbal_psi");
-    theta_ = c.value<double>("gimbal_theta");
-  } else {
-    epsilon_ = 0;
-    psi_ = 0;
-    theta_ = 0;
-  }
+  // The three angles are required (bug hunt finding 85: a file without
+  // them, or one whose read failed, gave 0 with no error). A missing
+  // key raises, naming the key and the files.
+  // All three are read before any is set, so a failure leaves the
+  // object as it was.
+  AutoDerivative<double> epsilon = c.value<double>("gimbal_epsilon");
+  AutoDerivative<double> psi = c.value<double>("gimbal_psi");
+  AutoDerivative<double> theta = c.value<double>("gimbal_theta");
+  epsilon_ = epsilon;
+  psi_ = psi;
+  theta_ = theta;
   calc_rotation();
   notify_update();
 }

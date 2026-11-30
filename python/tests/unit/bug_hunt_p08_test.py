@@ -306,9 +306,6 @@ def test_f125_dem_nan_no_data(isolated_dir):
 # --- 85: a read error in an MSPI configuration file ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 85: a failed read of a config file gives zeros"
-)
 def test_f85_mspi_config_read_error(isolated_dir, unit_test_data):
     strace = shutil.which("strace")
     if strace is None:

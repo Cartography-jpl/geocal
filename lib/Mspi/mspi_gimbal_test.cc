@@ -20,6 +20,12 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_CLOSE(gim.epsilon(), 1.250, 1e-8);
   BOOST_CHECK_CLOSE(gim.psi(), 0.000, 1e-8);
   BOOST_CHECK_CLOSE(gim.theta(), 0.059, 1e-8);
+  // Bug hunt finding 85: each angle is required, not taken as 0.
+  {
+    std::ofstream f("test_out/gimbal_missing.config");
+    f << "1.25 : gimbal_epsilon\n0.0 : gimbal_psi\n";
+  }
+  BOOST_CHECK_THROW(MspiGimbal("test_out/gimbal_missing.config"), Exception);
 }
 
 namespace {
@@ -154,15 +160,13 @@ BOOST_AUTO_TEST_CASE(derivative_finite_difference)
 BOOST_AUTO_TEST_CASE(config_file_and_print)
 {
   std::filesystem::create_directories("test_out");
-  // Config file without gimbal keywords gives zero angles
+  // Config file without gimbal keywords raises (bug hunt finding 85: it
+  // gave zero angles)
   {
     std::ofstream out("test_out/gimbal_nokeys.config");
     out << "1.0 : something_else\n";
   }
-  MspiGimbal none("test_out/gimbal_nokeys.config");
-  BOOST_CHECK_SMALL(none.epsilon(), 1e-12);
-  BOOST_CHECK_SMALL(none.psi(), 1e-12);
-  BOOST_CHECK_SMALL(none.theta(), 1e-12);
+  BOOST_CHECK_THROW(MspiGimbal("test_out/gimbal_nokeys.config"), Exception);
   // The extra config file overrides the first
   {
     std::ofstream out("test_out/gimbal_extra.config");

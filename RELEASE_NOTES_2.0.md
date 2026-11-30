@@ -2501,6 +2501,10 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     driver that keeps the RPC only in GDAL's `.aux.xml` file (NITF, ENVI and
     most others; GTiff keeps it in the file, MEM and VRT in the dataset):
     the RPC was lost with no error.
+  - **An MSPI configuration file whose read fails raises**, and
+    `MspiGimbal` requires `gimbal_epsilon`, `gimbal_psi` and `gimbal_theta`
+    in its configuration (a failed read, or a file without them, gave
+    angles of 0 with no error).
   - `MemoryMapArray` closes its file when its constructor throws (each
     failed `DidDatum` of a file too small left a file descriptor open).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are

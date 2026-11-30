@@ -373,9 +373,6 @@ def test_f131_ibis_set_column_type_flush(isolated_dir):
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True, reason="finding 181: VicarFile's cached map isn't reset by label_set"
-)
 def test_f181_vicar_file_label_set_resets_map(isolated_dir):
     mi = geocal.MapInfo(geocal.GeodeticConverter(), 10.0, 11.0, 10.1, 10.9, 10, 10)
     vf = geocal.VicarFile("set.img", 10, 10, "BYTE")
@@ -392,10 +389,6 @@ def test_f181_vicar_file_label_set_resets_map(isolated_dir):
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 181: VicarFile's cached map isn't reset by label_delete",
-)
 def test_f181_vicar_file_label_delete_resets_map(isolated_dir):
     mi = geocal.MapInfo(geocal.GeodeticConverter(), 10.0, 11.0, 10.1, 10.9, 10, 10)
     vf = geocal.VicarFile("del.img", 10, 10, "BYTE")

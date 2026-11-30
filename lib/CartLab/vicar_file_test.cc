@@ -386,6 +386,33 @@ BOOST_AUTO_TEST_CASE(map_info_round_trip)
   BOOST_CHECK_CLOSE(mi3.lrc_y(), 55, 1e-8);
 }
 
+// The map is read again after a GEOTIFF label is set or deleted
+// (finding 181: the cached map was kept)
+BOOST_AUTO_TEST_CASE(map_info_after_label_change)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  std::filesystem::create_directories("test_out");
+  MapInfo mi(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), 10,
+             11, 10.1, 10.9, 10, 10);
+  std::string f = "test_out/vicar_mi_label.img";
+  {
+    VicarFile out(f, 10, 10, "BYTE");
+    out.map_info(mi);
+  }
+  VicarFile vf(f, VicarFile::UPDATE);
+  BOOST_CHECK_CLOSE(vf.map_info().resolution_x(), mi.resolution_x(), 1e-8);
+  vf.label_set("MODELPIXELSCALETAG", "(0.02,0.02,0.0)", "GEOTIFF");
+  // The same tie point, pixels of 0.02 degree
+  MapInfo mi2(std::shared_ptr<CoordinateConverter>(new GeodeticConverter), 10,
+              11, 10.2, 10.8, 10, 10);
+  BOOST_CHECK_CLOSE(vf.map_info().resolution_x(), mi2.resolution_x(), 1e-6);
+  for(const char* k : {"MODELPIXELSCALETAG", "MODELTIEPOINTTAG"})
+    vf.label_delete(k, "GEOTIFF");
+  BOOST_CHECK(!vf.has_map_info());
+  BOOST_CHECK_THROW(vf.map_info(), Exception);
+}
+
 BOOST_AUTO_TEST_CASE(rpc_round_trip)
 {
   if(!VicarFile::vicar_available())

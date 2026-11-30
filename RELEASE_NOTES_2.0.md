@@ -2336,6 +2336,42 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     and `outside_is_error`, the `SensrbCamera` distortion setters,
     `OrbitDes.naif_code`, `SpicePlanetOrbit.aberration_correction` and
     `CombineOrbit.add_orbit`.
+  - The orbits and cameras that wrap another follow it: `OrbitCorrection`
+    (so `OrbitOffsetCorrection` and `OrbitPiecewiseCorrection`),
+    `OrbitTimeShift`, `OrbitScCoorOffset`, `OrbitQuaternionListOffset`,
+    `CombineOrbit` and `SubCamera` observe what they wrap and pass its
+    changes on to their own observers, also after pickling (an image
+    ground connection on an orbit correction of an orbit correction stayed
+    3,742 m away after the inner one's parameters moved). `OrbitListCache`
+    observes the orbit under it (its comment said so, but nothing
+    registered it: after a move of 3,742 m its cache moved by 0), and
+    `OrbitQuaternionListOffset` drops its cached orbit data too. Setting a
+    `SubCamera`'s parameters notifies once, through the full camera.
+  - Saving (pickling) an `OrbitDataImageGroundConnection` no longer adds
+    it again as an observer of its orbit: each save made every later
+    parameter update slower (68 ms an update after 1,000 saves, against
+    38 us). The classes above register on load only, too.
+  - `IpiImageGroundConnection` follows `igc.ipi.camera = cam`: the Ipi's
+    setters (`camera`, `band`, `orbit`, `time_table`, `refraction`,
+    `velocity_aberration`, `time_acquisition_adjustment`) notify, and the
+    connection then observes the new camera and drops its look vector cache
+    (`cf_look_vector_arr`, used by the ray casters, kept the old camera's
+    look vectors: 29 arcsec, about 25 pixels, in the finding's case). The
+    cache is also kept per band. `Ipi` can't be copied in C++ (nothing did).
+  - `GdalMultiBand.set_map_info` and `set_rpc` set the map and RPC of each
+    band object too (they only reached the file, so the bands had none
+    until it was opened again).
+  - `CartLabMultifile.change_to_geodetic360` and `change_to_geodetic` (so
+    `SrtmDem`, `CopernicusDem`, `TrexDem`, `UsgsDem`, `Srtm90mDem` and the
+    other multifile DEMs) drop the old tile lookup and the open files: with
+    tiles on both sides of the date line, a change and back read a file
+    where there is none, or found no file for a covered pixel.
+  - `IbisFile.set_column_type` updates `column_data_type` (it kept the old
+    type, so `f[i, j]` raised), and the type survives a `flush` (the column
+    was written raw in its old type after one: [0, 0, 0] for [7, 8, 102]).
+  - `VicarFile` reads its map again after `label_set` or `label_delete` of a
+    GEOTIFF label (it kept the map it had read; with the labels deleted it
+    still reported it).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

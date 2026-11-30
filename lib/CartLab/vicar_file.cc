@@ -579,9 +579,11 @@ MapInfo VicarFile::map_info() const
 
 void VicarFile::map_info(const MapInfo& M)
 {
-  map_info_ = std::make_shared<MapInfo>(M);
 #ifdef HAVE_GDAL
+  // Writing the labels clears map_info_ (note_label_set), so set it
+  // after
   vogr.to_vicar(M, *this);
+  map_info_ = std::make_shared<MapInfo>(M);
 #else
   throw Exception(
       "The current implementation of VicarFile::map_info uses the GDAL "
@@ -1366,6 +1368,10 @@ void VicarFile::note_label_set(const std::string& F,
     label_maxlength_.erase(k);
   if(!Property.empty())
     prop_set_.insert(Property);
+  // The map is read from the GEOTIFF labels: read it again next time
+  // (finding 181)
+  if(Property == "GEOTIFF")
+    map_info_.reset();
 }
 
 void VicarFile::note_label_delete(const std::string& F,
@@ -1375,6 +1381,8 @@ void VicarFile::note_label_delete(const std::string& F,
   label_type_.erase(k);
   label_nelement_.erase(k);
   label_maxlength_.erase(k);
+  if(Property == "GEOTIFF")
+    map_info_.reset();
 }
 
 int VicarFile::zlgetw(int unit, const char* type, const char* key, char* value,

@@ -131,11 +131,23 @@ void CameraRadialDistortion::dcs_to_focal_plane(
   const MaxDistortion mx = max_distortion();
   AutoDerivative<double> x, y;
   QuaternionCamera::dcs_to_focal_plane(Band, Dcs, x, y);
-  double dr_over_r;
-  if(x.value() * x.value() + y.value() * y.value() > mx.r2)
-    dr_over_r = mx.dr_over_r;
-  else
-    dr_over_r = dr_over_r_calc_from_x_y(x.value(), y.value());
+  double r2v = x.value() * x.value() + y.value() * y.value();
+  if(r2v > mx.r2) {
+    // Outside the camera the distortion is held constant
+    Xfp = x / (1 - mx.dr_over_r);
+    Yfp = y / (1 - mx.dr_over_r);
+    return;
+  }
+  double drv = dr_over_r_calc_from_x_y(x.value(), y.value());
+  // The distortion depends on the distorted radius rp, found by
+  // iteration from r2 = rp2 * (1 - f(rp2))^2. Its derivative comes from
+  // the implicit function: d rp2 / d r2 = 1 / (d r2 / d rp2).
+  double rp2v = r2v / ((1 - drv) * (1 - drv));
+  double dr2_drp2 =
+      (1 - drv) * (1 - drv) - 2 * rp2v * (1 - drv) * dr_over_r_calc_deriv(rp2v);
+  AutoDerivative<double> r2 = x * x + y * y;
+  AutoDerivative<double> dr_over_r =
+      drv + dr_over_r_calc_deriv(rp2v) * (r2 - r2v) / dr2_drp2;
   Xfp = x / (1 - dr_over_r);
   Yfp = y / (1 - dr_over_r);
 }
@@ -162,9 +174,11 @@ CameraRadialDistortion::focal_plane_to_dcs(
     const AutoDerivative<double>& Yfp) const
 {
   const MaxDistortion mx = max_distortion();
-  double rp2 = (Xfp.value() * Xfp.value() + Yfp.value() * Yfp.value());
-  double dr_over_r;
-  if(rp2 > mx.rp2)
+  AutoDerivative<double> rp2 = Xfp * Xfp + Yfp * Yfp;
+  // The distortion depends on the position, so it carries its gradient
+  // (outside the camera it is held constant)
+  AutoDerivative<double> dr_over_r;
+  if(rp2.value() > mx.rp2)
     dr_over_r = mx.dr_over_r;
   else
     dr_over_r = dr_over_r_calc(rp2);

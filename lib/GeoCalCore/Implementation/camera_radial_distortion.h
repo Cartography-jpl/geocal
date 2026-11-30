@@ -93,13 +93,23 @@ protected:
   CameraRadialDistortion() = default;
 private:
   blitz::Array<double, 1> k_distort_;
-  double dr_over_r_calc(double r2) const
+  // The distortion polynomial, for double or AutoDerivative<double> r2
+  template<class T> T dr_over_r_calc(const T& r2) const
   {
     if(k_distort_.rows() == 3)
       return k_distort_(0) + r2 * (k_distort_(1) + r2 * k_distort_(2));
     if(k_distort_.rows() == 4)
       return k_distort_(0) +
              r2 * (k_distort_(1) + r2 * (k_distort_(2) + r2 * k_distort_(3)));
+    throw Exception("Unsupported k_distort_ size");
+  }
+  // d dr_over_r / d r2
+  double dr_over_r_calc_deriv(double r2) const
+  {
+    if(k_distort_.rows() == 3)
+      return k_distort_(1) + 2 * r2 * k_distort_(2);
+    if(k_distort_.rows() == 4)
+      return k_distort_(1) + r2 * (2 * k_distort_(2) + 3 * r2 * k_distort_(3));
     throw Exception("Unsupported k_distort_ size");
   }
   double dr_over_r_calc_from_x_y(double x, double y) const;

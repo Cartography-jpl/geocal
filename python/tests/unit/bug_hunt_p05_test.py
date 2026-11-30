@@ -91,10 +91,6 @@ def test_f034_array_ad_1_has_no_cols():
 # --- 36, 37: derivatives and the principal point ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 36: CameraRadialDistortion derivatives drop the distortion's gradient",
-)
 def test_f036_radial_distortion_derivative(isolated_dir, unit_test_data):
     c = golden_obj(unit_test_data, "golden/cxx/CameraRadialDistortion.xml")
 

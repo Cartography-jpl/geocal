@@ -2203,6 +2203,11 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     0.391 m.
   - The gradient of `x ** 0` at `x = 0` is 0 (it was NaN, 0 times
     infinity), and so is that of `0 ** y`.
+  - The derivatives of `CameraRadialDistortion` (and
+    `CameraRadialDistortionAndTransform`) include the distortion's own
+    dependence on the position: `sc_look_vector_with_derivative`,
+    `frame_coordinate_with_derivative` and every jacobian built on them
+    held it constant, about 2% off at the detector edge. Values unchanged.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

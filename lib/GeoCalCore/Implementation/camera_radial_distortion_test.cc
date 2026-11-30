@@ -42,6 +42,51 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_CLOSE(fc2.sample, 5000.0, 1e-2);
 }
 
+BOOST_AUTO_TEST_CASE(derivative)
+{
+  // The derivatives include the distortion's own dependence on the
+  // position (finding 36: it was held constant, 2% off at the edge).
+  // A camera with a large distortion, as the CTX one above but 20 times
+  // stronger, so a dropped term shows.
+  blitz::Array<double, 1> k_radial(3);
+  k_radial = 0.00734339259200545, -0.0000283758786362417,
+  -0.0000000128419891240271;
+  k_radial *= 20;
+  double pitch = 7e-3;
+  CameraRadialDistortion cam(boost::math::quaternion<double>(1, 0, 0, 0),
+                             k_radial, 1, 5000, pitch, pitch, 352.9271664,
+                             FrameCoordinate(0, 2500));
+  typedef AutoDerivative<double> AD;
+  for(double smp : {10.0, 1000.0, 4000.0}) {
+    FrameCoordinateWithDerivative fcd(AD(0.3, 0, 2), AD(smp, 1, 2));
+    ScLookVectorWithDerivative slv = cam.sc_look_vector_with_derivative(fcd, 0);
+    // Against a central difference of the double form
+    double h = 1e-2;
+    for(int var = 0; var < 2; ++var) {
+      FrameCoordinate fp(0.3 + (var == 0 ? h : 0), smp + (var == 1 ? h : 0));
+      FrameCoordinate fm(0.3 - (var == 0 ? h : 0), smp - (var == 1 ? h : 0));
+      ScLookVector sp = cam.sc_look_vector(fp, 0);
+      ScLookVector sm = cam.sc_look_vector(fm, 0);
+      for(std::size_t i = 0; i < 3; ++i) {
+        double fd = (sp.look_vector[i] / sp.length() -
+                     sm.look_vector[i] / sm.length()) /
+                    (2 * h);
+        double an = (slv.look_vector[i] / slv.length()).gradient()(var);
+        // The derivative is about 2e-5 a pixel, the distortion term 1e-6
+        BOOST_CHECK(fabs(an - fd) < 1e-10);
+      }
+    }
+    // And back: frame_coordinate(sc_look_vector(fc)) has the identity as
+    // its jacobian
+    FrameCoordinateWithDerivative fc2 =
+        cam.frame_coordinate_with_derivative(slv, 0);
+    BOOST_CHECK(fabs(fc2.line.gradient()(0) - 1) < 1e-6);
+    BOOST_CHECK(fabs(fc2.line.gradient()(1)) < 1e-6);
+    BOOST_CHECK(fabs(fc2.sample.gradient()(0)) < 1e-6);
+    BOOST_CHECK(fabs(fc2.sample.gradient()(1) - 1) < 1e-6);
+  }
+}
+
 BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())

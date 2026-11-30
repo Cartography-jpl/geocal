@@ -144,9 +144,13 @@ BOOST_AUTO_TEST_CASE(gradient_plane)
   d.gradient(-3, 200, dzx, dzy);
   BOOST_CHECK_EQUAL(dzx, 0.0);
   BOOST_CHECK_EQUAL(dzy, 0.0);
-  // The last row and column also don't have a full window
+  // The last row and column have a gradient too (Phase 11 decision D2),
+  // with the same edge handling as the first: for a plane, the same.
+  double dzx0, dzy0;
+  d.gradient(0, 10, dzx0, dzy0);
   d.gradient(24, 10, dzx, dzy);
-  BOOST_CHECK_EQUAL(dzx, 0.0);
+  BOOST_CHECK_CLOSE(dzx, dzx0, 1e-6);
+  BOOST_CHECK_CLOSE(dzy, dzy0, 1e-6);
   DemMapInfoPlane derr(true);
   BOOST_CHECK(derr.outside_dem_is_error());
   BOOST_CHECK_THROW(derr.gradient(-1, 10, dzx, dzy), Exception);

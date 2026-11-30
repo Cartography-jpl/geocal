@@ -67,10 +67,12 @@ double RpcImage::value(int Line, int Sample) const
   ImageCoordinate ic_img(rpc().image_coordinate(*gc));
   ic_img.line /= line_avg_fact_;
   ic_img.sample /= sample_avg_fact_;
-  if(ic_img.line < 0 || ic_img.line > img_avg_->number_line() - 1 ||
-     ic_img.sample < 0 || ic_img.sample > img_avg_->number_sample() - 1)
+  if(!pixel_area_contains(ic_img.line, ic_img.sample, img_avg_->number_line(),
+                          img_avg_->number_sample()))
     return 0;
-  return img_avg_->interpolate(ic_img.line, ic_img.sample);
+  return img_avg_->interpolate(
+      clamp_to_centres(ic_img.line, img_avg_->number_line()),
+      clamp_to_centres(ic_img.sample, img_avg_->number_sample()));
 }
 
 //-----------------------------------------------------------------------
@@ -88,10 +90,12 @@ double RpcImage::value(int Line, int Sample, double Height) const
   ImageCoordinate ic_img(rpc().image_coordinate(*gc));
   ic_img.line /= line_avg_fact_;
   ic_img.sample /= sample_avg_fact_;
-  if(ic_img.line < 0 || ic_img.line > img_avg_->number_line() - 1 ||
-     ic_img.sample < 0 || ic_img.sample > img_avg_->number_sample() - 1)
+  if(!pixel_area_contains(ic_img.line, ic_img.sample, img_avg_->number_line(),
+                          img_avg_->number_sample()))
     return 0;
-  return img_avg_->interpolate(ic_img.line, ic_img.sample);
+  return img_avg_->interpolate(
+      clamp_to_centres(ic_img.line, img_avg_->number_line()),
+      clamp_to_centres(ic_img.sample, img_avg_->number_sample()));
 }
 
 //-----------------------------------------------------------------------
@@ -120,9 +124,11 @@ void RpcImage::read_into(int Lstart, int Sstart, const RasterView& Res) const
     for(int j = 0; j < Number_sample; ++j) {
       double l = ic_img(0, i, j) / line_avg_fact_;
       double s = ic_img(1, i, j) / sample_avg_fact_;
-      if(l > 0 && l < img_avg_->number_line() - 1 && s > 0 &&
-         s < img_avg_->number_sample() - 1)
-        Res[i, j] = static_cast<int>(img_avg_->interpolate(l, s));
+      if(pixel_area_contains(l, s, img_avg_->number_line(),
+                             img_avg_->number_sample()))
+        Res[i, j] = static_cast<int>(img_avg_->interpolate(
+            clamp_to_centres(l, img_avg_->number_line()),
+            clamp_to_centres(s, img_avg_->number_sample())));
       else
         Res[i, j] = 0;
     }

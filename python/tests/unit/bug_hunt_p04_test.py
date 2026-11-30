@@ -43,9 +43,6 @@ def sevens(n=10):
     return m, mi
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 60: interpolate refuses the last pixel centre"
-)
 def test_f60_interpolate_last_centre():
     m, _ = sevens()
     assert m.interpolate(9.0, 9.0) == pytest.approx(7.0)
@@ -53,20 +50,12 @@ def test_f60_interpolate_last_centre():
     assert m.interpolate(9.0, 0.0) == pytest.approx(7.0)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 60: MapReprojectedImage onto its own map loses the edges",
-)
 def test_f60_map_reprojected_onto_own_map():
     m, mi = sevens()
     d = np.array(MapReprojectedImage(m, mi).read_double(0, 0, 10, 10))
     assert np.all(d == 7)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 60: MapReprojectedImage at twice the resolution loses the border",
-)
 def test_f60_map_reprojected_double_resolution():
     # The outer half of an edge pixel is inside the image (D2)
     m, _ = sevens()
@@ -88,9 +77,6 @@ def plane_dem(error=True):
     return d, mi
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 95: gradient is half the slope one in from the end"
-)
 def test_f95_gradient_second_to_last_column_and_row():
     d, _ = plane_dem()
     gx, gy = d.gradient(5, 5)
@@ -100,9 +86,6 @@ def test_f95_gradient_second_to_last_column_and_row():
     assert ratio_y == pytest.approx(1.0, abs=1e-6)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 95: gradient at the last column and row is refused"
-)
 def test_f95_gradient_last_column_and_row():
     d, _ = plane_dem()
     # The same one sided handling as the first column and row
@@ -114,9 +97,6 @@ def test_f95_gradient_last_column_and_row():
     assert g_last == pytest.approx(g_first, rel=1e-6)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 95: the height at the edge centres is refused"
-)
 def test_f95_height_at_edge_centres():
     # A point read is valid at every centre, 0 to n - 1 (D2): the first and last
     # rows (and columns) raise now
@@ -142,9 +122,6 @@ def circular_diff(a, b):
     return abs((a - b + 180.0) % 360.0 - 180.0)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 96: the aspect is interpolated through south"
-)
 def test_f96_aspect_across_north():
     mi = MapInfo(GeodeticConverter(), 10.0, 20.0, 10.012, 19.99, NX, NY)
     yy, xx = np.mgrid[0:NY, 0:NX].astype(float)
@@ -166,9 +143,6 @@ def all_masked_image(n=10):
     return img, mi
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 100: GroundMaskImage doesn't mask the border"
-)
 # (0.3 and 8.0 are right today)
 @pytest.mark.parametrize("c", [-0.3, 0.0, 9.0, 9.3])
 def test_f100_mask_at_edges(c):
@@ -177,9 +151,6 @@ def test_f100_mask_at_edges(c):
     assert m.mask(mi.ground_coordinate(c, c))  # inside: -0.5 <= c < 9.5
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 100: region_masked over the border pixels is False"
-)
 def test_f100_region_masked_at_edges():
     img, mi = all_masked_image()
     n = 10
@@ -601,30 +572,18 @@ def envelope(g):
     return np.array(e)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 174: RasterImage.footprint_geometry is half a pixel off",
-)
 def test_f174_raster_image_footprint():
     mi = MapInfo(GeodeticConverter(), 10, 20, 11, 19, 10, 10)
     img = MemoryRasterImage(mi)
     assert np.allclose(envelope(img.footprint_geometry()), [10, 11, 19, 20], atol=1e-9)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 174: ImageGroundConnection.footprint_geometry is half a pixel off",
-)
 def test_f174_igc_footprint():
     mi = MapInfo(GeodeticConverter(), 10, 20, 11, 19, 10, 10)
     igc = geocal.MapInfoImageGroundConnection(MemoryRasterImage(mi), geocal.SimpleDem())
     assert np.allclose(envelope(igc.footprint_geometry()), [10, 11, 19, 20], atol=1e-9)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 174: footprint_geometry of a connection with no image raises",
-)
 def test_f174_igc_without_image_footprint():
     cam = geocal.QuaternionCamera(
         geocal.Quaternion_double(1, 0, 0, 0),

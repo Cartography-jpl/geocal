@@ -117,13 +117,19 @@ def _footprint_geometry(
     You can supply the coordinates to use, the default it Geodetic
     longitude and latitude.
 
-    This can then be used to write information to a ShapeFile."""
+    This can then be used to write information to a ShapeFile.
+
+    The corners are the outer corners of the corner pixels, image
+    coordinates -0.5 and number - 0.5 (pixel i covers i - 0.5 to i + 0.5,
+    see RasterImage)."""
     corners = []
+    nl = self.number_line - 0.5
+    ns = self.number_sample - 0.5
     for pt in [
-        geocal_cxx.ImageCoordinate(0, 0),
-        geocal_cxx.ImageCoordinate(self.number_line, 0),
-        geocal_cxx.ImageCoordinate(self.number_line, self.number_sample),
-        geocal_cxx.ImageCoordinate(0, self.number_sample),
+        geocal_cxx.ImageCoordinate(-0.5, -0.5),
+        geocal_cxx.ImageCoordinate(nl, -0.5),
+        geocal_cxx.ImageCoordinate(nl, ns),
+        geocal_cxx.ImageCoordinate(-0.5, ns),
     ]:
         x, y, _z = cconver.convert_to_coordinate(self.ground_coordinate(pt))
         corners.append((x, y))

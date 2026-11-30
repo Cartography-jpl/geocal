@@ -382,11 +382,14 @@ void IgcMapProjected::calc_no_grid(blitz::Array<double, 2>& Res, int Lstart,
         Res(i, j) = fill_value_;
       else {
         igc_->image_coordinate_with_status(*gc, ic, status);
-        if(!status || ic.line < 0 || ic.line >= img_nline - 1 ||
-           ic.sample < 0 || ic.sample >= img_nsamp - 1 || imask.mask_ic(ic))
+        if(!status ||
+           !pixel_area_contains(ic.line, ic.sample, img_nline, img_nsamp) ||
+           imask.mask_ic(ic))
           Res(i, j) = fill_value_; // Data outside of image, so fill_value.
         else
-          Res(i, j) = rd->unchecked_interpolate(ic.line, ic.sample);
+          Res(i, j) =
+              rd->unchecked_interpolate(clamp_to_centres(ic.line, img_nline),
+                                        clamp_to_centres(ic.sample, img_nsamp));
       }
     }
 }
@@ -431,14 +434,16 @@ void IgcMapProjectedMultiBand::calc_no_grid(blitz::Array<double, 3>& Res,
       if(gmask.mask(*gc))
         Res(Range::all(), i, j) = fill_value_;
       else {
-        if(!status || ic.line < 0 || ic.line >= img_nline - 1 ||
-           ic.sample < 0 || ic.sample >= img_nsamp - 1 || imask.mask_ic(ic))
+        if(!status ||
+           !pixel_area_contains(ic.line, ic.sample, img_nline, img_nsamp) ||
+           imask.mask_ic(ic))
           Res(Range::all(), i, j) = fill_value_;
         else
           for(int k = 0; k < Res.rows(); ++k)
             Res(k, i, j) =
                 rd[static_cast<std::size_t>(k)]->unchecked_interpolate(
-                    ic.line, ic.sample);
+                    clamp_to_centres(ic.line, img_nline),
+                    clamp_to_centres(ic.sample, img_nsamp));
       }
     }
 }
@@ -485,12 +490,13 @@ void IgcMapProjected::calc_grid(blitz::Array<double, 2>& Res, int Lstart,
             } else {
               double ln = ic_line(ii + Lstart, jj + Sstart);
               double smp = ic_sample(ii + Lstart, jj + Sstart);
-              if(ln < 0 || ln >= img_nline - 1 || smp < 0 ||
-                 smp >= img_nsamp - 1 ||
+              if(!pixel_area_contains(ln, smp, img_nline, img_nsamp) ||
                  imask.mask_ic(ImageCoordinate(ln, smp)))
                 Res(ii, jj) = fill_value_;
               else
-                Res(ii, jj) = rd->unchecked_interpolate(ln, smp);
+                Res(ii, jj) =
+                    rd->unchecked_interpolate(clamp_to_centres(ln, img_nline),
+                                              clamp_to_centres(smp, img_nsamp));
             }
           }
       } else {
@@ -509,12 +515,15 @@ void IgcMapProjected::calc_grid(blitz::Array<double, 2>& Res, int Lstart,
             if(gmask.mask(*gc)) {
               Res(ii, jj) = fill_value_;
             } else {
-              if(!status || ic.line < 0 || ic.line >= img_nline - 1 ||
-                 ic.sample < 0 || ic.sample >= img_nsamp - 1 ||
+              if(!status ||
+                 !pixel_area_contains(ic.line, ic.sample, img_nline,
+                                      img_nsamp) ||
                  imask.mask_ic(ic))
                 Res(ii, jj) = fill_value_;
               else
-                Res(ii, jj) = rd->unchecked_interpolate(ic.line, ic.sample);
+                Res(ii, jj) = rd->unchecked_interpolate(
+                    clamp_to_centres(ic.line, img_nline),
+                    clamp_to_centres(ic.sample, img_nsamp));
             }
           }
       }
@@ -566,15 +575,15 @@ void IgcMapProjectedMultiBand::calc_grid(blitz::Array<double, 3>& Res,
             } else {
               double ln = ic_line(ii + Lstart, jj + Sstart);
               double smp = ic_sample(ii + Lstart, jj + Sstart);
-              if(ln < 0 || ln >= img_nline - 1 || smp < 0 ||
-                 smp >= img_nsamp - 1 ||
+              if(!pixel_area_contains(ln, smp, img_nline, img_nsamp) ||
                  imask.mask_ic(ImageCoordinate(ln, smp)))
                 Res(Range::all(), ii, jj) = fill_value_;
               else
                 for(int k = 0; k < Res.rows(); ++k)
                   Res(k, ii, jj) =
                       rd[static_cast<std::size_t>(k)]->unchecked_interpolate(
-                          ln, smp);
+                          clamp_to_centres(ln, img_nline),
+                          clamp_to_centres(smp, img_nsamp));
             }
           }
       } else {
@@ -594,15 +603,17 @@ void IgcMapProjectedMultiBand::calc_grid(blitz::Array<double, 3>& Res,
             if(gmask.mask(*gc)) {
               Res(Range::all(), ii, jj) = fill_value_;
             } else {
-              if(!status || ic.line < 0 || ic.line >= img_nline - 1 ||
-                 ic.sample < 0 || ic.sample >= img_nsamp - 1 ||
+              if(!status ||
+                 !pixel_area_contains(ic.line, ic.sample, img_nline,
+                                      img_nsamp) ||
                  imask.mask_ic(ic))
                 Res(Range::all(), ii, jj) = fill_value_;
               else
                 for(int k = 0; k < Res.rows(); ++k)
                   Res(k, ii, jj) =
                       rd[static_cast<std::size_t>(k)]->unchecked_interpolate(
-                          ic.line, ic.sample);
+                          clamp_to_centres(ic.line, img_nline),
+                          clamp_to_centres(ic.sample, img_nsamp));
             }
           }
       }

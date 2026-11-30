@@ -47,11 +47,13 @@ GeometricModelImage::interpolate(double Line, double Sample, int Number_line,
       ic.line -= 1;
       ic.sample -= 1;
       if(itype_ == BILINEAR) {
-        if(ic.line < 0 || ic.line >= raw_data_->number_line() - 1 ||
-           ic.sample < 0 || ic.sample >= raw_data_->number_sample() - 1)
+        if(!pixel_area_contains(ic.line, ic.sample, raw_data_->number_line(),
+                                raw_data_->number_sample()))
           res(i, j) = Fill_value;
         else
-          res(i, j) = rd->unchecked_interpolate(ic.line, ic.sample);
+          res(i, j) = rd->unchecked_interpolate(
+              clamp_to_centres(ic.line, raw_data_->number_line()),
+              clamp_to_centres(ic.sample, raw_data_->number_sample()));
       } else if(itype_ == NEAREST_NEIGHBOR) {
         int ln = static_cast<int>(floor(ic.line + 0.5));
         int smp = static_cast<int>(floor(ic.sample + 0.5));
@@ -77,11 +79,13 @@ void GeometricModelImage::calc(int Lstart, int Sstart,
       ImageCoordinate ic = model->original_image_coordinate(
           ImageCoordinate(i + Lstart, j + Sstart));
       if(itype_ == BILINEAR) {
-        if(ic.line < 0 || ic.line >= raw_data_->number_line() - 1 ||
-           ic.sample < 0 || ic.sample >= raw_data_->number_sample() - 1)
+        if(!pixel_area_contains(ic.line, ic.sample, raw_data_->number_line(),
+                                raw_data_->number_sample()))
           Res(i, j) = fill_value_;
         else
-          Res(i, j) = rd->unchecked_interpolate(ic.line, ic.sample);
+          Res(i, j) = rd->unchecked_interpolate(
+              clamp_to_centres(ic.line, raw_data_->number_line()),
+              clamp_to_centres(ic.sample, raw_data_->number_sample()));
       } else if(itype_ == NEAREST_NEIGHBOR) {
         int ln = static_cast<int>(floor(ic.line + 0.5));
         int smp = static_cast<int>(floor(ic.sample + 0.5));

@@ -238,9 +238,11 @@ void Rpc::rpc_project(RasterImage& Res, const RasterImage& Img, const Dem& D,
     for(int j = 0; j < Res.number_sample(); ++j) {
       double l = ic(0, i, j) / Line_scale;
       double s = ic(1, i, j) / Sample_scale;
-      if(l > 0 && l < Img.number_line() - 1 && s > 0 &&
-         s < Img.number_sample() - 1)
-        Res.write(i, j, static_cast<int>(Img.interpolate(l, s)));
+      if(pixel_area_contains(l, s, Img.number_line(), Img.number_sample()))
+        Res.write(i, j,
+                  static_cast<int>(Img.interpolate(
+                      clamp_to_centres(l, Img.number_line()),
+                      clamp_to_centres(s, Img.number_sample()))));
     }
 }
 

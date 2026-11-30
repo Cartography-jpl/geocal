@@ -44,10 +44,13 @@ blitz::Array<double, 2> RayCaster::next_radiance(const RasterImage& Surface_rad,
             Ecr e(np(i, j, i1, i2, i3, 0), np(i, j, i1, i2, i3, 1),
                   np(i, j, i1, i2, i3, 2));
             ImageCoordinate ic = Surface_rad.coordinate(e);
-            if(ic.line >= 0 && ic.line < Surface_rad.number_line() - 1 &&
-               ic.sample >= 0 && ic.sample < Surface_rad.number_sample() - 1) {
+            if(pixel_area_contains(ic.line, ic.sample,
+                                   Surface_rad.number_line(),
+                                   Surface_rad.number_sample())) {
               ++count;
-              sum += Surface_rad.unchecked_interpolate(ic.line, ic.sample);
+              sum += Surface_rad.unchecked_interpolate(
+                  clamp_to_centres(ic.line, Surface_rad.number_line()),
+                  clamp_to_centres(ic.sample, Surface_rad.number_sample()));
             }
           }
       if(count > 0)

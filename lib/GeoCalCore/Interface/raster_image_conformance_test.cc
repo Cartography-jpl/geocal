@@ -339,8 +339,8 @@ void check_real_values(const RasterImage& Img)
   // reads unchecked_read_double)
   bool fraction = false;
   double max_diff = 0;
-  for(int i = 0; i < nl - 1; ++i)
-    for(int j = 0; j < ns - 1; ++j) {
+  for(int i = 0; i < nl; ++i)
+    for(int j = 0; j < ns; ++j) {
       max_diff = std::max(max_diff, std::abs(d(i, j) - Img.interpolate(i, j)));
       if(std::abs(d(i, j) - std::round(d(i, j))) > 1e-3)
         fraction = true;
@@ -357,9 +357,93 @@ void check_real_values(const RasterImage& Img)
   diff = blitz::abs(m->read_double(0, 0, nl, ns) - d);
   BOOST_CHECK_SMALL(blitz::max(diff), 1e-6);
 }
+
+// Phase 11 decision D2, the pixel convention (RasterImage's class
+// comment): interpolate is valid at every centre, the last ones
+// included, and nowhere outside 0 to n - 1; the two edges are handled
+// the same.
+void check_edges(const RasterImage& Img)
+{
+  const int nl = Img.number_line();
+  const int ns = Img.number_sample();
+  // The four corner centres, and the middle of each edge
+  for(double l : {0.0, (nl - 1) / 2.0, nl - 1.0})
+    for(double s : {0.0, (ns - 1) / 2.0, ns - 1.0}) {
+      BOOST_TEST_CONTEXT("line " << l << " sample " << s)
+      {
+        double v = Img.interpolate(l, s);
+        if(l == std::floor(l) && s == std::floor(s))
+          BOOST_CHECK_CLOSE(v,
+                            Img.read_double(static_cast<int>(l),
+                                            static_cast<int>(s), 1, 1)(0, 0),
+                            1e-8);
+      }
+    }
+  // The derivative is one sided at both edges
+  std::array<double, 2> d0 = Img.interpolate_derivative(0, 0);
+  std::array<double, 2> d1 = Img.interpolate_derivative(nl - 1, ns - 1);
+  BOOST_CHECK(std::isfinite(d0[0]) && std::isfinite(d0[1]));
+  BOOST_CHECK(std::isfinite(d1[0]) && std::isfinite(d1[1]));
+  // Past the centres, symmetric at the two edges
+  for(double l : {-1e-6, nl - 1 + 1e-6})
+    BOOST_CHECK_THROW(Img.interpolate(l, 0.0), Exception);
+  for(double s : {-1e-6, ns - 1 + 1e-6})
+    BOOST_CHECK_THROW(Img.interpolate(0.0, s), Exception);
 }
+} // namespace
 
 BOOST_FIXTURE_TEST_SUITE(raster_image_conformance, GlobalFixture)
+
+BOOST_AUTO_TEST_CASE(edges)
+{
+  for(const Case& c : cases()) {
+    if(c.name.starts_with("Vicar") && !VicarFile::vicar_available())
+      continue;
+    BOOST_TEST_CONTEXT(c.name)
+    {
+      try {
+        check_edges(*c.make());
+      } catch(const std::exception& e) {
+        BOOST_ERROR(e.what());
+      }
+    }
+  }
+}
+
+// An image map projected onto its own map is the image, edges included;
+// at twice the resolution, the outer half of each edge pixel is in the
+// image (D2).
+BOOST_AUTO_TEST_CASE(map_reprojected_own_map)
+{
+  auto m = std::make_shared<MemoryRasterImageFloat>(test_map(10, 10));
+  m->data() = data(10, 10);
+  MapReprojectedImage p(m, m->map_info());
+  Array<double, 2> d = p.read_double(0, 0, 10, 10);
+  BOOST_CHECK_SMALL(max(abs(d - data(10, 10))), 1e-8);
+  // The same area, at half the pixel size
+  MapReprojectedImage p2(m, MapInfo(std::make_shared<GeodeticConverter>(), 10.0,
+                                    11.0, 10.01, 10.99, 20, 20));
+  Array<double, 2> d2 = p2.read_double(0, 0, 20, 20);
+  BOOST_CHECK(all(d2 != 0));
+  // The outer half pixels take the edge centres' values, the same at
+  // both edges.
+  BOOST_CHECK_CLOSE(d2(0, 0), value(0, 0), 1e-8);
+  BOOST_CHECK_CLOSE(d2(19, 19), value(9, 9), 1e-8);
+  BOOST_CHECK_CLOSE(d2(0, 19), value(0, 9), 1e-8);
+  BOOST_CHECK_CLOSE(d2(19, 0), value(9, 0), 1e-8);
+}
+
+BOOST_AUTO_TEST_CASE(pixel_area_and_clamp)
+{
+  BOOST_CHECK(pixel_area_contains(-0.5, -0.5, 10, 10));
+  BOOST_CHECK(pixel_area_contains(9.49, 9.49, 10, 10));
+  BOOST_CHECK(!pixel_area_contains(9.5, 0, 10, 10));
+  BOOST_CHECK(!pixel_area_contains(0, -0.51, 10, 10));
+  BOOST_CHECK(!pixel_area_contains(std::nan(""), 0, 10, 10));
+  BOOST_CHECK_EQUAL(clamp_to_centres(-0.3, 10), 0.0);
+  BOOST_CHECK_EQUAL(clamp_to_centres(9.3, 10), 9.0);
+  BOOST_CHECK_EQUAL(clamp_to_centres(4.25, 10), 4.25);
+}
 
 BOOST_AUTO_TEST_CASE(real_values)
 {

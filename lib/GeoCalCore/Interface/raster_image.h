@@ -129,6 +129,23 @@ void write_contiguous(const strided_mdspan<const T, 2>& V, F&& f)
   The default tile size is the entire image, derived classes can
   supply other values if desired.
 
+  The pixel convention (Phase 11 decision D2), which every class and
+  every user of an image follows: pixel i covers [i - 0.5, i + 0.5),
+  with its centre at i. So
+  - a point read or interpolation (interpolate) is valid at every pixel
+    centre, 0 to number_line() - 1 and 0 to number_sample() - 1
+    inclusive;
+  - the area of the image is lines -0.5 to number_line() - 0.5 and
+    samples -0.5 to number_sample() - 0.5 (pixel_area_contains): a
+    point in the outer half of an edge pixel is inside the image. Where
+    a value is needed there (a resampler), it is handled the same at
+    both edges: one sided, the value of the edge centre
+    (clamp_to_centres);
+  - the corners of the image are at (-0.5, -0.5) and (number_line() -
+    0.5, number_sample() - 0.5); the corner pixels' centres are at (0,
+    0) and (number_line() - 1, number_sample() - 1).
+  MapInfo uses the same convention for its pixels.
+
   A RasterImage may or may not have a Rpc, Rsm, or MapInfo associated with
   it. You can query has_rpc(), has_rsm(), and has_mapinfo() to find
   out if it has this metadata, and if it does you can access this by
@@ -148,13 +165,16 @@ class RasterImage : public Printable<RasterImage> {
 public:
   //-----------------------------------------------------------------------
   /// This does a bilinear interpolation of the data for fractional
-  /// Line and Sample.
+  /// Line and Sample, valid from the first pixel centre to the last, 0
+  /// to number_line() - 1 and 0 to number_sample() - 1 inclusive (see
+  /// the pixel convention above).
   //-----------------------------------------------------------------------
 
   double interpolate(double Line, double Sample) const
   {
-    range_check(Line, 0.0, static_cast<double>(number_line() - 1));
-    range_check(Sample, 0.0, static_cast<double>(number_sample() - 1));
+    range_check_inclusive(Line, 0.0, static_cast<double>(number_line() - 1));
+    range_check_inclusive(Sample, 0.0,
+                          static_cast<double>(number_sample() - 1));
     return unchecked_interpolate(Line, Sample);
   }
 
@@ -219,10 +239,17 @@ public:
 
   std::array<double, 2> interpolate_derivative(double Line, double Sample) const
   {
-    int i = static_cast<int>(Line);
-    int j = static_cast<int>(Sample);
-    range_check(i, 0, number_line() - 1);
-    range_check(j, 0, number_sample() - 1);
+    range_check_inclusive(Line, 0.0, static_cast<double>(number_line() - 1));
+    range_check_inclusive(Sample, 0.0,
+                          static_cast<double>(number_sample() - 1));
+    // At the last centre, the derivative of the cell before it (one
+    // sided, as at the first centre). An image of one line or sample
+    // has no derivative across it.
+    int i = std::min(static_cast<int>(Line), number_line() - 2);
+    int j = std::min(static_cast<int>(Sample), number_sample() - 2);
+    if(i < 0 || j < 0)
+      throw Exception(
+          "interpolate_derivative needs at least 2 lines and 2 samples");
     double t1 = unchecked_read_double(i, j);
     double t2 = unchecked_read_double(i, j + 1);
     double t3 = unchecked_read_double(i + 1, j);

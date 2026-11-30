@@ -1,6 +1,7 @@
 #include "dem_map_info.h"
 #include "geocal_serialize_support.h"
 #include "planet_coordinate.h"
+#include "bilinear_interpolate.h"
 #include <cmath>
 #include <array>
 
@@ -57,7 +58,10 @@ double DemMapInfo::distance_to_surface(const GroundCoordinate& Gp) const
 /// slope and aspect of the DEM.
 ///
 /// This uses the second order ARCINFO method. We handle the grid
-/// edges by just using the elevation as Y_index, X_index.
+/// edges by just using the elevation as Y_index, X_index. Every grid
+/// point, 0 to number - 1, has a gradient; at the first and last rows
+/// and columns the edge handling makes the slope across the edge half,
+/// the same at both edges.
 ///
 /// This is also the method used by richdem (a python package), which
 /// references Horn, B.K.P., 1981. Hill shading and the reflectance
@@ -71,8 +75,8 @@ void DemMapInfo::gradient(int Y_index, int X_index, double& dz_dx,
 {
   // Note that this isn't really too efficient. We can try to generate
   // a more optimized version of this in a derived class if needed.
-  if(X_index < 0 || X_index + 1 >= map_info_.number_x_pixel() || Y_index < 0 ||
-     Y_index + 1 >= map_info_.number_y_pixel()) {
+  if(X_index < 0 || X_index >= map_info_.number_x_pixel() || Y_index < 0 ||
+     Y_index >= map_info_.number_y_pixel()) {
     if(outside_is_error()) {
       Exception e;
       e << "gradient requested outside of the range of the Dem data "
@@ -91,8 +95,8 @@ void DemMapInfo::gradient(int Y_index, int X_index, double& dz_dx,
     for(int j = -1; j < 2; ++j) {
       int yi = Y_index + i;
       int xi = X_index + j;
-      if(xi < 0 || xi + 1 >= map_info_.number_x_pixel() || yi < 0 ||
-         yi + 1 >= map_info_.number_y_pixel()) {
+      if(xi < 0 || xi >= map_info_.number_x_pixel() || yi < 0 ||
+         yi >= map_info_.number_y_pixel()) {
         v[static_cast<std::size_t>(i) + 1][static_cast<std::size_t>(j) + 1] =
             elevation(Y_index, X_index);
       } else {
@@ -184,7 +188,9 @@ void DemMapInfo::slope_and_aspect_nearest_neighbor(const GroundCoordinate& Gc,
 /// calculated an average of slopes/aspect that fell in to the
 /// footprint. Another approach is to do a bilinear interpolation.
 ///
-/// This particular function just uses bilinear interpolation.
+/// This particular function uses bilinear interpolation: of the slope
+/// angles of the four grid points around the point, and of their
+/// gradient vectors for the aspect.
 //-----------------------------------------------------------------------
 
 void DemMapInfo::slope_and_aspect(const GroundCoordinate& Gc, double& Slope_deg,
@@ -192,49 +198,46 @@ void DemMapInfo::slope_and_aspect(const GroundCoordinate& Gc, double& Slope_deg,
 {
   double x, y;
   map_info_.coordinate(Gc, x, y);
-  int xi = static_cast<int>(x);
-  int yi = static_cast<int>(y);
-  double dz_dx1, dz_dy1, dz_dx2, dz_dy2, dz_dx3, dz_dy3, dz_dx4, dz_dy4;
-  gradient(yi, xi, dz_dx1, dz_dy1);
-  gradient(yi, xi + 1, dz_dx2, dz_dy2);
-  gradient(yi + 1, xi, dz_dx3, dz_dy3);
-  gradient(yi + 1, xi + 1, dz_dx4, dz_dy4);
-  double t1 = atan(hypot(dz_dx1, dz_dy1)) * Constant::rad_to_deg;
-  double t2 = atan(hypot(dz_dx2, dz_dy2)) * Constant::rad_to_deg;
-  double t3 = atan(hypot(dz_dx3, dz_dy3)) * Constant::rad_to_deg;
-  double t4 = atan(hypot(dz_dx4, dz_dy4)) * Constant::rad_to_deg;
-  double t5 = t1 + (t2 - t1) * (x - xi);
-  double t6 = t3 + (t4 - t3) * (x - xi);
-  Slope_deg = t5 + (t6 - t5) * (y - yi);
-
-  t1 = 90 - atan2(dz_dy1, -dz_dx1) * Constant::rad_to_deg;
-  if(t1 < 0)
-    t1 += 360;
-  t2 = 90 - atan2(dz_dy2, -dz_dx2) * Constant::rad_to_deg;
-  if(t2 < 0)
-    t2 += 360;
-  t3 = 90 - atan2(dz_dy3, -dz_dx3) * Constant::rad_to_deg;
-  if(t3 < 0)
-    t3 += 360;
-  t4 = 90 - atan2(dz_dy4, -dz_dx4) * Constant::rad_to_deg;
-  if(t4 < 0)
-    t4 += 360;
-  // Special handling for data that might cross the 0/360 boundary
-  if(t1 > 300 || t2 > 300 || t3 > 300 || t4 > 300) {
-    // If one of the variables is near the top end, then convert any
-    // data on the lower end to the 360-720 range.
-    if(t1 < 100)
-      t1 += 360;
-    if(t2 < 100)
-      t2 += 360;
-    if(t3 < 100)
-      t3 += 360;
-    if(t4 < 100)
-      t4 += 360;
+  int nx = map_info_.number_x_pixel();
+  int ny = map_info_.number_y_pixel();
+  // In the DEM's area (RasterImage's pixel convention) the outer half
+  // of an edge pixel takes the value at the edge centre. Outside it,
+  // gradient raises or gives 0, depending on outside_dem_is_error.
+  if(pixel_area_contains(y, x, ny, nx)) {
+    x = clamp_to_centres(x, nx);
+    y = clamp_to_centres(y, ny);
   }
-  t5 = t1 + (t2 - t1) * (x - xi);
-  t6 = t3 + (t4 - t3) * (x - xi);
-  Aspect_deg = t5 + (t6 - t5) * (y - yi);
+  int xi = static_cast<int>(floor(x));
+  int yi = static_cast<int>(floor(y));
+  // At the last centre, the cell before it (with weight 0 on its first
+  // point).
+  if(xi == nx - 1 && nx > 1)
+    --xi;
+  if(yi == ny - 1 && ny > 1)
+    --yi;
+  double fx = x - xi;
+  double fy = y - yi;
+  std::array<double, 4> dz_dx{}, dz_dy{}, slope{};
+  std::array<double, 4> w = {(1 - fx) * (1 - fy), fx * (1 - fy), (1 - fx) * fy,
+                             fx * fy};
+  std::array<int, 4> di = {0, 0, 1, 1};
+  std::array<int, 4> dj = {0, 1, 0, 1};
+  Slope_deg = 0;
+  double gx = 0;
+  double gy = 0;
+  for(std::size_t k = 0; k < 4; ++k) {
+    if(w[k] == 0.0 && (yi + di[k] >= ny || xi + dj[k] >= nx))
+      continue; // A neighbour past the edge that the result doesn't use
+    gradient(yi + di[k], xi + dj[k], dz_dx[k], dz_dy[k]);
+    slope[k] = atan(hypot(dz_dx[k], dz_dy[k])) * Constant::rad_to_deg;
+    Slope_deg += w[k] * slope[k];
+    gx += w[k] * dz_dx[k];
+    gy += w[k] * dz_dy[k];
+  }
+  // The aspect of the interpolated gradient: an angle can't be
+  // interpolated across north (279 and 81 degrees average to 180, not
+  // 0), the gradient vector can.
+  Aspect_deg = 90 - atan2(gy, -gx) * Constant::rad_to_deg;
   if(Aspect_deg >= 360)
     Aspect_deg -= 360;
   if(Aspect_deg < 0)
@@ -251,27 +254,22 @@ double DemMapInfo::height_datum_at(double X, double Y, const G& Gp) const
 {
   double x, y;
   map_info_.coordinate_to_index(X, Y, x, y);
-  int xi = static_cast<int>(floor(x));
-  int yi = static_cast<int>(floor(y));
-  if(xi < 0 || xi + 1 >= map_info_.number_x_pixel() || yi < 0 ||
-     yi + 1 >= map_info_.number_y_pixel()) {
+  int nx = map_info_.number_x_pixel();
+  int ny = map_info_.number_y_pixel();
+  // RasterImage's pixel convention: the DEM covers -0.5 to n - 0.5, and
+  // the outer half of an edge pixel takes the edge centre's value.
+  if(!pixel_area_contains(y, x, ny, nx)) {
     if(outside_is_error()) {
       Exception e;
       e << "Height requested outside of the range of the Dem data "
-        << "xindex: " << xi << " (max " << map_info_.number_x_pixel() - 1
-        << ") yindex: " << yi << " (max " << map_info_.number_y_pixel() - 1
-        << ")";
+        << "xindex: " << x << " (-0.5 to " << nx - 0.5 << ") yindex: " << y
+        << " (-0.5 to " << ny - 0.5 << ")";
       throw e;
     } else
       return -datum().undulation(Gp);
   }
-  double e1 = elevation(yi, xi);
-  double e2 = elevation(yi, xi + 1);
-  double e3 = elevation(yi + 1, xi);
-  double e4 = elevation(yi + 1, xi + 1);
-  double t1 = e1 + (e2 - e1) * (x - xi);
-  double t2 = e3 + (e4 - e3) * (x - xi);
-  return t1 + (t2 - t1) * (y - yi);
+  return bilinear_interpolate([this](int I, int J) { return elevation(I, J); },
+                              clamp_to_centres(y, ny), clamp_to_centres(x, nx));
 }
 
 //-----------------------------------------------------------------------

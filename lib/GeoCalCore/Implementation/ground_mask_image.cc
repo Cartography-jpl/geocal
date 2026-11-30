@@ -25,13 +25,19 @@ GEOCAL_IMPLEMENT(GroundMaskImage);
 bool GroundMaskImage::mask(const GroundCoordinate& Gc) const
 {
   ImageCoordinate ic = img->coordinate(Gc);
-  int i = static_cast<int>(floor(ic.line));
-  int j = static_cast<int>(floor(ic.sample));
-  if(i < 0 || i + 1 >= img->number_line() || j < 0 ||
-     j + 1 >= img->number_sample())
+  int nl = img->number_line();
+  int ns = img->number_sample();
+  // The pixel convention of RasterImage: the image covers -0.5 to n -
+  // 0.5, and the outer half of an edge pixel is the edge pixel's.
+  if(!pixel_area_contains(ic.line, ic.sample, nl, ns))
     return outside_is_masked_;
-  return ((*img)(i, j) == maskv || (*img)(i, j + 1) == maskv ||
-          (*img)(i + 1, j) == maskv || (*img)(i + 1, j + 1) == maskv);
+  // Masked if any pixel a bilinear interpolation at the point uses is.
+  int i = static_cast<int>(floor(clamp_to_centres(ic.line, nl)));
+  int j = static_cast<int>(floor(clamp_to_centres(ic.sample, ns)));
+  int i2 = std::min(i + 1, nl - 1);
+  int j2 = std::min(j + 1, ns - 1);
+  return ((*img)(i, j) == maskv || (*img)(i, j2) == maskv ||
+          (*img)(i2, j) == maskv || (*img)(i2, j2) == maskv);
 }
 
 //-----------------------------------------------------------------------
@@ -44,13 +50,20 @@ bool GroundMaskImage::region_masked(const GroundCoordinate& Ulc,
 {
   ImageCoordinate ic1 = img->coordinate(Ulc);
   ImageCoordinate ic2 = img->coordinate(Lrc);
-  int i1 = static_cast<int>(floor(std::min(ic1.line, ic2.line)));
-  int j1 = static_cast<int>(floor(std::min(ic1.sample, ic2.sample)));
-  int i2 = static_cast<int>(ceil(std::max(ic1.line, ic2.line)));
-  int j2 = static_cast<int>(ceil(std::max(ic1.sample, ic2.sample)));
-
-  if(i1 < 0 || i2 >= img->number_line() || j1 < 0 || j2 >= img->number_sample())
+  int nl = img->number_line();
+  int ns = img->number_sample();
+  double lmin = std::min(ic1.line, ic2.line);
+  double lmax = std::max(ic1.line, ic2.line);
+  double smin = std::min(ic1.sample, ic2.sample);
+  double smax = std::max(ic1.sample, ic2.sample);
+  // The image covers -0.5 to n - 0.5 (RasterImage's pixel convention).
+  if(!pixel_area_contains(lmin, smin, nl, ns) ||
+     !pixel_area_contains(lmax, smax, nl, ns))
     return outside_is_masked_;
+  int i1 = static_cast<int>(floor(clamp_to_centres(lmin, nl)));
+  int j1 = static_cast<int>(floor(clamp_to_centres(smin, ns)));
+  int i2 = static_cast<int>(ceil(clamp_to_centres(lmax, nl)));
+  int j2 = static_cast<int>(ceil(clamp_to_centres(smax, ns)));
   return blitz::any((*img).read(i1, j1, (i2 - i1) + 1, (j2 - j1) + 1) == maskv);
 }
 

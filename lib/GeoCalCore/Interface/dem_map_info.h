@@ -17,6 +17,16 @@ namespace GeoCal {
   We do a bilinear interpolation to get heights in between the values
   given by elevation.
 
+  The pixel convention is RasterImage's (Phase 11 decision D2): the
+  DEM's values are at the pixel centres, 0 to number - 1, and its
+  area goes half a pixel further on every side, -0.5 to number - 0.5.
+  A height is interpolated between the centres; in the outer half of
+  an edge pixel it is the nearest value at the edge (one sided, the
+  same at all four edges). gradient (and so slope and aspect) is
+  defined at every centre, 0 to number - 1; at the first and last row
+  and column the missing neighbour is replaced by the centre value, so
+  the slope across the edge there is half (the same at both edges).
+
   Depending on what we are doing, calling with a location outside of
   the underlying DEM data might be ok, or might be something that
   should trigger an error. If requested, this class can just return a

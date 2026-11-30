@@ -191,8 +191,11 @@ public:
     ImageCoordinate ic = igc->image_coordinate(*gc);
     interior = (ic.line > 3 && ic.line < nimg - 4 && ic.sample > 3 &&
                 ic.sample < nimg - 4);
-    if(ic.line < 0 || ic.line > nimg - 1 || ic.sample < 0 ||
-       ic.sample > nimg - 1)
+    // The image covers -0.5 to nimg - 0.5 (RasterImage's pixel convention);
+    // in the outer half pixels the value is the edge's, which the tests
+    // don't check (neither interior nor fill).
+    if(ic.line < -0.5 || ic.line >= nimg - 0.5 || ic.sample < -0.5 ||
+       ic.sample >= nimg - 0.5)
       return fill;
     return img_value(ic.line, ic.sample);
   }

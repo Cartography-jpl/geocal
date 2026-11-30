@@ -105,10 +105,12 @@ BOOST_AUTO_TEST_CASE(outside_image)
   // Regions partly outside are outside
   BOOST_CHECK(!not_masked.region_masked(pt(*img, 1.5, 1.5), out1));
   BOOST_CHECK(masked.region_masked(pt(*img, 1.5, 1.5), out1));
-  // The last pixels count as outside (need a pixel after for the 4 neighbors)
-  BOOST_CHECK(masked.mask(pt(*img, 19.5, 5.5)));
-  BOOST_CHECK(masked.mask(pt(*img, 5.5, 19.5)));
+  // Past the outer edge of the last pixels is outside; the last pixels
+  // themselves are inside (Phase 11 decision D2)
+  BOOST_CHECK(masked.mask(pt(*img, 19.6, 5.5)));
+  BOOST_CHECK(masked.mask(pt(*img, 5.5, 19.6)));
   BOOST_CHECK(!masked.mask(pt(*img, 18.5, 10.5)));
+  BOOST_CHECK(!masked.mask(pt(*img, 19.3, 10.5)));
   // A different masked value
   GroundMaskImage m1(img, 1);
   BOOST_CHECK(m1.mask(pt(*img, 10.5, 10.5)));
@@ -133,6 +135,26 @@ BOOST_AUTO_TEST_CASE(print_and_serialization)
   BOOST_CHECK(gmr->mask(pt(*img, 5.5, 5.5)));
   BOOST_CHECK(!gmr->mask(pt(*img, 10.5, 10.5)));
   BOOST_CHECK(gmr->mask(Geodetic(40, 0)));
+}
+
+BOOST_AUTO_TEST_CASE(border)
+{
+  // Phase 11 finding 100, decision D2: the image covers -0.5 to n - 0.5,
+  // so the border pixels (and their outer halves) are masked.
+  MapInfo mi(std::make_shared<GeodeticConverter>(), 10.0, 20.0, 10.01, 19.99,
+             10, 10);
+  auto img = std::make_shared<MemoryRasterImage>(mi);
+  img->data() = 0;
+  GroundMaskImage m(img, 0);
+  for(double c : {-0.5, -0.3, 0.0, 4.5, 9.0, 9.3})
+    BOOST_CHECK_MESSAGE(m.mask(*mi.ground_coordinate(c, c)), "masked at " << c);
+  // Outside, the default is not masked
+  BOOST_CHECK(!m.mask(*mi.ground_coordinate(9.6, 9.6)));
+  BOOST_CHECK(!m.mask(*mi.ground_coordinate(-0.6, 4)));
+  BOOST_CHECK(m.region_masked(*mi.ground_coordinate(0, 0),
+                              *mi.ground_coordinate(1, 1)));
+  BOOST_CHECK(m.region_masked(*mi.ground_coordinate(8, 8),
+                              *mi.ground_coordinate(9, 9)));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

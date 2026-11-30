@@ -1,5 +1,6 @@
 #pragma once
 #include "dem_map_info.h"
+#include "bilinear_interpolate.h"
 #include <blitz/array.h>
 #include <algorithm>
 
@@ -94,20 +95,26 @@ public:
   {
     double x, y;
     map_info().coordinate(Gc, x, y);
-    int xi = static_cast<int>(floor(x));
-    int yi = static_cast<int>(floor(y));
-    if(xi < 0 || xi + 1 >= map_info().number_x_pixel() || yi < 0 ||
-       yi + 1 >= map_info().number_y_pixel()) {
+    int nx = map_info().number_x_pixel();
+    int ny = map_info().number_y_pixel();
+    // The same area and edge handling as height_datum (DemMapInfo)
+    if(!pixel_area_contains(y, x, ny, nx)) {
       if(outside_is_error()) {
         Exception e;
         e << "Height requested outside of the range of the Dem data "
-          << "xindex: " << xi << " (max " << map_info().number_x_pixel() - 1
-          << ") yindex: " << yi << " (max " << map_info().number_y_pixel() - 1
-          << ")";
+          << "xindex: " << x << " (-0.5 to " << nx - 0.5 << ") yindex: " << y
+          << " (-0.5 to " << ny - 0.5 << ")";
         throw e;
       } else
         return; // No dependence
     }
+    x = clamp_to_centres(x, nx);
+    y = clamp_to_centres(y, ny);
+    // The cell whose corners the interpolation uses; at the last centre
+    // the one before it (with weight 0 on its first point). A DEM of
+    // one row or column has weight 0 on the point past it.
+    int xi = std::max(std::min(static_cast<int>(floor(x)), nx - 2), 0);
+    int yi = std::max(std::min(static_cast<int>(floor(y)), ny - 2), 0);
     // We have
     // e1 = elevation(yi, xi);
     // e2 = elevation(yi, xi + 1);
@@ -131,9 +138,12 @@ public:
     // dr/de4 = (y - yi) * dt2 / de4 = (y - yi) * (x - xi)
 
     V[p1] = (1 - (y - yi)) * (1 - (x - xi));
-    V[p2] = (1 - (y - yi)) * (x - xi);
-    V[p3] = (y - yi) * (1 - (x - xi));
-    V[p4] = (y - yi) * (x - xi);
+    if(nx > 1)
+      V[p2] = (1 - (y - yi)) * (x - xi);
+    if(ny > 1)
+      V[p3] = (y - yi) * (1 - (x - xi));
+    if(nx > 1 && ny > 1)
+      V[p4] = (y - yi) * (x - xi);
   }
 
   //-----------------------------------------------------------------------

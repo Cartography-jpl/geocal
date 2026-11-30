@@ -47,10 +47,13 @@ double MapReprojectedImage::unchecked_read_double(int Line, int Sample) const
   std::shared_ptr<GroundCoordinate> gc =
       ground_coordinate(ImageCoordinate(Line, Sample));
   ImageCoordinate ic = img->coordinate(*gc);
-  if(ic.line < 0 || ic.line >= img->number_line() - 1 || ic.sample < 0 ||
-     ic.sample >= img->number_sample() - 1)
+  // The pixel convention of RasterImage: the outer half of an edge pixel
+  // is in the image, and takes the edge centre's value.
+  if(!pixel_area_contains(ic.line, ic.sample, img->number_line(),
+                          img->number_sample()))
     return 0; // Data outside of image, so return 0.
-  return img->interpolate(ic);
+  return img->interpolate(clamp_to_centres(ic.line, img->number_line()),
+                          clamp_to_centres(ic.sample, img->number_sample()));
 }
 
 //-----------------------------------------------------------------------

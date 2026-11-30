@@ -50,11 +50,13 @@ void IgcSimulated::calc(int Lstart, int Sstart,
       std::shared_ptr<GroundCoordinate> gc =
           igc_->ground_coordinate(ImageCoordinate(Lstart + i, Sstart + j));
       ImageCoordinate ic = img_avg_->coordinate(*gc);
-      if(ic.line < 0 || ic.line > img_avg_->number_line() - 1 ||
-         ic.sample < 0 || ic.sample > img_avg_->number_sample() - 1)
+      if(!pixel_area_contains(ic.line, ic.sample, img_avg_->number_line(),
+                              img_avg_->number_sample()))
         Res(i, j) = fill_value_;
       else
-        Res(i, j) = img_avg_->unchecked_interpolate(ic.line, ic.sample);
+        Res(i, j) = img_avg_->unchecked_interpolate(
+            clamp_to_centres(ic.line, img_avg_->number_line()),
+            clamp_to_centres(ic.sample, img_avg_->number_sample()));
     }
 }
 

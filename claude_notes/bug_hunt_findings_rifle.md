@@ -6,15 +6,17 @@ from 201. Programs in `script/bug_hunt/findings_rifle/`. Scratch results in
 
 ## Summary (in progress)
 
-* Step 0 (rebuild) done. Item 1 (MSP against geocal) in progress: NGA's RSM sample set and 8 real RPC files done;
-  still to do: geocal-fitted and written RSMs over a grid with the corners and height ends, and findings 104, 105,
-  107, 109, 110, 158 against MSP.
+* Step 0 (rebuild) done. **Item 1 (MSP against geocal) done** (Opus): findings 201 to 206; 104, 105 confirmed on
+  real data with MSP; 107, 109 settled; F10.3 explained (205). Open in item 1: 204's convention (needs MIL-STD-2500A/C).
+* Most important: 206 (every grid RSM geocal writes says linear interpolation, MSP evaluates it less accurately),
+  205 (degree 3 RSM fits with poles, written without a check), 104 (geocal can't use its own single-section grid
+  read back), 204 (half pixel on NITF 2.0 RPCs, one side or the other).
 * Not yet run: items 2 to 6.
 
 ## Where to resume (keep this current)
 
 Last updated 2026-11-29 after the `0205_isolate.py` commit. If this session stops, the next one continues here:
-1. **F12.1, still to do:** RSMs fitted by geocal: done for the Dallas RPC (findings 205, 206; tool
+1. **F12.1 done** (2026-11-29). Earlier note: RSMs fitted by geocal: done for the Dallas RPC (findings 205, 206; tool
    `rsm_fit_msp_compare.py`); next trace 205 (diff geocal's TREs against NGA `i_6130a`) and 206 (grid interpolation
    vs STDI-0002). Earlier text: Plan: from a real RPC
    (`/bigdata/smyth/OlderStuff/20090929-Dallas/POI/DallasLove/rpc_row1350_cam03.ntf`, 3744 x 5616), fit with
@@ -25,7 +27,7 @@ Last updated 2026-11-29 after the `0205_isolate.py` commit. If this session stop
    sample, height range ends). Then check findings 104 (single section grid line range 0..0), 105 (grid TRE with 5+
    fractional digits), 107 (RSMIDA FULLR/FULLC), 109 (height range ends), 110 (section fit), 158 (RPC pole in a
    small image) against MSP. Open: finding 204's cause (MSP's half pixel on one WV2 file).
-2. Then brief items 2 to 6 (`phase10_rifle_brief.md` §1). Items 2 and later can run on Sonnet.
+2. **Next: brief items 2 to 6** (`phase10_rifle_brief.md` §1). Items 2 and later can run on Sonnet.
 3. Run any probe with `GEOCAL_BUILD_ROOT=/ldata/smyth/geocal-build script/bug_hunt/py.sh python $PWD/x.py` (and
    `BH_PAM=YES` for NITF RPCs). MSP prints RSMIDA warnings on stdout; filter them with
    `grep -v "^RSMIDA\|^Warning\|^Jtw"`.
@@ -47,6 +49,8 @@ Last updated 2026-11-29 after the `0205_isolate.py` commit. If this session stop
 | 109 | MSP evaluates geocal-written RSMs (grid, RP degree 2, Dallas RPC) at exactly the bottom and top of the fitted height range at 16 of 16 image points each; geocal's `Rsm.image_coordinate` of those points (read back from the NITF) returns values too. So MSP has no boundary refusal; the geocal refusal of 109 is in its `in_valid_range` test, as frenchpeas described (`0207_104_109.py`) |
 | 104 | **Holds on real data, and MSP is right.** geocal's single-section grid fitted to the Dallas RPC, written and read back, has line and sample range 0..0; `RsmImageGroundConnection.image_coordinate` fails at 9 of 9 interior points (`RuntimeError`), while MSP reads the same TRE and evaluates it everywhere (`0208_104_igc.py`). So geocal's reader is wrong, not the TRE |
 | 105 | **Holds on real data.** A 15 x 15 x 4 grid fitted to the Dallas RPC (3744 lines) written with 7 fractional digits (11 character fields) is refused by MSP ("Model needs to be a RasterGM model"), where the same grid with 2 digits is read; geocal writes the overflowed TRE with no error (`0209_105_grid_digits.py`). Side results: with 12 character fields a 35 x 35 x 4 grid is over the 99,999 byte TRE limit, and geocal says so clearly; and the 2 digit 15 x 15 grid differs from MSP by 0.47 m (the 35 x 35 grid by 0.16 m), so the geocal/MSP grid difference grows with the grid spacing, which points at the interpolation (finding 206) |
+| 107 | **No effect in MSP.** MSP gives the same ground points (to 1e-6 m, inside, at the last line and sample, and outside the image) with FULLR/FULLC patched to 100, and with MAXR/MAXC patched to 100, in a copy of an accepted geocal RSM (`0210_107_fullr.py`); it warns that these fields are "out of range" even for NGA's own files. So 107 matters only to readers that use the domain (geocal itself). Also seen: geocal writes MAXR/MAXC as 3744/5616 for a 3744 x 5616 image, i.e. a count, the same slip as FULLR |
+| 110, 158 | Not checked with MSP: both are about geocal's fitting (sections, RPC generation), which MSP doesn't do; frenchpeas's numbers stand. 205 is the RSM sibling of 158 (a fitted denominator with a zero crossing) |
 | F10.3 (MSP refuses a multi-section RSM geocal writes) | **Not geocal's TRE format.** NGA's own multi-section rational polynomial samples (`i_6130c`, `i_6130g`), read by geocal and written back with geocal, are read by MSP and agree with the originals to 5e-9 m (`0203`). The refusal comes from the fitted model having a denominator zero crossing (finding 205), which MSP checks and geocal doesn't. (MSP refuses NGA's own `i_6130d` with the same message; not traced.) |
 
 ## Step records

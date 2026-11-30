@@ -735,7 +735,7 @@ what needs rifle is collected for one rifle session when it can run again:
   (`rpc_and_nitf_corner_pixel_convention.md`): use MSP, if it can, as another vote on both questions: where MSP puts
   RPC line/sample (0, 0) (pixel centre, as geocal and GDAL 3.13, or corner, as afids' `rpcfwd`), and which point of
   the corner pixels it takes IGEOLO to be (outer corners, as afids and geocal after 122, or centres, as GDAL); mind
-  CSM's own image coordinate convention and what `IgcMsp` converts. From P11: `AirMspiOrbit` (132) against real AirMSPI data in
+  CSM's own image coordinate convention and what `IgcMsp` converts. From 124: build-mspi-shared compiles the Mspi connections' new `notify_change` binding lines (not compiled on frenchpeas), and `AirMspiIgc` notifies through its Ipi. From P11: `AirMspiOrbit` (132) against real AirMSPI data in
   build-mspi-shared; 186's `msp_model_list` null check on `findPlugin` (MSP). From 206/208: which window MSP uses
   for an RSMGGA order 2 grid (geocal's nodes i-1, i, i+1 or the 3 centred on the nearest node).
 

@@ -186,39 +186,30 @@ afidspythonvdev_PROGRAMS = $(am__EXEEXT_1)
 check_PROGRAMS = geocal_test_all$(EXEEXT) \
 	ecostress_archive_check$(EXEEXT)
 @HAVE_ECOSTRESS_SOURCE_TRUE@am__append_9 = ecostress-archive-clean
-
-#=================================================================
-# Generate doxygen documentation
-@WITH_DOCUMENTATION_TRUE@am__append_10 = config/doxygen.cfg \
-@WITH_DOCUMENTATION_TRUE@	config/doc_footer.html \
-@WITH_DOCUMENTATION_TRUE@	README.developer INSTALL \
-@WITH_DOCUMENTATION_TRUE@	thirdparty/pocketfft/pocketfft_hdronly.h \
-@WITH_DOCUMENTATION_TRUE@	thirdparty/pocketfft/LICENSE.md \
-@WITH_DOCUMENTATION_TRUE@	thirdparty/pocketfft/README.md
-@WITH_DOCUMENTATION_TRUE@am__append_11 = install_doxygen_doc \
+@WITH_DOCUMENTATION_TRUE@am__append_10 = install_doxygen_doc \
 @WITH_DOCUMENTATION_TRUE@	install_python_doc
-@WITH_DOCUMENTATION_TRUE@am__append_12 = clean_doxygen_doc
-@WITH_DOCUMENTATION_TRUE@am__append_13 = clean_doxygen_generate
-@HAVE_MSP_TRUE@am__append_14 = --with-msp=$(MSP_PREFIX)
-@HAVE_MSPI_SHARED_TRUE@am__append_15 = --with-mspi-shared=$(patsubst -L%/lib,%,$(firstword $(filter -L%,$(MSPI_SHARED_LIBS))))
-@HAVE_CARTO_TRUE@@HAVE_VICAR_RTL_TRUE@am__append_16 = picmtch5
-@HAVE_CARTO_TRUE@@HAVE_VICAR_RTL_TRUE@am__append_17 = $(srcdir)/$(srcgeocalbin)/picmtch5.pdf
-@HAVE_HDF5_TRUE@am__append_18 = @srcsupport@/hdf_file.h
-@HAVE_HDF5_TRUE@am__append_19 = @srcsupport@/hdf_file.cc
-@HAVE_HDF5_TRUE@am__append_20 = @srcsupport@/hdf_file_nb.cc
-@HAVE_HDF5_TRUE@am__append_21 = @srcsupport@/hdf_file_test.cc 
-@HAVE_HDF5_TRUE@am__append_22 = @srcimplementation@/hdf_orbit.h
-@HAVE_HDF5_TRUE@am__append_23 = @srcimplementation@/hdf_orbit.cc
+@WITH_DOCUMENTATION_TRUE@am__append_11 = clean_doxygen_doc
+@WITH_DOCUMENTATION_TRUE@am__append_12 = clean_doxygen_generate
+@HAVE_MSP_TRUE@am__append_13 = --with-msp=$(MSP_PREFIX)
+@HAVE_MSPI_SHARED_TRUE@am__append_14 = --with-mspi-shared=$(patsubst -L%/lib,%,$(firstword $(filter -L%,$(MSPI_SHARED_LIBS))))
+@HAVE_CARTO_TRUE@@HAVE_VICAR_RTL_TRUE@am__append_15 = picmtch5
+@HAVE_CARTO_TRUE@@HAVE_VICAR_RTL_TRUE@am__append_16 = $(srcdir)/$(srcgeocalbin)/picmtch5.pdf
+@HAVE_HDF5_TRUE@am__append_17 = @srcsupport@/hdf_file.h
+@HAVE_HDF5_TRUE@am__append_18 = @srcsupport@/hdf_file.cc
+@HAVE_HDF5_TRUE@am__append_19 = @srcsupport@/hdf_file_nb.cc
+@HAVE_HDF5_TRUE@am__append_20 = @srcsupport@/hdf_file_test.cc 
+@HAVE_HDF5_TRUE@am__append_21 = @srcimplementation@/hdf_orbit.h
+@HAVE_HDF5_TRUE@am__append_22 = @srcimplementation@/hdf_orbit.cc
 
 # File only included if we have GDAL library
-@HAVE_GDAL_TRUE@am__append_24 = @srcimplementation@/gdal_datum.h \
+@HAVE_GDAL_TRUE@am__append_23 = @srcimplementation@/gdal_datum.h \
 @HAVE_GDAL_TRUE@	@srcimplementation@/geocal_gdal.h \
 @HAVE_GDAL_TRUE@	@srcimplementation@/gdal_dem.h \
 @HAVE_GDAL_TRUE@	@srcimplementation@/gdal_raster_image.h \
 @HAVE_GDAL_TRUE@	@srcimplementation@/gdal_multi_band.h \
 @HAVE_GDAL_TRUE@	@srcimplementation@/image_point_display.h \
 @HAVE_GDAL_TRUE@	@srcimplementation@/ogr_coordinate.h
-@HAVE_GDAL_TRUE@am__append_25 = @srcimplementation@/gdal_datum.cc \
+@HAVE_GDAL_TRUE@am__append_24 = @srcimplementation@/gdal_datum.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/geocal_gdal.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/gdal_dem.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/gdal_raster_image.cc \
@@ -227,7 +218,7 @@ check_PROGRAMS = geocal_test_all$(EXEEXT) \
 @HAVE_GDAL_TRUE@	@srcimplementation@/ogr_coordinate.cc
 #  geocalinc_HEADERS+= @srcimplementation@/gdal_multi_file.h
 #  libgeocal_la_SOURCES+= @srcimplementation@/gdal_multi_file.cc
-@HAVE_GDAL_TRUE@am__append_26 =  \
+@HAVE_GDAL_TRUE@am__append_25 =  \
 @HAVE_GDAL_TRUE@	@srcimplementation@/gdal_datum_test.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/geocal_gdal_test.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/gdal_dem_test.cc \
@@ -240,21 +231,21 @@ check_PROGRAMS = geocal_test_all$(EXEEXT) \
 @HAVE_GDAL_TRUE@	@srcimplementation@/igc_simulated_test.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/igc_simulated_ray_caster_test.cc
 #  geocal_test_all_SOURCES+= @srcimplementation@/gdal_multi_file_test.cc
-@HAVE_HDF5_TRUE@am__append_27 = @srcimplementation@/hdf_orbit_test.cc \
+@HAVE_HDF5_TRUE@am__append_26 = @srcimplementation@/hdf_orbit_test.cc \
 @HAVE_HDF5_TRUE@	@srcimplementation@/orbit_quaternion_list_offset_test.cc
-@HAVE_GDAL_TRUE@am__append_28 = @srcimplementation@/geocal_gdal_nb.cc \
+@HAVE_GDAL_TRUE@am__append_27 = @srcimplementation@/geocal_gdal_nb.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/gdal_raster_image_nb.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/gdal_datum_nb.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/gdal_dem_nb.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/gdal_multi_band_nb.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/image_point_display_nb.cc \
 @HAVE_GDAL_TRUE@	@srcimplementation@/ogr_coordinate_nb.cc
-@HAVE_HDF5_TRUE@am__append_29 = @srcimplementation@/hdf_orbit_nb.cc
-@HAVE_HDF5_TRUE@am__append_30 = @srcimplementation@/hdf_orbit_carto_nb.cc
-@HAVE_GDAL_TRUE@am__append_31 = @srccartlab@/vicar_ogr.h
-@HAVE_GDAL_TRUE@am__append_32 = @srccartlab@/vicar_ogr.cc
-@HAVE_GDAL_TRUE@am__append_33 = @srccartlab@/vicar_ogr_test.cc
-@HAVE_GDAL_TRUE@am__append_34 = @srccartlab@/vicar_ogr_nb.cc
+@HAVE_HDF5_TRUE@am__append_28 = @srcimplementation@/hdf_orbit_nb.cc
+@HAVE_HDF5_TRUE@am__append_29 = @srcimplementation@/hdf_orbit_carto_nb.cc
+@HAVE_GDAL_TRUE@am__append_30 = @srccartlab@/vicar_ogr.h
+@HAVE_GDAL_TRUE@am__append_31 = @srccartlab@/vicar_ogr.cc
+@HAVE_GDAL_TRUE@am__append_32 = @srccartlab@/vicar_ogr_test.cc
+@HAVE_GDAL_TRUE@am__append_33 = @srccartlab@/vicar_ogr_nb.cc
 
 # The MSP python module, msp_cxx (Phase 6 step 5; it replaces the SWIG
 # msp_swig). It is a module of its own, not part of geocal_cxx: MSP is
@@ -263,19 +254,19 @@ check_PROGRAMS = geocal_test_all$(EXEEXT) \
 # nothing here uses a geocal class. It has its own copy of nanobind, built
 # with the same ABI (nanobind keeps the ABI in the tag its internals are
 # shared under, so this copy is separate from geocal_cxx's).
-@BUILD_PYTHON_BINDINGS_TRUE@@HAVE_MSP_TRUE@am__append_35 = libnanobind_core_msp.la
+@BUILD_PYTHON_BINDINGS_TRUE@@HAVE_MSP_TRUE@am__append_34 = libnanobind_core_msp.la
 
 # nanobind's own source, with its own flags (none of our warnings).
-@BUILD_PYTHON_BINDINGS_TRUE@am__append_36 = libnanobind_core.la
-@BUILD_PYTHON_BINDINGS_TRUE@am__append_37 = _bindings.la
-@BUILD_PYTHON_BINDINGS_TRUE@am__append_38 = nb_python_flags.stamp \
+@BUILD_PYTHON_BINDINGS_TRUE@am__append_35 = libnanobind_core.la
+@BUILD_PYTHON_BINDINGS_TRUE@am__append_36 = _bindings.la
+@BUILD_PYTHON_BINDINGS_TRUE@am__append_37 = nb_python_flags.stamp \
 @BUILD_PYTHON_BINDINGS_TRUE@	nb_docstrings.cc \
 @BUILD_PYTHON_BINDINGS_TRUE@	nb_docstrings.stamp \
 @BUILD_PYTHON_BINDINGS_TRUE@	nb_pyi/_bindings.pyi
-@GEOCAL_OVERRIDE_AFIDS_TRUE@am__append_39 = @srcpythonscript@/setup_afids_env.csh @srcpythonscript@/setup_afids_env.sh
-@GEOCAL_OVERRIDE_AFIDS_TRUE@am__append_40 = @srcpythonscript@/vicarb
-@WITH_CONDA_INSTALL_SUPPORT_TRUE@am__append_41 = @srcpythonscript@/conda_wrapper.sh
-@HAVE_VICAR_RTL_TRUE@am__append_42 = $(srcdir)/$(srcpythonbin)/pan_sharpen
+@GEOCAL_OVERRIDE_AFIDS_TRUE@am__append_38 = @srcpythonscript@/setup_afids_env.csh @srcpythonscript@/setup_afids_env.sh
+@GEOCAL_OVERRIDE_AFIDS_TRUE@am__append_39 = @srcpythonscript@/vicarb
+@WITH_CONDA_INSTALL_SUPPORT_TRUE@am__append_40 = @srcpythonscript@/conda_wrapper.sh
+@HAVE_VICAR_RTL_TRUE@am__append_41 = $(srcdir)/$(srcpythonbin)/pan_sharpen
 subdir = .
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/config/m4_local/ac_eigen.m4 \
@@ -344,6 +335,7 @@ DIST_COMMON = $(srcdir)/Makefile.am $(top_srcdir)/configure \
 	$(dist_bin_SCRIPTS) $(am__pkgpythoncxx_PYTHON_DIST) \
 	$(am__pkgpythonmspcxx_PYTHON_DIST) \
 	$(am__dist_afidspythonvdev_DATA_DIST) \
+	$(am__dist_pkgpythoncxx_DATA_DIST) \
 	$(am__geocalinc_HEADERS_DIST) $(include_HEADERS) \
 	$(am__DIST_COMMON)
 am__CONFIG_DISTCLEAN_FILES = config.status config.cache config.log \
@@ -369,11 +361,11 @@ am__installdirs = "$(DESTDIR)$(afidspythonvdevdir)" \
 	"$(DESTDIR)$(pkgpythoncxxdir)" \
 	"$(DESTDIR)$(pkgpythonmspcxxdir)" \
 	"$(DESTDIR)$(afidspythonvdevdir)" \
+	"$(DESTDIR)$(pkgpythoncxxdir)" \
 	"$(DESTDIR)$(etcafidspythondir)" \
 	"$(DESTDIR)$(installafidspythondir)" \
 	"$(DESTDIR)$(pkgpythoncxxdir)" "$(DESTDIR)$(pkgconfigdir)" \
-	"$(DESTDIR)$(pkgpythoncxxdir)" "$(DESTDIR)$(geocalincdir)" \
-	"$(DESTDIR)$(includedir)"
+	"$(DESTDIR)$(geocalincdir)" "$(DESTDIR)$(includedir)"
 PROGRAMS = $(afidspythonvdev_PROGRAMS) $(bin_PROGRAMS)
 am__vpath_adj_setup = srcdirstrip=`echo "$(srcdir)" | sed 's|.|.|g'`;
 am__vpath_adj = case $$p in \
@@ -2580,9 +2572,10 @@ am__dist_afidspythonvdev_DATA_DIST =  \
 	$(srcdir)/$(srcpythonbin)/pair_ortho.pdf \
 	$(srcdir)/$(srcpythonbin)/pair_ortho2.pdf \
 	$(srcdir)/$(srcpythonbin)/pan_sharpen.pdf
-DATA = $(dist_afidspythonvdev_DATA) $(etcafidspython_DATA) \
-	$(installafidspython_DATA) $(nodist_pkgpythoncxx_DATA) \
-	$(pkgconfig_DATA) $(pkgpythoncxx_DATA)
+am__dist_pkgpythoncxx_DATA_DIST = @cxxpythonrules@/py.typed
+DATA = $(dist_afidspythonvdev_DATA) $(dist_pkgpythoncxx_DATA) \
+	$(etcafidspython_DATA) $(installafidspython_DATA) \
+	$(nodist_pkgpythoncxx_DATA) $(pkgconfig_DATA)
 am__geocalinc_HEADERS_DIST =  \
 	@cxxpythonrules@/lib/serialize_function.h \
 	@cxxpythonrules@/lib/serialize_shared_ptr.h \
@@ -3342,8 +3335,8 @@ noop =
 #=================================================================
 # libgeocal: The main library
 lib_LTLIBRARIES = libgeocal.la
-noinst_LTLIBRARIES = $(am__append_35) $(am__append_36)
-bin_SCRIPTS = $(am__append_40) $(am__append_41)
+noinst_LTLIBRARIES = $(am__append_34) $(am__append_35)
+bin_SCRIPTS = $(am__append_39) $(am__append_40)
 dist_bin_SCRIPTS = $(srcdir)/$(srcpythonbin)/shelve_show \
 	$(srcdir)/$(srcpythonbin)/shelve_igccol \
 	$(srcdir)/$(srcpythonbin)/igc_project \
@@ -3389,13 +3382,42 @@ dist_bin_SCRIPTS = $(srcdir)/$(srcpythonbin)/shelve_show \
 AM_LDFLAGS = 
 BUILT_SOURCES = 
 include_HEADERS = 
+
+# Outside any conditional: an EXTRA_DIST added under a conditional is
+# only in the tarball when the condition was true where "make dist" ran
+# (finding 94; these were missing from a --without-documentation dist).
+# pocketfft, vendored (libgeocal_la_CPPFLAGS has -isystem for it)
+# The license and user documentation, and the files the format, lint and
+# valgrind targets read.
+# The cxx-python-skeleton's own rules (geocal uses nanobind/nanobind.am
+# only), kept so the copy of cxx_python_rules stays whole.
 # Test files
 
 # Test files
+# Headers the binding sources include (-I above).
+
+# Added for finding 94 (files the C++ and python tests read, which were
+# not in the tarball): the golden serialization files, the synthetic SRTM
+# and Landsat tiles, and the rest.
+
+# Scripts and files make targets use (sanitizer suppressions in common.am,
+# wheel in python/python.am, lint and coverage in geocal.am), so they are
+# in the tarball (finding 94).
+
+#=================================================================
+# The python source, installed by pip (python-install above) and tested
+# by python-check, so it has to be in the tarball (finding 94). Automake
+# doesn't know about these files otherwise: add a new python module, data
+# file or test here (with the module in geocal/__init__.pyi).
 EXTRA_DIST = @libgeocal@/test_all.sh @libgeocal@/run_test_suite.sh \
 	@libgeocal@/check_test_suites.sh @libgeocal@/test_suites.am \
 	script/test_suites.py script/extract_ecostress_archives.py \
-	@libgeocal@/dummy.pdf $(am__append_10) @libgeocal@/dummy.pdf \
+	@libgeocal@/dummy.pdf config/doxygen.cfg \
+	config/doc_footer.html README.developer INSTALL \
+	thirdparty/pocketfft/pocketfft_hdronly.h \
+	thirdparty/pocketfft/LICENSE.md thirdparty/pocketfft/README.md \
+	LICENSE README.md RELEASE_NOTES_2.0.md .clang-format \
+	.clang-tidy config/valgrind.suppressions @libgeocal@/dummy.pdf \
 	@libgeocal@/geocal_doxygen.h @cxxpythonrules@/README.md \
 	@cxxpythonrules@/lib/DirectorNotes.md \
 	@cxxpythonrules@/lib/generic_object.cc.sample \
@@ -3406,6 +3428,9 @@ EXTRA_DIST = @libgeocal@/test_all.sh @libgeocal@/run_test_suite.sh \
 	@cxxpythonrules@/lib/serialize_support.h.sample \
 	@cxxpythonrules@/lib/blitz_array_serialize_support.h.sample \
 	@cxxpythonrules@/lib/blitz_array_serialize_support.cc.sample \
+	@cxxpythonrules@/python/cxx_shelve.py.sample \
+	@cxxpythonrules@/python/cxx_shelve_test.py.sample \
+	@cxxpythonrules@/cxx_python_rules.am \
 	@libgeocal@/geocal_nb_opaque.h @libgeocal@/geocal_nb_extras.h \
 	@srcsupport@/unit_test_support.h \
 	@srcsupport@/derivative_test_support.h \
@@ -3419,6 +3444,12 @@ EXTRA_DIST = @libgeocal@/test_all.sh @libgeocal@/run_test_suite.sh \
 	@cxxpythonrules@/nanobind/doxy2nanobind.py \
 	@cxxpythonrules@/nanobind/doxygen_nanobind.cfg \
 	@cxxpythonrules@/nanobind/README.md \
+	@cxxpythonrules@/nanobind/blitz_array.h \
+	@cxxpythonrules@/nanobind/cxx_python_rules_nb.h \
+	@cxxpythonrules@/nanobind/gc_shared_ptr.h \
+	@cxxpythonrules@/nanobind/iostream.h \
+	@cxxpythonrules@/nanobind/std_array.h \
+	@cxxpythonrules@/nanobind/type_registry.h \
 	@geocalunittestdata@/RPC_PHR1B_P_201307191703469_SEN_646065101-001.XML \
 	@geocalunittestdata@/mspi_config_file_test.txt \
 	@geocalunittestdata@/mspi_config_file_test2.txt \
@@ -3545,7 +3576,512 @@ EXTRA_DIST = @libgeocal@/test_all.sh @libgeocal@/run_test_suite.sh \
 	@geocalunittestdata@/isis_rnac_cam_samp1.bin \
 	@geocalunittestdata@/isis_lnac_cam_samp2.bin \
 	@geocalunittestdata@/steep_igc_gfm.xml \
-	@geocalunittestdata@/isis_rnac_cam_samp2.bin @docpythonsrc@
+	@geocalunittestdata@/isis_rnac_cam_samp2.bin \
+	@geocalunittestdata@/2828r.img \
+	@geocalunittestdata@/airmspi_synth_hdf4.hdf \
+	@geocalunittestdata@/AM1ATTNF.A2017244.0000.001.2017244112814 \
+	@geocalunittestdata@/AM1EPHN0.A2017244.0000.001.2017244032008 \
+	@geocalunittestdata@/argus_camera_before_2_0.xml \
+	@geocalunittestdata@/footprint.dbf \
+	@geocalunittestdata@/footprint.prj \
+	@geocalunittestdata@/footprint.shp \
+	@geocalunittestdata@/footprint.shx \
+	@geocalunittestdata@/FRST_POIof090514.dbf \
+	@geocalunittestdata@/FRST_POIof090514.prj \
+	@geocalunittestdata@/FRST_POIof090514.shx \
+	@geocalunittestdata@/gm_de440.tpc \
+	@geocalunittestdata@/golden/cxx/AircraftOrbitData.xml \
+	@geocalunittestdata@/golden/cxx/AirMspiIgcCollection.xml \
+	@geocalunittestdata@/golden/cxx/AirMspiIgc.xml \
+	@geocalunittestdata@/golden/cxx/AirMspiL1b1File.xml \
+	@geocalunittestdata@/golden/cxx/AirMspiL1b1.xml \
+	@geocalunittestdata@/golden/cxx/AirMspiTimeTable.xml \
+	@geocalunittestdata@/golden/cxx/ArgusCamera.xml \
+	@geocalunittestdata@/golden/cxx/ArgusOrbit.xml \
+	@geocalunittestdata@/golden/cxx/ArrayAd_double_1_.xml \
+	@geocalunittestdata@/golden/cxx/ArrayAd_double_2_.xml \
+	@geocalunittestdata@/golden/cxx/ArrayAd_double_3_.xml \
+	@geocalunittestdata@/golden/cxx/ArrayAd_double_4_.xml \
+	@geocalunittestdata@/golden/cxx/ArrayRasterImage.xml \
+	@geocalunittestdata@/golden/cxx/AveragedImageGroundConnection.xml \
+	@geocalunittestdata@/golden/cxx/CameraRadialDistortionAndTransform.xml \
+	@geocalunittestdata@/golden/cxx/CameraRadialDistortion.xml \
+	@geocalunittestdata@/golden/cxx/CartesianFixedLookVectorWithDerivative.xml \
+	@geocalunittestdata@/golden/cxx/CartesianFixedLookVector.xml \
+	@geocalunittestdata@/golden/cxx/CartesianInertialLookVectorWithDerivative.xml \
+	@geocalunittestdata@/golden/cxx/CartesianInertialLookVector.xml \
+	@geocalunittestdata@/golden/cxx/CcorrLsmMatcher.xml \
+	@geocalunittestdata@/golden/cxx/CcorrMatcher.xml \
+	@geocalunittestdata@/golden/cxx/CombineOrbit.xml \
+	@geocalunittestdata@/golden/cxx/ConstantRasterImage.xml \
+	@geocalunittestdata@/golden/cxx/ConstantSpacingFrameletTimeTable.xml \
+	@geocalunittestdata@/golden/cxx/ConstantSpacingTimeTable.xml \
+	@geocalunittestdata@/golden/cxx/Covariance.xml \
+	@geocalunittestdata@/golden/cxx/DcsLookVectorWithDerivative.xml \
+	@geocalunittestdata@/golden/cxx/DcsLookVector.xml \
+	@geocalunittestdata@/golden/cxx/DemToRaster.xml \
+	@geocalunittestdata@/golden/cxx/EciTodBurl.xml \
+	@geocalunittestdata@/golden/cxx/EciTod.xml \
+	@geocalunittestdata@/golden/cxx/Eci.xml \
+	@geocalunittestdata@/golden/cxx/Ecr.xml \
+	@geocalunittestdata@/golden/cxx/ForstnerFeatureDetector.xml \
+	@geocalunittestdata@/golden/cxx/FrameCoordinateWithDerivative.xml \
+	@geocalunittestdata@/golden/cxx/FrameCoordinate.xml \
+	@geocalunittestdata@/golden/cxx/GenericObjectMap.xml \
+	@geocalunittestdata@/golden/cxx/Geocentric.xml \
+	@geocalunittestdata@/golden/cxx/Geodetic360Converter.xml \
+	@geocalunittestdata@/golden/cxx/Geodetic360.xml \
+	@geocalunittestdata@/golden/cxx/GeodeticConverter.xml \
+	@geocalunittestdata@/golden/cxx/GeodeticRadian2piConverter.xml \
+	@geocalunittestdata@/golden/cxx/Geodetic.xml \
+	@geocalunittestdata@/golden/cxx/GeometricModelImage.xml \
+	@geocalunittestdata@/golden/cxx/GroundMaskImage.xml \
+	@geocalunittestdata@/golden/cxx/GroundMspiIgc.xml \
+	@geocalunittestdata@/golden/cxx/GroundMspiOrbit.xml \
+	@geocalunittestdata@/golden/cxx/HdfOrbit_Eci_TimeJ2000Creator_.xml \
+	@geocalunittestdata@/golden/cxx/HdfOrbit_Eci_TimePgsCreator_.xml \
+	@geocalunittestdata@/golden/cxx/HdfOrbit_EciTodBurl_TimeAcsCreator_.xml \
+	@geocalunittestdata@/golden/cxx/HdfOrbit_EciTod_TimeJ2000Creator_.xml \
+	@geocalunittestdata@/golden/cxx/IgcArray.xml \
+	@geocalunittestdata@/golden/cxx/IgcMapProjectedMultiBand.xml \
+	@geocalunittestdata@/golden/cxx/IgcMapProjected.xml \
+	@geocalunittestdata@/golden/cxx/IgcRollingShutter.xml \
+	@geocalunittestdata@/golden/cxx/ImageCoordinateWithDerivative.xml \
+	@geocalunittestdata@/golden/cxx/ImageCoordinate.xml \
+	@geocalunittestdata@/golden/cxx/ImageGroundConnectionCopy.xml \
+	@geocalunittestdata@/golden/cxx/ImageMaskAveraged.xml \
+	@geocalunittestdata@/golden/cxx/ImageMaskImage.xml \
+	@geocalunittestdata@/golden/cxx/IpiImageGroundConnection.xml \
+	@geocalunittestdata@/golden/cxx/KeplerOrbit.xml \
+	@geocalunittestdata@/golden/cxx/Landsat7Global.xml \
+	@geocalunittestdata@/golden/cxx/Landsat7Panchromatic.xml \
+	@geocalunittestdata@/golden/cxx/LnLookVectorWithDerivative.xml \
+	@geocalunittestdata@/golden/cxx/LnLookVector.xml \
+	@geocalunittestdata@/golden/cxx/LocalRcConverter.xml \
+	@geocalunittestdata@/golden/cxx/LocalRcParameter.xml \
+	@geocalunittestdata@/golden/cxx/LocalRectangularCoordinate.xml \
+	@geocalunittestdata@/golden/cxx/LocalZDem.xml \
+	@geocalunittestdata@/golden/cxx/LsmMatcher.xml \
+	@geocalunittestdata@/golden/cxx/MagnifyReplicate.xml \
+	@geocalunittestdata@/golden/cxx/MapInfo.xml \
+	@geocalunittestdata@/golden/cxx/MeasuredTimeTable.xml \
+	@geocalunittestdata@/golden/cxx/MemoryDem.xml \
+	@geocalunittestdata@/golden/cxx/MemoryMultiBand.xml \
+	@geocalunittestdata@/golden/cxx/MemoryRasterImageFloat.xml \
+	@geocalunittestdata@/golden/cxx/MemoryRasterImage.xml \
+	@geocalunittestdata@/golden/cxx/MspiCamera.xml \
+	@geocalunittestdata@/golden/cxx/MspiConfigFile.xml \
+	@geocalunittestdata@/golden/cxx/MspiGimbal.xml \
+	@geocalunittestdata@/golden/cxx/MspiParaxialTransform.xml \
+	@geocalunittestdata@/golden/cxx/NoVelocityAberration.xml \
+	@geocalunittestdata@/golden/cxx/OffsetImageGroundConnection.xml \
+	@geocalunittestdata@/golden/cxx/OffsetImageMask.xml \
+	@geocalunittestdata@/golden/cxx/OrbitArray_Eci_TimeJ2000Creator_.xml \
+	@geocalunittestdata@/golden/cxx/OrbitArray_Eci_TimePgsCreator_.xml \
+	@geocalunittestdata@/golden/cxx/OrbitArray_EciTod_TimeJ2000Creator_.xml \
+	@geocalunittestdata@/golden/cxx/OrbitDataImageGroundConnection.xml \
+	@geocalunittestdata@/golden/cxx/OrbitOffsetCorrection.xml \
+	@geocalunittestdata@/golden/cxx/OrbitPiecewiseCorrection.xml \
+	@geocalunittestdata@/golden/cxx/OrbitScCoorOffset.xml \
+	@geocalunittestdata@/golden/cxx/OrbitTimeShift.xml \
+	@geocalunittestdata@/golden/cxx/PhaseCorrelationMatcher.xml \
+	@geocalunittestdata@/golden/cxx/PiecewiseLinear.xml \
+	@geocalunittestdata@/golden/cxx/PlanetFixed.xml \
+	@geocalunittestdata@/golden/cxx/PlanetInertial.xml \
+	@geocalunittestdata@/golden/cxx/PlanetocentricConverter.xml \
+	@geocalunittestdata@/golden/cxx/Planetocentric.xml \
+	@geocalunittestdata@/golden/cxx/PlanetSimpleDem.xml \
+	@geocalunittestdata@/golden/cxx/PosExportOrbit.xml \
+	@geocalunittestdata@/golden/cxx/PyramidImageMatcher.xml \
+	@geocalunittestdata@/golden/cxx/QuaternionCamera.xml \
+	@geocalunittestdata@/golden/cxx/QuaternionOrbitData.xml \
+	@geocalunittestdata@/golden/cxx/QuickBirdCamera.xml \
+	@geocalunittestdata@/golden/cxx/QuickBirdOrbit.xml \
+	@geocalunittestdata@/golden/cxx/QuickBirdTimeTable.xml \
+	@geocalunittestdata@/golden/cxx/QuickMosaic.xml \
+	@geocalunittestdata@/golden/cxx/RasterAveragedMultiBand.xml \
+	@geocalunittestdata@/golden/cxx/RasterAveraged.xml \
+	@geocalunittestdata@/golden/cxx/RasterImageMultiBandVariable.xml \
+	@geocalunittestdata@/golden/cxx/RayCasterResampler.xml \
+	@geocalunittestdata@/golden/cxx/RefractionSdp.xml \
+	@geocalunittestdata@/golden/cxx/RollingShutterConstantTimeTable.xml \
+	@geocalunittestdata@/golden/cxx/RpcImageGroundConnection.xml \
+	@geocalunittestdata@/golden/cxx/Rpc.xml \
+	@geocalunittestdata@/golden/cxx/RsmAdjustableParameterA.xml \
+	@geocalunittestdata@/golden/cxx/RsmAdjustableParameterB.xml \
+	@geocalunittestdata@/golden/cxx/RsmDirectCovarianceA.xml \
+	@geocalunittestdata@/golden/cxx/RsmGrid.xml \
+	@geocalunittestdata@/golden/cxx/RsmId_optional_empty.xml \
+	@geocalunittestdata@/golden/cxx/RsmId.xml \
+	@geocalunittestdata@/golden/cxx/RsmImageGroundConnection.xml \
+	@geocalunittestdata@/golden/cxx/RsmIndirectCovarianceB.xml \
+	@geocalunittestdata@/golden/cxx/RsmLowOrderPolynomial.xml \
+	@geocalunittestdata@/golden/cxx/RsmMultiSection.xml \
+	@geocalunittestdata@/golden/cxx/RsmPolynomial.xml \
+	@geocalunittestdata@/golden/cxx/RsmRationalPolynomial_fit_error.xml \
+	@geocalunittestdata@/golden/cxx/RsmRationalPolynomial.xml \
+	@geocalunittestdata@/golden/cxx/RsmRpPlusGrid.xml \
+	@geocalunittestdata@/golden/cxx/Rsm.xml \
+	@geocalunittestdata@/golden/cxx/ScaleImageGroundConnection.xml \
+	@geocalunittestdata@/golden/cxx/ScaleImageMultiBand.xml \
+	@geocalunittestdata@/golden/cxx/ScaleImage.xml \
+	@geocalunittestdata@/golden/cxx/ScLookVectorWithDerivative.xml \
+	@geocalunittestdata@/golden/cxx/ScLookVector.xml \
+	@geocalunittestdata@/golden/cxx/SimpleCamera.xml \
+	@geocalunittestdata@/golden/cxx/SimpleDem.xml \
+	@geocalunittestdata@/golden/cxx/SpiceKeplerOrbit.xml \
+	@geocalunittestdata@/golden/cxx/SpotCamera.xml \
+	@geocalunittestdata@/golden/cxx/SpotOrbit.xml \
+	@geocalunittestdata@/golden/cxx/Srtm90mDem.xml \
+	@geocalunittestdata@/golden/cxx/SrtmDemData.xml \
+	@geocalunittestdata@/golden/cxx/SrtmDem.xml \
+	@geocalunittestdata@/golden/cxx/SrtmLwmData.xml \
+	@geocalunittestdata@/golden/cxx/Statistic.xml \
+	@geocalunittestdata@/golden/cxx/SubCamera.xml \
+	@geocalunittestdata@/golden/cxx/SubRasterImageMultiBand.xml \
+	@geocalunittestdata@/golden/cxx/SubRasterImage.xml \
+	@geocalunittestdata@/golden/cxx/SurfaceImageToImageMatch.xml \
+	@geocalunittestdata@/golden/cxx/TleOrbit.xml \
+	@geocalunittestdata@/golden/cxx/UsgsDem.xml \
+	@geocalunittestdata@/golden/cxx/VelocityAberrationExact.xml \
+	@geocalunittestdata@/golden/cxx/VelocityAberrationFirstOrder.xml \
+	@geocalunittestdata@/golden/cxx/VicarDem.xml \
+	@geocalunittestdata@/golden/cxx/VicarFile.xml \
+	@geocalunittestdata@/golden/cxx/VicarImageCoordinate.xml \
+	@geocalunittestdata@/golden/cxx/VicarLiteDem.xml \
+	@geocalunittestdata@/golden/cxx/VicarLiteFile.xml \
+	@geocalunittestdata@/golden/cxx/VicarLiteRasterImage.xml \
+	@geocalunittestdata@/golden/cxx/VicarRasterImage.xml \
+	@geocalunittestdata@/golden/cxx/WorldView2CloudMask.xml \
+	@geocalunittestdata@/golden/cxx/YprOrbitData.xml \
+	@geocalunittestdata@/golden/ecostress/c2_38184_igccol_sba.xml.gz \
+	@geocalunittestdata@/golden/ecostress/c2_38184_tpcol_sba.xml.gz \
+	@geocalunittestdata@/golden/ecostress/c3_11779_scene_1_scan_mirror.xml.gz \
+	@geocalunittestdata@/golden/ecostress/c3_11779_scene_1_time_table.xml.gz \
+	@geocalunittestdata@/golden/ecostress/c3_unit_03663_scene_1_time_table.xml.gz \
+	@geocalunittestdata@/golden/ecostress/l1_osp_camera.xml \
+	@geocalunittestdata@/golden/ecostress/MANIFEST \
+	@geocalunittestdata@/golden/ecostress/README.md \
+	@geocalunittestdata@/golden/ecostress/repo_notebook_camera_v0.rewrite.xml \
+	@geocalunittestdata@/golden/ecostress/repo_notebook_camera_v0.xml \
+	@geocalunittestdata@/golden/ecostress/repo_unit_camera_v1.rewrite.xml \
+	@geocalunittestdata@/golden/ecostress/repo_unit_camera_v1.xml \
+	@geocalunittestdata@/golden/ecostress/repo_unit_cam_paraxial.xml \
+	@geocalunittestdata@/golden/ecostress/standin_l1b_rad.h5 \
+	@geocalunittestdata@/golden/python/cxx_kepler_orbit.json \
+	@geocalunittestdata@/golden/python/cxx_simple_camera.json \
+	@geocalunittestdata@/golden/python/director_python_orbit.bin \
+	@geocalunittestdata@/golden/python/director_python_orbit.xml \
+	@geocalunittestdata@/golden/python/director_python_user.bin \
+	@geocalunittestdata@/golden/python/director_python_user.xml \
+	@geocalunittestdata@/landsat7_synthetic/band62_VICAR/n40w75_band62 \
+	@geocalunittestdata@/landsat7_synthetic/band62_VICAR/n40w80_band62 \
+	@geocalunittestdata@/landsat7_synthetic/band62_VICAR/n45w80_band62 \
+	@geocalunittestdata@/landsat7_synthetic/make_tiles.py \
+	@geocalunittestdata@/landsat7_synthetic/n40w75_band8.tif \
+	@geocalunittestdata@/landsat7_synthetic/n40w80_band8.tif \
+	@geocalunittestdata@/mspi/mspi_camera_test.airmspi2.config \
+	@geocalunittestdata@/mspi/mspi_camera_test.config \
+	@geocalunittestdata@/mspi/mspi_camera_test.config2 \
+	@geocalunittestdata@/mspi/paraxial_transform_test.config \
+	@geocalunittestdata@/mspi/README \
+	@geocalunittestdata@/nitf_rsm_and_gfm_sample.ntf \
+	@geocalunittestdata@/poi.csv @geocalunittestdata@/poi.dbf \
+	@geocalunittestdata@/poi.prj @geocalunittestdata@/poi.shp \
+	@geocalunittestdata@/poi.shx \
+	@geocalunittestdata@/spot6_multi_meta.xml \
+	@geocalunittestdata@/spot6_pan_meta.xml \
+	@geocalunittestdata@/srtm_synthetic/make_tiles.py \
+	@geocalunittestdata@/srtm_synthetic/n34w118_L2.hlf \
+	@geocalunittestdata@/srtm_synthetic/n34w118_lwm_L2.img \
+	@geocalunittestdata@/srtm_synthetic/n34w119_L2.hlf \
+	@geocalunittestdata@/srtm_synthetic/n34w119_lwm_L2.img \
+	@geocalunittestdata@/srtm_synthetic/n35w118_L2.hlf \
+	@geocalunittestdata@/srtm_synthetic/n35w118_lwm_L2.img \
+	@geocalunittestdata@/srtm_synthetic/n35w119_L2.hlf \
+	@geocalunittestdata@/srtm_synthetic/n35w119_lwm_L2.img \
+	@geocalunittestdata@/srtm_synthetic/n36w118_L2.hlf \
+	@geocalunittestdata@/srtm_synthetic/n36w119_L2.hlf \
+	@srcpythonscript@/lsan.supp @srcpythonscript@/tsan.supp \
+	@srcpythonscript@/ubsan.supp @srcpythonscript@/make_wheel.py \
+	@srcpythonscript@/repair_wheel.py \
+	@srcpythonscript@/make_compile_commands.py \
+	@srcpythonscript@/run_clang_tidy.sh \
+	@srcpythonscript@/coverage.sh \
+	@srcpythonscript@/coverage_summary.py @srcpython@/Makefile \
+	@srcpython@/README_developer.md @srcpython@/README_test \
+	@srcpython@/geocal/README @srcpython@/geocal/__init__.py \
+	@srcpython@/geocal/__init__.pyi \
+	@srcpython@/geocal/air_mspi_igc.py \
+	@srcpython@/geocal/binding_extension.py \
+	@srcpython@/geocal/cart_lab_multifile_extension.py \
+	@srcpython@/geocal/cib01_mapinfo.xml \
+	@srcpython@/geocal/cxx_shelve.py \
+	@srcpython@/geocal/data/isis_camera/isis_lnac_cam.bin \
+	@srcpython@/geocal/data/isis_camera/isis_rnac_cam.bin \
+	@srcpython@/geocal/dem_generate.py \
+	@srcpython@/geocal/doc_inherit.py @srcpython@/geocal/docopt.py \
+	@srcpython@/geocal/docopt_simple.py \
+	@srcpython@/geocal/dprep_file.py \
+	@srcpython@/geocal/feature_detector_extension.py \
+	@srcpython@/geocal/gaussian_stretch.py \
+	@srcpython@/geocal/gdal_to_erdas_file.py \
+	@srcpython@/geocal/geocal_nitf_des.py \
+	@srcpython@/geocal/geocal_nitf_image.py \
+	@srcpython@/geocal/geocal_nitf_misc.py \
+	@srcpython@/geocal/geocal_nitf_rpc.py \
+	@srcpython@/geocal/geocal_nitf_rsm.py \
+	@srcpython@/geocal/geocal_nitf_sensrb.py \
+	@srcpython@/geocal/geoeye1_reflectance.py \
+	@srcpython@/geocal/glas_gfm.py \
+	@srcpython@/geocal/glas_gfm_covariance.py \
+	@srcpython@/geocal/ibis_file_extension.py \
+	@srcpython@/geocal/igc_collection_extension.py \
+	@srcpython@/geocal/igc_msp.py \
+	@srcpython@/geocal/ikonos_reflectance.py \
+	@srcpython@/geocal/image_ground_connection.py \
+	@srcpython@/geocal/image_to_image_connection.py \
+	@srcpython@/geocal/instrument_reflectance.py \
+	@srcpython@/geocal/ipython.py @srcpython@/geocal/isis_igc.py \
+	@srcpython@/geocal/isis_support.py \
+	@srcpython@/geocal/isis_to_igc.py @srcpython@/geocal/jk.m \
+	@srcpython@/geocal/job_database.py \
+	@srcpython@/geocal/job_handle.py \
+	@srcpython@/geocal/landsat_update.py \
+	@srcpython@/geocal/linear_gradient_bad_pixel_detection.py \
+	@srcpython@/geocal/lm_optimize.py \
+	@srcpython@/geocal/local_target.py \
+	@srcpython@/geocal/map_info_extension.py \
+	@srcpython@/geocal/mars_igc.py @srcpython@/geocal/mars_rsm.py \
+	@srcpython@/geocal/misc.py @srcpython@/geocal/mmap_file.py \
+	@srcpython@/geocal/orbit_extension.py \
+	@srcpython@/geocal/output_cache.py \
+	@srcpython@/geocal/parallel_process.py \
+	@srcpython@/geocal/pds_label.py \
+	@srcpython@/geocal/pleides_rpc.py \
+	@srcpython@/geocal/ply_file.py \
+	@srcpython@/geocal/priority_handle_set.py \
+	@srcpython@/geocal/py.typed \
+	@srcpython@/geocal/quick_bird_reflectance.py \
+	@srcpython@/geocal/raster_image_extension.py \
+	@srcpython@/geocal/raster_tile.py \
+	@srcpython@/geocal/ray_caster_resampler_extension.py \
+	@srcpython@/geocal/ray_intersect.py \
+	@srcpython@/geocal/safe_matplotlib_import.py \
+	@srcpython@/geocal/shape_file.py \
+	@srcpython@/geocal/simultaneous_bundle_adjustment.py \
+	@srcpython@/geocal/spice_camera.py \
+	@srcpython@/geocal/spice_igc.py \
+	@srcpython@/geocal/spot_reflectance.py \
+	@srcpython@/geocal/target.py @srcpython@/geocal/task.py \
+	@srcpython@/geocal/tempdir.py \
+	@srcpython@/geocal/tie_point_collect.py \
+	@srcpython@/geocal/tie_point_collect_picmtch.py \
+	@srcpython@/geocal/tie_point_extension.py \
+	@srcpython@/geocal/tre_struct.py @srcpython@/geocal/version.py \
+	@srcpython@/geocal/vicar_interface.py \
+	@srcpython@/geocal/vicar_wrap.py \
+	@srcpython@/geocal/warp_image.py \
+	@srcpython@/geocal/world_view2_reflectance.py \
+	@srcpython@/geocal_swig/__init__.py @srcpython@/pyproject.toml \
+	@srcpython@/test.sh \
+	@srcpython@/tests/bintest/airmspi_dem_test.py \
+	@srcpython@/tests/bintest/call_sample_vicar_python.pdf \
+	@srcpython@/tests/bintest/call_sample_vicar_python_test.py \
+	@srcpython@/tests/bintest/convert_reflectance_test.py \
+	@srcpython@/tests/bintest/dem_generate_bin_test.py \
+	@srcpython@/tests/bintest/doughnut_diff_test.py \
+	@srcpython@/tests/bintest/gdal_to_erdas_test.py \
+	@srcpython@/tests/bintest/gdal_to_nitf_test.py \
+	@srcpython@/tests/bintest/gtproj2_test.py \
+	@srcpython@/tests/bintest/height_to_color_test.py \
+	@srcpython@/tests/bintest/igc_project_test.py \
+	@srcpython@/tests/bintest/igc_raycast_project_test.py \
+	@srcpython@/tests/bintest/igc_to_rpc_test.py \
+	@srcpython@/tests/bintest/job_database_check_and_run_test.py \
+	@srcpython@/tests/bintest/kernel_programs_test.py \
+	@srcpython@/tests/bintest/mars_generate_rsm_test.py \
+	@srcpython@/tests/bintest/mars_import_vicar_test.py \
+	@srcpython@/tests/bintest/mars_nest_test.py \
+	@srcpython@/tests/bintest/msp_check_test.py \
+	@srcpython@/tests/bintest/nitfinfo_test.py \
+	@srcpython@/tests/bintest/ocean_tile_test.py \
+	@srcpython@/tests/bintest/pan_sharpen_test.py \
+	@srcpython@/tests/bintest/pan_to_ms_igc_test.py \
+	@srcpython@/tests/bintest/picmtch5_test.py \
+	@srcpython@/tests/bintest/pomm_generate_model_test.py \
+	@srcpython@/tests/bintest/rpcorrsmfwd_test.py \
+	@srcpython@/tests/bintest/rsm_improve_test.py \
+	@srcpython@/tests/bintest/rsm_project_test.py \
+	@srcpython@/tests/bintest/rsm_tiepoint_test.py \
+	@srcpython@/tests/bintest/sba_bin_test.py \
+	@srcpython@/tests/bintest/shelve_airmspi_igc_test.py \
+	@srcpython@/tests/bintest/shelve_dem_test.py \
+	@srcpython@/tests/bintest/shelve_igccol_test.py \
+	@srcpython@/tests/bintest/shelve_image_test.py \
+	@srcpython@/tests/bintest/shelve_job_run_test.py \
+	@srcpython@/tests/bintest/shelve_show_test.py \
+	@srcpython@/tests/bintest/surface_image_project_test.py \
+	@srcpython@/tests/bintest/tiepoint_to_error_test.py \
+	@srcpython@/tests/bintest/tp_collect_test.py \
+	@srcpython@/tests/bintest/tp_show_test.py \
+	@srcpython@/tests/bintest/tpcol_to_table_test.py \
+	@srcpython@/tests/bintest/undefined_names_test.py \
+	@srcpython@/tests/bintest/write_image_test.py \
+	@srcpython@/tests/conftest.py \
+	@srcpython@/tests/fixtures/README.md \
+	@srcpython@/tests/fixtures/dir_fixture.py \
+	@srcpython@/tests/fixtures/director_golden.py \
+	@srcpython@/tests/fixtures/igc_fixture.py \
+	@srcpython@/tests/fixtures/misc_fixture.py \
+	@srcpython@/tests/fixtures/print_tae_path \
+	@srcpython@/tests/fixtures/print_tae_path.pdf \
+	@srcpython@/tests/fixtures/require_check.py \
+	@srcpython@/tests/fixtures/rsm_fixture.py \
+	@srcpython@/tests/fixtures/run_bin_program.py \
+	@srcpython@/tests/fixtures/vicar_fixture.py \
+	@srcpython@/tests/fixtures/vicar_func.py \
+	@srcpython@/tests/pytest.ini \
+	@srcpython@/tests/swig_smoke_infra.py \
+	@srcpython@/tests/swig_smoke_table.py \
+	@srcpython@/tests/unit/air_mspi_igc_test.py \
+	@srcpython@/tests/unit/archive_path_test.py \
+	@srcpython@/tests/unit/binding_triage_test.py \
+	@srcpython@/tests/unit/bug_hunt_fix1_test.py \
+	@srcpython@/tests/unit/bug_hunt_fix2_test.py \
+	@srcpython@/tests/unit/bug_hunt_p01_test.py \
+	@srcpython@/tests/unit/bug_hunt_p02_test.py \
+	@srcpython@/tests/unit/bug_hunt_p03_test.py \
+	@srcpython@/tests/unit/bug_hunt_p04_test.py \
+	@srcpython@/tests/unit/bug_hunt_p05_test.py \
+	@srcpython@/tests/unit/bug_hunt_p06_test.py \
+	@srcpython@/tests/unit/bug_hunt_p07_test.py \
+	@srcpython@/tests/unit/bug_hunt_p08_test.py \
+	@srcpython@/tests/unit/bug_hunt_p09_test.py \
+	@srcpython@/tests/unit/bug_hunt_p10_test.py \
+	@srcpython@/tests/unit/bug_hunt_p11_test.py \
+	@srcpython@/tests/unit/bug_hunt_p12_test.py \
+	@srcpython@/tests/unit/bug_hunt_p13_test.py \
+	@srcpython@/tests/unit/camera_director_test.py \
+	@srcpython@/tests/unit/cart_lab_multifile_extension_test.py \
+	@srcpython@/tests/unit/compare_burl_matlab_test.py \
+	@srcpython@/tests/unit/cxx_shelve_test.py \
+	@srcpython@/tests/unit/dateline_test.py \
+	@srcpython@/tests/unit/dem_generate_test.py \
+	@srcpython@/tests/unit/doc_inherit_test.py \
+	@srcpython@/tests/unit/docopt_simple_test.py \
+	@srcpython@/tests/unit/dprep_file_test.py \
+	@srcpython@/tests/unit/exception_stacktrace_test.py \
+	@srcpython@/tests/unit/feature_detector_extension_test.py \
+	@srcpython@/tests/unit/geocal_nitf_des_test.py \
+	@srcpython@/tests/unit/geocal_nitf_image_test.py \
+	@srcpython@/tests/unit/geocal_nitf_misc_test.py \
+	@srcpython@/tests/unit/geocal_nitf_rpc_test.py \
+	@srcpython@/tests/unit/geocal_nitf_rsm_test.py \
+	@srcpython@/tests/unit/geocal_nitf_sensrb_test.py \
+	@srcpython@/tests/unit/geocal_nitf_snip_test.py \
+	@srcpython@/tests/unit/geocal_test.py \
+	@srcpython@/tests/unit/geoeye1_reflectance_test.py \
+	@srcpython@/tests/unit/glas_gfm_covariance_test.py \
+	@srcpython@/tests/unit/glas_gfm_test.py \
+	@srcpython@/tests/unit/golden_shelve_test.py \
+	@srcpython@/tests/unit/hdf_orbit_test.py \
+	@srcpython@/tests/unit/ibis_file_extension_test.py \
+	@srcpython@/tests/unit/igc_collection_extension_test.py \
+	@srcpython@/tests/unit/igc_map_projected_test.py \
+	@srcpython@/tests/unit/igc_msp_test.py \
+	@srcpython@/tests/unit/ikonos_reflectance_test.py \
+	@srcpython@/tests/unit/image_ground_connection_test.py \
+	@srcpython@/tests/unit/image_to_image_connection_test.py \
+	@srcpython@/tests/unit/init_stub_test.py \
+	@srcpython@/tests/unit/instrument_reflectance_test.py \
+	@srcpython@/tests/unit/ipython_test.py \
+	@srcpython@/tests/unit/isis_igc_test.py \
+	@srcpython@/tests/unit/isis_support_test.py \
+	@srcpython@/tests/unit/isis_to_igc_test.py \
+	@srcpython@/tests/unit/job_database_test.py \
+	@srcpython@/tests/unit/job_handle_test.py \
+	@srcpython@/tests/unit/landsat_update_test.py \
+	@srcpython@/tests/unit/linear_gradient_bad_pixel_detection_test.py \
+	@srcpython@/tests/unit/lm_optimize_test.py \
+	@srcpython@/tests/unit/local_target_test.py \
+	@srcpython@/tests/unit/map_info_extension_test.py \
+	@srcpython@/tests/unit/mars_glas_test.py \
+	@srcpython@/tests/unit/mars_igc_test.py \
+	@srcpython@/tests/unit/mars_rsm_test.py \
+	@srcpython@/tests/unit/matlab_test.py \
+	@srcpython@/tests/unit/misc_test.py \
+	@srcpython@/tests/unit/mmap_file_test.py \
+	@srcpython@/tests/unit/multiprocess_cxx_test.py \
+	@srcpython@/tests/unit/multiprocess_test.py \
+	@srcpython@/tests/unit/orbit_array_test.py \
+	@srcpython@/tests/unit/orbit_data_image_ground_connection_test.py \
+	@srcpython@/tests/unit/orbit_derived_test.py \
+	@srcpython@/tests/unit/orbit_extension_test.py \
+	@srcpython@/tests/unit/orbit_offset_correction_test.py \
+	@srcpython@/tests/unit/output_cache_test.py \
+	@srcpython@/tests/unit/parallel_process_test.py \
+	@srcpython@/tests/unit/pds_label_test.py \
+	@srcpython@/tests/unit/pickle_test.py \
+	@srcpython@/tests/unit/pleides_rpc_test.py \
+	@srcpython@/tests/unit/ply_file_test.py \
+	@srcpython@/tests/unit/priority_handle_set_test.py \
+	@srcpython@/tests/unit/problem_rsm_test.py \
+	@srcpython@/tests/unit/programs_help_test.py \
+	@srcpython@/tests/unit/quick_bird_reflectance_test.py \
+	@srcpython@/tests/unit/raster_image_extension_test.py \
+	@srcpython@/tests/unit/raster_tile_test.py \
+	@srcpython@/tests/unit/ray_caster_resampler_project_test.py \
+	@srcpython@/tests/unit/ray_caster_resampler_test.py \
+	@srcpython@/tests/unit/ray_intersect_test.py \
+	@srcpython@/tests/unit/resampler_test.py \
+	@srcpython@/tests/unit/review_pass2_rereview_test.py \
+	@srcpython@/tests/unit/review_pass2_test.py \
+	@srcpython@/tests/unit/rsm_polynomial_test.py \
+	@srcpython@/tests/unit/sba_end_to_end_test.py \
+	@srcpython@/tests/unit/sba_test.py \
+	@srcpython@/tests/unit/sba_timing_test.py \
+	@srcpython@/tests/unit/serialize_write_error_test.py \
+	@srcpython@/tests/unit/shape_file_test.py \
+	@srcpython@/tests/unit/simultaneous_bundle_adjustment_test.py \
+	@srcpython@/tests/unit/spice_camera_test.py \
+	@srcpython@/tests/unit/spice_igc_test.py \
+	@srcpython@/tests/unit/spice_long_path_test.py \
+	@srcpython@/tests/unit/spot_reflectance_test.py \
+	@srcpython@/tests/unit/srtm_dem_test.py \
+	@srcpython@/tests/unit/swig_algorithms_methods_test.py \
+	@srcpython@/tests/unit/swig_auto_derivative_test.py \
+	@srcpython@/tests/unit/swig_containers_test.py \
+	@srcpython@/tests/unit/swig_core_interface_test.py \
+	@srcpython@/tests/unit/swig_frame_polynomial_test.py \
+	@srcpython@/tests/unit/swig_geometry_methods_test.py \
+	@srcpython@/tests/unit/swig_hdf_file_test.py \
+	@srcpython@/tests/unit/swig_misc_methods2_test.py \
+	@srcpython@/tests/unit/swig_misc_methods_test.py \
+	@srcpython@/tests/unit/swig_mspi_config_test.py \
+	@srcpython@/tests/unit/swig_numeric_methods_test.py \
+	@srcpython@/tests/unit/swig_orbit_des_test.py \
+	@srcpython@/tests/unit/swig_rsm_methods_test.py \
+	@srcpython@/tests/unit/swig_smoke_test.py \
+	@srcpython@/tests/unit/swig_time_quaternion_test.py \
+	@srcpython@/tests/unit/swig_tre_methods_test.py \
+	@srcpython@/tests/unit/target_test.py \
+	@srcpython@/tests/unit/task_test.py \
+	@srcpython@/tests/unit/tempdir_test.py \
+	@srcpython@/tests/unit/thread_safety_test.py \
+	@srcpython@/tests/unit/tie_point_collect_picmtch_test.py \
+	@srcpython@/tests/unit/tie_point_collect_test.py \
+	@srcpython@/tests/unit/tie_point_extension_test.py \
+	@srcpython@/tests/unit/tie_point_feature_matching_test.py \
+	@srcpython@/tests/unit/tre_struct_test.py \
+	@srcpython@/tests/unit/type_test.py \
+	@srcpython@/tests/unit/vector_test.py \
+	@srcpython@/tests/unit/vicar_interface_test.py \
+	@srcpython@/tests/unit/vicar_wrap_test.py \
+	@srcpython@/tests/unit/warp_image_test.py \
+	@srcpython@/tests/unit/with_parameter_test.py \
+	@srcpython@/tests/unit/world_view2_reflectance_test.py \
+	@docpythonsrc@ $(am__empty)
 pkgconfig_DATA = @libgeocal@/../geocal.pc
 
 # Allow files to be include in other directories
@@ -3600,9 +4136,9 @@ AM_TESTS_ENVIRONMENT = $(SANITIZER_CXX_ENV)
 # hooks for installing. We collect this in one place so automake doesn't
 # complain
 INSTALL_EXEC_HOOK = python-install
-INSTALL_DATA_HOOK = $(am__append_11)
-UNINSTALL_HOOK = $(am__append_12) clean_install_python_doc
-CLEAN_HOOK = $(am__append_9) clean_unit_test $(am__append_13)
+INSTALL_DATA_HOOK = $(am__append_10)
+UNINSTALL_HOOK = $(am__append_11) clean_install_python_doc
+CLEAN_HOOK = $(am__append_9) clean_unit_test $(am__append_12)
 INSTALLCHECK_HOOK = python-check
 DIST_HOOK = 
 check_PROGRAM = 
@@ -3633,7 +4169,7 @@ libgeocal_la_SOURCES = @cxxpythonrules@/lib/serialize_function.cc \
 	@srcsupport@/covariance.cc @srcsupport@/statistic.cc \
 	@srcsupport@/blitz_array_serialize_support.cc \
 	@srcsupport@/geocal_fft.cc @srcsupport@/geocal_pocketfft.h \
-	$(am__append_19) @srcinterface@/raster_image.cc \
+	$(am__append_18) @srcinterface@/raster_image.cc \
 	@srcinterface@/with_parameter.cc \
 	@srcinterface@/raster_image_variable.cc \
 	@srcinterface@/sub_raster_image.cc \
@@ -3727,7 +4263,7 @@ libgeocal_la_SOURCES = @cxxpythonrules@/lib/serialize_function.cc \
 	@srcimplementation@/piecewise_linear.cc \
 	@srcimplementation@/phase_correlation_matcher.cc \
 	@srcimplementation@/quadratic_geometric_model.cc \
-	@srcimplementation@/geometric_model_image.cc $(am__append_23) \
+	@srcimplementation@/geometric_model_image.cc $(am__append_22) \
 	@srcimplementation@/orbit_array.cc \
 	@srcimplementation@/orbit_quaternion_list_offset.cc \
 	@srcimplementation@/orbit_correction.cc \
@@ -3764,7 +4300,7 @@ libgeocal_la_SOURCES = @cxxpythonrules@/lib/serialize_function.cc \
 	@srcimplementation@/rsm_image_ground_connection.cc \
 	@srcimplementation@/mola_dem_file.cc \
 	@srcimplementation@/context_sqrt_decode_image.cc \
-	@srcimplementation@/quick_mosaic.cc $(am__append_25) \
+	@srcimplementation@/quick_mosaic.cc $(am__append_24) \
 	@srcimplementation@/spice_helper.cc \
 	@srcimplementation@/sdp_helper.cc @srccartlab@/argus_camera.cc \
 	@srccartlab@/argus_orbit.cc @srccartlab@/quickbird_camera.cc \
@@ -3783,7 +4319,7 @@ libgeocal_la_SOURCES = @cxxpythonrules@/lib/serialize_function.cc \
 	@srccartlab@/vicar_file.cc @srccartlab@/vicar_raster_image.cc \
 	@srccartlab@/datum_geoid96.cc @srccartlab@/srtm_dem.cc \
 	@srccartlab@/copernicus_dem.cc @srccartlab@/trex_dem.cc \
-	$(am__append_32) @srcmspi@/ifstream_cs.cc \
+	$(am__append_31) @srcmspi@/ifstream_cs.cc \
 	@srcmspi@/air_mspi_file.cc @srcmspi@/mspi_config_file.cc \
 	@srcmspi@/mspi_paraxial_transform.cc @srcmspi@/mspi_camera.cc \
 	@srcmspi@/mspi_gimbal.cc @srcmspi@/air_mspi_orbit.cc \
@@ -3816,7 +4352,7 @@ NB_SRC = @libgeocal@/swig_quaternion_nb.cc \
 	@srcsupport@/geocal_time_nb.cc \
 	@srcsupport@/geocal_time_include_nb.cc \
 	@srcsupport@/tiled_file_nb.cc @srcsupport@/geocal_fft_nb.cc \
-	$(am__append_20) @srcinterface@/image_coordinate_nb.cc \
+	$(am__append_19) @srcinterface@/image_coordinate_nb.cc \
 	@srcinterface@/tie_point_nb.cc \
 	@srcinterface@/with_parameter_nb.cc \
 	@srcinterface@/look_vector_nb.cc \
@@ -3887,7 +4423,7 @@ NB_SRC = @libgeocal@/swig_quaternion_nb.cc \
 	@srcimplementation@/phase_correlation_matcher_nb.cc \
 	@srcimplementation@/quadratic_geometric_model_nb.cc \
 	@srcimplementation@/geometric_model_image_nb.cc \
-	$(am__append_28) @srcimplementation@/memory_multi_band_nb.cc \
+	$(am__append_27) @srcimplementation@/memory_multi_band_nb.cc \
 	@srcimplementation@/spice_helper_nb.cc \
 	@srcimplementation@/aircraft_orbit_data_nb.cc \
 	@srcimplementation@/ypr_orbit_data_nb.cc \
@@ -3928,10 +4464,10 @@ NB_SRC = @libgeocal@/swig_quaternion_nb.cc \
 	@srcimplementation@/orbit_offset_correction_nb.cc \
 	@srcimplementation@/orbit_piecewise_correction_nb.cc \
 	@srcimplementation@/spice_kepler_orbit_nb.cc \
-	@srcimplementation@/orbit_time_shift_nb.cc $(am__append_29) \
+	@srcimplementation@/orbit_time_shift_nb.cc $(am__append_28) \
 	@srcimplementation@/orbit_array_nb.cc \
 	@srcimplementation@/orbit_quaternion_list_offset_nb.cc \
-	$(am__append_30) @srcimplementation@/tle_orbit_nb.cc \
+	$(am__append_29) @srcimplementation@/tle_orbit_nb.cc \
 	@srcimplementation@/combine_orbit_nb.cc \
 	@srcimplementation@/spice_orbit_nb.cc \
 	@srcimplementation@/spice_planet_orbit_nb.cc \
@@ -3976,7 +4512,7 @@ NB_SRC = @libgeocal@/swig_quaternion_nb.cc \
 	@srccartlab@/vicar_argument_nb.cc @srccartlab@/vicar_dem_nb.cc \
 	@srccartlab@/datum_geoid96_nb.cc @srccartlab@/srtm_dem_nb.cc \
 	@srccartlab@/copernicus_dem_nb.cc @srccartlab@/trex_dem_nb.cc \
-	@srccartlab@/vicar_raster_image_nb.cc $(am__append_34) \
+	@srccartlab@/vicar_raster_image_nb.cc $(am__append_33) \
 	@srcmspi@/mspi_config_file_nb.cc \
 	@srcmspi@/mspi_paraxial_transform_nb.cc \
 	@srcmspi@/mspi_camera_nb.cc @srcmspi@/mspi_gimbal_nb.cc \
@@ -4023,8 +4559,8 @@ dist_afidspythonvdev_SCRIPTS =  \
 	$(srcdir)/$(srcpythonbin)/rpcorrsmfwd \
 	$(srcdir)/$(srcpythonbin)/rsm_improve \
 	$(srcdir)/$(srcpythonbin)/rsm_tiepoint \
-	$(srcdir)/$(srcpythonbin)/rsm_project $(am__append_42)
-dist_afidspythonvdev_DATA = $(am__append_17) \
+	$(srcdir)/$(srcpythonbin)/rsm_project $(am__append_41)
+dist_afidspythonvdev_DATA = $(am__append_16) \
 	$(srcdir)/$(srcpythonbin)/sample_vicar_python.pdf \
 	$(srcdir)/$(srcpythonbin)/gtproj2.pdf \
 	$(srcdir)/$(srcpythonbin)/mars_nest.pdf \
@@ -4083,7 +4619,7 @@ geocalinc_HEADERS = @cxxpythonrules@/lib/serialize_function.h \
 	@srcsupport@/covariance.h @srcsupport@/statistic.h \
 	@srcsupport@/blitz_array_serialize_support.h \
 	@srcsupport@/geocal_fft.h @srcsupport@/static_sort.h \
-	@srcsupport@/geocal_static_sort.h $(am__append_18) \
+	@srcsupport@/geocal_static_sort.h $(am__append_17) \
 	@srcsupport@/tre_support.h @srcinterface@/raster_image.h \
 	@srcinterface@/with_parameter.h \
 	@srcinterface@/raster_image_variable.h \
@@ -4182,7 +4718,7 @@ geocalinc_HEADERS = @cxxpythonrules@/lib/serialize_function.h \
 	@srcimplementation@/piecewise_linear.h \
 	@srcimplementation@/phase_correlation_matcher.h \
 	@srcimplementation@/quadratic_geometric_model.h \
-	@srcimplementation@/geometric_model_image.h $(am__append_22) \
+	@srcimplementation@/geometric_model_image.h $(am__append_21) \
 	@srcimplementation@/orbit_array.h \
 	@srcimplementation@/orbit_quaternion_list_offset.h \
 	@srcimplementation@/orbit_correction.h \
@@ -4218,7 +4754,7 @@ geocalinc_HEADERS = @cxxpythonrules@/lib/serialize_function.h \
 	@srcimplementation@/rsm_image_ground_connection.h \
 	@srcimplementation@/mola_dem_file.h \
 	@srcimplementation@/context_sqrt_decode_image.h \
-	@srcimplementation@/quick_mosaic.h $(am__append_24) \
+	@srcimplementation@/quick_mosaic.h $(am__append_23) \
 	@srcimplementation@/spice_helper.h \
 	@srcimplementation@/sdp_helper.h @srccartlab@/argus_camera.h \
 	@srccartlab@/argus_orbit.h @srccartlab@/quickbird_camera.h \
@@ -4236,7 +4772,7 @@ geocalinc_HEADERS = @cxxpythonrules@/lib/serialize_function.h \
 	@srccartlab@/vicar_tiled_file.h \
 	@srccartlab@/vicar_raster_image.h @srccartlab@/datum_geoid96.h \
 	@srccartlab@/srtm_dem.h @srccartlab@/copernicus_dem.h \
-	@srccartlab@/trex_dem.h $(am__append_31) \
+	@srccartlab@/trex_dem.h $(am__append_30) \
 	@srcmspi@/filtering_fstream.h @srcmspi@/ifstream_cs.h \
 	@srcmspi@/air_mspi_file.h @srcmspi@/mspi_config_file.h \
 	@srcmspi@/mspi_paraxial_transform.h @srcmspi@/mspi_camera.h \
@@ -4279,7 +4815,7 @@ geocal_test_all_SOURCES = @libgeocal@/test_all.cc \
 	@srcsupport@/blitz_array_serialize_support_test.cc \
 	@srcsupport@/geocal_fft_test.cc \
 	@srcsupport@/geocal_static_sort_test.cc \
-	@srcsupport@/string_to_number_test.cc $(am__append_21) \
+	@srcsupport@/string_to_number_test.cc $(am__append_20) \
 	@srcinterface@/constant_raster_image_test.cc \
 	@srcinterface@/memory_raster_image_test.cc \
 	@srcinterface@/raster_image_test.cc \
@@ -4310,7 +4846,7 @@ geocal_test_all_SOURCES = @libgeocal@/test_all.cc \
 	@srcinterface@/ccorr_lsm_matcher_test.cc \
 	@srcinterface@/orbit_test.cc @srcinterface@/geocal_rpc_test.cc \
 	@srcinterface@/rpc_image_test.cc @srcinterface@/ipi_test.cc \
-	$(am__append_26) $(am__append_27) \
+	$(am__append_25) $(am__append_26) \
 	@srcimplementation@/spice_helper_test.cc \
 	@srcimplementation@/sdp_helper_test.cc \
 	@srcimplementation@/did_datum_test.cc \
@@ -4412,7 +4948,7 @@ geocal_test_all_SOURCES = @libgeocal@/test_all.cc \
 	@srcimplementation@/quick_mosaic_test.cc \
 	@srcimplementation@/sensrb_camera_test.cc \
 	@srcimplementation@/glas_gfm_camera_test.cc \
-	@srcimplementation@/resampler_test.cc $(am__append_33) \
+	@srcimplementation@/resampler_test.cc $(am__append_32) \
 	@srccartlab@/argus_camera_test.cc \
 	@srccartlab@/argus_orbit_test.cc \
 	@srccartlab@/quickbird_camera_test.cc \
@@ -4528,7 +5064,7 @@ ecostress_archive_check_CPPFLAGS = $(geocal_test_all_CPPFLAGS)
 # The C++ tests run each test case in test_runs/<suite>/<case>/
 # (GlobalFixture); the VICAR tests read the PDF file lib/dummy.pdf from
 # the source tree.
-MOSTLYCLEANFILES = $(am__append_38)
+MOSTLYCLEANFILES = $(am__append_37)
 @WITH_DOCUMENTATION_TRUE@geocaldocdir = ${datarootdir}/doc/geocal
 @WITH_DOCUMENTATION_TRUE@geocaldocsearchdir = ${geocaldocdir}/html/search
 
@@ -4569,7 +5105,7 @@ COVERAGE_FLAGS =
 # Extra configure options for the coverage build. By default this uses the
 # same MSP and MSPI-Shared libraries as this build (MSPI-Shared is found from
 # its -L flag).
-COVERAGE_CONFIGURE_FLAGS = $(am__append_14) $(am__append_15)
+COVERAGE_CONFIGURE_FLAGS = $(am__append_13) $(am__append_14)
 
 #=================================================================
 # The nanobind python bindings: the module geocal_cxx._bindings, built by
@@ -4577,7 +5113,7 @@ COVERAGE_CONFIGURE_FLAGS = $(am__append_14) $(am__append_15)
 # lib/geocal_nb.am). Each binding file (foo_bar_nb.cc) is beside its
 # header and added to NB_SRC in that directory's .am file.
 pkgpythoncxxdir = $(prefix)/@pythondir@/geocal_cxx
-pkgpythoncxx_LTLIBRARIES = $(am__append_37)
+pkgpythoncxx_LTLIBRARIES = $(am__append_36)
 NB_LIBADD = libgeocal.la
 # Docstrings come from the documented headers in the source tree, not the
 # two configuration headers configure writes in the build directory, and
@@ -4878,10 +5414,11 @@ DISTCLEANFILES = @srcsupport@/geocal_config.h @srcsupport@/geocal_external_confi
 @BUILD_PYTHON_BINDINGS_TRUE@pkgpythoncxx_PYTHON =  \
 @BUILD_PYTHON_BINDINGS_TRUE@	@cxxpythonrules@/__init__.py \
 @BUILD_PYTHON_BINDINGS_TRUE@	@cxxpythonrules@/_nanobind_support.py
-@BUILD_PYTHON_BINDINGS_TRUE@pkgpythoncxx_DATA = @cxxpythonrules@/py.typed
+# dist_: _DATA files aren't in the tarball otherwise.
+@BUILD_PYTHON_BINDINGS_TRUE@dist_pkgpythoncxx_DATA = @cxxpythonrules@/py.typed
 @BUILD_PYTHON_BINDINGS_TRUE@nodist_pkgpythoncxx_DATA = nb_pyi/_bindings.pyi
 installafidspython_DATA = @srcpythonscript@/setup_geocal.csh \
-	@srcpythonscript@/setup_geocal.sh $(am__append_39)
+	@srcpythonscript@/setup_geocal.sh $(am__append_38)
 etcafidspython_DATA = @srcpythonscript@/setup_afids_python.csh @srcpythonscript@/setup_afids_python.sh
 @HAVE_AFIDS_DATA_FALSE@setup_afids_data = :
 @HAVE_AFIDS_DATA_TRUE@setup_afids_data = source $(AFIDS_DATA)/setup_afids_data.sh
@@ -14542,6 +15079,27 @@ uninstall-dist_afidspythonvdevDATA:
 	@list='$(dist_afidspythonvdev_DATA)'; test -n "$(afidspythonvdevdir)" || list=; \
 	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
 	dir='$(DESTDIR)$(afidspythonvdevdir)'; $(am__uninstall_files_from_dir)
+install-dist_pkgpythoncxxDATA: $(dist_pkgpythoncxx_DATA)
+	@$(NORMAL_INSTALL)
+	@list='$(dist_pkgpythoncxx_DATA)'; test -n "$(pkgpythoncxxdir)" || list=; \
+	if test -n "$$list"; then \
+	  echo " $(MKDIR_P) '$(DESTDIR)$(pkgpythoncxxdir)'"; \
+	  $(MKDIR_P) "$(DESTDIR)$(pkgpythoncxxdir)" || exit 1; \
+	fi; \
+	for p in $$list; do \
+	  if test -f "$$p"; then d=; else d="$(srcdir)/"; fi; \
+	  echo "$$d$$p"; \
+	done | $(am__base_list) | \
+	while read files; do \
+	  echo " $(INSTALL_DATA) $$files '$(DESTDIR)$(pkgpythoncxxdir)'"; \
+	  $(INSTALL_DATA) $$files "$(DESTDIR)$(pkgpythoncxxdir)" || exit $$?; \
+	done
+
+uninstall-dist_pkgpythoncxxDATA:
+	@$(NORMAL_UNINSTALL)
+	@list='$(dist_pkgpythoncxx_DATA)'; test -n "$(pkgpythoncxxdir)" || list=; \
+	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
+	dir='$(DESTDIR)$(pkgpythoncxxdir)'; $(am__uninstall_files_from_dir)
 install-etcafidspythonDATA: $(etcafidspython_DATA)
 	@$(NORMAL_INSTALL)
 	@list='$(etcafidspython_DATA)'; test -n "$(etcafidspythondir)" || list=; \
@@ -14626,27 +15184,6 @@ uninstall-pkgconfigDATA:
 	@list='$(pkgconfig_DATA)'; test -n "$(pkgconfigdir)" || list=; \
 	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
 	dir='$(DESTDIR)$(pkgconfigdir)'; $(am__uninstall_files_from_dir)
-install-pkgpythoncxxDATA: $(pkgpythoncxx_DATA)
-	@$(NORMAL_INSTALL)
-	@list='$(pkgpythoncxx_DATA)'; test -n "$(pkgpythoncxxdir)" || list=; \
-	if test -n "$$list"; then \
-	  echo " $(MKDIR_P) '$(DESTDIR)$(pkgpythoncxxdir)'"; \
-	  $(MKDIR_P) "$(DESTDIR)$(pkgpythoncxxdir)" || exit 1; \
-	fi; \
-	for p in $$list; do \
-	  if test -f "$$p"; then d=; else d="$(srcdir)/"; fi; \
-	  echo "$$d$$p"; \
-	done | $(am__base_list) | \
-	while read files; do \
-	  echo " $(INSTALL_DATA) $$files '$(DESTDIR)$(pkgpythoncxxdir)'"; \
-	  $(INSTALL_DATA) $$files "$(DESTDIR)$(pkgpythoncxxdir)" || exit $$?; \
-	done
-
-uninstall-pkgpythoncxxDATA:
-	@$(NORMAL_UNINSTALL)
-	@list='$(pkgpythoncxx_DATA)'; test -n "$(pkgpythoncxxdir)" || list=; \
-	files=`for p in $$list; do echo $$p; done | sed -e 's|^.*/||'`; \
-	dir='$(DESTDIR)$(pkgpythoncxxdir)'; $(am__uninstall_files_from_dir)
 install-geocalincHEADERS: $(geocalinc_HEADERS)
 	@$(NORMAL_INSTALL)
 	@list='$(geocalinc_HEADERS)'; test -n "$(geocalincdir)" || list=; \
@@ -15232,7 +15769,7 @@ install-pkgpythoncxxLTLIBRARIES: install-libLTLIBRARIES
 install-pkgpythonmspcxxLTLIBRARIES: install-libLTLIBRARIES
 
 installdirs:
-	for dir in "$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(libdir)" "$(DESTDIR)$(pkgpythoncxxdir)" "$(DESTDIR)$(pkgpythonmspcxxdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(pkgpythoncxxdir)" "$(DESTDIR)$(pkgpythonmspcxxdir)" "$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(etcafidspythondir)" "$(DESTDIR)$(installafidspythondir)" "$(DESTDIR)$(pkgpythoncxxdir)" "$(DESTDIR)$(pkgconfigdir)" "$(DESTDIR)$(pkgpythoncxxdir)" "$(DESTDIR)$(geocalincdir)" "$(DESTDIR)$(includedir)"; do \
+	for dir in "$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(libdir)" "$(DESTDIR)$(pkgpythoncxxdir)" "$(DESTDIR)$(pkgpythonmspcxxdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(pkgpythoncxxdir)" "$(DESTDIR)$(pkgpythonmspcxxdir)" "$(DESTDIR)$(afidspythonvdevdir)" "$(DESTDIR)$(pkgpythoncxxdir)" "$(DESTDIR)$(etcafidspythondir)" "$(DESTDIR)$(installafidspythondir)" "$(DESTDIR)$(pkgpythoncxxdir)" "$(DESTDIR)$(pkgconfigdir)" "$(DESTDIR)$(geocalincdir)" "$(DESTDIR)$(includedir)"; do \
 	  test -z "$$dir" || $(MKDIR_P) "$$dir"; \
 	done
 install: $(BUILT_SOURCES)
@@ -16003,12 +16540,12 @@ info-am:
 
 install-data-am: install-afidspythonvdevPROGRAMS \
 	install-dist_afidspythonvdevDATA \
-	install-dist_afidspythonvdevSCRIPTS install-etcafidspythonDATA \
+	install-dist_afidspythonvdevSCRIPTS \
+	install-dist_pkgpythoncxxDATA install-etcafidspythonDATA \
 	install-geocalincHEADERS install-includeHEADERS \
 	install-installafidspythonDATA install-nodist_pkgpythoncxxDATA \
-	install-pkgconfigDATA install-pkgpythoncxxDATA \
-	install-pkgpythoncxxLTLIBRARIES install-pkgpythoncxxPYTHON \
-	install-pkgpythonmspcxxLTLIBRARIES \
+	install-pkgconfigDATA install-pkgpythoncxxLTLIBRARIES \
+	install-pkgpythoncxxPYTHON install-pkgpythonmspcxxLTLIBRARIES \
 	install-pkgpythonmspcxxPYTHON
 	@$(NORMAL_INSTALL)
 	$(MAKE) $(AM_MAKEFLAGS) install-data-hook
@@ -16741,11 +17278,11 @@ ps-am:
 uninstall-am: uninstall-afidspythonvdevPROGRAMS uninstall-binPROGRAMS \
 	uninstall-binSCRIPTS uninstall-dist_afidspythonvdevDATA \
 	uninstall-dist_afidspythonvdevSCRIPTS \
-	uninstall-dist_binSCRIPTS uninstall-etcafidspythonDATA \
-	uninstall-geocalincHEADERS uninstall-includeHEADERS \
-	uninstall-installafidspythonDATA uninstall-libLTLIBRARIES \
-	uninstall-nodist_pkgpythoncxxDATA uninstall-pkgconfigDATA \
-	uninstall-pkgpythoncxxDATA uninstall-pkgpythoncxxLTLIBRARIES \
+	uninstall-dist_binSCRIPTS uninstall-dist_pkgpythoncxxDATA \
+	uninstall-etcafidspythonDATA uninstall-geocalincHEADERS \
+	uninstall-includeHEADERS uninstall-installafidspythonDATA \
+	uninstall-libLTLIBRARIES uninstall-nodist_pkgpythoncxxDATA \
+	uninstall-pkgconfigDATA uninstall-pkgpythoncxxLTLIBRARIES \
 	uninstall-pkgpythoncxxPYTHON \
 	uninstall-pkgpythonmspcxxLTLIBRARIES \
 	uninstall-pkgpythonmspcxxPYTHON
@@ -16773,15 +17310,15 @@ uninstall-am: uninstall-afidspythonvdevPROGRAMS uninstall-binPROGRAMS \
 	install-binSCRIPTS install-data install-data-am \
 	install-data-hook install-dist_afidspythonvdevDATA \
 	install-dist_afidspythonvdevSCRIPTS install-dist_binSCRIPTS \
-	install-dvi install-dvi-am install-etcafidspythonDATA \
-	install-exec install-exec-am install-exec-hook \
-	install-geocalincHEADERS install-html install-html-am \
-	install-includeHEADERS install-info install-info-am \
-	install-installafidspythonDATA install-libLTLIBRARIES \
-	install-man install-nodist_pkgpythoncxxDATA install-pdf \
-	install-pdf-am install-pkgconfigDATA install-pkgpythoncxxDATA \
-	install-pkgpythoncxxLTLIBRARIES install-pkgpythoncxxPYTHON \
-	install-pkgpythonmspcxxLTLIBRARIES \
+	install-dist_pkgpythoncxxDATA install-dvi install-dvi-am \
+	install-etcafidspythonDATA install-exec install-exec-am \
+	install-exec-hook install-geocalincHEADERS install-html \
+	install-html-am install-includeHEADERS install-info \
+	install-info-am install-installafidspythonDATA \
+	install-libLTLIBRARIES install-man \
+	install-nodist_pkgpythoncxxDATA install-pdf install-pdf-am \
+	install-pkgconfigDATA install-pkgpythoncxxLTLIBRARIES \
+	install-pkgpythoncxxPYTHON install-pkgpythonmspcxxLTLIBRARIES \
 	install-pkgpythonmspcxxPYTHON install-ps install-ps-am \
 	install-strip installcheck installcheck-am installcheck-local \
 	installdirs maintainer-clean maintainer-clean-generic \
@@ -16792,11 +17329,11 @@ uninstall-am: uninstall-afidspythonvdevPROGRAMS uninstall-binPROGRAMS \
 	uninstall-binPROGRAMS uninstall-binSCRIPTS \
 	uninstall-dist_afidspythonvdevDATA \
 	uninstall-dist_afidspythonvdevSCRIPTS \
-	uninstall-dist_binSCRIPTS uninstall-etcafidspythonDATA \
-	uninstall-geocalincHEADERS uninstall-hook \
-	uninstall-includeHEADERS uninstall-installafidspythonDATA \
-	uninstall-libLTLIBRARIES uninstall-nodist_pkgpythoncxxDATA \
-	uninstall-pkgconfigDATA uninstall-pkgpythoncxxDATA \
+	uninstall-dist_binSCRIPTS uninstall-dist_pkgpythoncxxDATA \
+	uninstall-etcafidspythonDATA uninstall-geocalincHEADERS \
+	uninstall-hook uninstall-includeHEADERS \
+	uninstall-installafidspythonDATA uninstall-libLTLIBRARIES \
+	uninstall-nodist_pkgpythoncxxDATA uninstall-pkgconfigDATA \
 	uninstall-pkgpythoncxxLTLIBRARIES uninstall-pkgpythoncxxPYTHON \
 	uninstall-pkgpythonmspcxxLTLIBRARIES \
 	uninstall-pkgpythonmspcxxPYTHON
@@ -16954,6 +17491,10 @@ geocal-check-am: geocal_test_all
 clean_unit_test:
 	-rm -rf test_out test_runs cxx_test
 	-rm -rf pytest_tmp
+
+#=================================================================
+# Generate doxygen documentation
+
 @WITH_DOCUMENTATION_TRUE@doc/geocal.tag: $(geocalinc_HEADERS) $(libgeocal_la_SOURCES) config/doxygen.cfg $(DOXYGEN_TARGET)
 @WITH_DOCUMENTATION_TRUE@	$(MKDIR_P) doc/geocal
 @WITH_DOCUMENTATION_TRUE@	-rm -f doc/geocal/html/*

@@ -310,15 +310,25 @@ clean_unit_test:
 	-rm -rf test_out test_runs cxx_test
 	-rm -rf pytest_tmp
 
+# Outside any conditional: an EXTRA_DIST added under a conditional is
+# only in the tarball when the condition was true where "make dist" ran
+# (finding 94; these were missing from a --without-documentation dist).
+EXTRA_DIST+= config/doxygen.cfg
+EXTRA_DIST+= config/doc_footer.html
+EXTRA_DIST+= README.developer INSTALL
+# pocketfft, vendored (libgeocal_la_CPPFLAGS has -isystem for it)
+EXTRA_DIST+= thirdparty/pocketfft/pocketfft_hdronly.h
+EXTRA_DIST+= thirdparty/pocketfft/LICENSE.md thirdparty/pocketfft/README.md
+# The license and user documentation, and the files the format, lint and
+# valgrind targets read.
+EXTRA_DIST+= LICENSE README.md RELEASE_NOTES_2.0.md
+EXTRA_DIST+= .clang-format .clang-tidy
+EXTRA_DIST+= config/valgrind.suppressions
+
 if WITH_DOCUMENTATION
 #=================================================================
 # Generate doxygen documentation
 
-EXTRA_DIST+= config/doxygen.cfg
-EXTRA_DIST+= config/doc_footer.html
-EXTRA_DIST+= README.developer INSTALL
-EXTRA_DIST+= thirdparty/pocketfft/pocketfft_hdronly.h
-EXTRA_DIST+= thirdparty/pocketfft/LICENSE.md thirdparty/pocketfft/README.md
 doc/geocal.tag: $(geocalinc_HEADERS) $(libgeocal_la_SOURCES) config/doxygen.cfg $(DOXYGEN_TARGET)
 	$(MKDIR_P) doc/geocal
 	-rm -f doc/geocal/html/*

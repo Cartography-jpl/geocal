@@ -2040,6 +2040,10 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   - `DatumGeoid96` reads a compressed (BASIC) geoid file again, through the
     VICAR library (not thread safe); an uncompressed one is still read memory
     mapped. New in 2.0, fixed.
+  - A `make dist` tarball builds, tests and installs (files the build,
+    install and tests use were missing: the python package, the nanobind
+    rules headers, pocketfft, test data). A new file under `python/` or
+    `unit_test_data/` has to be listed in its `.am` file to be in it.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

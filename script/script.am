@@ -9,3 +9,11 @@ if WITH_CONDA_INSTALL_SUPPORT
 bin_SCRIPTS+= @srcpythonscript@/conda_wrapper.sh
 endif
 
+
+# Scripts and files make targets use (sanitizer suppressions in common.am,
+# wheel in python/python.am, lint and coverage in geocal.am), so they are
+# in the tarball (finding 94).
+EXTRA_DIST+= @srcpythonscript@/lsan.supp @srcpythonscript@/tsan.supp @srcpythonscript@/ubsan.supp
+EXTRA_DIST+= @srcpythonscript@/make_wheel.py @srcpythonscript@/repair_wheel.py
+EXTRA_DIST+= @srcpythonscript@/make_compile_commands.py @srcpythonscript@/run_clang_tidy.sh
+EXTRA_DIST+= @srcpythonscript@/coverage.sh @srcpythonscript@/coverage_summary.py

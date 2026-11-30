@@ -52,7 +52,8 @@ MOSTLYCLEANFILES += nb_python_flags.stamp
 
 pkgpythoncxx_PYTHON = @cxxpythonrules@/__init__.py
 pkgpythoncxx_PYTHON+= @cxxpythonrules@/_nanobind_support.py
-pkgpythoncxx_DATA = @cxxpythonrules@/py.typed
+# dist_: _DATA files aren't in the tarball otherwise.
+dist_pkgpythoncxx_DATA = @cxxpythonrules@/py.typed
 
 # Docstrings from the doxygen documentation of NB_DOXYGEN_INPUT. Without
 # doxygen, the table is empty. Doxygen runs again when a header changes,
@@ -104,3 +105,10 @@ EXTRA_DIST+= @cxxpythonrules@/nanobind/stub_postprocess.py
 EXTRA_DIST+= @cxxpythonrules@/nanobind/doxy2nanobind.py
 EXTRA_DIST+= @cxxpythonrules@/nanobind/doxygen_nanobind.cfg
 EXTRA_DIST+= @cxxpythonrules@/nanobind/README.md
+# Headers the binding sources include (-I above).
+EXTRA_DIST+= @cxxpythonrules@/nanobind/blitz_array.h
+EXTRA_DIST+= @cxxpythonrules@/nanobind/cxx_python_rules_nb.h
+EXTRA_DIST+= @cxxpythonrules@/nanobind/gc_shared_ptr.h
+EXTRA_DIST+= @cxxpythonrules@/nanobind/iostream.h
+EXTRA_DIST+= @cxxpythonrules@/nanobind/std_array.h
+EXTRA_DIST+= @cxxpythonrules@/nanobind/type_registry.h

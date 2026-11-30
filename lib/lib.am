@@ -41,6 +41,11 @@ EXTRA_DIST+= @cxxpythonrules@/lib/printable.h.sample
 EXTRA_DIST+= @cxxpythonrules@/lib/serialize_support.h.sample
 EXTRA_DIST+= @cxxpythonrules@/lib/blitz_array_serialize_support.h.sample
 EXTRA_DIST+= @cxxpythonrules@/lib/blitz_array_serialize_support.cc.sample
+EXTRA_DIST+= @cxxpythonrules@/python/cxx_shelve.py.sample
+EXTRA_DIST+= @cxxpythonrules@/python/cxx_shelve_test.py.sample
+# The cxx-python-skeleton's own rules (geocal uses nanobind/nanobind.am
+# only), kept so the copy of cxx_python_rules stays whole.
+EXTRA_DIST+= @cxxpythonrules@/cxx_python_rules.am
 
 #=================================================================
 # The nanobind python bindings: the module geocal_cxx._bindings, built by

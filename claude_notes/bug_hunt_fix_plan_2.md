@@ -797,7 +797,7 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   until it is added or listed with a reason).
   **Not fixed, for the maintainer:** 84 for GeoTIFF. GDAL 3.13.3 never sees the write error: libtiff prints it on
   stderr and `FlushCache` and `Close` both return success (reproduced with plain `osgeo.gdal`). The two GTiff tests
-  stay strict xfail. A geocal workaround (a libtiff error handler) or leaving it to GDAL is the maintainer's call.
+  stay strict xfail. A geocal workaround (a libtiff error handler) or leaving it to GDAL is the maintainer's call. **Decided 2026-11-30 (maintainer): documented, not fixed** (`gdal_gtiff_write_error_silent.md`, CLAUDE.md gotcha 12; a full disk would eventually be caught).
   **Intended number changes:** `read_double` and copies of real images keep their fractions; averaged in memory
   copies of integer images are no longer truncated (up to +0.9 DN, +0.45 on average; `IgcMapProjected`'s default
   when the map is coarser than the image, `AveragedImageGroundConnection(..., True)`, `RpcImage`;

@@ -314,8 +314,8 @@ def run_limited(code):
 @pytest.mark.xfail(
     strict=True,
     reason="finding 84, GTiff: GDAL 3.13 itself doesn't see the write error "
-    "(libtiff prints it, FlushCache and Close return CE_None); a geocal "
-    "workaround is the maintainer's decision",
+    "(libtiff prints it, FlushCache and Close return CE_None); not fixed in "
+    "geocal by decision, see claude_notes/gdal_gtiff_write_error_silent.md",
 )
 def test_f84_gdal_new_file_write_error(isolated_dir):
     r = run_limited(
@@ -336,8 +336,8 @@ def test_f84_gdal_new_file_write_error(isolated_dir):
 @pytest.mark.xfail(
     strict=True,
     reason="finding 84, GTiff: GDAL 3.13 itself doesn't see the write error "
-    "(libtiff prints it, FlushCache and Close return CE_None); a geocal "
-    "workaround is the maintainer's decision",
+    "(libtiff prints it, FlushCache and Close return CE_None); not fixed in "
+    "geocal by decision, see claude_notes/gdal_gtiff_write_error_silent.md",
 )
 def test_f84_gdal_copy_write_error(isolated_dir):
     r = run_limited(

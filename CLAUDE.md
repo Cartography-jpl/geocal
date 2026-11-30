@@ -255,6 +255,11 @@ To create a new project that extends GeoCal (e.g., adding instrument-specific ca
     do the release notes review and compare the outputs by hand.) framework, EMIT and ECOSTRESS follow the same
     procedure.
 
+12. **A failed GeoTIFF write is silent**: with GDAL 3.13.3 and libtiff 4.7.2, a full disk or file size limit while
+    writing a GeoTIFF prints `_tiffWriteProc: ...` on stderr, and GDAL (and so geocal) reports success; the file
+    is cut off. GDAL never sees the error. Not fixed in geocal, by decision. See
+    `claude_notes/gdal_gtiff_write_error_silent.md` (bug hunt finding 84).
+
 ## Machine-Specific Notes
 
 Check `hostname` to see which machine you are on. Most work happens on JPL machines; the notes above assume those.

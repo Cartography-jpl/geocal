@@ -319,6 +319,24 @@ public:
     return ig_->parameter_mask();
   }
 
+  //-----------------------------------------------------------------------
+  /// The size of our (averaged) image, or with no image the size of the
+  /// original connection averaged, as RasterAveraged sizes it.
+  //-----------------------------------------------------------------------
+
+  int number_line() const override
+  {
+    if(image() || image_multi_band())
+      return ImageGroundConnection::number_line();
+    return ig_->number_line() / number_line_per_pixel_;
+  }
+  int number_sample() const override
+  {
+    if(image() || image_multi_band())
+      return ImageGroundConnection::number_sample();
+    return ig_->number_sample() / number_sample_per_pixel_;
+  }
+
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
                       std::shared_ptr<CartesianFixed>& P) const override
   {

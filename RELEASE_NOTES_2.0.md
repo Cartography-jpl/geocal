@@ -2252,6 +2252,13 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     1 m step (it was one sided, 0.1 m, below the noise of an iteratively
     solved `image_coordinate`: 1% to 33% off with refraction), one sided
     only where a step leaves the image. Bundle adjustment jacobians change.
+  - `OffsetImageGroundConnection.parameter_with_derivative` works with
+    gradients set when the connection inside has no parameters (it raised,
+    so `add_identity_gradient` failed on an offset over an RPC).
+    `ImageGroundConnectionCopy`, `OffsetImageGroundConnection` and
+    `AveragedImageGroundConnection` with no image of their own have the
+    size of the connection they wrap (averaged for the averaged one; they
+    said 0 x 0), and the offset one forwards `has_time` and `pixel_time`.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

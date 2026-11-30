@@ -650,6 +650,39 @@ public:
     return ig_->image_coordinate_jac_cf(Gc);
   }
 
+  //-----------------------------------------------------------------------
+  /// The size of our image, or with no image the size of the original
+  /// connection (which may have one from its camera, an Ipi for
+  /// example). The subsetting constructor gives us a subsetted image;
+  /// without an image the size is the original's.
+  //-----------------------------------------------------------------------
+
+  int number_line() const override
+  {
+    if(image() || image_multi_band())
+      return ImageGroundConnection::number_line();
+    return ig_->number_line();
+  }
+  int number_sample() const override
+  {
+    if(image() || image_multi_band())
+      return ImageGroundConnection::number_sample();
+    return ig_->number_sample();
+  }
+  int number_band() const override
+  {
+    if(image() || image_multi_band())
+      return ImageGroundConnection::number_band();
+    return ig_->number_band();
+  }
+  bool has_time() const override { return ig_->has_time(); }
+  Time pixel_time(const ImageCoordinate& Ic) const override
+  {
+    ImageCoordinate ic2(Ic.line - line_offset_.value(),
+                        Ic.sample - sample_offset_.value());
+    return ig_->pixel_time(ic2);
+  }
+
   blitz::Array<double, 2>
   image_coordinate_jac_parm(const GroundCoordinate& Gc) const override;
   blitz::Array<double, 1> parameter() const override;
@@ -819,6 +852,30 @@ public:
   Time pixel_time(const ImageCoordinate& Ic) const override
   {
     return igc->pixel_time(Ic);
+  }
+
+  //-----------------------------------------------------------------------
+  /// The size of our image, or with no image the size of the connection
+  /// we copy (which may have one from its camera, an Ipi for example).
+  //-----------------------------------------------------------------------
+
+  int number_line() const override
+  {
+    if(image() || image_multi_band())
+      return ImageGroundConnection::number_line();
+    return igc->number_line();
+  }
+  int number_sample() const override
+  {
+    if(image() || image_multi_band())
+      return ImageGroundConnection::number_sample();
+    return igc->number_sample();
+  }
+  int number_band() const override
+  {
+    if(image() || image_multi_band())
+      return ImageGroundConnection::number_band();
+    return igc->number_band();
   }
   void print(std::ostream& Os) const override;
 protected:

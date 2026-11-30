@@ -261,10 +261,6 @@ def test_f047_f059_enu_to_cf_geocentric():
 # --- 49, 50: parameter derivatives ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 49: OffsetImageGroundConnection.parameter_with_derivative sized from the inner igc",
-)
 def test_f049_offset_igc_parameter_with_derivative(isolated_dir, unit_test_data):
     o = golden_obj(unit_test_data, "golden/cxx/OffsetImageGroundConnection.xml")
     assert len(o.original_image_ground_connection.parameter) == 0
@@ -359,10 +355,6 @@ def test_f141_ipi_cf_look_vector_arr_framelet():
 # --- 144: wrappers forward sizes and time ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 144: ImageGroundConnectionCopy and Offset don't forward number_line and number_sample",
-)
 def test_f144_copy_and_offset_forward_sizes():
     igc, _ = line_time_igc()
     for g in (
@@ -374,10 +366,6 @@ def test_f144_copy_and_offset_forward_sizes():
     assert igc.number_sample == 100  # sizes come from the camera: not 0
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 144: OffsetImageGroundConnection doesn't forward has_time and pixel_time",
-)
 def test_f144_offset_forwards_time():
     igc, t = line_time_igc()
     off = OffsetImageGroundConnection(igc, 0.0, 0.0)

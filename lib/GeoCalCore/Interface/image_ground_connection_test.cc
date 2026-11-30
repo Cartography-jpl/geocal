@@ -115,7 +115,59 @@ public:
 };
 }
 
+// A connection with no image that has a size and time of its own (as an
+// Ipi connection has from its camera and time table), and no parameters
+class TimedIgc : public MinimalIgc {
+public:
+  int number_line() const override { return 101; }
+  int number_sample() const override { return 100; }
+  bool has_time() const override { return true; }
+  Time pixel_time(const ImageCoordinate& Ic) const override
+  {
+    return Time::time_pgs(1000 + Ic.line + 1e-3 * Ic.sample);
+  }
+};
+
 BOOST_FIXTURE_TEST_SUITE(image_ground_connection, GlobalFixture)
+
+// The wrappers forward the size and time of the connection they wrap
+// when they have no image of their own (finding 144: they said 0 x 0, and
+// the offset one had no time), and an offset over a connection with no
+// parameters takes gradients (finding 49: it raised)
+BOOST_AUTO_TEST_CASE(wrappers_forward_size_time_and_gradient)
+{
+  auto t = std::make_shared<TimedIgc>();
+  ImageGroundConnectionCopy cp(t);
+  BOOST_CHECK_EQUAL(cp.number_line(), 101);
+  BOOST_CHECK_EQUAL(cp.number_sample(), 100);
+  BOOST_CHECK(cp.has_time());
+  OffsetImageGroundConnection off(t, 2.0, 3.0);
+  BOOST_CHECK_EQUAL(off.number_line(), 101);
+  BOOST_CHECK_EQUAL(off.number_sample(), 100);
+  BOOST_CHECK(off.has_time());
+  // Line 12, sample 5 of the offset is line 10, sample 2 of the original
+  BOOST_CHECK_CLOSE(off.pixel_time(ImageCoordinate(12, 5)).pgs(), 1010.002,
+                    1e-12);
+  // With an image of its own, the copy has its image's size
+  ImageGroundConnectionCopy cp2(t, t->dem_ptr(),
+                                std::make_shared<MemoryRasterImage>(7, 9),
+                                nullptr, "", nullptr, nullptr);
+  BOOST_CHECK_EQUAL(cp2.number_line(), 7);
+  BOOST_CHECK_EQUAL(cp2.number_sample(), 9);
+  // Gradients of the offset alone
+  for(int i = 0; i < 2; ++i) {
+    off.add_identity_gradient();
+    ArrayAd<double, 1> p = off.parameter_with_derivative();
+    BOOST_CHECK_EQUAL(p.rows(), 2);
+    BOOST_CHECK_EQUAL(p.number_variable(), 2);
+    BOOST_CHECK_CLOSE(p.value()(0), 2.0, 1e-12);
+    BOOST_CHECK_CLOSE(p.value()(1), 3.0, 1e-12);
+    BOOST_CHECK_EQUAL(p.jacobian()(0, 0), 1.0);
+    BOOST_CHECK_EQUAL(p.jacobian()(0, 1), 0.0);
+    BOOST_CHECK_EQUAL(p.jacobian()(1, 0), 0.0);
+    BOOST_CHECK_EQUAL(p.jacobian()(1, 1), 1.0);
+  }
+}
 
 BOOST_AUTO_TEST_CASE(basic_accessors)
 {

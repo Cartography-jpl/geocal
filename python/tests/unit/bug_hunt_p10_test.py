@@ -160,9 +160,6 @@ def test_f83_ibis_close_fails(isolated_dir):
 # --- 116: a TiePointCollection appended to while iterated ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 116: iterator of a TiePointCollection after append"
-)
 def test_f116_tie_point_collection_iterate_and_append():
     # A list sees the appended items (103); the other defined answer is a
     # python error from the iterator. Never freed memory or a wrong count.

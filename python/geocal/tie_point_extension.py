@@ -458,7 +458,8 @@ TiePointCollection.write_old_mspi_format = _tpcol_write_old_mspi_format  # type:
 
 def _tpcol_extend(self: TiePointCollection, tparr: list[TiePoint]) -> None:
     """Implement extend for TiePointCollection."""
-    for tp in tparr:
+    # A snapshot, so tpcol.extend(tpcol) adds each item once, as a list does
+    for tp in list(tparr):
         self.append(tp)
 
 

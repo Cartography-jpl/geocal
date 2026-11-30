@@ -2568,6 +2568,9 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     exception is raised and the file counts as closed, so the destructor
     doesn't close it again (that crashed the VICAR library). The messages
     of these errors start with the text, then the VICAR status code.
+  - A `TiePointCollection` iterates by index, as a list: items appended
+    during the loop are seen (it read freed memory), and
+    `tpcol.extend(tpcol)` adds each item once.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

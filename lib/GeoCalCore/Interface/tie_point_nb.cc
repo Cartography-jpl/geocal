@@ -165,14 +165,15 @@ void init_tie_point(nb::module_& m)
     c.def("__delitem__", [wrap](TiePointCollection& self, Py_ssize_t i) {
       self.erase(self.begin() + static_cast<std::ptrdiff_t>(wrap(self, i)));
     });
-    c.def(
-        "__iter__",
-        [](const TiePointCollection& self) {
-          return nb::make_iterator(nb::type<TiePointCollection>(),
-                                   "TiePointIterator", self.begin(),
-                                   self.end());
-        },
-        nb::keep_alive<0, 1>());
+    // By index, as a list's iterator: it sees items appended while it
+    // runs, and never holds an iterator into a vector that has moved
+    // (finding 116).
+    // (nanobind's own bind_vector does the same.)
+    c.def("__iter__", [](nb::handle_t<TiePointCollection> self) {
+      return nb::detail::make_index_iterator<
+          nb::rv_policy::automatic_reference_v, TiePointCollection>(
+          nb::type<TiePointCollection>(), "TiePointIterator", self);
+    });
     c.def(
         "append",
         [](TiePointCollection& self, const TPtr& V) { self.push_back(V); },

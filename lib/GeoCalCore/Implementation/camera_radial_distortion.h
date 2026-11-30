@@ -28,7 +28,8 @@ public:
   GEOCAL_THREAD_SAFE(CameraRadialDistortion)
   //-----------------------------------------------------------------------
   /// Create a QuaternionCamera with a radial distortion model given
-  /// by kdistort. We currently limit kdistort.rows() <= 4, although we
+  /// by kdistort, 1 to 4 coefficients (k0 to k3; the ones not given
+  /// are 0). We currently limit kdistort.rows() <= 4, although we
   /// could relax that if it ends up being useful.
   //-----------------------------------------------------------------------
 
@@ -49,8 +50,7 @@ public:
                        Frame_convention, Line_direction, Sample_direction),
       k_distort_(K_distort.copy())
   {
-    if(k_distort_.rows() > 4)
-      throw Exception("Right now, only support k_distort.rows <= 4");
+    check_k_distort();
   }
   CameraRadialDistortion(const boost::math::quaternion<double>& Frame_to_sc_q,
                          const blitz::Array<double, 1>& K_distort,
@@ -68,8 +68,7 @@ public:
                        Parameter_mask),
       k_distort_(K_distort.copy())
   {
-    if(k_distort_.rows() > 4)
-      throw Exception("Right now, only support k_distort.rows <= 4");
+    check_k_distort();
   }
   void print(std::ostream& Os) const override;
   void dcs_to_focal_plane(int Band, const boost::math::quaternion<double>& Dcs,
@@ -93,9 +92,24 @@ protected:
   CameraRadialDistortion() = default;
 private:
   blitz::Array<double, 1> k_distort_;
+  // 1 to 4 coefficients. Bug hunt finding 160: 0, 1 and 2 were accepted
+  // here and refused at every use.
+  void check_k_distort() const
+  {
+    if(k_distort_.rows() < 1 || k_distort_.rows() > 4) {
+      Exception e;
+      e << "CameraRadialDistortion needs 1 to 4 k_distort coefficients, got "
+        << k_distort_.rows();
+      throw e;
+    }
+  }
   // The distortion polynomial, for double or AutoDerivative<double> r2
   template<class T> T dr_over_r_calc(const T& r2) const
   {
+    if(k_distort_.rows() == 1)
+      return T(k_distort_(0));
+    if(k_distort_.rows() == 2)
+      return k_distort_(0) + r2 * k_distort_(1);
     if(k_distort_.rows() == 3)
       return k_distort_(0) + r2 * (k_distort_(1) + r2 * k_distort_(2));
     if(k_distort_.rows() == 4)
@@ -106,6 +120,10 @@ private:
   // d dr_over_r / d r2
   double dr_over_r_calc_deriv(double r2) const
   {
+    if(k_distort_.rows() == 1)
+      return 0;
+    if(k_distort_.rows() == 2)
+      return k_distort_(1);
     if(k_distort_.rows() == 3)
       return k_distort_(1) + 2 * r2 * k_distort_(2);
     if(k_distort_.rows() == 4)

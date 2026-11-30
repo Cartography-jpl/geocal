@@ -217,9 +217,6 @@ def radial_cam(k):
     )
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 160: k_distort of size 1 or 2 raises at every use"
-)
 @pytest.mark.parametrize("k", [[1e-3], [1e-3, 2e-5]])
 def test_f160_k_distort_short(k):
     fc = geocal.FrameCoordinate(300.25, 700.75)
@@ -232,9 +229,6 @@ def test_f160_k_distort_short(k):
     assert back.sample == pytest.approx(700.75, abs=1e-6)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 160: k_distort of size 0 is accepted then fails"
-)
 def test_f160_k_distort_empty():
     # Refused in the constructor (not at every use), or usable
     try:
@@ -244,9 +238,6 @@ def test_f160_k_distort_empty():
     cam.sc_look_vector(geocal.FrameCoordinate(300.25, 700.75), 0)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 160: Ipi.image_coordinate_extended isn't bound"
-)
 def test_f160_ipi_image_coordinate_extended_bound():
     assert hasattr(geocal.Ipi, "image_coordinate_extended")
 

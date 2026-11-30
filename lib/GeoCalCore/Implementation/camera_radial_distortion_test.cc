@@ -215,11 +215,10 @@ BOOST_AUTO_TEST_CASE(failure_paths)
   blitz::Array<double, 1> k5(5);
   k5 = 0;
   BOOST_CHECK_THROW(make_cam(k5), Exception);
-  // Only 3 or 4 terms supported when we actually use it
-  blitz::Array<double, 1> k2(2);
-  k2 = 0.001, 0.0;
-  CameraRadialDistortion cam2 = make_cam(k2);
-  BOOST_CHECK_THROW(cam2.sc_look_vector(FrameCoordinate(10, 10), 0), Exception);
+  // An empty k_distort is refused in the constructor (bug hunt finding
+  // 160: it was accepted, then every use raised)
+  blitz::Array<double, 1> k0;
+  BOOST_CHECK_THROW(make_cam(k0), Exception);
   blitz::Array<double, 1> k3(3);
   k3 = 0.001, 0.0, 0.0;
   CameraRadialDistortion cam = make_cam(k3);
@@ -240,6 +239,39 @@ BOOST_AUTO_TEST_CASE(failure_paths)
   std::ostringstream os;
   os << cam_mask;
   BOOST_CHECK(os.str().contains("CameraRadialDistortion"));
+}
+
+BOOST_AUTO_TEST_CASE(short_k_distort)
+{
+  // Bug hunt finding 160: 1 or 2 coefficients are the model with the rest
+  // 0 (they raised at every use).
+  for(int n = 1; n <= 2; ++n) {
+    blitz::Array<double, 1> k(n), kpad(3);
+    k = 1e-3;
+    if(n == 2)
+      k(1) = 2e-5;
+    kpad = 0;
+    kpad(blitz::Range(0, n - 1)) = k;
+    CameraRadialDistortion cam = make_cam(k);
+    CameraRadialDistortion campad = make_cam(kpad);
+    BOOST_CHECK_EQUAL(cam.k_distort().rows(), n);
+    FrameCoordinate fc(30.25, 170.75);
+    ScLookVector lv = cam.sc_look_vector(fc, 0);
+    ScLookVector lvpad = campad.sc_look_vector(fc, 0);
+    for(std::size_t i = 0; i < 3; ++i)
+      BOOST_CHECK_CLOSE(lv.look_vector[i], lvpad.look_vector[i], 1e-10);
+    FrameCoordinate fc2 = cam.frame_coordinate(lv, 0);
+    FrameCoordinate fc2pad = campad.frame_coordinate(lv, 0);
+    // The inverse is iterative: the same answer as the padded camera, and
+    // a round trip to its tolerance
+    BOOST_CHECK_SMALL(fc2.line - fc2pad.line, 1e-9);
+    BOOST_CHECK_SMALL(fc2.sample - fc2pad.sample, 1e-9);
+    BOOST_CHECK_SMALL(fc2.line - fc.line, 1e-4);
+    BOOST_CHECK_SMALL(fc2.sample - fc.sample, 1e-4);
+    FrameCoordinateWithDerivative fcd = cam.frame_coordinate_with_derivative(
+        ScLookVectorWithDerivative(lv), 0);
+    BOOST_CHECK_SMALL(fcd.line.value() - fc2pad.line, 1e-9);
+  }
 }
 
 BOOST_AUTO_TEST_CASE(threads)

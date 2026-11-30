@@ -42,6 +42,15 @@ void init_ipi(nb::module_& m)
         },
         "Gp"_a, doc("image_coordinate"));
     c.def(
+        "image_coordinate_extended",
+        [](const Ipi& self, const GroundCoordinate& Gp) {
+          ImageCoordinate out0{};
+          bool out1{};
+          self.image_coordinate_extended(Gp, out0, out1);
+          return nb::make_tuple(out0, out1);
+        },
+        "Gp"_a, doc("image_coordinate_extended"));
+    c.def(
         "image_coordinate_with_derivative",
         [](const Ipi& self, const GroundCoordinate& Gp) {
           ImageCoordinateWithDerivative out0{};

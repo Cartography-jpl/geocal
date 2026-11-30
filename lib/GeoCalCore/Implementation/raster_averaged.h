@@ -337,6 +337,19 @@ public:
     return ig_->number_sample() / number_sample_per_pixel_;
   }
 
+  //-----------------------------------------------------------------------
+  /// The time of the original image at the center of our (averaged)
+  /// pixel.
+  //-----------------------------------------------------------------------
+
+  bool has_time() const override { return ig_->has_time(); }
+  Time pixel_time(const ImageCoordinate& Ic) const override
+  {
+    ImageCoordinate ic2((Ic.line + 0.5) * number_line_per_pixel_ - 0.5,
+                        (Ic.sample + 0.5) * number_sample_per_pixel_ - 0.5);
+    return ig_->pixel_time(ic2);
+  }
+
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
                       std::shared_ptr<CartesianFixed>& P) const override
   {

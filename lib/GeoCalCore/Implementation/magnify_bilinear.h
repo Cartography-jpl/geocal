@@ -138,6 +138,18 @@ public:
                         (Ic.sample + 0.5) / magfactor_ - 0.5);
     return ig_->ground_coordinate_approx_height(ic2, H);
   }
+  //-----------------------------------------------------------------------
+  /// The time of the original image at the position of our (magnified)
+  /// pixel.
+  //-----------------------------------------------------------------------
+
+  bool has_time() const override { return ig_->has_time(); }
+  Time pixel_time(const ImageCoordinate& Ic) const override
+  {
+    ImageCoordinate ic2((Ic.line + 0.5) / magfactor_ - 0.5,
+                        (Ic.sample + 0.5) / magfactor_ - 0.5);
+    return ig_->pixel_time(ic2);
+  }
   int number_line() const override { return ig_->number_line() * magfactor_; }
   int number_sample() const override
   {

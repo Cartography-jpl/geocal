@@ -467,10 +467,6 @@ def test_f181_vicar_file_label_delete_resets_map(isolated_dir):
 # --- 176: Averaged and MagnifyBilinear forward has_time and pixel_time ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 176: AveragedImageGroundConnection doesn't forward has_time and pixel_time",
-)
 def test_f176_averaged_igc_time():
     igc, _ = push_broom_igc()
     avg = geocal.AveragedImageGroundConnection(igc, 2, 2)
@@ -481,10 +477,6 @@ def test_f176_averaged_igc_time():
     assert avg.pixel_time(ic) - igc.pixel_time(raw) == pytest.approx(0.0, abs=1e-4)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 176: MagnifyBilinearImageGroundConnection doesn't forward has_time and pixel_time",
-)
 def test_f176_magnify_bilinear_igc_time():
     igc, _ = push_broom_igc()
     mag = geocal.MagnifyBilinearImageGroundConnection(igc, 2)

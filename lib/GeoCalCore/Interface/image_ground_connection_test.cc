@@ -9,6 +9,8 @@
 #include "simple_dem.h"
 #include "constant.h"
 #include "derivative_test_support.h"
+#include "raster_averaged.h"
+#include "magnify_bilinear.h"
 
 using namespace GeoCal;
 using namespace blitz;
@@ -167,6 +169,27 @@ BOOST_AUTO_TEST_CASE(wrappers_forward_size_time_and_gradient)
     BOOST_CHECK_EQUAL(p.jacobian()(1, 0), 0.0);
     BOOST_CHECK_EQUAL(p.jacobian()(1, 1), 1.0);
   }
+}
+
+// The averaged and magnified connections forward the time of the
+// connection they wrap, at the original image's position of their pixel
+// (finding 176: has_time was false and pixel_time raised)
+BOOST_AUTO_TEST_CASE(averaged_and_magnified_forward_time)
+{
+  auto t = std::make_shared<TimedIgc>();
+  AveragedImageGroundConnection avg(t, 2, 4);
+  BOOST_CHECK(avg.has_time());
+  // Averaged (10, 5) is original (20.5, 21.5)
+  BOOST_CHECK_CLOSE(avg.pixel_time(ImageCoordinate(10, 5)).pgs(),
+                    1000 + 20.5 + 21.5e-3, 1e-12);
+  MagnifyBilinearImageGroundConnection mag(t, 2);
+  BOOST_CHECK(mag.has_time());
+  // Magnified (10, 5) is original (4.75, 2.25)
+  BOOST_CHECK_CLOSE(mag.pixel_time(ImageCoordinate(10, 5)).pgs(),
+                    1000 + 4.75 + 2.25e-3, 1e-12);
+  auto m = std::make_shared<MinimalIgc>();
+  BOOST_CHECK(!AveragedImageGroundConnection(m, 2, 2).has_time());
+  BOOST_CHECK(!MagnifyBilinearImageGroundConnection(m, 2).has_time());
 }
 
 BOOST_AUTO_TEST_CASE(basic_accessors)

@@ -2322,6 +2322,11 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     (it saves its DEM; version 0 archives load as before), and
     `MagnifyBilinearImageGroundConnection` pickles through its archive (it
     was pickled as its constructor arguments; those pickles still load).
+  - `AveragedImageGroundConnection` and
+    `MagnifyBilinearImageGroundConnection` forward `has_time` and
+    `pixel_time` of the connection they wrap, at the original image's
+    position of their pixel (over a time based connection they said
+    `has_time` False and `pixel_time` raised).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

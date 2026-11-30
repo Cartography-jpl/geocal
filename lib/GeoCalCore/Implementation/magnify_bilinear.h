@@ -234,9 +234,15 @@ public:
 
   int magnification_factor() const { return magfactor_; }
 
+protected:
+  MagnifyBilinearImageGroundConnection() = default;
+
 private:
   std::shared_ptr<ImageGroundConnection> ig_;
-  int magfactor_;
+  int magfactor_{};
+  GEOCAL_SERIALIZABLE();
 };
 
 }
+
+GEOCAL_EXPORT_KEY(MagnifyBilinearImageGroundConnection);

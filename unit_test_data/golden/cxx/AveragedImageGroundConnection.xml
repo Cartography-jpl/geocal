@@ -2,7 +2,7 @@
 <!DOCTYPE boost_serialization>
 <boost_serialization signature="serialization::archive" version="20">
 <geocal_object class_id="0" tracking_level="0" version="1">
-	<px class_id="2" class_name="GeoCal::AveragedImageGroundConnection" tracking_level="1" version="0" object_id="_0">
+	<px class_id="2" class_name="GeoCal::AveragedImageGroundConnection" tracking_level="1" version="1" object_id="_0">
 		<ig class_id="3" tracking_level="0" version="1">
 			<px class_id="4" class_name="GeoCal::OrbitDataImageGroundConnection" tracking_level="1" version="1" object_id="_1">
 				<ImageGroundConnection class_id="5" tracking_level="0" version="0">
@@ -304,6 +304,9 @@
 		<number_sample_per_pixel>3</number_sample_per_pixel>
 		<in_memory>0</in_memory>
 		<ignore_zero>0</ignore_zero>
+		<dem>
+			<px class_id_reference="7" object_id_reference="_2"></px>
+		</dem>
 	</px>
 </geocal_object>
 </boost_serialization>

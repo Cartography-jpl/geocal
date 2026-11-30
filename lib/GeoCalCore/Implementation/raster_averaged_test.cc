@@ -385,4 +385,29 @@ BOOST_AUTO_TEST_CASE(serialization_raster_averaged_mb)
   BOOST_CHECK_CLOSE(imgr->read_double(1, 2, 1, 1)(1, 0, 0), expected2, 1e-4);
 }
 
+BOOST_AUTO_TEST_CASE(serialization_averaged_igc_dem)
+{
+  // A DEM set on the averaged igc survives a round trip (finding 31)
+  if(!have_serialize_supported())
+    return;
+  Time tmin = Time::parse_time("2003-01-01T11:11:00Z");
+  KeplerOrbit orb;
+  std::shared_ptr<ImageGroundConnection> igc(new OrbitDataImageGroundConnection(
+      orb.orbit_data(tmin), std::make_shared<SimpleCamera>(),
+      std::make_shared<SimpleDem>(100),
+      std::make_shared<MemoryRasterImage>(30, 1504, 7), "Orig"));
+  auto aigc = std::make_shared<AveragedImageGroundConnection>(igc, 2, 4);
+  aigc->dem(std::make_shared<SimpleDem>(500));
+  std::string d = serialize_write_string(aigc);
+  auto r = serialize_read_string<AveragedImageGroundConnection>(d);
+  BOOST_CHECK_CLOSE(dynamic_cast<const SimpleDem&>(r->dem()).h(), 500.0, 1e-8);
+  BOOST_CHECK_CLOSE(dynamic_cast<const SimpleDem&>(
+                        r->original_image_ground_connection()->dem())
+                        .h(),
+                    100.0, 1e-8);
+  ImageCoordinate ic(3, 100);
+  BOOST_CHECK(GeoCal::distance(*r->ground_coordinate(ic),
+                               *aigc->ground_coordinate(ic)) < 1e-6);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

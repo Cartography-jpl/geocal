@@ -70,10 +70,6 @@ def qcam(focal):
 # --- 31: a DEM set on an averaged or magnified connection survives a pickle ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 31: a DEM set on an Averaged igc is lost when it is pickled",
-)
 def test_f031_averaged_igc_dem_pickle(isolated_dir, unit_test_data):
     igc = golden_obj(unit_test_data, "golden/cxx/AveragedImageGroundConnection.xml")
     igc.dem = SimpleDem(500.0)
@@ -85,10 +81,6 @@ def test_f031_averaged_igc_dem_pickle(isolated_dir, unit_test_data):
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 31: a DEM set on a MagnifyBilinear igc is lost when it is pickled",
-)
 def test_f031_magnify_bilinear_igc_dem_pickle():
     base, _ = push_broom_igc()
     igc = geocal.MagnifyBilinearImageGroundConnection(base, 2)

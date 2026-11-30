@@ -1,8 +1,24 @@
 #include "magnify_bilinear.h"
 #include <memory>
 #include <vector>
+#include "geocal_serialize_support.h"
 using namespace GeoCal;
 using namespace blitz;
+
+#ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
+template<class Archive>
+void MagnifyBilinearImageGroundConnection::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
+{
+  // Saves the base's DEM too: one set on this object can differ from the
+  // one of ig_. (Before, this class was pickled as its constructor
+  // arguments, which lost a DEM set later.)
+  ar& GEOCAL_BASE_OBJECT_NVP(ImageGroundConnection);
+  ar& GEOCAL_NVP_(ig) & GEOCAL_NVP_(magfactor);
+}
+
+GEOCAL_IMPLEMENT(MagnifyBilinearImageGroundConnection);
+#endif
 
 //-----------------------------------------------------------------------
 /// Constructor.

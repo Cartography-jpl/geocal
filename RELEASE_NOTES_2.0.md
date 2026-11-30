@@ -2314,6 +2314,14 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     the image's columns alone, which put image 1's derivatives on image 0's
     parameters). The bundle adjustment used `collinearity_residual_jacobian`,
     which was right.
+- Phase 11, fix plan 2, step P6: stale state (observers, caches, pickling).
+  - A DEM set on an `AveragedImageGroundConnection` or a
+    `MagnifyBilinearImageGroundConnection` (`igc.dem = ...`) survives
+    pickling: the copy took the DEM of the connection inside again, with
+    no error. `AveragedImageGroundConnection`'s archive format is version 1
+    (it saves its DEM; version 0 archives load as before), and
+    `MagnifyBilinearImageGroundConnection` pickles through its archive (it
+    was pickled as its constructor arguments; those pickles still load).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

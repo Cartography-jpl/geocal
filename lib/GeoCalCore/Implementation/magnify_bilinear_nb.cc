@@ -71,8 +71,10 @@ void init_magnify_bilinear(nb::module_& m)
             nb::const_),
         doc("magnification_factor"));
     cxx_python_rules_nb::printable(c);
-    cxx_python_rules_nb::pickle_init(
-        c, 1, {"original_image_ground_connection", "magnification_factor"});
+    cxx_python_rules_nb::pickle_serialization(c);
+    // Pickles of 2.0 before finding 31 hold the constructor arguments
+    // (format version 1, read by _new_from_init); keep reading them.
+    c.def_static("pickle_format_version", []() { return 1; });
     cxx_python_rules_nb::register_type<MagnifyBilinearImageGroundConnection>();
   }
 }

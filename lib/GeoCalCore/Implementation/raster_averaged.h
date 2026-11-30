@@ -409,3 +409,4 @@ GEOCAL_EXPORT_KEY(RasterAveraged);
 GEOCAL_EXPORT_KEY(RasterAveragedMultiBand);
 GEOCAL_EXPORT_KEY(ImageMaskAveraged);
 GEOCAL_EXPORT_KEY(AveragedImageGroundConnection);
+GEOCAL_CLASS_VERSION(AveragedImageGroundConnection, 1);

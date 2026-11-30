@@ -45,6 +45,9 @@ void AveragedImageGroundConnection::save(
   ar& GEOCAL_NVP_(ig) & GEOCAL_NVP_(number_line_per_pixel) &
       GEOCAL_NVP_(number_sample_per_pixel) & GEOCAL_NVP_(in_memory) &
       GEOCAL_NVP_(ignore_zero);
+  // Version 1: our own DEM, which can differ from the one of ig_ (a
+  // DEM set on this object).
+  ar& GEOCAL_NVP_(dem);
 }
 
 template<class Archive>
@@ -57,7 +60,13 @@ void AveragedImageGroundConnection::load(
   ar& GEOCAL_NVP_(ig) & GEOCAL_NVP_(number_line_per_pixel) &
       GEOCAL_NVP_(number_sample_per_pixel) & GEOCAL_NVP_(in_memory) &
       GEOCAL_NVP_(ignore_zero);
+  // Version 0 didn't save our DEM; it was always taken from ig_.
+  std::shared_ptr<Dem> d;
+  if(version > 0)
+    ar& GEOCAL_NVP2("dem", d);
   init();
+  if(d)
+    dem_ = d;
 }
 
 GEOCAL_IMPLEMENT(RasterAveraged);

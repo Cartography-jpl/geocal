@@ -242,4 +242,24 @@ BOOST_AUTO_TEST_CASE(input_map_unchanged)
   BOOST_CHECK(blitz::all(raw->map_info().transform() == t0));
 }
 
+BOOST_AUTO_TEST_CASE(igc_dem_serialization)
+{
+  // A DEM set on the magnified igc survives a round trip (finding 31)
+  if(!have_serialize_supported())
+    return;
+  MagIgcSetup t;
+  t.mag->dem(std::make_shared<SimpleDem>(500));
+  std::string d = serialize_write_string(t.mag);
+  auto r = serialize_read_string<MagnifyBilinearImageGroundConnection>(d);
+  BOOST_CHECK_CLOSE(dynamic_cast<const SimpleDem&>(r->dem()).h(), 500.0, 1e-8);
+  BOOST_CHECK_CLOSE(dynamic_cast<const SimpleDem&>(
+                        r->original_image_ground_connection()->dem())
+                        .h(),
+                    100.0, 1e-8);
+  BOOST_CHECK_EQUAL(r->magnification_factor(), 2);
+  ImageCoordinate ic(11, 301);
+  BOOST_CHECK(GeoCal::distance(*r->ground_coordinate(ic),
+                               *t.mag->ground_coordinate(ic)) < 1e-6);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

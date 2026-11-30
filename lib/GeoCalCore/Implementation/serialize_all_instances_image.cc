@@ -10,6 +10,7 @@
 #include "igc_map_projected.h"
 #include "igc_ray_caster.h"
 #include "igc_rolling_shutter.h"
+#include "magnify_bilinear.h"
 #include "map_info.h"
 #include "memory_multi_band.h"
 #include "memory_raster_image.h"
@@ -213,6 +214,12 @@ void GeoCal::add_serialize_instances_image(SerializeInstanceTable& t)
       t, "OffsetImageGroundConnection",
       []() {
         return std::make_shared<OffsetImageGroundConnection>(igc(), 1.0, 2.0);
+      },
+      check_igc);
+  add_object<MagnifyBilinearImageGroundConnection>(
+      t, "MagnifyBilinearImageGroundConnection",
+      []() {
+        return std::make_shared<MagnifyBilinearImageGroundConnection>(igc(), 2);
       },
       check_igc);
   add_object<ImageGroundConnectionCopy>(

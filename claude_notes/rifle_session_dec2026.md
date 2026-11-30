@@ -94,3 +94,10 @@ Not yet traced: "fullr number is out of range" (MSP message at the end of `sampl
   every cube.
 * 139: `l1b1_file_name` still `'fake_name'`; `band = b` still doesn't change the time table; band 7 raises, 8 accepted.
   (Also not fixed in code.)
+
+* **MAIA and OCO-3: not run (blocked, needs a decision).** `/home/smyth/Local/maia-misc-tools`'s env
+  (`/ldata/smyth/maia-misc-tools/.pixi/envs/default`) has geocal 1.x on python 3.13; `build-pixi` (2.0, python 3.14) lacks
+  `netCDF4`, `xarray`, `earthaccess`, `cartopy`. To test MAIA against 2.0 needs either a new pixi env for maia-misc-tools
+  with geocal 2.0 built in it (its `geocal_build/build_geocal.sh` does that: own env, `pixi remove geocal`, configure,
+  make install) or adding those packages to `build-pixi` (an env change, gotchas 9 and 11). `oco3-level1` is a 2017
+  skeleton (no OCO-3 code, detached at `c5d8665`): nothing real to test. Asked the maintainer.

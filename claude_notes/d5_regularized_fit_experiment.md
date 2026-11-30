@@ -169,8 +169,8 @@ sound and the proposal adoptable with its corrections, which are folded in above
 flat direction counts, items 5 and 6, items 8 (TRE) and 9 (numerator) new, the reason for λ₀, the √n, the search
 cap, `error_bias` / `error_random` and the raise default.
 
-## Open for the maintainer
+## Decided (maintainer, 2026-11-30)
 
-* τ = 0.01 px (consistent with the TRE's precision, item 8)?
-* `generate_rpc`'s raise: no default tolerance (report the error in `error_bias` / `error_random` only), or a
-  generous one?
+* τ = 0.01 px.
+* `generate_rpc` fills in `error_bias` / `error_random` from the validation points; the tolerance is an optional
+  argument (no raise unless given).

@@ -142,9 +142,11 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_CLOSE(ri.rpc().line_offset, rpc.line_offset, 1e-4);
   BOOST_CHECK_EQUAL(&ri.raw_image(), &(*img));
   BOOST_CHECK_EQUAL(&ri.dem(), &(*dem));
-  BOOST_CHECK_EQUAL(ri(0, 29), 9756);
-  BOOST_CHECK_CLOSE(ri.value(0, 29), 9756.62411, 1e-4);
-  BOOST_CHECK_CLOSE(ri.value(10, 29, 1), 17144.41856, 1e-4);
+  // The averaged copy keeps the fractions of the average (Phase 11, D6):
+  // 0.5 more than the truncated average of GeoCal 1.x
+  BOOST_CHECK_EQUAL(ri(0, 29), 9757);
+  BOOST_CHECK_CLOSE(ri.value(0, 29), 9757.12411, 1e-4);
+  BOOST_CHECK_CLOSE(ri.value(10, 29, 1), 17144.91856, 1e-4);
   blitz::Array<int, 2> rexp(2, 3);
   for(int i = 0; i < 2; ++i)
     for(int j = 0; j < 3; ++j)

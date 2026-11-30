@@ -1,4 +1,5 @@
 #include "igc_map_projected.h"
+#include "memory_raster_image_float.h"
 #include <memory>
 #include "raster_averaged.h"
 #include "memory_raster_image.h"
@@ -82,8 +83,7 @@ IgcMapProjectedBase::IgcMapProjectedBase(
     if(Read_into_memory) {
       igc_ = std::make_shared<ImageGroundConnectionCopy>(Igc);
       if(Igc->image())
-        igc_->image(
-            std::shared_ptr<RasterImage>(new MemoryRasterImage(*Igc->image())));
+        igc_->image(memory_raster_image_copy(*Igc->image()));
       if(Igc->image_multi_band())
         igc_->image_multi_band(std::shared_ptr<RasterImageMultiBand>(
             new MemoryMultiBand(*Igc->image_multi_band())));

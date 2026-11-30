@@ -2,6 +2,7 @@
 #include "raster_image_variable.h"
 #include <blitz/array.h>
 #include <algorithm>
+#include <type_traits>
 #include <vector>
 
 namespace GeoCal {
@@ -13,7 +14,8 @@ namespace GeoCal {
   RasterImage into memory.
 
   Note that this stores data as int type, so floating point data gets
-  truncated to int.
+  truncated to int. memory_raster_image_copy copies an image that
+  holds real values into a MemoryRasterImageFloat instead.
 
   Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
   can be called from several threads at once, if the objects it
@@ -169,6 +171,16 @@ public:
   double unchecked_read_double(int Line, int Sample) const override
   {
     return static_cast<double>(data_(Line, Sample));
+  }
+
+  //-----------------------------------------------------------------------
+  /// The values are real for a float or double T (Phase 11 decision
+  /// D6; the bands of GdalRasterImage::read_all_bands, say).
+  //-----------------------------------------------------------------------
+
+  bool copy_needs_double() const override
+  {
+    return std::is_floating_point_v<T>;
   }
 
   //-----------------------------------------------------------------------

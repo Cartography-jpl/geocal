@@ -104,7 +104,7 @@ protected:
 
   double elevation(int Y_index, int X_index) const override
   {
-    return f->unchecked_read(Y_index, X_index);
+    return f->unchecked_read_double(Y_index, X_index);
   }
 private:
   std::shared_ptr<Srtm90mData> f;

@@ -2052,6 +2052,34 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     transposed, and an object that kept such an array (the `kappa_inverse`
     of `CameraRationalPolyomial`) pickled it transposed. The test is now on
     the strides (`is_c_contiguous`, in the rules library).
+  - Images that hold real values keep their fractions (decision D6):
+    `RasterImage.copy_needs_double()` says an image holds real values (a
+    float file or memory image, a calculated image, a wrapper of one), and
+    for those the default `read_double` reads the real values (it was the
+    `int` read), `copy_raster` (and `GdalRasterImage.save`, `save_to_erdas`)
+    copy in double, and the in-memory copies are `MemoryRasterImageFloat`.
+    Now right: `read_double` of the bands of `GdalRasterImage.read_all_bands`
+    of a float file, of `RasterSubSample` and `MapReprojectedImage` of a real
+    image, and of `RasterMultifile` (the multifile DEMs); the heights of
+    `CopernicusDem`, `SrtmDem`, `TrexDem`, `GdalTrexDem` (and `UsgsDem`,
+    `Srtm90mDem`) from Float32 tiles (123.75 read as 123); copying a
+    `MemoryRasterImageFloat`, a `MemoryRasterImageRef` of floats, a
+    `MapReprojectedImage` or a `RasterMultifile`; `IgcMapProjected` and
+    `IgcSimulated` with their default `Read_into_memory`,
+    `AveragedImageGroundConnection(..., True)` and `RpcImage`'s averaged and
+    reference copies, which were all 0 for a reflectance of 0.19 to 0.77.
+    The averages those copy (an averaging factor above 1, which
+    `IgcMapProjected` picks whenever the map is coarser than the image) are
+    no longer truncated to integers for an integer image either: a result
+    changes by up to 1 DN (0.45 on average). Those in-memory copies take
+    twice the memory of the `int` copy they replace (8 bytes a pixel).
+    `MapReprojectedImage` of an integer image without averaging still
+    reads the truncated interpolation, as before. `memory_raster_image_copy`
+    (C++) makes the right copy of an image.
+  - `RasterImage.read` (and `operator()`, `read_ptr`) are `int`: a value
+    outside the range of `int` (a `UInt32` of 2^31 or more, a large float)
+    comes out wrong with no error. Use `read_double` for those (documented,
+    not changed).
   - `QuickMosaic` with a NaN fill value mosaics (it compared with `==`, so
     every pixel stayed fill).
   - A write error that GDAL reports raises (a full disk, say): `flush`,

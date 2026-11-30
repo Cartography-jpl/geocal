@@ -182,6 +182,15 @@ public:
   virtual void flush() const { data_->flush(); }
 
   //-----------------------------------------------------------------------
+  /// True for a file of real values (a float or double TiledFile).
+  //-----------------------------------------------------------------------
+
+  bool copy_needs_double() const override
+  {
+    return data_ && data_->holds_real_values();
+  }
+
+  //-----------------------------------------------------------------------
   /// Number of times we have swapped a tile since reset_number_swap called.
   //-----------------------------------------------------------------------
 

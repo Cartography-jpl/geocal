@@ -1,11 +1,13 @@
 #pragma once
 #include "raster_image_variable.h"
 #include <blitz/array.h>
+#include <memory>
 #include <vector>
 
 namespace GeoCal {
 /****************************************************************/ /**
-  Variation of MemoryRasterImage that stores data as float.
+  Variation of MemoryRasterImage that stores real values (as double,
+  so twice the memory of MemoryRasterImage's int).
 *******************************************************************/
 
 class MemoryRasterImageFloat : public RasterImageVariable {
@@ -33,6 +35,16 @@ public:
     : RasterImageVariable(Mi), data_(number_line(), number_sample())
   {
   }
+
+  explicit MemoryRasterImageFloat(const RasterImage& Img,
+                                  int Number_line_to_read = -1,
+                                  int Number_sample_to_read = -1);
+
+  //-----------------------------------------------------------------------
+  /// The values are real (Phase 11 decision D6).
+  //-----------------------------------------------------------------------
+
+  bool copy_needs_double() const override { return true; }
 
   //-----------------------------------------------------------------------
   /// Underlying data.
@@ -81,6 +93,10 @@ private:
   blitz::Array<double, 2> data_; ///< Underlying data.
   GEOCAL_SERIALIZABLE();
 };
+
+std::shared_ptr<RasterImage>
+memory_raster_image_copy(const RasterImage& Img, int Number_line_to_read = -1,
+                         int Number_sample_to_read = -1);
 }
 
 GEOCAL_EXPORT_KEY(MemoryRasterImageFloat);

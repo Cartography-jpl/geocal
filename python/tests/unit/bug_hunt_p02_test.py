@@ -45,10 +45,6 @@ def float_tif(name, data, mi=None):
 # --- 52: read_all_bands of a floating point file ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 52: read_all_bands float bands read_double truncated to int",
-)
 def test_f52_read_all_bands_read_double(isolated_dir):
     d = np.array([[1.5, -2.25], [100.75, 3.125]])
     mb = geocal.GdalMultiBand("f32.tif", "GTiff", 2, 2, 2, GdalRasterImage.Float32)
@@ -72,9 +68,6 @@ def float_map_image(n=20):
     return float_tif("f53.tif", data, mi), mi, data
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 53: RasterSubSample.read_double truncated to int"
-)
 def test_f53_raster_sub_sample_read_double(isolated_dir):
     im, _, _ = float_map_image()
     s = RasterSubSample(im, 2, 2)
@@ -83,9 +76,6 @@ def test_f53_raster_sub_sample_read_double(isolated_dir):
     assert s.read_double(1, 1, 1, 1)[0, 0] == pytest.approx(expect)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 53: MapReprojectedImage.read_double truncated to int"
-)
 def test_f53_map_reprojected_image_read_double(isolated_dir):
     im, mi, data = float_map_image()
     r = MapReprojectedImage(im, mi)
@@ -128,10 +118,6 @@ def constant_float_image(value):
     return mk
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 118: IgcMapProjected's in-memory copy of a float image is int",
-)
 def test_f118_igc_map_projected_float_defaults():
     igc = make_igc(constant_float_image(0.5))
     mi = igc.cover(geocal.cib01_mapinfo(0.5))
@@ -144,10 +130,6 @@ def test_f118_igc_map_projected_float_defaults():
     assert np.allclose(r[covered], 0.5, atol=1e-6)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 118: IgcSimulated's in-memory copy of a float image is int",
-)
 def test_f118_igc_simulated_float_defaults():
     igc = make_igc(constant_float_image(0.5))
     mi = igc.cover(geocal.cib01_mapinfo(0.5))
@@ -161,10 +143,6 @@ def test_f118_igc_simulated_float_defaults():
     assert np.allclose(r[covered], 0.5, atol=1e-6)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 118: AveragedImageGroundConnection In_memory of a float image is int",
-)
 def test_f118_averaged_igc_in_memory_float():
     igc = make_igc(constant_float_image(0.5))
     a = geocal.AveragedImageGroundConnection(igc, 2, 2, True).image
@@ -172,10 +150,6 @@ def test_f118_averaged_igc_in_memory_float():
     assert np.allclose(r, 0.5, atol=1e-6)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 118: the in-memory average of an int image is truncated",
-)
 def test_f118_averaged_igc_in_memory_int_average():
     igc = make_igc(MemoryRasterImage)
     nl, ns = igc.number_line, igc.number_sample
@@ -210,9 +184,6 @@ def make_copernicus_tiles(d, tiles=((0, 123.75), (1, -4.75))):
     return geocal.CopernicusDemData(str(d))
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 136: CopernicusDem reads heights as integers"
-)
 def test_f136_copernicus_dem_height(tmp_path):
     make_copernicus_tiles(tmp_path)
     dem = geocal.CopernicusDem(str(tmp_path), True, geocal.SimpleDatum(0))
@@ -224,9 +195,6 @@ def test_f136_copernicus_dem_height(tmp_path):
     )
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 136: RasterMultifile.read_double is the int read"
-)
 def test_f136_raster_multifile_read_double(tmp_path):
     data = make_copernicus_tiles(tmp_path)
     ic = data.coordinate(geocal.Geodetic(0.999, 100.001))
@@ -244,9 +212,6 @@ def fraction_image():
     return img
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 152: copy_raster of a MemoryRasterImageFloat is int"
-)
 def test_f152_copy_raster_memory_float():
     src = fraction_image()
     out = MemoryRasterImageFloat(3, 4)
@@ -255,9 +220,6 @@ def test_f152_copy_raster_memory_float():
     assert out.read_double(0, 0, 1, 1)[0, 0] == pytest.approx(1.75)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 152: GdalRasterImage.save of a float image is int"
-)
 def test_f152_save_float32(isolated_dir):
     src = fraction_image()
     GdalRasterImage.save("f152.tif", "GTiff", src, GdalRasterImage.Float32)
@@ -265,10 +227,6 @@ def test_f152_save_float32(isolated_dir):
     assert np.allclose(r, src.read_double(0, 0, 3, 4))
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 152: copy of the read_all_bands float bands is int",
-)
 def test_f152_copy_read_all_bands_band(isolated_dir):
     d = np.array([[1.75, -2.5], [0.25, 7.125]])
     float_tif("f152b.tif", d)
@@ -281,9 +239,6 @@ def test_f152_copy_read_all_bands_band(isolated_dir):
 # --- 183: MapReprojectedImage and RasterMultifile copy through int ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 183: copy of a MapReprojectedImage truncates"
-)
 def test_f183_map_reprojected_image_copy(isolated_dir):
     n = 6
     mi = MapInfo(geocal.GeodeticConverter(), 10.0, 11.0, 10.06, 10.94, n, n)
@@ -299,9 +254,6 @@ def test_f183_map_reprojected_image_copy(isolated_dir):
     assert out.unchecked_read_double(2, 2) == pytest.approx(1.79, abs=1e-3)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 183: copy of a RasterMultifile subset truncates"
-)
 def test_f183_raster_multifile_copy(tmp_path):
     data = make_copernicus_tiles(tmp_path, tiles=((0, 123.75),))
     ic = data.coordinate(geocal.Geodetic(0.999, 100.001))

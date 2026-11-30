@@ -1339,6 +1339,7 @@ am__geocal_test_all_SOURCES_DIST = @libgeocal@/test_all.cc \
 	@srcinterface@/constant_raster_image_test.cc \
 	@srcinterface@/memory_raster_image_test.cc \
 	@srcinterface@/raster_image_test.cc \
+	@srcinterface@/raster_image_conformance_test.cc \
 	@srcinterface@/igc_collection_test.cc \
 	@srcinterface@/raster_image_multi_band_test.cc \
 	@srcinterface@/image_ground_connection_test.cc \
@@ -1573,6 +1574,7 @@ am_geocal_test_all_OBJECTS =  \
 	@srcinterface@/geocal_test_all-constant_raster_image_test.$(OBJEXT) \
 	@srcinterface@/geocal_test_all-memory_raster_image_test.$(OBJEXT) \
 	@srcinterface@/geocal_test_all-raster_image_test.$(OBJEXT) \
+	@srcinterface@/geocal_test_all-raster_image_conformance_test.$(OBJEXT) \
 	@srcinterface@/geocal_test_all-igc_collection_test.$(OBJEXT) \
 	@srcinterface@/geocal_test_all-raster_image_multi_band_test.$(OBJEXT) \
 	@srcinterface@/geocal_test_all-image_ground_connection_test.$(OBJEXT) \
@@ -2306,6 +2308,7 @@ am__depfiles_remade = ./$(DEPDIR)/_bindings_la-nb_docstrings.Plo \
 	@srcinterface@/$(DEPDIR)/geocal_test_all-memory_raster_image_float_test.Po \
 	@srcinterface@/$(DEPDIR)/geocal_test_all-memory_raster_image_test.Po \
 	@srcinterface@/$(DEPDIR)/geocal_test_all-orbit_test.Po \
+	@srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_conformance_test.Po \
 	@srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_multi_band_test.Po \
 	@srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_test.Po \
 	@srcinterface@/$(DEPDIR)/geocal_test_all-raster_multifile_test.Po \
@@ -4819,6 +4822,7 @@ geocal_test_all_SOURCES = @libgeocal@/test_all.cc \
 	@srcinterface@/constant_raster_image_test.cc \
 	@srcinterface@/memory_raster_image_test.cc \
 	@srcinterface@/raster_image_test.cc \
+	@srcinterface@/raster_image_conformance_test.cc \
 	@srcinterface@/igc_collection_test.cc \
 	@srcinterface@/raster_image_multi_band_test.cc \
 	@srcinterface@/image_ground_connection_test.cc \
@@ -5135,6 +5139,7 @@ NB_STUB_DEPENDS = $(wildcard $(srcdir)/python/geocal/*.py)
 # make check TESTS entry run by lib/run_test_suite.sh. lib/check_test_suites.sh
 # (also run by make check) fails if this is out of date.
 GEOCAL_CXX_TESTS = \
+	cxx_test/raster_image_conformance.cxxtest \
 	cxx_test/gdal_thread.cxxtest \
 	cxx_test/shared_tile_cache.cxxtest \
 	cxx_test/per_thread_copy.cxxtest \
@@ -7217,6 +7222,9 @@ ecostress_archive_check$(EXEEXT): $(ecostress_archive_check_OBJECTS) $(ecostress
 @srcinterface@/geocal_test_all-raster_image_test.$(OBJEXT):  \
 	@srcinterface@/$(am__dirstamp) \
 	@srcinterface@/$(DEPDIR)/$(am__dirstamp)
+@srcinterface@/geocal_test_all-raster_image_conformance_test.$(OBJEXT):  \
+	@srcinterface@/$(am__dirstamp) \
+	@srcinterface@/$(DEPDIR)/$(am__dirstamp)
 @srcinterface@/geocal_test_all-igc_collection_test.$(OBJEXT):  \
 	@srcinterface@/$(am__dirstamp) \
 	@srcinterface@/$(DEPDIR)/$(am__dirstamp)
@@ -8400,6 +8408,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@@srcinterface@/$(DEPDIR)/geocal_test_all-memory_raster_image_float_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcinterface@/$(DEPDIR)/geocal_test_all-memory_raster_image_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcinterface@/$(DEPDIR)/geocal_test_all-orbit_test.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@@srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_conformance_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_multi_band_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@@srcinterface@/$(DEPDIR)/geocal_test_all-raster_multifile_test.Po@am__quote@ # am--include-marker
@@ -12353,6 +12362,20 @@ _bindings_la-nb_docstrings.lo: nb_docstrings.cc
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@srcinterface@/raster_image_test.cc' object='@srcinterface@/geocal_test_all-raster_image_test.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -c -o @srcinterface@/geocal_test_all-raster_image_test.obj `if test -f '@srcinterface@/raster_image_test.cc'; then $(CYGPATH_W) '@srcinterface@/raster_image_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcinterface@/raster_image_test.cc'; fi`
+
+@srcinterface@/geocal_test_all-raster_image_conformance_test.o: @srcinterface@/raster_image_conformance_test.cc
+@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -MT @srcinterface@/geocal_test_all-raster_image_conformance_test.o -MD -MP -MF @srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_conformance_test.Tpo -c -o @srcinterface@/geocal_test_all-raster_image_conformance_test.o `test -f '@srcinterface@/raster_image_conformance_test.cc' || echo '$(srcdir)/'`@srcinterface@/raster_image_conformance_test.cc
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_conformance_test.Tpo @srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_conformance_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@srcinterface@/raster_image_conformance_test.cc' object='@srcinterface@/geocal_test_all-raster_image_conformance_test.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -c -o @srcinterface@/geocal_test_all-raster_image_conformance_test.o `test -f '@srcinterface@/raster_image_conformance_test.cc' || echo '$(srcdir)/'`@srcinterface@/raster_image_conformance_test.cc
+
+@srcinterface@/geocal_test_all-raster_image_conformance_test.obj: @srcinterface@/raster_image_conformance_test.cc
+@am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -MT @srcinterface@/geocal_test_all-raster_image_conformance_test.obj -MD -MP -MF @srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_conformance_test.Tpo -c -o @srcinterface@/geocal_test_all-raster_image_conformance_test.obj `if test -f '@srcinterface@/raster_image_conformance_test.cc'; then $(CYGPATH_W) '@srcinterface@/raster_image_conformance_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcinterface@/raster_image_conformance_test.cc'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) @srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_conformance_test.Tpo @srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_conformance_test.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_JOBSERVER)$(AM_V_CXX)source='@srcinterface@/raster_image_conformance_test.cc' object='@srcinterface@/geocal_test_all-raster_image_conformance_test.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -c -o @srcinterface@/geocal_test_all-raster_image_conformance_test.obj `if test -f '@srcinterface@/raster_image_conformance_test.cc'; then $(CYGPATH_W) '@srcinterface@/raster_image_conformance_test.cc'; else $(CYGPATH_W) '$(srcdir)/@srcinterface@/raster_image_conformance_test.cc'; fi`
 
 @srcinterface@/geocal_test_all-igc_collection_test.o: @srcinterface@/igc_collection_test.cc
 @am__fastdepCXX_TRUE@	$(AM_JOBSERVER)$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(geocal_test_all_CPPFLAGS) $(CPPFLAGS) $(geocal_test_all_CXXFLAGS) $(CXXFLAGS) -MT @srcinterface@/geocal_test_all-igc_collection_test.o -MD -MP -MF @srcinterface@/$(DEPDIR)/geocal_test_all-igc_collection_test.Tpo -c -o @srcinterface@/geocal_test_all-igc_collection_test.o `test -f '@srcinterface@/igc_collection_test.cc' || echo '$(srcdir)/'`@srcinterface@/igc_collection_test.cc
@@ -16337,6 +16360,7 @@ distclean: distclean-am
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-memory_raster_image_float_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-memory_raster_image_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-orbit_test.Po
+	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_conformance_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_multi_band_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-raster_multifile_test.Po
@@ -17074,6 +17098,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-memory_raster_image_float_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-memory_raster_image_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-orbit_test.Po
+	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_conformance_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_multi_band_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-raster_image_test.Po
 	-rm -f @srcinterface@/$(DEPDIR)/geocal_test_all-raster_multifile_test.Po

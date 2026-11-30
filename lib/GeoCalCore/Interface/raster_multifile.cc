@@ -419,3 +419,37 @@ void RasterMultifile::read_into(int Lstart, int Sstart,
     for(int j = 0; j < Number_sample; ++j)
       Res[i, j] = (*this)(Lstart + i, Sstart + j);
 }
+
+//-----------------------------------------------------------------------
+/// Return a subset of the image as doubles, the files' real values.
+//-----------------------------------------------------------------------
+
+blitz::Array<double, 2> RasterMultifile::read_double(int Lstart, int Sstart,
+                                                     int Number_line,
+                                                     int Number_sample) const
+{
+  check_read_size(Number_line, Number_sample);
+  range_check(Lstart, 0, number_line() - (Number_line - 1));
+  range_check(Sstart, 0, number_sample() - (Number_sample - 1));
+  blitz::Array<double, 2> res(Number_line, Number_sample);
+  if(Number_line == 0 || Number_sample == 0)
+    return res;
+  // All in one file: read it from that file (the entry is used before
+  // any other lookup in this thread, which could replace it).
+  const Entry* e = lookup(Lstart, Sstart);
+  if(e && e->contains(Lstart + Number_line - 1, Sstart + Number_sample - 1)) {
+    std::unique_lock<std::recursive_mutex> lk;
+    if(e->serial)
+      lk = std::unique_lock(serial_io_mutex());
+    res =
+        e->data->read_double(Lstart - e->line_offset, Sstart - e->sample_offset,
+                             Number_line, Number_sample);
+    return res;
+  }
+  // Otherwise each line and sample (a cell with no file gives the fill
+  // value, or throws).
+  for(int i = 0; i < Number_line; ++i)
+    for(int j = 0; j < Number_sample; ++j)
+      res(i, j) = unchecked_read_double(Lstart + i, Sstart + j);
+  return res;
+}

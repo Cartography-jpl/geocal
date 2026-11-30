@@ -217,6 +217,17 @@ public:
   //-----------------------------------------------------------------------
 
   void read_into(int Lstart, int Sstart, const RasterView& Res) const override;
+  blitz::Array<double, 2> read_double(int Lstart, int Sstart, int Number_line,
+                                      int Number_sample) const override;
+
+  //-----------------------------------------------------------------------
+  /// True: the files may hold real values (a Float32 DEM tile), and
+  /// which they hold is only known once one is open. read_double reads
+  /// each file's own read_double, so for files of integers the values
+  /// are the same as the int read (Phase 11 decision D6).
+  //-----------------------------------------------------------------------
+
+  bool copy_needs_double() const override { return true; }
 
   //-----------------------------------------------------------------------
   /// Write the pixel value to the given location. Needs exclusive use.

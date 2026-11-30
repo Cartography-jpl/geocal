@@ -41,6 +41,16 @@ public:
     return static_cast<int>(unchecked_read_double(Line, Sample));
   }
   double unchecked_read_double(int Line, int Sample) const override;
+
+  //-----------------------------------------------------------------------
+  /// Real values if the image we read is (a real image, or the
+  /// RasterAveraged of an image we average): read_double and copy then
+  /// keep the fractions of the interpolation (Phase 11 decision D6).
+  /// For an image of integers read without averaging they are the int
+  /// read, the interpolated value truncated, as in GeoCal 1.x.
+  //-----------------------------------------------------------------------
+
+  bool copy_needs_double() const override { return img->copy_needs_double(); }
   void read_into(int Lstart, int Sstart, const RasterView& Res) const override;
   void unchecked_write(int Line, int Sample, int Val) override;
   void unchecked_write(int Line, int Sample, double Val) override;

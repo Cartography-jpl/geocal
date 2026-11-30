@@ -127,7 +127,10 @@ public:
 
   double elevation(int Y_index, int X_index) const override
   {
-    return (*f)(Y_index, X_index);
+    // Real values: a Float32 tile's fractions (Phase 10 finding 136).
+    range_check(Y_index, 0, f->number_line());
+    range_check(X_index, 0, f->number_sample());
+    return f->unchecked_read_double(Y_index, X_index);
   }
 
   //-----------------------------------------------------------------------

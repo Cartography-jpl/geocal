@@ -404,8 +404,10 @@ void GeoCal::copy_only_to_fill(const RasterImage& Img_in, RasterImage& Img_out,
 //-----------------------------------------------------------------------
 /// Some raster images actually are floating point values (e.g., a
 /// CalcRaster). This function gives access to the underlying floating
-/// point numbers. The default function here just returns the result
-/// of read as a double, but derived classes can override this.
+/// point numbers. The default reads unchecked_read_double for an image
+/// that holds real values (copy_needs_double), and otherwise returns
+/// the result of read as a double; derived classes can override this
+/// with a faster read.
 //-----------------------------------------------------------------------
 
 blitz::Array<double, 2> RasterImage::read_double(int Lstart, int Sstart,
@@ -413,6 +415,16 @@ blitz::Array<double, 2> RasterImage::read_double(int Lstart, int Sstart,
                                                  int Number_sample) const
 {
   check_read_size(Number_line, Number_sample);
+  if(copy_needs_double()) {
+    // The same range check as read.
+    range_check(Lstart, 0, number_line() - (Number_line - 1));
+    range_check(Sstart, 0, number_sample() - (Number_sample - 1));
+    Array<double, 2> res(Number_line, Number_sample);
+    for(int i = 0; i < Number_line; ++i)
+      for(int j = 0; j < Number_sample; ++j)
+        res(i, j) = unchecked_read_double(Lstart + i, Sstart + j);
+    return res;
+  }
   Array<int, 2> dataint = read(Lstart, Sstart, Number_line, Number_sample);
   Array<double, 2> res(dataint.shape());
   res = cast<double>(dataint);

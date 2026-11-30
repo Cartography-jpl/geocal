@@ -1,4 +1,5 @@
 #include "raster_averaged.h"
+#include "memory_raster_image_float.h"
 #include <memory>
 #include "memory_raster_image.h"
 #include "memory_multi_band.h"
@@ -259,7 +260,7 @@ void AveragedImageGroundConnection::init()
         new RasterAveraged(ig_->image(), number_line_per_pixel_,
                            number_sample_per_pixel_, ignore_zero_));
     if(in_memory_)
-      image_ = std::make_shared<MemoryRasterImage>(*ra);
+      image_ = memory_raster_image_copy(*ra);
     else
       image_ = ra;
   }

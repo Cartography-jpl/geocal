@@ -1,4 +1,5 @@
 #include "rpc_image.h"
+#include "memory_raster_image_float.h"
 #include "null_deleter.h"
 #include "memory_raster_image.h"
 #include "sub_raster_image.h"
@@ -42,7 +43,7 @@ RpcImage::RpcImage(const std::shared_ptr<RasterImage>& Raw_img, const Rpc& R,
     number_tile_line_ = raw_img_->number_tile_line();
     number_tile_sample_ = raw_img_->number_tile_sample();
   } else {
-    img_avg_ = std::make_shared<MemoryRasterImage>(
+    img_avg_ = memory_raster_image_copy(
         RasterAveraged(raw_img_, line_avg_fact_, sample_avg_fact_));
     //     img_avg_.reset(new RasterAveraged(raw_img_,
     // 				      line_avg_fact_,
@@ -160,7 +161,7 @@ void RpcImage::set_ref_img(const RasterImage& Ref_img,
       std::min(static_cast<int>(ceil(ref_lrc.line)), Ref_img.number_line());
   int es =
       std::min(static_cast<int>(ceil(ref_lrc.sample)), Ref_img.number_sample());
-  ref_img = std::make_shared<MemoryRasterImage>(
+  ref_img = memory_raster_image_copy(
       SubRasterImage(const_pointer(Ref_img), sl, ss, el - sl, es - ss));
 }
 

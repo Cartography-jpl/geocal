@@ -9,6 +9,7 @@
 #include <atomic>
 #include <memory>
 #include <optional>
+#include <type_traits>
 #include <iostream>
 #include <utility>
 
@@ -188,6 +189,13 @@ public:
   //-----------------------------------------------------------------------
 
   virtual double get_double(const std::array<index, D>& Index) const = 0;
+
+  //-----------------------------------------------------------------------
+  /// True if the values are real (a float or double file), not only
+  /// integers (RasterImage::copy_needs_double).
+  //-----------------------------------------------------------------------
+
+  virtual bool holds_real_values() const { return false; }
 
   /****************************************************************/ /**
     Reads for one thread, for a run of reads (a row or tile of an
@@ -417,6 +425,11 @@ public:
   //-----------------------------------------------------------------------
 
   bool shared_tiles() const { return static_cast<bool>(shared_); }
+
+  bool holds_real_values() const override
+  {
+    return std::is_floating_point_v<T>;
+  }
 
   //-----------------------------------------------------------------------
   /// Flush data to disk.

@@ -1,4 +1,5 @@
 #include "igc_simulated.h"
+#include "memory_raster_image_float.h"
 #include <memory>
 #include "raster_averaged.h"
 #include "memory_raster_image.h"
@@ -29,7 +30,7 @@ IgcSimulated::IgcSimulated(
   else
     img_avg_ = img_;
   if(Read_into_memory)
-    img_avg_ = std::make_shared<MemoryRasterImage>(*img_avg_);
+    img_avg_ = memory_raster_image_copy(*img_avg_);
   if(Number_tile_line < 0)
     number_tile_line_ = number_line();
   else

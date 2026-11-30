@@ -723,7 +723,9 @@ what needs rifle is collected for one rifle session when it can run again:
   `GeometricModelImage` and `MapReprojectedImage`, `CcorrMatcher` tie points) and EMIT's obs and camera model
   matching, before and after P4. From P5: build-mspi-shared (154's new virtual `parameter_mask` setter, which the
   MSPI headers override); `SpiceDem::surface_point` on the Ceres data (47/59); EMIT's `SubCamera` camera fit
-  (`l1b_correct.py:72-86`, `fit_*` on the wrapper or `full_camera`) on a real scene.
+  (`l1b_correct.py:72-86`, `fit_*` on the wrapper or `full_camera`) on a real scene. From P6: EMIT's
+  `EmitIgcCollection.camera` setter (`emit_igc.py:108`, `ipi.camera = cam`) with loc/GLT on a real scene, before
+  and after P6.
 
 **208 changes 206's fix (to confirm with the maintainer):** geocal's grid interpolation is a 3 point quadratic,
 not cubic. "Write the order geocal uses" would write 2, and NGA's samples use 3 (rifle's patched order 2 and 3
@@ -892,3 +894,40 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   with 1e-5 s lines are limited to about 0.012 line by `Time`'s double precision;
   `IgcArray::image_coordinate_jac_parm_fd` restores parameters without their gradients; Offset's subset
   constructor with no image loses `Number_line`/`Number_sample`; the downstream `rotated_map` copies.
+
+* **P6 done apart from 124 (2026-11-30, an Opus sub-agent; `05e050efa` to `29d8c1156`, 12 commits).** Fixed: 31
+  (`AveragedImageGroundConnection` saves its DEM, archive version 1, version 0 still loads;
+  `MagnifyBilinearImageGroundConnection` now has boost serialization, old 2.0 pickles of its arguments still load;
+  golden: Averaged remade, MagnifyBilinear added), 176 (Averaged and MagnifyBilinear forward `has_time` and
+  `pixel_time` at the raw position), 65 (`KeplerOrbit`'s 7 setters and the others found by reading notify; new
+  `CountObserver<T>` in `unit_test_support.h`), 64, 66, 98 (`OrbitCorrection` and subclasses, `OrbitTimeShift`,
+  `OrbitScCoorOffset`, `OrbitQuaternionListOffset`, `CombineOrbit`, `SubCamera` observe what they wrap;
+  `OrbitListCache` registers itself; all register on load only), 142 (`Ipi` observable, the Ipi connection
+  re-observes a replaced camera through a weak pointer and keys its look vector cache on band; `Ipi` now
+  non-copyable in C++), 126, 128 (new protected `RasterMultifile::reset_file_cache`), 131 (values written before
+  the change kept), 181, and by reading: a `SpiceKernelList.kernel_list` set after load gets loaded;
+  `IgcRayCaster` no longer starts from a cache resized by a setter or load. `swig_misc_methods_test::test_ibis_columns`
+  pinned 131's old behavior: changed.
+  **124 (`CalcRaster` pixel reads stale) not fixed, for the maintainer:** images, DEMs and connections can't be
+  observed. Options: (a) no persistent tiles for pixel reads (always right; pixel loops on a gridded
+  `IgcMapProjected` 4 to 4g² times slower); (b) make `ImageGroundConnection` observable and have the igc based
+  `CalcRaster`s observe it (covers 124's DEM case, not `RasterAveraged` over an image written later); (c) a public
+  `clear_cache()` and a documented "inputs must not change". The agent suggests (b) plus (c).
+  **Intended number changes** (all were stale results): pickled Averaged/MagnifyBilinear connections use their
+  DEM; results after a setter or inner change follow it (the orbits, wrappers, `SubCamera`; fits through the
+  wrappers now see their parameters move); Ipi `cf_look_vector_arr` and the ray casters after `ipi.camera = ...` or
+  a band change (29 arcsec in the finding's case); `IgcRayCaster` after a subpixel setter or a load;
+  `GdalMultiBand` band metadata, multifile DEMs after a 360 change, `IbisFile` columns, `VicarFile` maps. 98: no
+  number change (an update after 600 saves 39 us, was 70 ms).
+  Checks: `check_all.sh` all ok, installcheck 2299 passed, 287 skipped, 123 xfailed, mypy clean; the oracle and
+  conformance tools on the changed classes show nothing new. Finders' programs rerun by the plan's session
+  (`f141`, `f160`, `f221`, `k12`, `k56`, `k75`) right; `f197` keeps its values and its last line still raises,
+  correctly (`U_FORMAT` isn't stored in the file).
+  Downstream: ECOSTRESS builds, archive check 9 ok, no changed results. **EMIT: `emit_igc.py:108`
+  (`EmitIgcCollection.camera` setter) does `ipi.camera = cam`, 142's case**: the igc now follows the new camera
+  and later fits of it; ray cast loc/GLT (`emit_loc.py`, `aviris_ng_loc.py`) changes only if the look vector cache
+  was filled before. Real scene check added to §16. MAIA and OCO-3 not run (rifle).
+  Seen, not fixed (P16's list): ECOSTRESS `EcostressOrbitOffsetCorrection` doesn't observe the
+  `OrbitOffsetCorrection` it holds; `GdalRasterImage.set_map_info` on one band object doesn't reach band objects
+  opened separately; `QuaternionCamera.parameter(...)` notifies 4 times for one set; `VicarRasterImage` keeps its
+  own map copy (181 covers `VicarFile` only).

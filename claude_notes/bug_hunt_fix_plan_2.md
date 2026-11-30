@@ -725,7 +725,10 @@ what needs rifle is collected for one rifle session when it can run again:
   MSPI headers override); `SpiceDem::surface_point` on the Ceres data (47/59); EMIT's `SubCamera` camera fit
   (`l1b_correct.py:72-86`, `fit_*` on the wrapper or `full_camera`) on a real scene. From P6: EMIT's
   `EmitIgcCollection.camera` setter (`emit_igc.py:108`, `ipi.camera = cam`) with loc/GLT on a real scene, before
-  and after P6.
+  and after P6. From P7: MSP against geocal written RSMs (FULLR, the real ground domain, RSMGGA
+  with offsets and trimmed planes, degree 1 fits); MSP on `i_6130e` read through geocal; `rpc_msp_compare.py` with
+  the new grid and the pole check; `rsm_samples_compare.py`; whether real RPCs and RSMs (MSP's own fits, NGA's
+  samples) pass D5's check.
 
 **208 changes 206's fix (to confirm with the maintainer):** geocal's grid interpolation is a 3 point quadratic,
 not cubic. "Write the order geocal uses" would write 2, and NGA's samples use 3 (rifle's patched order 2 and 3
@@ -931,3 +934,50 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   `OrbitOffsetCorrection` it holds; `GdalRasterImage.set_map_info` on one band object doesn't reach band objects
   opened separately; `QuaternionCamera.parameter(...)` notifies 4 times for one set; `VicarRasterImage` keeps its
   own map copy (181 covers `VicarFile` only).
+
+* **P7 done apart from 206 and 208 (2026-11-30, an Opus sub-agent; `470b5505a`, `48071995a`, `44f8dedfd`).**
+  Fixed: 68, 72 (the fit grid covers line 0 to the last line, `Min_height` to `Max_height` inclusive), 158 with D5
+  (after `fit_all` both denominators are checked on a grid 4 times finer than the fit's, interpolated from the fit
+  nodes; a sign change or `|min| < 0.05 |max|` raises, `Rpc.denominator_tolerance`; shared helper
+  `lib/GeoCalCore/Support/denominator_check.h`), sibling 8, 162 (scale free; new
+  `RsmPolynomial.min_max_on_grid`), 205 (the RSM rational polynomial fit checked over the fit domain, not the
+  bounding box, which flagged sound fits through corners outside the image), 103, 104 (new `RsmGrid.image_range`),
+  105, 106, 107 (FULLR/FULLC are the image size), 108, 109 (D2, closed z range), 110, 111, 140, 163, 164 (and K30's
+  `cconv`), 168, 201 (closed by P5's 39: forward error against the xls radian columns 1.3 to 3.4 mm, 0.01 px is
+  3.75 mm; rifle saw 2.9 cm), 202 and 207 (RSMGGA plane offsets and variable point counts, grid held NaN padded
+  and written trimmed with offsets; `RsmRpPlusGrid` holds a multi-section grid, archive version 1; NGA's `i_6130e`
+  reads and agrees with the independent evaluator to 9 mm / 0.0009 px, the rest being 206/208; `i_6130d` gives a
+  clear error). Golden archives remade: Rsm, RsmId, RsmImageGroundConnection, RsmMultiSection, RsmRpPlusGrid.
+  Checks: `check_all.sh` all ok, installcheck 2329 passed, 287 skipped, 96 xfailed, mypy and ruff clean.
+  **D5's check fires on many synthetic fits, for the maintainer (decision 2 of the open list):**
+  `Rpc.generate_rpc` on the 2 m push broom test fixture (1024², 0 to 2000 m) now raises (line denominator -1.2 to
+  3.4, checked by the plan's session with `k21`), although the old RPC reproduced the connection to 0.002 px on a
+  41³ grid (the numerator has nearly the same zero: an ill conditioned fit with a near common factor, not a
+  visible blow up at those points). Degree 3 RSM denominators raise for small images, the sections of a
+  multi-section RSM, a frame camera and the stereo test image's real RPC. The fixtures were switched to degree 1
+  denominators, `(3,3,3,1,1,1,3,1)`, and the `igc_to_rpc` bintests use the fixture RPC's own image, with a new test
+  that the push broom raises with "pole" in the message. Not done, per D5: the optional first order refit, or a
+  regularized fit (ridge / Tikhonov, the usual RPC practice). Users of `generate_rpc` and `igc_to_rpc` will hit the
+  raise on ordinary push brooms, so the choice should be made before 2.0 ships.
+  **Intended number changes:** `generate_rpc`'s fuller grid, and a raise where it returned an RPC with a pole;
+  `RsmRationalPolynomial` z offset/scale include the exact heights (about 1e-3 m), section fits more accurate,
+  fits with a pole raise; `RsmGrid` fits right at the edge cells (up to 13 px before), TREs carry extrapolated
+  nodes instead of blanks; RSMIDA FULLR/FULLC up by 1, ground domain vertices the real domain; RSMGGA of a grid with
+  NaN edges trimmed with offsets.
+  Tests changed: the P7 fits, `bug_hunt_p05`'s `test_f165`, `rsm_polynomial_test`, `geocal_nitf_rsm_test::test_rsm_cov`,
+  `rsm_fixture.py`, `run_bin_program.py`, C++ `rsm_multi_section_test` and `serialize_all_instances_rsm` use degree
+  1 denominators; `test_f068` accepts the pole raise (the grid recorded before it); `test_f168` uses the true RPC;
+  `rsm_with_domain` uses fixed Ecr orbit data (under installcheck's SPICE setup the KeplerOrbit footprint rotated
+  and the corner ordering fell back to the bounding box). **`test_f110` at degree 1 may no longer tell the old
+  section fit from the new (both 0.0012 px): P16 to find a case that does.**
+  Finders' programs: right or a clear error (`f100`, `k92` checked by the plan's session). Many (f101, f104, f106,
+  f107, f109, f110, f111, k31, k32, k21, k40) fit degree 3 on the push broom and now stop at D5; with degree 1 they
+  show the fixes. f103 still hits a pole in 65 px sections at degree 1; f102 assumes an array shape the trimmed
+  round trip changes; f107 never calls `add_image`, so the NPART check refuses it. These programs need updating
+  when D5's remedy is decided.
+  Downstream: EMIT and ECOSTRESS use none of the changed RSM/RPC classes (only generated SWIG type tables);
+  ECOSTRESS builds, archive check 9 ok. MAIA and OCO-3 not run (rifle).
+  Seen, not fixed (P16's list): `Rsm::fill_in_ground_domain_vertex`'s lower left corner heuristic falls back to
+  the bounding box for rotated footprints; `RsmGrid::fit` with `have_z_range_` uses `z_start + number_z * z_delta`
+  (should be `number_z - 1`); `RsmGrid::clone()` drops the section numbers; `RsmMultiSection` boundaries truncate
+  `nline_sec * i`; D5's tolerance is not in the user facing doc comments.

@@ -205,7 +205,7 @@ BOOST_AUTO_TEST_CASE(map_info_coordinate_systems)
     std::string wkt = mem.data_set()->GetProjectionRef();
     // Bug hunt finding 121: the projection is written (it was lost,
     // the flattening was passed where SetGeogCS takes the inverse).
-    BOOST_CHECK(wkt.find("GCS_MARS") != std::string::npos);
+    BOOST_CHECK(wkt.contains("GCS_MARS"));
     OGRSpatialReference sr(wkt.c_str());
     BOOST_CHECK_CLOSE(sr.GetSemiMajor(), PlanetConstant::a(499), 1e-8);
     BOOST_CHECK_CLOSE(sr.GetInvFlattening(),

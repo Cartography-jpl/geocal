@@ -171,11 +171,11 @@ public:
 
   const std::string& file_name() const { return fname; }
 private:
-  int fd_;                     ///< File descriptor of opened file.
+  int fd_ = -1;                ///< File descriptor of opened file.
   blitz::Array<T, rank> data_; ///< Data.
   std::size_t num_elements_;   ///< Number of elements in data_.
   offset_type offset_;         // Offset from data_void_ to data_.
-  void* data_void_;            // Underlying data.
+  void* data_void_ = nullptr;  // Underlying data.
   std::string fname;
 };
 }

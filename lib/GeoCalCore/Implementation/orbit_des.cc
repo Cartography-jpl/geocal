@@ -811,6 +811,40 @@ void OrbitDes::print(std::ostream& Os) const
 }
 
 //-----------------------------------------------------------------------
+/// The orbit data used to convert a sample at time T between
+/// CartesianFixed and CartesianInertial. Only the rotation between the
+/// two at T matters, and that depends on the time alone, so for a
+/// sample outside the orbit's range (the attitude DES may have samples
+/// past the position DES's, or the other way around) we take the
+/// position, velocity and attitude at the nearest end of the range and
+/// give them time T (bug hunt finding 147: the conversion failed). A
+/// sample inside the range gets the orbit data at T, as before.
+//-----------------------------------------------------------------------
+
+static std::shared_ptr<QuaternionOrbitData>
+orbit_data_for_conversion(const OrbitDes& orb, const Time& T)
+{
+  bool inside = true;
+  Time tc = T;
+  if(T < orb.min_time()) {
+    tc = orb.min_time();
+    inside = false;
+  }
+  if(T > orb.max_time()) {
+    tc = orb.max_time();
+    inside = false;
+  }
+  auto od = std::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(tc));
+  if(inside)
+    return od;
+  if(od->from_cf())
+    return std::make_shared<QuaternionOrbitData>(
+        T, od->position_cf(), od->velocity_cf(), od->sc_to_cf());
+  return std::make_shared<QuaternionOrbitData>(
+      T, od->position_ci(), od->velocity_ci(), od->sc_to_ci());
+}
+
+//-----------------------------------------------------------------------
 /// Switch from CartesianInertial to CartesianFixed or vice versa.
 //-----------------------------------------------------------------------
 
@@ -820,8 +854,7 @@ void AttCsattb::convert_cf_and_ci(const OrbitDes& orb)
   blitz::Array<double, 2> att_new(att.shape());
   for(int i = 0; i < att.rows(); ++i) {
     Time t = min_time_ + tstep_ * i;
-    std::shared_ptr<QuaternionOrbitData> od =
-        std::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t));
+    std::shared_ptr<QuaternionOrbitData> od = orbit_data_for_conversion(orb, t);
     boost::math::quaternion<double> attq = nitf_to_quaternion(att(i, ra));
     normalize(attq);
     if(is_cf_) {
@@ -852,8 +885,7 @@ void PosCsephb::convert_cf_and_ci(const OrbitDes& orb)
   blitz::Array<double, 2> pos_new(pos.shape());
   for(int i = 0; i < pos.rows(); ++i) {
     Time t = min_time_ + tstep_ * i;
-    std::shared_ptr<QuaternionOrbitData> od =
-        std::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t));
+    std::shared_ptr<QuaternionOrbitData> od = orbit_data_for_conversion(orb, t);
     std::array<double, 3> p{};
     p[0] = pos(i, 0);
     p[1] = pos(i, 1);

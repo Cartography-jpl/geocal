@@ -180,6 +180,43 @@ BOOST_AUTO_TEST_CASE(orbit_des)
   }
 }
 
+BOOST_AUTO_TEST_CASE(convert_samples_past_other_range)
+{
+  // Bug hunt finding 147: convert_to_cf raised when the attitude had
+  // samples past the positions' range (or the other way around).
+  Time t = Time::parse_time("2015-02-03T10:00:00Z");
+  KeplerOrbit korb(t, t + 10.0);
+  auto same = [](const boost::math::quaternion<double>& A,
+                 const boost::math::quaternion<double>& B) {
+    return std::min(abs(A - B), abs(A + B)) < 1e-8;
+  };
+  // Positions every 3 s (0 to 9), attitude every 1 s (0 to 10)
+  OrbitDes od(std::make_shared<PosCsephb>(korb, 3.0),
+              std::make_shared<AttCsattb>(korb, 1.0));
+  od.convert_to_cf();
+  BOOST_CHECK(od.pos_csephb()->is_cf());
+  BOOST_CHECK(od.att_csattb()->is_cf());
+  for(double dt : {0.0, 5.0, 9.0, 10.0})
+    BOOST_CHECK(same(
+        od.att_csattb()->att_q(t + dt),
+        std::dynamic_pointer_cast<QuaternionOrbitData>(korb.orbit_data(t + dt))
+            ->sc_to_cf()));
+  od.convert_to_ci();
+  BOOST_CHECK(!od.att_csattb()->is_cf());
+  BOOST_CHECK(same(
+      od.att_csattb()->att_q(t + 10.0),
+      std::dynamic_pointer_cast<QuaternionOrbitData>(korb.orbit_data(t + 10.0))
+          ->sc_to_ci()));
+  // Positions every 1 s (0 to 10), attitude every 3 s (0 to 9)
+  OrbitDes od2(std::make_shared<PosCsephb>(korb, 1.0),
+               std::make_shared<AttCsattb>(korb, 3.0));
+  od2.convert_to_cf();
+  blitz::Array<double, 1> pv = od2.pos_csephb()->pos_vel(t + 10.0);
+  std::array<double, 3> p = korb.position_cf(t + 10.0)->position;
+  for(int i = 0; i < 3; ++i)
+    BOOST_CHECK(std::abs(pv(i) - p[static_cast<std::size_t>(i)]) < 1e-3);
+}
+
 BOOST_AUTO_TEST_CASE(serialization_pos_csephb)
 {
   if(!have_serialize_supported())

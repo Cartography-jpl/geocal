@@ -189,9 +189,6 @@ def test_f146_orbit_offset_correction_first_point():
 # --- 147: OrbitDes.convert_to_cf with attitude past the positions ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 147: convert_to_cf with attitude past the positions"
-)
 def test_f147_orbit_des_convert_steps():
     t = geocal.Time.parse_time("2015-02-03T10:00:00Z")
     k = geocal.KeplerOrbit(t, t + 10)

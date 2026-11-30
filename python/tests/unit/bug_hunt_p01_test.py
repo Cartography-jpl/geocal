@@ -171,9 +171,6 @@ def test_f114_adjustment_returns_the_adjustment(igc_rpc, rsm_rational_polynomial
 # --- 117: WithParameterNested and WithParameterShare pickle ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 117: WithParameterNested/Share don't pickle"
-)
 @pytest.mark.parametrize("cls", [geocal.WithParameterNested, geocal.WithParameterShare])
 def test_f117_with_parameter_pickles(cls):
     w = cls()

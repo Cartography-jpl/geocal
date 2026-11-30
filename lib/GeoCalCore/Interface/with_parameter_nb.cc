@@ -286,6 +286,7 @@ void init_with_parameter(nb::module_& m)
         "parameter_mask",
         nb::overload_cast<>(&WithParameterNested::parameter_mask, nb::const_),
         doc("parameter_mask"));
+    cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<WithParameterNested>();
   }
   {
@@ -391,6 +392,7 @@ void init_with_parameter(nb::module_& m)
                   nb::overload_cast<>(
                       &WithParameterShare::parameter_name_subset, nb::const_),
                   doc("parameter_name_subset"));
+    cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<WithParameterShare>();
   }
 }

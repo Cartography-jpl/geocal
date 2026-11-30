@@ -85,3 +85,12 @@ Not yet traced: "fullr number is out of range" (MSP message at the end of `sampl
 * **To do for the maintainer:** update the env's plugin to `hb0f4dca_3` (`pixi update vicar-gdalplugin` / `make update-env`,
   with gotchas 9 and 11: `make install` afterwards and the env update procedure). Not done by me. Until then the
   one failure in build-pixi and build-mspi-shared `test_f84_gdal_vicar_write_error` is this.
+
+## Step 5 (partial): 71, 157, 139 on real data at `cf253627c` (logs `p16_msp/071.log`, `157.log`, `139.log`)
+* 71 and 157 (a), the line/sample subsets: **unchanged**: HiRISE line subset 832 m, LRO NAC 3374 m (sample subset 3382 m),
+  CTX sample subset 1105 m (line subset exact); HiRISE sample subset still raises. The fixes (P15) aren't in the code
+  yet, so there is nothing to check; the programs are the check once they are.
+* 157 (b), `read_kernel_from_isis`: still drops `$base/kernels/pck/pck00009.tpc` (first entry of `TargetAttitudeShape`) on
+  every cube.
+* 139: `l1b1_file_name` still `'fake_name'`; `band = b` still doesn't change the time table; band 7 raises, 8 accepted.
+  (Also not fixed in code.)

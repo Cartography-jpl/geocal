@@ -2215,6 +2215,12 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     undulation at the right pixel (line and sample were swapped), and an
     area wholly below the ellipsoid has its own maximum (it was 0). The
     range starts the ray casters' intersections.
+  - `Rpc.ground_coordinate(ic, height)` and `Rsm.ground_coordinate_z` solve
+    to 0.01 pixel, as documented (they stopped at 0.1: up to 0.04 pixel off).
+    RSMs fitted through them move by up to 0.09 pixel (golden archives of the
+    RSM classes remade). In the tests, the RPC that `generate_rpc` makes for
+    a 1000 x 1000 corner of the test RPC no longer has a pole in the image
+    (finding 158's case); the check for one is still to come.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

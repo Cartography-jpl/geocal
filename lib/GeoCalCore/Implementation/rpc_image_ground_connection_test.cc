@@ -15,7 +15,9 @@ BOOST_AUTO_TEST_CASE(basic)
   ig.fit_height_offset(true);
   ImageCoordinate ic_expect(1000, 1000);
   BOOST_CHECK_EQUAL(ig.image_coordinate(gp), ic_expect);
-  BOOST_CHECK_CLOSE(ig.resolution_meter(ic_expect), 0.82966225957899198, 1e-4);
+  // 0.82966225957899198 when ground_coordinate solved to 0.1 pixel (finding
+  // 39), 5e-6 relative from the value at 0.01 pixel
+  BOOST_CHECK_CLOSE(ig.resolution_meter(ic_expect), 0.82966644607997908, 1e-4);
   std::shared_ptr<GroundCoordinate> gcalc = ig.ground_coordinate(ic_expect);
   BOOST_CHECK(distance(*gcalc, gp) < 0.1);
   std::shared_ptr<GroundCoordinate> gcalc2 = ig.ground_coordinate_approx_height(

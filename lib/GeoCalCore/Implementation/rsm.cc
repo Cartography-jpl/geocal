@@ -362,7 +362,8 @@ Rsm::ground_coordinate_z(const ImageCoordinate& Ic, double Z) const
 
   //-----------------------------------------------------------------------
   // Solve the equation to get the latitude and longitude. We only look
-  // for a 0.01 pixel accuracy.
+  // for a 0.01 pixel accuracy (the sum of the absolute line and sample
+  // residuals, the root's stopping test).
   //-----------------------------------------------------------------------
 
   RsmEq eq(*this, Ic, Z);
@@ -370,7 +371,7 @@ Rsm::ground_coordinate_z(const ImageCoordinate& Ic, double Z) const
   // Initial guess comes from lower level class.
   blitz::Array<double, 1> xint(2);
   rp->initial_guess(Ic.line, Ic.sample, Z, xint(0), xint(1));
-  blitz::Array<double, 1> res = root(eq, xint, 0.1);
+  blitz::Array<double, 1> res = root(eq, xint, 0.01);
   return coordinate_converter()->convert_from_coordinate(res(0), res(1), Z);
 }
 

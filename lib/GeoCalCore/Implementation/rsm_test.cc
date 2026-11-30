@@ -144,6 +144,12 @@ BOOST_AUTO_TEST_CASE(forward_inverse_roundtrip)
         BOOST_CHECK(fabs(ic.sample - ic_rpc.sample) < 0.01);
         std::shared_ptr<GroundCoordinate> g2 = r.ground_coordinate_z(ic, h);
         BOOST_CHECK(GeoCal::distance(g, *g2) < 0.1);
+        // 0.01 pixel, as ground_coordinate_z says (finding 39: it stopped
+        // at 0.1)
+        ImageCoordinate ic2;
+        r.image_coordinate(*g2, ic2, ok);
+        BOOST_CHECK(fabs(ic2.line - ic.line) < 0.01);
+        BOOST_CHECK(fabs(ic2.sample - ic.sample) < 0.01);
         std::shared_ptr<GroundCoordinate> g3 =
             r.ground_coordinate_approx_height(ic, h);
         BOOST_CHECK(GeoCal::distance(g, *g3) < 0.1);

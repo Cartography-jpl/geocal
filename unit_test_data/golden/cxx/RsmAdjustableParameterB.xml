@@ -65,16 +65,16 @@
 				<size>3</size>
 				<data>
 					<item>9.63013136684734491e+03</item>
-					<item>2.02759102227691324e+03</item>
-					<item>6.53840031143956548e+03</item>
+					<item>2.02759155046591104e+03</item>
+					<item>6.53838686885466450e+03</item>
 				</data>
 			</normalization_scale>
 			<normalization_offset>
 				<size>3</size>
 				<data>
 					<item>-1.03901816972732377e+02</item>
-					<item>2.50448443458026304e-01</item>
-					<item>-8.88280953164121456e+01</item>
+					<item>2.44177994865481196e-01</item>
+					<item>-8.88415379013126767e+01</item>
 				</data>
 			</normalization_offset>
 			<row_power class_id="15" tracking_level="0" version="0">

@@ -635,9 +635,11 @@ BOOST_AUTO_TEST_CASE(ground_coordinate_round_trip)
         BOOST_CHECK_SMALL(g->latitude() - lat, 1e-4);
         BOOST_CHECK_SMALL(g->longitude() - lon, 1e-4);
         BOOST_CHECK_SMALL(g->height_reference_surface() - h, 1e-6);
+        // 0.01 pixel, as ground_coordinate says (finding 39: it stopped at
+        // 0.1)
         ImageCoordinate ic2 = rpc.image_coordinate(*g);
-        BOOST_CHECK_SMALL(ic2.line - ic.line, 0.1);
-        BOOST_CHECK_SMALL(ic2.sample - ic.sample, 0.1);
+        BOOST_CHECK_SMALL(ic2.line - ic.line, 0.01);
+        BOOST_CHECK_SMALL(ic2.sample - ic.sample, 0.01);
       }
   // Through a Dem
   for(double lat : {35.845, 35.86, 35.878})

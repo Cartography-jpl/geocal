@@ -716,7 +716,8 @@ Rpc::ground_coordinate(const ImageCoordinate& Ic, double Height) const
 
   //-----------------------------------------------------------------------
   // Solve the equation to get the latitude and longitude. We only look
-  // for a 0.01 pixel accuracy.
+  // for a 0.01 pixel accuracy (the sum of the absolute line and sample
+  // residuals, the root's stopping test).
   //-----------------------------------------------------------------------
 
   RpcEq eq(*this, Ic, Height);
@@ -737,7 +738,7 @@ Rpc::ground_coordinate(const ImageCoordinate& Ic, double Height) const
   blitz::Array<double, 1> xint(2);
   xint = x * latitude_scale + latitude_offset,
   y * longitude_scale + longitude_offset;
-  blitz::Array<double, 1> res = root(eq, xint, 0.1);
+  blitz::Array<double, 1> res = root(eq, xint, 0.01);
   return coor_conv_or_default()->convert_from_coordinate(res(1), res(0),
                                                          Height);
 }

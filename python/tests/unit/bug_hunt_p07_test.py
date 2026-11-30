@@ -152,10 +152,10 @@ def test_f072_generate_rpc_grid_reaches_max_height():
     assert heights.max() == pytest.approx(1500.0)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 158: generate_rpc makes an RPC with a pole inside the image",
-)
+# Passes since P5 (finding 39): with the ground points solved to 0.01 pixel,
+# the generated RPC reproduces this connection to 0.002 pixel (it was 31 and
+# 165 pixels off). The check of D5 (a pole inside the domain raises) is still
+# P7's: the denominators' z terms here are -2.03 and -1.55.
 def test_f158_generate_rpc_pole_in_image():
     # D5: after the grid is reworked, an RPC with a pole raises (not silent);
     # one that doesn't must reproduce the connection

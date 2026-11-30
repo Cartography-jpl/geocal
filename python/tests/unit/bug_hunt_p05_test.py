@@ -139,10 +139,6 @@ def test_f038_rpc_look_vector_points_down(isolated_dir, unit_test_data):
 # --- 39: the root tolerance of ground_coordinate(ic, height) ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 39: Rpc.ground_coordinate stops at 0.1 pixel, the comment says 0.01",
-)
 def test_f039_rpc_ground_coordinate_round_trip(isolated_dir, unit_test_data):
     rpc = golden_obj(unit_test_data, "golden/cxx/RpcImageGroundConnection.xml").rpc
     worst = 0.0

@@ -185,11 +185,7 @@ def make_rsm(line_offset):
     conv = geocal.GeodeticRadianConverter()
     rp.fit(igc, conv, -400, 600, 0, 100, 0, 100)
     rsm = geocal.Rsm(rp, conv)
-    # The bounding cube: since P7, fill_in_ground_domain_vertex(igc, ...)
-    # of this exactly north up image gives vertices in an order the NITF
-    # writer refuses (V1X == V2X; the lower left corner search ties), which
-    # isn't what this test is about.
-    rsm.fill_in_ground_domain_vertex()
+    rsm.fill_in_ground_domain_vertex(igc, -400, 600)
     return rsm, igc
 
 

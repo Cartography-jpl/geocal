@@ -728,10 +728,14 @@ void Rsm::fill_in_ground_domain_vertex(const ImageGroundConnection& Igc,
   // If not clockwise, swap corners so it is
   if(!is_clockwise)
     std::swap(ptind[1], ptind[3]);
-  // Shift the linear ring until the first element is the lower left corner.
+  // Shift the linear ring until the first element is the lower left
+  // corner: the next point (V3) strictly above it and the previous one
+  // (V2) strictly to its right, the order the RSMIDA TRE requires. The
+  // test is strict so that for a north up image, where the upper left
+  // corner ties with its neighbours, we don't stop there.
   int i = 0;
-  while(bottom_pt[ptind[0]][1] > bottom_pt[ptind[1]][1] ||
-        bottom_pt[ptind[0]][0] > bottom_pt[ptind[3]][0]) {
+  while(!(bottom_pt[ptind[0]][1] < bottom_pt[ptind[1]][1] &&
+          bottom_pt[ptind[0]][0] < bottom_pt[ptind[3]][0])) {
     ptind.push_back(ptind[0]);
     ptind.pop_front();
     // Might be some weird pathological case where condition never met

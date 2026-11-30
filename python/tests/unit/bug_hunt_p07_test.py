@@ -669,3 +669,36 @@ def test_f202_unreadable_rsm_tre_error():
     fname = nga_sample("i_6130d.ntf")
     with pytest.warns(Warning), pytest.raises(RuntimeError, match="RSMGGA"):
         pynitf.NitfFile(fname).image_segment[0].rsm  # noqa: B018
+
+
+def test_p7_north_up_ground_domain_vertex():
+    # A regression of P7 found in P8: for an exactly north up image the
+    # lower left corner search of fill_in_ground_domain_vertex(igc, ...)
+    # stopped at the upper left corner (its neighbours tie in x and y), so
+    # the vertices broke the RSMIDA order (V1X < V2X, V1Y < V3Y) and the
+    # TRE writer refused them. The vertices are the image's own corners.
+    r = geocal.Rpc()
+    r.rpc_type = geocal.Rpc.RPC_B
+    r.line_offset, r.line_scale = 50, 50
+    r.sample_offset, r.sample_scale = 50, 50
+    r.latitude_offset, r.latitude_scale = 35, 0.1
+    r.longitude_offset, r.longitude_scale = -118, 0.1
+    r.height_offset, r.height_scale = 100, 500
+    ln, ld, sn, sd = ([0.0] * 20 for _ in range(4))
+    ln[2], sn[1], ld[0], sd[0] = -1.0, 1.0, 1.0, 1.0
+    r.line_numerator, r.line_denominator = ln, ld
+    r.sample_numerator, r.sample_denominator = sn, sd
+    igc = geocal.RpcImageGroundConnection(
+        r, geocal.SimpleDem(), geocal.MemoryRasterImage(100, 100, 0)
+    )
+    rp = geocal.RsmRationalPolynomial(2, 2, 2, 2, 2, 2, 2, 2)
+    conv = geocal.GeodeticRadianConverter()
+    rp.fit(igc, conv, -400, 600, 0, 100, 0, 100)
+    rsm = geocal.Rsm(rp, conv)
+    rsm.fill_in_ground_domain_vertex(igc, -400, 600)
+    v = [conv.convert_to_coordinate(g) for g in rsm.rsm_id.ground_domain_vertex]
+    assert v[0][0] < v[1][0] and v[0][1] < v[2][1] and v[0][2] < v[4][2]
+    # Not the bounding cube: the lower left corner is the image's
+    # (line 99.5 is the bottom edge, latitude about 35 - 0.1)
+    assert v[0][1] == pytest.approx(np.deg2rad(35 - 0.1 * 49.5 / 50), rel=1e-4)
+    rsm.rsm_id.tre_string()  # the TRE writer accepts the order

@@ -82,3 +82,12 @@ Last updated 2026-11-29 after the `0205_isolate.py` commit. If this session stop
   the bottom, middle and top of each RPC's height range. 8 files: 4 WorldView-2 strips, 3 Dallas, `rpc.ntf`.
 * 7 agree to 3e-7 pixel inverse and 5 cm forward (the 5 cm is the forward solve tolerance, as in 201). One WV2 file
   is half a pixel off: finding 204.
+
+### F12 item 2: conform_drv and oracle_drv on rifle (started 2026-11-29)
+* `factory_index.py` in build-pixi: 358 classes, 297 with a factory object, 61 with none. AirMSPI roots
+  (`AirMspiIgc`, `AirMspiTimeTable`, `AirMspiIgcCollection`, `AirMspiL1b1`, `AirMspiL1b1File`), `DidDatum` and
+  `Landsat7Panchromatic` fail to build in build-pixi (the AirMSPI ones need build-mspi-shared; `DidDatum` and
+  `Landsat7Panchromatic` need data to be looked at).
+* `conform_drv.py` and `oracle_drv.py` running (logs `/ldata/smyth/geocal-build/phase10_rifle_*.log`, results in
+  `bug_hunt/conform` and `bug_hunt/oracle_2.0`). Results below when done. Still to do: the same in
+  build-mspi-shared for AirMSPI; findings 136-139.

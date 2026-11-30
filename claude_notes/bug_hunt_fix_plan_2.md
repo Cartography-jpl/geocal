@@ -730,7 +730,8 @@ what needs rifle is collected for one rifle session when it can run again:
   the new grid and the pole check; `rsm_samples_compare.py`; whether real RPCs and RSMs (MSP's own fits, NGA's
   samples) pass D5's check. From P8: `AirMspiIgc` and `AirMspiIgcCollection` load with real AirMSPI
   camera models in build-mspi-shared (85's required gimbal keys). From P9: `golden-check` in build-mspi-shared (the hand
-  edited `AirMspiIgc.xml`, 54's ids).
+  edited `AirMspiIgc.xml`, 54's ids). From P10: MAIA and OCO-3 against one-record `PosCsephb` (now
+  raises) and `MemoryMultiBand` bands (now share the parent's memory).
 
 **208 changes 206's fix (to confirm with the maintainer):** geocal's grid interpolation is a 3 point quadratic,
 not cubic. "Write the order geocal uses" would write 2, and NGA's samples use 3 (rifle's patched order 2 and 3
@@ -1049,3 +1050,30 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   `dynamic_range` and `glas_gfm_covariance` as python attributes; the `Vector_*` classes have no pickle;
   `tp_collect --add-tp` still catches `RuntimeError`, so a corrupt existing `.xml` output is silently replaced;
   the downstream `GaussianStretch` copies.
+
+* **P10 done (2026-11-30, an Opus sub-agent; `19f4a0ed7` to `2ecc7d8e9`, 7 commits).** Fixed: 32
+  (`MemoryRasterImageRef` shares a `blitz::Array`'s memory; `MemoryMultiBand` bands keep their data after the
+  parent goes), 74 (`VicarTiledFile` refuses the write before a tile is marked changed; a failed `write_tile` drops
+  the tile in `flush`/`swap`, new `TiledFile::drop_tile`; `~VicarTiledFile` prints a failed flush, as `~Gdal`), 75
+  (`VicarLiteFile` writes on a `READ` file raise), 83 (`VicarFile::close`/`reopen_file` mark the unit closed when
+  `zvclose` fails; the finding's case failed in `reopen_file`; `IbisFile::close`/`flush` likewise; 5
+  `VicarException` messages reordered), 116 (`TiePointCollection.__iter__` by index, as nanobind's `bind_vector`;
+  `extend(self)` ends), 127 (`read_all_bands` sizes in `size_t`; `ray_cast_ground_coordinate` raises past 2^31 - 1
+  pixels), 151 (`atan2` with exactly one constant operand; gradients of different non-zero sizes raise), 155
+  (`TiePoint::ic_pred` raises with no ground location), 170's `PosCsephb` part (`pos_vel` of one record raises;
+  `AttCsattb::att_q` of one record gives the record, not row -1). C++ tests for each except 127 (needs a 2 GB
+  buffer) and the IBIS close (`/dev/full` fails IBIS at open). Test changed: `test_f151_euler_with_derivative_constant_component`
+  compared the gradient as the string `[1.0]`; now numbers to 1e-12.
+  **Intended number changes:** none for input that worked; where it crashed or read garbage: `atan2` with one
+  constant operand, `AttCsattb` of one record, reads after a failed tile write give the file's values.
+  Checks: `check_all.sh` all ok, installcheck 2418 passed, 287 skipped, 57 xfailed (16 marks off), mypy and ruff
+  clean; `bug_hunt_p10_test.py` 17 of 17 under asan (`build-asan` rebuilt), no reports; `geocal_test_all` not run
+  under asan. Finders' programs right or a clear error, plain and asan (f195, f252, k43 rerun by the plan's session).
+  Downstream: ECOSTRESS builds, archive check 9 ok; `ecostress_scan_mirror.h` `quat_to_euler` with derivatives
+  changes only where it would have crashed; both repos' `res.extend(tpcol)` (ECOSTRESS `l1b_tp_collect.py:312`,
+  EMIT `l1b_tp_collect.py:254`) unchanged; `VicarLiteRasterImage` read only in both. MAIA and OCO-3 not run (rifle).
+  For the maintainer: `UPDATE` access still can't write a pixel through `VicarRasterImage` (kept, now refused
+  earlier with a clearer message).
+  Seen, not fixed (P16's list): the other `AutoDerivative` operators (`+=`, `*=`, ...) don't check gradient sizes
+  (C16); a failed IBIS column write during `close` leaks the handle; after a failed close, `zvread` on unit -1
+  raises an RTL "Undefined unit" error (not a crash).

@@ -109,7 +109,7 @@ class VicarImageGroundConnection(geocal_cxx.RpcImageGroundConnection):
         # files base1.img to base3.img.
         self._fname_path = geocal_cxx.ArchivePath(fname, True)
         # Check for multiple bands
-        m = re.match(r"(.*)(\d+):(\d+)(.*)", fname)
+        m = re.match(r"(.*?)(\d+):(\d+)([^/]*)$", fname)
         img: geocal_cxx.RasterImage | geocal_cxx.RasterImageMultiBand
         if m:
             base = m.group(1)
@@ -136,7 +136,7 @@ class VicarImageGroundConnection(geocal_cxx.RpcImageGroundConnection):
     @classmethod
     def is_vicar_file(cls, fname: str) -> bool:
         """Return true if file is a vicar file"""
-        m = re.match(r"(.*)(\d+):(\d+)(.*)", fname)
+        m = re.match(r"(.*?)(\d+):(\d+)([^/]*)$", fname)
         if m:
             base = m.group(1)
             baseend = m.group(4)

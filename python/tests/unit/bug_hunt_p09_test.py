@@ -188,9 +188,6 @@ def test_f97_mars_fix_projection_south(isolated_dir):
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True, reason="finding 148: greedy band range pattern img10:12.vic"
-)
 def test_f148_band_range_two_digits(isolated_dir):
     for b in (10, 11, 12):
         f = geocal.VicarRasterImage(f"img{b}.vic", "BYTE", 5, 6)
@@ -200,7 +197,8 @@ def test_f148_band_range_two_digits(isolated_dir):
         os.path.abspath("img10:12.vic"), geocal.SimpleDem(), geocal.Rpc()
     )
     assert igc.number_band == 3
-    assert igc.image_multi_band.read(1, 0, 0, 1, 1)[0, 0] == 11
+    # read(Lstart, Sstart, Nline, Nsamp) gives band, line, sample
+    assert igc.image_multi_band.read(0, 0, 1, 1)[1, 0, 0] == 11
 
 
 # --- 153: vicar_update_glas(f, f) deletes the file ---

@@ -112,3 +112,10 @@ still SWIG, not ported to nanobind. The ECOSTRESS env (`/ldata/smyth/ecostress-b
 or the scene's igc is rebuilt with geocal classes alone (the ECOSTRESS camera and orbit classes are C++ in ecostress).
 Decision needed from the maintainer: skip item 4, or rebuild the igc from geocal classes (a generic `QuaternionCamera`
 or `ScLookVector` camera standing in for the ECOSTRESS one: not the real chain).
+
+## Step 7 (brief item 6, F14 T5 `env_compare.sh`) started
+Maintainer chose: skip MAIA/OCO-3 and item 4 (recorded above as not run), go on to items 5/6. For `env_compare.sh` the
+old env is `build-newest` (lock 2026-11-14, GDAL 3.13.3, proj 9.9.0, older gettext, expat 2.9.0, graphviz 13, no eigen
+package) and the new is `build-pixi` (lock 2026-11-27). `build-newest` is being rebuilt at the current commit
+(`build-newest/run_p16.sh`, `p16_*.log`) so both have the same geocal; then
+`GEOCAL_BUILD_ROOT=/ldata/smyth/geocal-build script/bug_hunt/env_compare.sh build-newest build-pixi`.

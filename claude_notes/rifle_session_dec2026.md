@@ -70,3 +70,18 @@ forward before the 201 fix). The other 7 files of the earlier run (WV2 strips, `
 that doesn't read is damaged; D5 refuses degree 3 on the real image; rp, ms and rp_grid agree to mm). Still open:
 206 (grid INTORD 1 written; 0.16 m / 0.25 px against MSP) until the 206/208 orders are in the code.
 Not yet traced: "fullr number is out of range" (MSP message at the end of `samples.log`).
+
+## Item B closed (2026-11-30): a stale VICAR GDAL plugin, fixed by a newer build in the local channel
+* The abort is in the plugin's destructor path: `VicarDataset` -> `VicarRasterBand` -> `~VicarFile` -> `close()`, where the
+  failed `zvclose` throws a `VicarException` that the destructor didn't catch (backtrace with gdb, `/tmp/f84/t2.py`).
+  geocal itself had already raised its own error correctly.
+* The installed `gdal_vicar.so` (md5 f1ac94b1...) is byte-identical to the channel's `vicar-gdalplugin 1.14 hac6b8dd_1`
+  (installed as `hac6b8dd_0` in the lock; same file). The plugin's source (`src_cache/vicar-gdalplugin.git`, 2026-11-28
+  "Final round of bug fixes") catches the exception in `~VicarFile`; the installed build predates it.
+* `vicar-gdalplugin 1.14 hb0f4dca_3` (2026-11-29, built for GDAL 3.13, `libgdal.so.39`): with `GDAL_DRIVER_PATH` pointing
+  at a copy of its `gdal_vicar.so` (copy kept in `build-pixi/p16_msp/plugin_hb0f4dca_3/`; the env is **not** changed), the
+  repro prints RAISED and exits normally, and all of `bug_hunt_p02_test.py` passes (20 passed, 2 xfailed).
+  (`h7796b38_3` is built for GDAL 3.12, `libgdal.so.37`: not usable in this env.)
+* **To do for the maintainer:** update the env's plugin to `hb0f4dca_3` (`pixi update vicar-gdalplugin` / `make update-env`,
+  with gotchas 9 and 11: `make install` afterwards and the env update procedure). Not done by me. Until then the
+  one failure in build-pixi and build-mspi-shared `test_f84_gdal_vicar_write_error` is this.

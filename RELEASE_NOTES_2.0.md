@@ -2304,6 +2304,11 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     local frame of `image_ground_connection.py` and `AirMspiIgc`. A point of
     another body given to an RPC of a planet now raises (it was read as
     the planet's latitude and longitude).
+  - `Time.time_unix` and `Time.unix_time` are documented as what they are
+    (decision D7d as decided): PGS time plus a fixed offset
+    (`unix_time == pgs + 725846400`), equal to POSIX time only before the
+    first leap second after 1993 (10 s off since 2017). No change in value;
+    convert a POSIX time through `Time.parse_time` of its UTC string.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

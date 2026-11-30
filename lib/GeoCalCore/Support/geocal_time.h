@@ -192,6 +192,17 @@ public:
 
   //-----------------------------------------------------------------------
   /// Return time from given Unix time (epoch of 1970-01-01).
+  ///
+  /// This is *not* POSIX time: it is PGS time plus a fixed offset
+  /// (unix_time == pgs + 725846400), a linear scale with no leap second
+  /// handling. It equals POSIX time only before the first leap second
+  /// after 1993 (1993-07-01); since then it differs by the leap seconds
+  /// since 1993 (10 s from 2017 on: time_unix(1709251200), POSIX time
+  /// for 2024-03-01T00:00:00Z, is 2024-02-29T23:59:50Z). The convention
+  /// is used on purpose (UnixToolkitTimeInterface applies its own leap
+  /// second table on top of it, and stored values use it), so it is
+  /// kept. A POSIX time (from time.time(), a file's modification time)
+  /// goes through Time::parse_time of its UTC string instead.
   //-----------------------------------------------------------------------
 
   static Time time_unix(std::time_t unix_time)
@@ -203,6 +214,17 @@ public:
 
   //-----------------------------------------------------------------------
   /// Return time from given Unix time (epoch of 1970-01-01).
+  ///
+  /// This is *not* POSIX time: it is PGS time plus a fixed offset
+  /// (unix_time == pgs + 725846400), a linear scale with no leap second
+  /// handling. It equals POSIX time only before the first leap second
+  /// after 1993 (1993-07-01); since then it differs by the leap seconds
+  /// since 1993 (10 s from 2017 on: time_unix(1709251200), POSIX time
+  /// for 2024-03-01T00:00:00Z, is 2024-02-29T23:59:50Z). The convention
+  /// is used on purpose (UnixToolkitTimeInterface applies its own leap
+  /// second table on top of it, and stored values use it), so it is
+  /// kept. A POSIX time (from time.time(), a file's modification time)
+  /// goes through Time::parse_time of its UTC string instead.
   //-----------------------------------------------------------------------
 
   static Time time_unix(double unix_time)
@@ -214,7 +236,8 @@ public:
 
   //-----------------------------------------------------------------------
   /// Give time in unix time. Note that this is only accurate to the
-  /// nearest second.
+  /// nearest second. Not POSIX time: PGS time plus a fixed offset, see
+  /// time_unix(std::time_t).
   //-----------------------------------------------------------------------
 
   std::time_t unix_time() const
@@ -224,7 +247,8 @@ public:
   }
 
   //-----------------------------------------------------------------------
-  /// Give time in unix time, as a double.
+  /// Give time in unix time, as a double. Not POSIX time: PGS time
+  /// plus a fixed offset, see time_unix(std::time_t).
   //-----------------------------------------------------------------------
 
   double unix_time_double() const { return time_pgs_ + 725846400; }

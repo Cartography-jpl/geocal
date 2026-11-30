@@ -3,6 +3,27 @@
 Started 2026-11-30 at `cf253627c`, Sonnet. Plan: `bug_hunt_fix_plan_2.md` §16 and `phase10_rifle_brief.md`.
 Logs in `/ldata/smyth/geocal-build/build-pixi/*_p16.log`. Update after each step.
 
+## WHERE TO RESUME (written 2026-11-30, session ended at the token limit; nothing uncommitted except as noted)
+Done: build-pixi all/check/install/installcheck; build-mspi-shared all/check/install/pytest; step 4 MSP rechecks;
+71/157/139 reruns (unchanged); item B closed (stale VICAR plugin, to update in the env: `hb0f4dca_3`).
+Open, in order:
+1. **Rerun `copernicus_dem` after install** passed (expected value 2.5585, committed). Nothing else needed.
+2. **Update the VICAR GDAL plugin in the pixi env** to `vicar-gdalplugin 1.14 hb0f4dca_3` (maintainer; gotchas 9 and 11), then
+   `test_f84_gdal_vicar_write_error` passes in both builds.
+3. **Item 6 (F14 T5, `env_compare.sh`)**: needs the previous env at the current geocal. `build-newest` has no eigen and an
+   automake 1.17 configure. Recommended: copy `build-newest` to a scratch dir, `pixi add eigen` there with the lock held,
+   reconfigure and build (`build-newest/run_p16.sh` has the automake overrides), then
+   `GEOCAL_BUILD_ROOT=/ldata/smyth/geocal-build script/bug_hunt/env_compare.sh <old> build-pixi <out>`. The first run
+   (`build-pixi/p16_envcmp.log`) is NOT valid (different geocal commits). Also run `build-newest`'s own tests after.
+4. **Brief item 5** (1.28 against 2.0 pipelines): no 1.28 install on rifle; `build-swig-final` is the nearest. Not started.
+5. **AirMSPI classes under the thread sanitizer** (`build-tsan` has no env: needs building). Not started.
+6. **Not run, decided**: MAIA and OCO-3 (MAIA env has geocal 1.x; oco3-level1 is a skeleton), brief item 4 (needs
+   ECOSTRESS python ported to nanobind). Revisit when those exist.
+7. **After the 206/208 orders, 71/157 and 139 fixes land in code**: rerun `0206_intord.py`, `rsm_fit_msp_compare.py`
+   (grid should go from 0.16 m to ~4 mm), `0214_071_subset.py` on hirise/lnac/ctx, `0215_157_kernels.py`, `0212_139_*.py`.
+8. Not traced: MSP's "fullr number is out of range" at the end of `p16_msp/samples.log`.
+Logs: `/ldata/smyth/geocal-build/build-pixi/p16_*.log`, `p16_msp/`; `build-mspi-shared/p16_*`.
+
 ## Steps
 1. [x] build-pixi: make all (`make_all_p16.log`, exit 0)
 2. [x] make check 223/224 (copernicus expectation fixed, recheck pending), install ok, installcheck 2512 pass, 1 fail (item B)

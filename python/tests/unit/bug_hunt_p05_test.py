@@ -582,10 +582,6 @@ def test_f165_rsm_jacobian_with_adjustment(kind):
 # --- 166: MapInfo.rotated_map keeps the resolution ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 166: MapInfo.rotated_map scales over a fixed box at latitude 15",
-)
 def test_f166_rotated_map_keeps_resolution():
     from geocal.map_info_extension import _rotated_map_gc
 

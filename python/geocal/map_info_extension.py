@@ -4,7 +4,7 @@ import math
 import typing
 
 import numpy as np
-from geocal_cxx import Geodetic, ImageCoordinate, MapInfo
+from geocal_cxx import ImageCoordinate, MapInfo
 
 if typing.TYPE_CHECKING:
     from geocal_cxx import GroundCoordinate, ImageGroundConnection
@@ -38,9 +38,12 @@ def _rotated_map_gc(
         self.number_y_pixel,
         self.is_point,
     )
-    # In general, mi will cover invalid lat/lon. Just pull in to a reasonable
-    # area, we handling the actual cover later
-    mi = mi.cover([Geodetic(10, 10), Geodetic(20, 20)])
+    # In general, mi will cover invalid lat/lon. Pull it in to the area
+    # between the two points (the actual cover is done later), so the
+    # resolution is matched where the map is used. (A fixed box at
+    # latitude 10 to 20 matched it there: a map at latitude 60 came out
+    # 6% finer, at 75 22%.)
+    mi = mi.cover([gc1, gc2])
     s = self.resolution_meter / mi.resolution_meter
     mi = mi.scale(s, s)
     return mi

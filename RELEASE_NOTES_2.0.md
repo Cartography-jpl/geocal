@@ -2197,6 +2197,10 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   - `KeplerOrbit.orbit_from_tle` reads the two digit year as TLEs define
     it, 57 to 99 as 1957 to 1999 (it read every year as 20yy: a 1998 TLE
     gave an orbit in 2098).
+  - `MapInfo.rotated_map` keeps the resolution of the map at the place it
+    is used: it matched it over a fixed box at latitude 10 to 20, so a
+    0.5 m geographic map rotated at latitude 60 came out 0.471 m, at 75
+    0.391 m.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

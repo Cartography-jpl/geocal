@@ -4124,7 +4124,10 @@ other repositories.
   python a copy, not nanobind's default `reference_internal` view (geocal finding 112). Copy it to the skeleton
   with a test there (a `const&` getter, a set, the saved value unchanged; `f *= 2` doesn't write through), §11.2
   row, then cxx-python-rules. geocal's `script/check_binding_sweeps.py` (the sweep for what the rule doesn't cover,
-  and for output arguments) could go with it, as `check_binding_names.py` did.
+  and for output arguments) could go with it, as `check_binding_names.py` did. Also (finding 94, `af97a5311`):
+  `cxx_python_rules/nanobind/nanobind.am` distributes `py.typed` (`dist_pkgpythoncxx_DATA`) and the six nanobind
+  headers (`EXTRA_DIST`), so a `make dist` tarball builds; `cxx_python_rules.am`'s `install-python-2` names the
+  renamed target.
 * **Backport batch 6** is on `maintain_1.28` (`b3e5c188`, 2026-11-20, frenchpeas, not pushed), after batches 4 and
   5 (`10e2f0de`, `4a3ba257`). Rifle can pull it with `develop_2_0`.
 * **The env has `hypothesis` and `pytest-randomly`** (2026-11-19, `5654708e`; rifle updated it in its third

@@ -11,6 +11,23 @@ from 201. Programs in `script/bug_hunt/findings_rifle/`. Scratch results in
   107, 109, 110, 158 against MSP.
 * Not yet run: items 2 to 6.
 
+## Where to resume (keep this current)
+
+Last updated 2026-11-29 after `5c0153523`. If this session stops, the next one continues here:
+1. **F12.1, still to do:** RSMs that geocal fits and writes, read by MSP. Plan: from a real RPC
+   (`/bigdata/smyth/OlderStuff/20090929-Dallas/POI/DallasLove/rpc_row1350_cam03.ntf`, 3744 x 5616), fit with
+   geocal as `python/tests/fixtures/rsm_fixture.py` does (`RsmRationalPolynomial(3,3,3,3,3,3,3,3).fit(igc, GeodeticRadianConverter(),
+   hmin, hmax, 0, nline, 0, nsamp)`, `RsmGrid(35,35,4)`, `RsmMultiSection(nl, ns, 3, 2, rp)`, `RsmRpPlusGrid`),
+   wrap in `Rsm(...)` with `fill_in_ground_domain_vertex`, write a NITF (image segment with `idlvl = 1`, see
+   `0203_ms_rewrite.py`), read with `IgcMsp`, compare on the grid of `rpc_msp_compare.py` (corners, last line and
+   sample, height range ends). Then check findings 104 (single section grid line range 0..0), 105 (grid TRE with 5+
+   fractional digits), 107 (RSMIDA FULLR/FULLC), 109 (height range ends), 110 (section fit), 158 (RPC pole in a
+   small image) against MSP. Open: finding 204's cause (MSP's half pixel on one WV2 file).
+2. Then brief items 2 to 6 (`phase10_rifle_brief.md` §1). Items 2 and later can run on Sonnet.
+3. Run any probe with `GEOCAL_BUILD_ROOT=/ldata/smyth/geocal-build script/bug_hunt/py.sh python $PWD/x.py` (and
+   `BH_PAM=YES` for NITF RPCs). MSP prints RSMIDA warnings on stdout; filter them with
+   `grep -v "^RSMIDA\|^Warning\|^Jtw"`.
+
 ## Findings
 
 | # | What | Effect | Input | Reach | Age | How | Step |

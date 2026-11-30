@@ -44,6 +44,8 @@ Last updated 2026-11-29 after the `0205_isolate.py` commit. If this session stop
 
 | # (frenchpeas) | Result on rifle |
 |---|---|
+| 109 | MSP evaluates geocal-written RSMs (grid, RP degree 2, Dallas RPC) at exactly the bottom and top of the fitted height range at 16 of 16 image points each; geocal's `Rsm.image_coordinate` of those points (read back from the NITF) returns values too. So MSP has no boundary refusal; the geocal refusal of 109 is in its `in_valid_range` test, as frenchpeas described (`0207_104_109.py`) |
+| 104 | Partly checked: MSP reads geocal's single-section grid TRE and gives ground points at all 32 test points; geocal's read-back `Rsm.image_coordinate` returns numbers. Not yet checked through `RsmImageGroundConnection` (where 104's `in_valid_range` failure shows) |
 | F10.3 (MSP refuses a multi-section RSM geocal writes) | **Not geocal's TRE format.** NGA's own multi-section rational polynomial samples (`i_6130c`, `i_6130g`), read by geocal and written back with geocal, are read by MSP and agree with the originals to 5e-9 m (`0203`). MSP gives the same refusal ("Model needs to be a RasterGM model") for NGA's own multi-section grid sample `i_6130d`, so the refusal is in what MSP accepts, not in how geocal writes. Which property of `rsm_ms_rp_np` triggers it is still open |
 
 ## Step records

@@ -384,7 +384,13 @@ def test_mspi_gimbal(unit_test_data):
     qp, qm = g.station_to_sc(0.5 + eps), g.station_to_sc(0.5 - eps)
     fd = (qp.R_component_1 - qm.R_component_1) / (2 * eps)
     assert qd.R_component_1.gradient[0] == pytest.approx(fd, abs=1e-6)
-    g.read_config_file(str(unit_test_data / "mspi_camera_test.config"))
+    # A configuration without the gimbal angles raises (bug hunt finding
+    # 85: it gave 0) and leaves the gimbal as it was
+    with pytest.raises(RuntimeError):
+        g.read_config_file(str(unit_test_data / "mspi_camera_test.config"))
+    assert g.epsilon == pytest.approx(0.1)
+    g.read_config_file(str(unit_test_data / "AIRMSPI_CONFIG_CAMERA_MODEL_0003.config"))
+    assert g.epsilon == pytest.approx(1.25)
     q2 = g.station_to_sc(0.5)
     n2 = (
         q2.R_component_1**2

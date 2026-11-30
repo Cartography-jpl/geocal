@@ -480,6 +480,55 @@ inline std::size_t pending_director_count()
 
 namespace cxx_python_rules_nb {
 //-----------------------------------------------------------------------
+/// A value class: a bound class derived from GenericObject that can be
+/// copied (not abstract, a copy constructor). A const reference to one,
+/// returned by a property getter (def_prop_ro, def_prop_rw, def_rw), goes
+/// to python as a copy, not as a view of the member (nanobind's default
+/// for a getter, rv_policy::reference_internal).
+///
+/// A view of a const member is wrong for python: nanobind objects are
+/// never const, so an in place operator on the value (f *= 2) wrote into
+/// the C++ object past its setter, and a value read before a set changed
+/// with it (t0 = orb.epoch; orb.epoch = t0 + 10 left t0 the new epoch;
+/// geocal Phase 10 finding 112). Methods (def) already copy a returned
+/// reference (rv_policy::automatic); this makes properties do the same.
+/// A non-const reference (T&) is still a view, for a getter meant to be
+/// written through. A getter that must give a view of a const member
+/// anyway can use rv_policy::reference with nb::keep_alive<0, 1>().
+/// (Arrays: a const reference to a blitz::Array is a read only view, see
+/// blitz_array.h.)
+//-----------------------------------------------------------------------
+
+template<class T>
+inline constexpr bool copy_const_ref_v =
+    std::is_class_v<T> && std::is_base_of_v<GenericObject, T> &&
+    !std::is_abstract_v<T> && std::is_copy_constructible_v<T>;
+}
+
+NAMESPACE_BEGIN(NB_NAMESPACE)
+NAMESPACE_BEGIN(detail)
+template<class T>
+struct type_caster<
+    T, std::enable_if_t<cxx_python_rules_nb::copy_const_ref_v<T>, int>>
+  : type_caster_base<T> {
+  template<typename T_>
+  NB_INLINE static handle from_cpp(T_&& value, rv_policy policy,
+                                   cleanup_list* cleanup) noexcept
+  {
+    if constexpr(std::is_lvalue_reference_v<T_> &&
+                 std::is_const_v<std::remove_reference_t<T_>>) {
+      if(policy == rv_policy::reference_internal)
+        policy = rv_policy::copy;
+    }
+    return type_caster_base<T>::from_cpp(std::forward<T_>(value), policy,
+                                         cleanup);
+  }
+};
+NAMESPACE_END(detail)
+NAMESPACE_END(NB_NAMESPACE)
+
+namespace cxx_python_rules_nb {
+//-----------------------------------------------------------------------
 /// An argument passed to a python override: an object of a bound class
 /// by reference (the object itself, not a copy; see
 /// CXX_PYTHON_RULES_NB_OVERRIDE_REF), anything else (numbers, strings,

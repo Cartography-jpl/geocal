@@ -8,7 +8,7 @@
 # --cxx-only, which builds and runs only the C++ library and its tests, for
 # the --without-boost-serialization build), and "make golden-check" and
 # "make ecostress-archive-check" once the build has those targets. Then, once, in the first DIR: "make
-# format-check", the engine and binding name checks and "make lint" (make lint reads the compile commands of a
+# format-check", the engine and binding name checks, the binding sweeps and "make lint" (make lint reads the compile commands of a
 # gcc build, so put a gcc build first). Prints a summary table and exits
 # non-zero if anything failed. Logs are in each DIR, check_all_<step>.log.
 #
@@ -228,6 +228,17 @@ if python3 "$srcdir/cxx_python_rules/nanobind/check_binding_names.py" \
   add_summary "$name" binding-names "ok"
 else
   add_summary "$name" binding-names "FAILED (see $log)"
+  status=1
+fi
+# The binding sweeps (fix plan 2 §9): const& getters of a bound class that
+# python would get as a view, and functions with output arguments python
+# can't see (Phase 10 findings 112 to 114). Accepted lines are in
+# script/check_binding_sweeps_accepted.txt.
+log=$dir/check_all_binding_sweeps.log
+if python3 "$srcdir/script/check_binding_sweeps.py" --root "$srcdir" > "$log" 2>&1; then
+  add_summary "$name" binding-sweeps "ok ($(tail -1 "$log"))"
+else
+  add_summary "$name" binding-sweeps "FAILED (see $log)"
   status=1
 fi
 # make lint fails on any finding. A lint run that finds nothing to check is

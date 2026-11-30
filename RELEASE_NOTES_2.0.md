@@ -2002,6 +2002,20 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     `map_info` of the intersection.
   - `VicarInterface` runs in a temporary directory in the system's
     temporary directory when the current one can't be written.
+- Phase 11, fix plan 2 (`claude_notes/bug_hunt_fix_plan_2.md`), step P1:
+  the findings new in 2.0.
+  - A property returning a value object (`Time`, `MapInfo`,
+    `AutoDerivative`, the coordinates, the RSM polynomials,
+    `SpiceKernelList`, ...: any bound class that can be copied) returns a
+    copy, as a method always has. It was a view of the member, so
+    `t0 = orb.epoch; orb.epoch = t0 + 10` changed `t0` too, and
+    `f = cam.focal_length_with_derivative; f *= 2` wrote into the camera
+    past its setter. Write a changed value back through the property
+    (`cam.focal_length_with_derivative = f`). Array properties returned by
+    a C++ `const` reference are read only views, as since the nanobind
+    bindings; `AutoDerivativeDouble.gradient` is now a read only copy (a
+    view changed with later arithmetic on the value). The rule is in the
+    rules library (`cxx_python_rules_nb.h`), for every binding.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

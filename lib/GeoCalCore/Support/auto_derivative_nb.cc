@@ -115,7 +115,12 @@ void init_auto_derivative(nb::module_& m)
         [](AD& self, double V) { self.value() = V; });
     c.def_prop_rw(
         "gradient",
-        [](const AD& self) { return blitz::Array<double, 1>(self.gradient()); },
+        [](const AD& self) {
+          // A copy: the gradient's memory is changed in place by arithmetic
+          // (x *= 3), which a view would show (finding 169)
+          blitz::Array<double, 1> res = self.gradient().copy();
+          return res;
+        },
         [](AD& self, const blitz::Array<double, 1>& V) {
           self.gradient().reference(V.copy());
         });

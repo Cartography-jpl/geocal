@@ -1,0 +1,18 @@
+# Accepted lines of script/check_binding_sweeps.py: each line as the script
+# prints it, then "  #" and why it is accepted.
+#
+# add_observer_and_keep_reference (observer.h) only reads its argument (it
+# keeps a copy of the shared_ptr); the reference just isn't const.
+outarg lib/GeoCalCore/Interface/camera_nb.cc: Camera.add_observer_and_keep_reference has the non-const reference parameter std::shared_ptr<Observer<T>>&  # only reads it
+outarg lib/GeoCalCore/Interface/camera_nb.cc: Observable.add_observer_and_keep_reference has the non-const reference parameter std::shared_ptr<Observer<T>>&  # only reads it
+outarg lib/GeoCalCore/Interface/geometric_model_nb.cc: GeometricTiePoints.add_observer_and_keep_reference has the non-const reference parameter std::shared_ptr<Observer<T>>&  # only reads it
+outarg lib/GeoCalCore/Interface/geometric_model_nb.cc: Observable.add_observer_and_keep_reference has the non-const reference parameter std::shared_ptr<Observer<T>>&  # only reads it
+outarg lib/GeoCalCore/Interface/orbit_nb.cc: Observable.add_observer_and_keep_reference has the non-const reference parameter std::shared_ptr<Observer<T>>&  # only reads it
+outarg lib/GeoCalCore/Interface/orbit_nb.cc: Orbit.add_observer_and_keep_reference has the non-const reference parameter std::shared_ptr<Observer<T>>&  # only reads it
+outarg lib/Mspi/mspi_gimbal_nb.cc: MspiGimbal.add_observer_and_keep_reference has the non-const reference parameter std::shared_ptr<Observer<T>>&  # only reads it
+outarg lib/Mspi/mspi_gimbal_nb.cc: Observable.add_observer_and_keep_reference has the non-const reference parameter std::shared_ptr<Observer<T>>&  # only reads it
+#
+# Rpc.fit's Blunder set is an output, lost from python as in 1.28 (fix plan
+# 2 §2.3, F11 "seen"): finding 168, fixed in step P7 (bind it with a python
+# set).
+outarg lib/GeoCalCore/Interface/geocal_rpc_nb.cc: Rpc.fit has the non-const reference parameter std::set<int>&  # finding 168, step P7

@@ -49,21 +49,15 @@ def quat_camera():
 # set later (D3: a copy for value types) ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 112: KeplerOrbit.epoch is a view of the member"
-)
 def test_f112_orbit_epoch_is_a_copy():
     orb = KeplerOrbit(TM, TM + 100)
     t0 = orb.epoch
+    t0_pgs = t0.pgs  # (the default epoch isn't the orbit's start)
     orb.epoch = t0 + 10
-    assert t0 - TM == pytest.approx(0.0, abs=1e-9)
+    assert t0.pgs == t0_pgs
     assert orb.epoch - t0 == pytest.approx(10.0, abs=1e-9)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 112: focal_length_with_derivative is a view of the member",
-)
 def test_f112_camera_focal_length_is_a_copy():
     c = quat_camera()
     f = c.focal_length_with_derivative
@@ -72,9 +66,6 @@ def test_f112_camera_focal_length_is_a_copy():
     assert c.focal_length == pytest.approx(200.0)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 112: f *= 2 on the property writes into the camera"
-)
 def test_f112_camera_focal_length_inplace_does_not_write_through():
     c = quat_camera()
     f = c.focal_length_with_derivative
@@ -82,9 +73,6 @@ def test_f112_camera_focal_length_inplace_does_not_write_through():
     assert c.focal_length == pytest.approx(100.0)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 112: InterestPoint.image_coordinate is a view"
-)
 def test_f112_interest_point_image_coordinate_is_a_copy():
     ip = InterestPoint(ImageCoordinate(1, 2), 5.0)
     ic = ip.image_coordinate
@@ -93,10 +81,6 @@ def test_f112_interest_point_image_coordinate_is_a_copy():
     assert ip.image_coordinate.line == pytest.approx(7.0)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 112: FrameCoordinateWithDerivative.line is a view",
-)
 def test_f112_frame_coordinate_with_derivative_line_is_a_copy():
     fc = FrameCoordinateWithDerivative(
         AutoDerivativeDouble(1.0), AutoDerivativeDouble(2.0)
@@ -107,10 +91,6 @@ def test_f112_frame_coordinate_with_derivative_line_is_a_copy():
     assert fc.line.value == pytest.approx(10.0)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 112: ImageCoordinateWithDerivative.line is a view",
-)
 def test_f112_image_coordinate_with_derivative_line_is_a_copy():
     ic = ImageCoordinateWithDerivative(
         AutoDerivativeDouble(1.0), AutoDerivativeDouble(2.0)
@@ -333,9 +313,6 @@ def test_f87_forked_child_after_parent_exit(isolated_dir, tmp_path):
 # --- 169: AutoDerivativeDouble.gradient is not a view that later changes ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 169: AutoDerivativeDouble.gradient is a view"
-)
 def test_f169_gradient_is_not_changed_by_inplace_arithmetic():
     x = AutoDerivativeDouble(2.0, np.array([1.0, 2.0]))
     y = AutoDerivativeDouble(5.0, np.array([10.0, 20.0]))

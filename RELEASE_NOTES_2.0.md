@@ -2346,7 +2346,13 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     observes the orbit under it (its comment said so, but nothing
     registered it: after a move of 3,742 m its cache moved by 0), and
     `OrbitQuaternionListOffset` drops its cached orbit data too. Setting a
-    `SubCamera`'s parameters notifies once, through the full camera.
+    `SubCamera`'s parameters notifies through the full camera.
+  - `SpiceKernelList.kernel_list` set after a `load_kernel` is loaded by the
+    next one (it was taken as loaded already). `IgcRayCaster`'s subpixel,
+    integration step and path distance setters between positions, and
+    loading a caster from an archive, no longer start the next position
+    from the resized (uninitialized) cache: it starts from the top of the
+    height range, as the first position does.
   - Saving (pickling) an `OrbitDataImageGroundConnection` no longer adds
     it again as an observer of its orbit: each save made every later
     parameter update slower (68 ms an update after 1,000 saves, against

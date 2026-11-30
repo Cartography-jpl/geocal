@@ -201,6 +201,7 @@ private:
     result_cache.resize(number_line_framelet(), number_sample(), nsub_line,
                         nsub_sample, nintegration_step,
                         (include_path_distance_ ? 4 : 3));
+    cache_valid_ = false;
   }
   std::shared_ptr<ImageGroundConnection> igc;
   int start_position_{}, npos_{}, ind{}, nintegration_step{}, nsub_line{},
@@ -212,6 +213,8 @@ private:
   // prevent allocating/freeing at every position, and for use in
   // determining the starting point for the next position.
   blitz::Array<double, 6> result_cache;
+  // True when result_cache holds the last position's intersections.
+  bool cache_valid_ = false;
   GEOCAL_SERIALIZABLE_WITH_SPLIT();
 };
 }

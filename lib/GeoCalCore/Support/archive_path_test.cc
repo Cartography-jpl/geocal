@@ -368,4 +368,14 @@ BOOST_AUTO_TEST_CASE(text_file_round_trip)
   BOOST_CHECK_EQUAL(klist1->resolved_kernel_list()[1], "$mro/kernels/fk/x.tf");
 }
 
+// A kernel list set after a load is loaded by the next load_kernel (part
+// of finding 66: it was taken as loaded already)
+BOOST_AUTO_TEST_CASE(spice_kernel_list_set_after_load)
+{
+  SpiceKernelList k{std::vector<std::string>{}};
+  k.load_kernel(false);
+  k.kernel_list(std::vector<std::string>{"no_such_dir/no_such_kernel.bsp"});
+  BOOST_CHECK_THROW(k.load_kernel(false), Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -206,7 +206,13 @@ blitz::Array<double, 6> IgcRayCaster::next_position()
   Array<double, 5> dist(result_cache.shape()[0], result_cache.shape()[1],
                         result_cache.shape()[2], result_cache.shape()[3],
                         result_cache.shape()[4]);
-  if(ind != 0)
+  // Start from the last position's intersections, if result_cache has
+  // them: not at the first position, and not after the cache was
+  // resized by a setter or made again by loading (finding 66: it started
+  // from whatever the resized array held)
+  const bool from_last = (ind != 0 && cache_valid_);
+  cache_valid_ = false;
+  if(from_last)
     for(int i0 = 0; i0 < result_cache.shape()[0]; ++i0)
       for(int i1 = 0; i1 < result_cache.shape()[1]; ++i1)
         for(int i2 = 0; i2 < result_cache.shape()[2]; ++i2)
@@ -240,7 +246,7 @@ blitz::Array<double, 6> IgcRayCaster::next_position()
                                         cf_lv(i0, i1, i2, i3, i4, 1, 1),
                                         cf_lv(i0, i1, i2, i3, i4, 1, 2));
             std::shared_ptr<CartesianFixed> pt;
-            if(ind != 0) {
+            if(from_last) {
               double start_dist = dist(i0, i1, i2, i3, i4);
               if(i1 - 1 >= 0)
                 start_dist = std::min(start_dist, dist(i0, i1 - 1, i2, i3, i4));
@@ -283,5 +289,6 @@ blitz::Array<double, 6> IgcRayCaster::next_position()
           }
     i2_last = i2;
   }
+  cache_valid_ = true;
   return result_cache;
 }

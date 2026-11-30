@@ -198,6 +198,24 @@ BOOST_AUTO_TEST_CASE(setters_keep_framelet)
   BOOST_CHECK(GeoCal::distance(p0, p1) < 5000.0);
 }
 
+// A setter between positions resizes the cache the next position starts
+// from: that position starts from the surface again, not from the
+// resized array (part of finding 66)
+BOOST_AUTO_TEST_CASE(setter_between_positions)
+{
+  std::shared_ptr<ImageGroundConnection> igc = small_igc(58.0);
+  IgcRayCaster rcast(igc, 1, 100, 5, 2, 30, 10e3);
+  rcast.next_position();
+  rcast.number_sub_line(3);
+  blitz::Array<double, 6> r = rcast.next_position();
+  for(int i1 = 0; i1 < r.extent(1); ++i1)
+    for(int i2 = 0; i2 < 3; ++i2) {
+      Ecr p(r(0, i1, i2, 0, 0, 0), r(0, i1, i2, 0, 0, 1),
+            r(0, i1, i2, 0, 0, 2));
+      BOOST_CHECK_SMALL(Geodetic(p).height_reference_surface(), 1e-2);
+    }
+}
+
 BOOST_AUTO_TEST_CASE(failure_and_print)
 {
   std::shared_ptr<ImageGroundConnection> igc = small_igc(58.0);

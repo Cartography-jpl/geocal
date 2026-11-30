@@ -125,4 +125,7 @@ void SpiceKernelList::kernel_list(const std::vector<std::string>& Klist)
   for(const std::string& f : Klist)
     k.emplace_back(f, true);
   kernel_list_ = std::move(k);
+  // A new list isn't loaded yet (finding 66: a list set after a load was
+  // never loaded)
+  loaded_.store(false, std::memory_order_release);
 }

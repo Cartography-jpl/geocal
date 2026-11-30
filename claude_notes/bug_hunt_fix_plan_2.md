@@ -688,7 +688,7 @@ pipelines against 1.28) and 6 (F14 T5) were not run, nor the thread sanitizer on
 | 202 | NGA's multi-section grid RSMs with a nonzero RSMGGA offset can't be read; a bare `AttributeError` | P7 (and P11 for the message) | read the offsets (STDI-0002 allows them); `geocal_nitf_rsm.py` raises a clear error for a TRE it can't parse |
 | 204 | not a geocal bug: MSP shifts NITF 2.0 RPCs by half a pixel | P18 | a line in the documentation |
 | 205 | a degree 3 `RsmRationalPolynomial` fit has a denominator zero crossing, written with no check (MSP refuses it; F10.3 explained) | P7, with 158 and 162 | **D5 extended**: after every RSM and RPC fit, check the denominators over the domain (`check_zero_crossing`, fixed by 162) and raise; the test fixtures' degree 3 choice reviewed |
-| 206 | grid RSMs are written with RSMGGA interpolation order 1 while geocal interpolates cubically; MSP honors the field (0.16 to 0.47 m) | P7 | **a decision**, recommended: write the order geocal uses and honor the field when reading (or refuse an order geocal doesn't implement); remove the comment that says it must be 1 |
+| 206 | grid RSMs are written with RSMGGA interpolation order 1 while geocal interpolates cubically; MSP honors the field (0.16 to 0.47 m) | P7 | **decided 2026-11-29 (maintainer):** write the order geocal uses and honor the field when reading (or refuse an order geocal doesn't implement); remove the comment that says it must be 1 |
 
 Settled on real data: 104 and 105 hold (MSP is right, geocal's reader and writer are wrong), 71 and 157 hold
 (HiRISE 832 m, LRO NAC 3374 m, CTX sample subset 1105 m; `pck00009.tpc` dropped from every cube), 139 partly;
@@ -696,4 +696,5 @@ Settled on real data: 104 and 105 hold (MSP is right, geocal's reader and writer
 137 and 138 need a real MSPI configuration with an extra file. P15's tests: the rifle programs as strict xfails
 that skip without rifle's data, written when P7 starts.
 
-**Still open from Phase 10:** rifle items 4, 5 and 6, and the AirMSPI classes under the thread sanitizer.
+**Still open from Phase 10:** rifle items 4, 5 and 6, and the AirMSPI classes under the thread sanitizer: left open
+for now (maintainer, 2026-11-29).

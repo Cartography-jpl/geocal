@@ -1036,7 +1036,7 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   and ECOSTRESS `c2_38184_igccol_sba`'s MANIFEST size +990 bytes), 55 (`GdalMultiBand` boost serialization; its
   first band now takes the constructor's tiling), 67 (every ignored option implemented, none removed; **user
   visible: `rsm_improve` runs `sba` quietly unless `--verbose`, as its usage text says: the maintainer may want the
-  old default**; `rsm_improve` with the output equal to the input updates in place, 153's sibling; new bintest
+  old default** (**2026-11-30: the quiet default kept, maintainer**); `rsm_improve` with the output equal to the input updates in place, 153's sibling; new bintest
   `program_options_test.py`, 47 tests, checks every usage text option of the 42 `docopt_simple` programs is read),
   70, 97, 148, 153, 69 (`IbisColumn` range check in C++; python negative indexes and `len()`), 178 (the pool splits
   the region the serial path covers). New bug found and fixed: a `TiePointCollection`, `Vector_Time` or

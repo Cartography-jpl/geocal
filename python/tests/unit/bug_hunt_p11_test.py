@@ -282,9 +282,6 @@ def test_f102_calc_raster_multi_band_out_of_range_empty():
 # --- 156: OgrWrapper takes any "mars" GEOGCS for Mars ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 156: OgrWrapper takes Marshall Islands for Mars"
-)
 def test_f156_ogr_wrapper_marshall_islands():
     w = geocal.OgrWrapper.from_epsg(4732)
     assert w.naif_code == 399

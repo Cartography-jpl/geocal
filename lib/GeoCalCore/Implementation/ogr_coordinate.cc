@@ -8,6 +8,7 @@
 #include <memory>
 #include <cpl_string.h>
 #include <gdal_version.h>
+#include <cmath>
 #include <mutex>
 using namespace GeoCal;
 
@@ -305,19 +306,30 @@ void OgrWrapper::init(const std::shared_ptr<OGRSpatialReference>& Ogr)
     gn = ogr_copy->GetAttrValue("GEOCCS");
   std::string gname = gn ? gn : "";
   boost::algorithm::to_lower(gname);
-  // Default, if we don't find a planet reference
-  int naif_code = Ecr::EARTH_NAIF_CODE;
-  for(const auto& i : name_to_naif)
-    if(gname.contains(i.first)) {
-      naif_code = i.second;
-      break;
-    }
   // A planet name with no table entry (can't happen, every name is
   // added with its code) gives null, the same as no reference.
   auto lookup = [](const auto& Table, int Code) {
     auto i = Table.find(Code);
     return i == Table.end() ? nullptr : i->second.get();
   };
+  // Default, if we don't find a planet reference. A name is taken for
+  // a planet only if the ellipsoid is also that planet's size (within
+  // 2%): bug hunt finding 156, EPSG:4732 "Marshall Islands 1960" (an
+  // Earth datum) was taken for Mars by its name.
+  int naif_code = Ecr::EARTH_NAIF_CODE;
+  OGRErr aerr = OGRERR_NONE;
+  double a = ogr_copy->GetSemiMajor(&aerr);
+  for(const auto& i : name_to_naif)
+    if(gname.contains(i.first)) {
+      OGRSpatialReference* pref = lookup(naif_to_g_or_pc, i.second);
+      if(pref && aerr == OGRERR_NONE) {
+        double a_planet = pref->GetSemiMajor();
+        if(std::abs(a - a_planet) > 0.02 * a_planet)
+          continue;
+      }
+      naif_code = i.second;
+      break;
+    }
   OGRSpatialReference* og = lookup(naif_to_g_or_pc, naif_code);
   OGRSpatialReference* og_cf = lookup(naif_to_cf, naif_code);
   // Create and stash the converts to and from the

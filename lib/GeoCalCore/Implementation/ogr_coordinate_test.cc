@@ -606,4 +606,24 @@ BOOST_AUTO_TEST_CASE(utm_zone_date_line)
   BOOST_CHECK_EQUAL(OgrCoordinate::to_utm(Geodetic(10, -180.0)).utm_zone(), 1);
 }
 
+BOOST_AUTO_TEST_CASE(marshall_islands_not_mars)
+{
+  // Bug hunt finding 156: a GEOGCS whose name contains "mars" (EPSG:4732,
+  // "Marshall Islands 1960", an Earth datum) was taken for Mars. A Mars
+  // system is still Mars.
+  std::shared_ptr<OgrWrapper> w = OgrWrapper::from_epsg(4732);
+  BOOST_CHECK_EQUAL(w->naif_code(), Ecr::EARTH_NAIF_CODE);
+  OgrCoordinate c(w, 169.0, 7.0, 0.0);
+  BOOST_CHECK_SMALL(c.latitude() - 7.0, 0.01);
+  BOOST_CHECK_SMALL(c.longitude() - 169.0, 0.01);
+  std::string mars_wkt = "GEOGCS[\"Mars 2000\","
+                         "DATUM[\"D_Mars_2000\","
+                         "SPHEROID[\"Mars_2000_IAU_IAG\",3396190.0,"
+                         "169.89444722361179]],"
+                         "PRIMEM[\"Greenwich\",0],"
+                         "UNIT[\"Decimal_Degree\",0.0174532925199433]]";
+  BOOST_CHECK_EQUAL(OgrWrapper(mars_wkt).naif_code(),
+                    PlanetConstant::MARS_NAIF_CODE);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

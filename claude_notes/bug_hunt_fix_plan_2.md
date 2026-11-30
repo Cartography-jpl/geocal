@@ -832,7 +832,7 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   `tie_point_collect_test::test_tie_point_grid_no_aoi` bound 1.0 to 1.5 (90 finds a 15th point with a 1.42 pixel
   residual; the raw images are misregistered by about a pixel, checked with a build without 90).
   **122 decided 2026-11-30 (maintainer): the outer corners, as afids writes and reads them; P4's change reversed, `VicarFile` and `map_info_from_nitf_corner` made to match** (`rpc_and_nitf_corner_pixel_convention.md`). Was: **For the maintainer:** 122's evidence is GDAL's `NITFDataset::CreateCopy` (it writes IGEOLO at
-  `origin + 0.5 * pixel` and `+ pixel * (n - 1)`, the centres); MIL-STD-2500C's wording was not found. 96
+  `origin + 0.5 * pixel` and `+ pixel * (n - 1)`, the centres); MIL-STD-2500C's wording was not found. 96 (**confirmed 2026-11-30 by the maintainer: the gradient vector; the small changes are fine for EMIT**)
   interpolates the gradient vector (not unit aspect vectors): the aspect moves by up to 0.06 degrees off the
   angle interpolation, and across north it is now right (was 180 for 0).
   **Intended number changes:** the resamplers of 60 (`MapReprojectedImage`, `GeometricModelImage`,

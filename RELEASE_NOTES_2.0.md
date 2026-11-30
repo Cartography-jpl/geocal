@@ -2507,6 +2507,9 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     angles of 0 with no error).
   - `MemoryMapArray` closes its file when its constructor throws (each
     failed `DidDatum` of a file too small left a file descriptor open).
+  - `ArgusOrbit`: of two records of one camera in a row, `nav` keeps the
+    second, as the warning says and as the orbit does (it kept the first,
+    so `nav` and the orbit disagreed).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

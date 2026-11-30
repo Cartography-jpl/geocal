@@ -310,14 +310,15 @@ void ArgusOrbit::init(const std::string& Fname)
       t = vt.first;
       first = false;
     }
-    // This expression is a bit obscure looking. What this does is
-    // insert the ArgusOrbitData at the entry rown, camera number. We
-    // check to see if there was already an entry for this row and
-    // camera, if so we print a warning message.
-    if(!row_data
-            .insert(std::make_pair(
-                std::make_pair(rown, vt.second->camera_number()), vt.second))
-            .second) {
+    // Insert the ArgusOrbitData at the entry rown, camera number. If
+    // there was already an entry for this row and camera, we print a
+    // warning message and keep the second one, as the message says and
+    // as the orbit does (orbit_data_map keeps the last record of a
+    // time; time_data has records of the same time in the file's
+    // order). Bug hunt finding 180: row_data kept the first.
+    auto key = std::make_pair(rown, vt.second->camera_number());
+    auto [it, inserted] = row_data.insert(std::make_pair(key, vt.second));
+    if(!inserted) {
       std::cerr << "Warning: While reading the ArgusOrbit file "
                 << fname.description() << "\n "
                 << "We found two records for camera number "
@@ -326,6 +327,7 @@ void ArgusOrbit::init(const std::string& Fname)
                 << vt.second->time() - epoch << "\n"
                 << "Occurred at the image file " << vt.second->file_name()
                 << ". Using the second file, and throwing away the first\n";
+      it->second = vt.second;
     }
   }
   number_row_ = rown + 1;

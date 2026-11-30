@@ -1,6 +1,7 @@
 #include <memory>
 #include "unit_test_support.h"
 #include <filesystem>
+#include <fstream>
 #include "argus_orbit.h"
 #include "argus_camera.h"
 #include "simple_dem.h"
@@ -134,6 +135,33 @@ BOOST_AUTO_TEST_CASE(serialization_od)
   BOOST_CHECK_EQUAL(
       odr->file_name(),
       (std::filesystem::current_path() / "00010062.JPG").string());
+}
+
+BOOST_AUTO_TEST_CASE(duplicate_record)
+{
+  // Bug hunt finding 180: of two records of one camera in a row, nav
+  // keeps the second (as the warning says), and agrees with the orbit.
+  std::string fname = "test_out/argus_duplicate.csv";
+  {
+    std::ofstream f(fname);
+    f << "File,Camera,Time,Lat,Lon,Alt,Roll,Pitch,Heading\n"
+      << "2009-05-31 00:00:00\n"
+      << "a.JPG,CAM01,100.0,12.5,-7.95,9156.0,0.0,0.0,10.0\n"
+      << "b.JPG,CAM01,100.1,12.5,-7.95,9156.0,0.0,0.0,20.0\n"
+      << "c.JPG,CAM02,100.05,12.5,-7.95,9156.0,0.0,0.0,30.0\n"
+      << "d.JPG,CAM02,100.05,12.5,-7.95,9156.0,0.0,0.0,40.0\n"
+      << "e.JPG,CAM01,110.0,12.6,-7.94,9156.0,0.0,0.0,50.0\n";
+  }
+  ArgusOrbit orb(fname);
+  BOOST_CHECK_EQUAL(orb.number_row(), 2);
+  BOOST_CHECK_EQUAL(orb.nav(0, 1)->file_name(), "b.JPG");
+  std::shared_ptr<ArgusOrbitData> n2 = orb.nav(0, 2);
+  BOOST_CHECK_EQUAL(n2->file_name(), "d.JPG");
+  auto od = std::dynamic_pointer_cast<QuaternionOrbitData>(
+      orb.orbit_data(n2->time()));
+  BOOST_REQUIRE(od);
+  boost::math::quaternion<double> d = od->sc_to_cf() - n2->sc_to_cf();
+  BOOST_CHECK_SMALL(abs(d), 1e-9);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

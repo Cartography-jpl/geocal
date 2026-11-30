@@ -414,9 +414,6 @@ e.JPG,CAM01,110.0,12.6,-7.94,9156.0,0.0,0.0,50.0
 """
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 180: ArgusOrbit keeps the first duplicate record"
-)
 def test_f180_argus_orbit_duplicate_record(isolated_dir):
     with open("nav.csv", "w") as fh:
         fh.write(ARGUS_CSV)
@@ -427,6 +424,10 @@ def test_f180_argus_orbit_duplicate_record(isolated_dir):
     assert n2.file_name == "d.JPG"
     # and nav and the orbit agree on the record
     od = orb.orbit_data(n2.time)
-    assert np.allclose(
-        np.array(od.sc_to_cf.quaternion), np.array(n2.sc_to_cf.quaternion), atol=1e-9
-    )
+
+    def comp(q):
+        return np.array(
+            [q.R_component_1, q.R_component_2, q.R_component_3, q.R_component_4]
+        )
+
+    assert np.allclose(comp(od.sc_to_cf), comp(n2.sc_to_cf), atol=1e-9)

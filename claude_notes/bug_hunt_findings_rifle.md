@@ -4,14 +4,31 @@ The rifle half of Phase 10 (brief: `phase10_rifle_brief.md`). Same columns as `b
 from 201. Programs in `script/bug_hunt/findings_rifle/`. Scratch results in
 `/ldata/smyth/geocal-build/bug_hunt/rifle/`.
 
-## Summary (in progress)
+## Summary (in progress; updated 2026-11-29 after item 3)
 
-* Step 0 (rebuild) done. **Item 1 (MSP against geocal) done** (Opus): findings 201 to 206; 104, 105 confirmed on
-  real data with MSP; 107, 109 settled; F10.3 explained (205). 204 settled by the standards: MSP's convention, not geocal's bug.
-* Most important: 206 (every grid RSM geocal writes says linear interpolation, MSP evaluates it less accurately),
-  205 (degree 3 RSM fits with poles, written without a check), 104 (geocal can't use its own single-section grid
-  read back). 204: MSP, not geocal, shifts NITF 2.0 RPCs by half a pixel.
-* Not yet run: items 2 to 6.
+**Numbers.** Step 0 green in both builds. Findings 201 to 206 (six new). Of frenchpeas's earlier findings:
+104, 105, 71, 157 confirmed on real data; 107, 109 settled (MSP gives the same result either way); 136 mostly moot
+for AFIDS's Int16 Copernicus tiles; 139 partly confirmed; F10.3 explained by 205; K15 and K17 by reading.
+**Items run:** 1 (MSP against geocal, Opus), 2 (conform and oracle, build-pixi and the AirMSPI classes in
+build-mspi-shared), 3 (ISIS). **Not run:** 4 (F4b on a real scene), 5 (1.28 against 2.0 pipelines), 6 (F14 T5), the
+thread sanitizer on the AirMSPI classes, 137/138 (no real MSPI configuration with an extra file found), the
+`find_isis_kernel_file` download failure.
+
+**Findings that matter most (all by their programs in `script/bug_hunt/findings_rifle/`):**
+* 206: every grid RSM geocal writes says "interpolate linearly" (RSMGGA INTORD = 1) while geocal interpolates
+  cubically; MSP honors the field and is 0.16 m (35 x 35 grid) to 0.47 m (15 x 15) off.
+* 205: `RsmRationalPolynomial` degree 3 fit of a real image has a denominator zero crossing; written with no check
+  (`check_zero_crossing` is called nowhere); MSP rightly refuses it. Explains F10.3.
+* 104: geocal can't use its own single section grid once read back from a NITF (confirmed on real data; MSP reads it).
+* 71, 157: ISIS subsets are wrong with no error: HiRISE line subset 832 m, LRO NAC 3374 m, CTX sample subset 1105 m;
+  and `read_kernel_from_isis` drops the real `pck00009.tpc` kernel of every cube.
+* 202: geocal can't read NGA's multi-section grid RSM samples (nonzero grid offset) and fails with a bare
+  `AttributeError`. 201: the RSM forward solve stops at 0.1 pixel, not the 0.01 its comment says.
+* 204 is not a geocal bug: MSP shifts NITF 2.0 RPCs by half a pixel (MIL-STD-2500A/C show no difference between
+  versions).
+
+**What changes frenchpeas's findings:** 107 and 109 have no MSP angle; 136's tiles are Int16; 139's
+`l1b1_file_name` is `'fake_name'` (confirmed). Nothing frenchpeas found failed to reproduce on real data.
 
 ## Where to resume (keep this current)
 

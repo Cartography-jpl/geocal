@@ -51,6 +51,7 @@ Last updated 2026-11-29 after the `0205_isolate.py` commit. If this session stop
 | 105 | **Holds on real data.** A 15 x 15 x 4 grid fitted to the Dallas RPC (3744 lines) written with 7 fractional digits (11 character fields) is refused by MSP ("Model needs to be a RasterGM model"), where the same grid with 2 digits is read; geocal writes the overflowed TRE with no error (`0209_105_grid_digits.py`). Side results: with 12 character fields a 35 x 35 x 4 grid is over the 99,999 byte TRE limit, and geocal says so clearly; and the 2 digit 15 x 15 grid differs from MSP by 0.47 m (the 35 x 35 grid by 0.16 m), so the geocal/MSP grid difference grows with the grid spacing, which points at the interpolation (finding 206) |
 | 107 | **No effect in MSP.** MSP gives the same ground points (to 1e-6 m, inside, at the last line and sample, and outside the image) with FULLR/FULLC patched to 100, and with MAXR/MAXC patched to 100, in a copy of an accepted geocal RSM (`0210_107_fullr.py`); it warns that these fields are "out of range" even for NGA's own files. So 107 matters only to readers that use the domain (geocal itself). Also seen: geocal writes MAXR/MAXC as 3744/5616 for a 3744 x 5616 image, i.e. a count, the same slip as FULLR |
 | 110, 158 | Not checked with MSP: both are about geocal's fitting (sections, RPC generation), which MSP doesn't do; frenchpeas's numbers stand. 205 is the RSM sibling of 158 (a fitted denominator with a zero crossing) |
+| 139 | **Partly confirmed by running it** (`build-mspi-shared`, `0212_139_airmspi.py`, `0212_139_band.py`): `AirMspiIgc.l1b1_file_name` returns `'fake_name'` while the time table's file is `unit_test_data/mspi/3.l1b1.hdf5`. `AirMspiIgc.band = b` moves the ground point (bands 0 to 6: latitude 34.5466 to 34.5694) but `pixel_time(2, 600)` is the same for every band (`19:12:12.418004`) and `number_line` stays 8, as 139 says of the time table. Not run: `set_gimbal` and the AirMspiOrbit gimbal. Observation, not a finding: `band = 8, 9, 10` are accepted (the camera has more bands than the L1B1 file has rows for), `band = 7` raises "Row number not assigned to row index: 33", 100 and 1000 raise out of range (`0213_airmspi_band_range.py`) |
 | F10.3 (MSP refuses a multi-section RSM geocal writes) | **Not geocal's TRE format.** NGA's own multi-section rational polynomial samples (`i_6130c`, `i_6130g`), read by geocal and written back with geocal, are read by MSP and agree with the originals to 5e-9 m (`0203`). The refusal comes from the fitted model having a denominator zero crossing (finding 205), which MSP checks and geocal doesn't. (MSP refuses NGA's own `i_6130d` with the same message; not traced.) |
 
 ## Step records
@@ -110,3 +111,15 @@ Last updated 2026-11-29 after the `0205_isolate.py` commit. If this session stop
     (`/p:dem/.h` 100.1 vs 100.0 between two orders of the same `set dem`): the order of the two `set dem` calls
     matters; the same as finding 31's family (a DEM set on a wrapper).
 * Not done in part 1: the AirMSPI classes (need build-mspi-shared), and the ten JPL-data classes by name.
+
+### F12 item 2, part 2: AirMSPI classes in build-mspi-shared (2026-11-29)
+* New wrapper `script/bug_hunt/py_mspi.sh` (py.sh with build-mspi-shared's `PYTHONPATH` and `LD_PRELOAD`, results in
+  `geocal-build/bug_hunt_mspi`). `factory_index.py` there: 358 classes, 298 with an object (the AirMSPI roots build).
+* `conform_drv.py` and `oracle_drv.py` over the 15 AirMSPI classes (`AirMspi*`, `GroundMspi*`, `Mspi*`,
+  `ObserverMspiGimbal`): no crash, no timeout. Conformance: all 437 failed checks are the accepted MSPI paraxial
+  forward/backward difference of 2 to 3 pixels (`conform_accepted.tsv`); nothing else failed.
+* Oracles: `AirMspiNavData` and `ObserverMspiGimbal` can't be pickled (same as the other classes in part 1);
+  `MspiCamera.ypr` set then read back gives different angles but the same rotation (the third angle is exactly
+  pi/2, gimbal lock; look vector changes by 9e-16, `0211_mspicamera_ypr.py`): not a bug.
+* Finding 139 partly confirmed (table above). Not yet run: 137, 138 (MSPI configurations), 136 (AFIDS Copernicus
+  tile type), and the thread sanitizer on the AirMSPI classes.

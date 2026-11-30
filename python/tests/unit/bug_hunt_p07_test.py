@@ -473,7 +473,10 @@ def test_f110_rational_polynomial_section_fit():
         return worst
 
     rsm = Rsm(rp(), conv)
-    l0, l1, s0, s1 = 0, 104, 0, 133
+    # The section of finding 110 where the difference is largest (0.15 pixel
+    # against 0.009); the first section's (0.021 against 0.007) is too close
+    # to the factor 2 for a strict xfail.
+    l0, l1, s0, s1 = 195, 299, 0, 133
     a = rp()
     a.fit(igc, conv, h0, h1, l0, l1, s0, s1)
     data = rsm.generate_data(igc, h0, h1, 20, 20, 20, 20, l0, l1, s0, s1)

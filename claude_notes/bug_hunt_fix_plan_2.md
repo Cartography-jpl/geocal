@@ -671,3 +671,8 @@ maintainer decides with both in hand.
   1.28. 18 are old as recorded. **135's compressed geoid part is new in 2.0** (1.28 reads the compressed grid,
   2.0 raises; probably `f6da172d7`, `DatumGeoid96` made thread safe through `VicarLiteFile`): it moves to P1.
   (1.28's VICAR double labels lose precision, which 2.0 fixed: not a finding.)
+* **P0 done (2026-11-29):** the tests (`8de848d2b`, 268 in `bug_hunt_p01` to `p13`), the 1.28 runs, and the
+  baseline at `8de848d2b`: `check_all.sh --clean` on build-pixi all ok (warnings 0, golden, ECOSTRESS 9 ok,
+  format, the name checks, lint); `installcheck` 2154 passed, 287 skipped, 266 xfailed, and one XPASS of
+  `test_f110` (its section was too close to the test's factor 2: changed to the section where the difference is
+  17 times; now xfails every run). Asan, clang and the typed probe baseline: at P1's end, against this.

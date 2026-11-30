@@ -251,10 +251,6 @@ def test_f156_ipi_image_coordinate_sample_edges():
 # --- 122: NITF corners written and read at the same place (D2b) ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 122: NITF corners written at outer corners, read as centres",
-)
 def test_f122_nitf_corner_round_trip():
     nl, ns = 20, 30
     rpc = geocal.Rpc()
@@ -513,9 +509,6 @@ def test_f133_geoid96_poles(lat, expect):
 # --- 120: overview(n) has its own map ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 120: overview(n) has the full resolution map"
-)
 def test_f120_overview_map(isolated_dir):
     gdal = pytest.importorskip("osgeo.gdal")
     nl, ns = 400, 600

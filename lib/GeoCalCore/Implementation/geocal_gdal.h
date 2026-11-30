@@ -374,15 +374,11 @@ public:
   }
 
   //-----------------------------------------------------------------------
-  /// Read metadata to determine Rpc.
+  /// Read metadata to determine Rpc. For a band of another size than
+  /// the dataset (an overview), the Rpc is scaled to the band's pixels.
   //-----------------------------------------------------------------------
 
-  Rpc rpc() const
-  {
-    if(is_closed())
-      throw Exception("File has already been closed");
-    return gdal_rpc(*data_set());
-  }
+  Rpc rpc() const;
   void rpc(const Rpc& R)
   {
     if(is_closed())

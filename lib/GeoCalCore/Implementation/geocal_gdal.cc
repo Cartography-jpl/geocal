@@ -184,6 +184,34 @@ double GdalBase::linear_unit_scale() const
 }
 
 //-----------------------------------------------------------------------
+/// Read metadata to determine Rpc. For a band of another size than the
+/// dataset (an overview), the Rpc is scaled to the band's pixels: band
+/// pixel k covers dataset pixels k * f to (k + 1) * f, so its centre is
+/// at dataset (k + 0.5) * f - 0.5.
+//-----------------------------------------------------------------------
+
+Rpc GdalBase::rpc() const
+{
+  if(is_closed())
+    throw Exception("File has already been closed");
+  Rpc res = gdal_rpc(*data_set());
+  const auto lk = lock();
+  auto& rb = const_cast<GDALRasterBand&>(raster_band());
+  if(rb.GetXSize() != data_set_->GetRasterXSize() ||
+     rb.GetYSize() != data_set_->GetRasterYSize()) {
+    double fx = static_cast<double>(data_set_->GetRasterXSize()) /
+                static_cast<double>(rb.GetXSize());
+    double fy = static_cast<double>(data_set_->GetRasterYSize()) /
+                static_cast<double>(rb.GetYSize());
+    res.line_offset = (res.line_offset + 0.5) / fy - 0.5;
+    res.line_scale /= fy;
+    res.sample_offset = (res.sample_offset + 0.5) / fx - 0.5;
+    res.sample_scale /= fx;
+  }
+  return res;
+}
+
+//-----------------------------------------------------------------------
 /// Read the MapInfo for the file. An exception is thrown if there
 /// isn't map projection information in the file or if it is an
 /// unsupported map projection.
@@ -246,6 +274,20 @@ MapInfo GdalBase::map_info() const
   std::array<index, 2> size = {
       {const_cast<GDALRasterBand&>(raster_band()).GetYSize(),
        const_cast<GDALRasterBand&>(raster_band()).GetXSize()}};
+  // The transform is the dataset's. A band of another size (an
+  // overview) covers the same area with bigger pixels, from the same
+  // upper left corner.
+  if(size[1] != data_set_->GetRasterXSize() ||
+     size[0] != data_set_->GetRasterYSize()) {
+    double fx = static_cast<double>(data_set_->GetRasterXSize()) /
+                static_cast<double>(size[1]);
+    double fy = static_cast<double>(data_set_->GetRasterYSize()) /
+                static_cast<double>(size[0]);
+    param(1) *= fx;
+    param(4) *= fx;
+    param(2) *= fy;
+    param(5) *= fy;
+  }
   // Now, read if the data is point or area. Note that other than the
   // metadata information the mapinfo is the same (so same param and
   // size). But we need to record information about if the original
@@ -973,16 +1015,22 @@ void GeoCal::gdal_rpc(GDALDataset& D, const Rpc& R)
   D.SetMetadataItem("SAMP_DEN_COEFF", sample_den.c_str(), "RPC");
 
   // VICAR expects NITF corners when it finds an RPC. We estimiate this
-  // by finding the corners at the height offset of the RPC.
+  // by finding the corners at the height offset of the RPC. The NITF
+  // corners (IGEOLO) are at the centres of the corner pixels, as GDAL
+  // writes and reads them (NITFDataset::CreateCopy, the GCPs at 0.5
+  // and size - 0.5 when opening) and as map_info_from_nitf_corner reads
+  // them (Phase 11 decision D2b).
   SimpleDem d(R.height_offset);
+  double nl = D.GetRasterYSize() - 1.0;
+  double ns = D.GetRasterXSize() - 1.0;
   std::shared_ptr<GroundCoordinate> g1 =
-      R.ground_coordinate(ImageCoordinate(-0.5, -0.5), d);
+      R.ground_coordinate(ImageCoordinate(0, 0), d);
   std::shared_ptr<GroundCoordinate> g2 =
-      R.ground_coordinate(ImageCoordinate(-0.5, D.GetRasterXSize() - 0.5), d);
-  std::shared_ptr<GroundCoordinate> g3 = R.ground_coordinate(
-      ImageCoordinate(D.GetRasterYSize() - 0.5, D.GetRasterXSize() - 0.5), d);
+      R.ground_coordinate(ImageCoordinate(0, ns), d);
+  std::shared_ptr<GroundCoordinate> g3 =
+      R.ground_coordinate(ImageCoordinate(nl, ns), d);
   std::shared_ptr<GroundCoordinate> g4 =
-      R.ground_coordinate(ImageCoordinate(D.GetRasterYSize() - 0.5, -0.5), d);
+      R.ground_coordinate(ImageCoordinate(nl, 0), d);
   D.SetMetadataItem("NITF_CORNERLAT1", to_s2(g1->latitude()).c_str());
   D.SetMetadataItem("NITF_CORNERLON1", to_s2(g1->longitude()).c_str());
   D.SetMetadataItem("NITF_CORNERLAT2", to_s2(g2->latitude()).c_str());

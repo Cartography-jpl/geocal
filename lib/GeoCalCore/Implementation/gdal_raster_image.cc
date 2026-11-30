@@ -479,6 +479,9 @@ blitz::Array<double, 2> GdalRasterImage::gcps() const
 /// the application, it can be useful to treat this as an approximate
 /// MapInfo.
 ///
+/// The corners are at the centres of the corner pixels (as GDAL reads
+/// and writes the NITF IGEOLO corners, and as gdal_rpc writes them).
+///
 /// This return a null pointer if we don't have the NITF corner metadata.
 //-----------------------------------------------------------------------
 

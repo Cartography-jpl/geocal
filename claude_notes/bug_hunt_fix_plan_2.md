@@ -718,7 +718,8 @@ what needs rifle is collected for one rifle session when it can run again:
   open items 4 to 6 and the AirMSPI classes under the thread sanitizer; P16's rifle run (build-pixi and
   build-mspi-shared, the ISIS and MSP tests); the MSP rechecks of P7's RSM fixes (`rsm_samples_compare.py`,
   `rsm_fit_msp_compare.py`, `rpc_msp_compare.py`); 71 and 157 on the real cubes (`0214`, `0215`); 139 with
-  MSPI-Shared; MAIA and OCO-3 against the intended changes.
+  MSPI-Shared; MAIA and OCO-3 against the intended changes. From P2: ECOSTRESS `l1b_proj.py`'s land/water mask
+  (`MapReprojectedImage(lwm_norot).read_all_double() > 0.5`) on real granules, 2.0 before and after P2.
 
 **208 changes 206's fix (to confirm with the maintainer):** geocal's grid interpolation is a 3 point quadratic,
 not cubic. "Write the order geocal uses" would write 2, and NGA's samples use 3 (rifle's patched order 2 and 3
@@ -762,3 +763,37 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   build (perhaps `GDAL_PAM_ENABLED=NO` in its environment); a forked child that ends with `os._exit` leaves its
   small SPICE link directory in /tmp. Downstream: ECOSTRESS archive check 9 ok; EMIT and ECOSTRESS python use none of the changed APIs (grep for `coordinate_to_index`, `initial_guess`, `adjustment`, writes through `*_with_derivative` and `gradient`: none); MAIA and OCO-3
   not run (rifle).
+
+* **P2 and P3 done (2026-11-29, an Opus sub-agent; `876906dd0` to `b1a4700e5`), apart from 84 for GeoTIFF.**
+  D6: `copy_needs_double` is kept as the name and documented as "this image holds real values"; for those images
+  the base `read_double` reads `unchecked_read_double` and `copy` copies in double, and a new
+  `memory_raster_image_copy` gives a `MemoryRasterImageFloat` (used by `IgcMapProjected`, `IgcSimulated`,
+  `AveragedImageGroundConnection` and `RpcImage`). Real valued now: `MemoryRasterImageFloat`,
+  `MemoryRasterImageRef<float/double>`, float `TiledFile`s (so `RasterImageTiledFile`, `AirMspiL1b1`),
+  `RasterMultifile` (always), `MapReprojectedImage` (its input's answer). Fixed: 52, 53, 118, 136, 152, 183, 186's
+  `RpcImage` copies; 51 documented (`read` unchanged); 184 (NaN fill); 143 (residual and jacobian with
+  refraction and aberration, ground columns by central difference with a correction; `IgcRollingShutter`'s
+  `refraction_` is unused, so it was already consistent); 84 where GDAL reports the error (VICAR). P3, 115:
+  `to_c_order_const` and `row_major` test the strides (`is_c_contiguous` in `blitz_mdspan.h`; rules library, plan
+  §12 row); `to_blitz` keeps the default storage, since `copy()` keeps the storage order. New C++ suite
+  `raster_image_conformance_test.cc` (22 cases; it scans `lib/` headers, so a new `RasterImage` subclass fails
+  until it is added or listed with a reason).
+  **Not fixed, for the maintainer:** 84 for GeoTIFF. GDAL 3.13.3 never sees the write error: libtiff prints it on
+  stderr and `FlushCache` and `Close` both return success (reproduced with plain `osgeo.gdal`). The two GTiff tests
+  stay strict xfail. A geocal workaround (a libtiff error handler) or leaving it to GDAL is the maintainer's call.
+  **Intended number changes:** `read_double` and copies of real images keep their fractions; averaged in memory
+  copies of integer images are no longer truncated (up to +0.9 DN, +0.45 on average; `IgcMapProjected`'s default
+  when the map is coarser than the image, `AveragedImageGroundConnection(..., True)`, `RpcImage`;
+  `rpc_image_test` expected values +0.5); those copies take 8 bytes a pixel, not 4; the collinearity residual
+  changes by up to about 1 pixel with refraction or aberration; a real image copied into an integer output may
+  round where it truncated.
+  Checks: `check_all.sh` all ok (format and lint after `b1a4700e5`), installcheck 2196 passed, 287 skipped, 226
+  xfailed (22 marks off plus the new jacobian test), mypy clean. The finders' programs rerun by the plan's session
+  (`f130`, `f142`, `f169`, `f193`, `f194`, `f222`, `f258`, `k80`, `k81`, `k83`) all give the right answer.
+  Downstream: ECOSTRESS archive check 9 ok; EMIT unaffected (integer SRTM DEMs, no refraction or aberration,
+  `create_subset_file` copies integer bases); ECOSTRESS has its own residual, `MemoryRasterImageFloat` and
+  resampler, but `l1b_proj.py` thresholds `MapReprojectedImage(lwm_norot).read_all_double() > 0.5`: if that
+  reprojection averages, the land/water mask may change (towards what its TODO asks for); check on real granules on
+  rifle (added to §16). MAIA and OCO-3 not run (rifle).
+  Seen, not fixed: `MemoryMultiBand` (multi-band in memory copies) is still `int`;
+  `IpiImageGroundConnection::cf_look_vector` leaves out refraction. Both go to P16's candidate list.

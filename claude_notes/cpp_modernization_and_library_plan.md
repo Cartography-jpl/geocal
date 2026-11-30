@@ -3073,7 +3073,14 @@ pass. The skeleton's reviews were run at a high effort level.
 confirms (its findings, 1 to 72 so far, are in `bug_hunt_findings.md`); Phase 11 then fixes them from the
 complete list, in an order and with a plan of its own (the fix plan pattern above: intended behavior changes,
 decisions for the maintainer, strict-`xfail` reproductions first, the old-code fixes carried to `maintain_1.28`
-as backport batches). Not planned in detail yet.
+as backport batches).
+
+**Planned 2026-11-29: `bug_hunt_fix_plan_2.md`** (Phase 10's F13), for findings 31 to 186; accepted by the
+maintainer the same day with the decisions in its §14 (D7a: the error is in `GroundCoordinate`'s comment; D7d:
+`time_unix` is documented, not changed; D13: no silent number changes into `maintain_1.28`), and the final
+review's additions (`bug_hunt_final_review.md`: a downstream gate and reruns of the phase's tools per batch).
+Rifle's Phase 10 findings (F12, F14 T5; `phase10_rifle_brief.md`) join as its step P15. Started 2026-11-29 with
+step P0 (the strict xfail tests, `python/tests/unit/bug_hunt_pNN_test.py`).
 
 ---
 

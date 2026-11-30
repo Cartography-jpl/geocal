@@ -748,3 +748,17 @@ geographic DEMs (SRTM, Copernicus, the AFIDS DEMs, UTM products) are unchanged i
 the choice: an optional height scale argument so a caller can override a mislabelled file. With C the comment
 says: heights in the band's stated unit, or the vertical CRS's, otherwise the horizontal unit; converted to
 metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
+
+## 18. Progress
+
+* **P1 done (2026-11-29, an Opus sub-agent; `fd7d1328f` to `d76c63327`).** 112 and 169 (D3, in the rules
+  library: a `type_caster` default copies a `const T&` of a bound copyable class, 28 getters; arrays were already
+  read only views; `CalcRaster.data` stays writable), 113, 114, 117, 93, 159 with its siblings (and 185's sigma
+  part), 87, 88, 94, 135's compressed geoid. 30's rest doesn't reproduce: closed. New: `script/check_binding_sweeps.py`
+  in `check_all.sh` (9 accepted lines; it finds the old bindings at the parent). Checks: `check_all.sh` all ok,
+  installcheck 2173 passed, 287 skipped, 248 xfailed (the baseline plus 19 fixed), mypy clean; the finders'
+  programs rerun by the plan's session give the right answer or a clear error. Rules library edits: plan §12 row.
+  Seen on the way, for P0's list: `gdal_raster_image/nitf_driver_round_trip` fails in every `without_builds.sh`
+  build (perhaps `GDAL_PAM_ENABLED=NO` in its environment); a forked child that ends with `os._exit` leaves its
+  small SPICE link directory in /tmp. Downstream: ECOSTRESS archive check 9 ok; EMIT not run yet; MAIA and OCO-3
+  not run (rifle).

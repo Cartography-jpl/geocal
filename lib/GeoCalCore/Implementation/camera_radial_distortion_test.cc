@@ -56,7 +56,7 @@ BOOST_AUTO_TEST_CASE(derivative)
   CameraRadialDistortion cam(boost::math::quaternion<double>(1, 0, 0, 0),
                              k_radial, 1, 5000, pitch, pitch, 352.9271664,
                              FrameCoordinate(0, 2500));
-  typedef AutoDerivative<double> AD;
+  using AD = AutoDerivative<double>;
   for(double smp : {10.0, 1000.0, 4000.0}) {
     FrameCoordinateWithDerivative fcd(AD(0.3, 0, 2), AD(smp, 1, 2));
     ScLookVectorWithDerivative slv = cam.sc_look_vector_with_derivative(fcd, 0);

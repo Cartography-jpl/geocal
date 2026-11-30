@@ -146,7 +146,7 @@ BOOST_AUTO_TEST_CASE(time_table_setter_tolerance)
           tmin, tmin + cam->number_line(0) * tspace2, tspace2),
       cam, dem, std::shared_ptr<RasterImage>());
   igc2->time_table(tt);
-  for(ImageCoordinate ic :
+  for(const ImageCoordinate& ic :
       {ImageCoordinate(100, 200), ImageCoordinate(2000, 3000)}) {
     ImageCoordinate ic2 = igc2->image_coordinate(*igc2->ground_coordinate(ic));
     BOOST_CHECK(fabs(ic2.line - ic.line) < 0.002);

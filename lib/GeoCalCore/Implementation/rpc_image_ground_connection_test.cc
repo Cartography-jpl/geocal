@@ -93,8 +93,9 @@ BOOST_AUTO_TEST_CASE(look_vector)
   std::shared_ptr<Dem> dem(new SimpleDem(1017));
   RpcImageGroundConnection ig(rpc, dem,
                               std::make_shared<MemoryRasterImage>(100, 300));
-  for(ImageCoordinate ic : {ImageCoordinate(1000, 1000), ImageCoordinate(5, 5),
-                            ImageCoordinate(3000, 200)}) {
+  for(const ImageCoordinate& ic :
+      {ImageCoordinate(1000, 1000), ImageCoordinate(5, 5),
+       ImageCoordinate(3000, 200)}) {
     CartesianFixedLookVector lv;
     std::shared_ptr<CartesianFixed> p;
     ig.cf_look_vector(ic, lv, p);

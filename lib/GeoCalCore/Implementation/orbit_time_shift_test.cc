@@ -33,7 +33,8 @@ public:
 
 // d position / d time of the derivative form against a central difference
 // of the positions (finding 43: the derivative form had no gradient)
-static void check_time_derivative(const Orbit& Orb, const Time& T, bool Use_cf)
+namespace {
+void check_time_derivative(const Orbit& Orb, const Time& T, bool Use_cf)
 {
   TimeWithDerivative td =
       TimeWithDerivative::time_pgs(AutoDerivative<double>(T.pgs(), 0, 1));
@@ -52,6 +53,7 @@ static void check_time_derivative(const Orbit& Orb, const Time& T, bool Use_cf)
       BOOST_CHECK(fabs(p[i].gradient()(0) - (pp[i] - pm[i]) / (2 * h)) < 0.1);
   }
 }
+} // namespace
 
 BOOST_FIXTURE_TEST_SUITE(orbit_time_shift, OrbitTimeShiftFixture)
 

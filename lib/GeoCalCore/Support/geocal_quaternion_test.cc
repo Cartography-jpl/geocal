@@ -59,6 +59,20 @@ BOOST_AUTO_TEST_CASE(quat_to_euler_test)
   BOOST_CHECK_CLOSE(delta * Constant::rad_to_deg, 3, 1e-8);
 }
 
+BOOST_AUTO_TEST_CASE(quat_to_euler_constant_component)
+{
+  // Finding 151: a rotation about z only gives delta's atan2 a constant
+  // operand (a segmentation fault)
+  boost::math::quaternion<AutoDerivative<double>> q =
+      quat_rot_z(AutoDerivative<double>(0.3, 0, 1));
+  AutoDerivative<double> epsilon, beta, delta;
+  quat_to_euler(q, epsilon, beta, delta);
+  BOOST_CHECK_CLOSE(epsilon.value(), 0.3, 1e-10);
+  BOOST_CHECK_CLOSE(epsilon.gradient()(0), 1.0, 1e-10);
+  BOOST_CHECK_SMALL(beta.value(), 1e-12);
+  BOOST_CHECK_SMALL(delta.value(), 1e-12);
+}
+
 BOOST_AUTO_TEST_CASE(determine_quat_rot_test)
 {
   std::array<double, 3> v1 = {{1, 2, 3}};

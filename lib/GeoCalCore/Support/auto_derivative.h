@@ -813,13 +813,26 @@ atan2(const GeoCal::AutoDerivative<double>& y,
 {
   if(x.is_constant() && y.is_constant())
     return GeoCal::AutoDerivative<double>(::atan2(y.value(), x.value()));
-  else {
+  double r2 = x.value() * x.value() + y.value() * y.value();
+  // A constant operand has a gradient of size 0, so only the other
+  // operand's gradient counts (finding 151: blitz doesn't check the
+  // sizes, and combining a size n with a size 0 gradient read past the
+  // end).
+  if(x.is_constant())
     return GeoCal::AutoDerivative<double>(
         ::atan2(y.value(), x.value()),
-        blitz::Array<double, 1>(
-            (y.gradient() * x.value() - x.gradient() * y.value()) /
-            (x.value() * x.value() + y.value() * y.value())));
-  }
+        blitz::Array<double, 1>(y.gradient() * (x.value() / r2)));
+  if(y.is_constant())
+    return GeoCal::AutoDerivative<double>(
+        ::atan2(y.value(), x.value()),
+        blitz::Array<double, 1>(x.gradient() * (-y.value() / r2)));
+  if(x.number_variable() != y.number_variable())
+    throw GeoCal::Exception("atan2 of AutoDerivatives with gradients of "
+                            "different sizes");
+  return GeoCal::AutoDerivative<double>(
+      ::atan2(y.value(), x.value()),
+      blitz::Array<double, 1>(
+          (y.gradient() * x.value() - x.gradient() * y.value()) / r2));
 }
 
 inline GeoCal::AutoDerivative<double>

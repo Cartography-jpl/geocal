@@ -2575,6 +2575,10 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     reads it (the buffer size was an `int` product: a wrong error, or a
     buffer too small and a crash). `ray_cast_ground_coordinate` raises for
     more than 2^31 - 1 pixels.
+  - `atan2` of two `AutoDerivative`s where one has no gradient is right (a
+    segmentation fault), so `LnLookVectorWithDerivative.view_azimuth` and
+    `QuaternionCamera.euler_with_derivative` work with constant components;
+    gradients of different sizes raise.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

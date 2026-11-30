@@ -359,6 +359,26 @@ BOOST_AUTO_TEST_CASE(math_values)
   BOOST_CHECK_THROW(std::acos(AD(-1.5, 0, 1)), Exception);
 }
 
+BOOST_AUTO_TEST_CASE(atan2_one_constant)
+{
+  // Finding 151: atan2 with exactly one constant operand combined a
+  // gradient of size 2 with one of size 0 (a segmentation fault)
+  double x0 = 0.4, y0 = 0.3;
+  double r2 = x0 * x0 + y0 * y0;
+  AD r = std::atan2(AD(y0, 0, 2), AD(x0));
+  BOOST_CHECK_CLOSE(r.value(), std::atan2(y0, x0), 1e-12);
+  BOOST_CHECK_EQUAL(r.number_variable(), 2);
+  BOOST_CHECK_CLOSE(r.gradient()(0), x0 / r2, 1e-12);
+  BOOST_CHECK_SMALL(r.gradient()(1), 1e-15);
+  r = std::atan2(AD(y0), AD(x0, 1, 2));
+  BOOST_CHECK_CLOSE(r.value(), std::atan2(y0, x0), 1e-12);
+  BOOST_CHECK_EQUAL(r.number_variable(), 2);
+  BOOST_CHECK_SMALL(r.gradient()(0), 1e-15);
+  BOOST_CHECK_CLOSE(r.gradient()(1), -y0 / r2, 1e-12);
+  // Gradients of different sizes raise
+  BOOST_CHECK_THROW(std::atan2(AD(y0, 0, 2), AD(x0, 0, 3)), Exception);
+}
+
 BOOST_AUTO_TEST_CASE(constants)
 {
   // Functions of constants (no gradient) give constants, with right value

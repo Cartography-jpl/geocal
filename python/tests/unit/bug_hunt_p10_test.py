@@ -236,9 +236,6 @@ print("VALUE", v.value, "GRAD", [float(g) for g in v.gradient], "WANT", want)
 """
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 151: atan2 with one constant operand is a segfault"
-)
 @pytest.mark.parametrize("case", ["x_var", "y_var"])
 def test_f151_atan2_one_constant(case):
     r = run_py(f"CASE = {case!r}\n" + AD_CHILD)
@@ -249,9 +246,6 @@ def test_f151_atan2_one_constant(case):
     assert grad == pytest.approx(want, rel=1e-4, abs=1e-6)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 151: QuaternionCamera.euler_with_derivative crashes"
-)
 def test_f151_euler_with_derivative_constant_component():
     r = run_py(
         "AD = AutoDerivativeDouble\n"
@@ -263,7 +257,10 @@ def test_f151_euler_with_derivative_constant_component():
     )
     assert_ok(r)
     line = next(x for x in r.stdout.splitlines() if x.startswith("EPS"))
-    assert line.startswith("EPS 0.3 [1.0]") or "[1.0]" in line, line
+    # The value and gradient to round off (the gradient is 1 - 2e-16)
+    val, grad = line.split(" ", 2)[1:]
+    assert float(val) == pytest.approx(0.3, abs=1e-12), line
+    assert eval(grad) == pytest.approx([1.0], abs=1e-12), line
 
 
 # --- 155: TiePoint.ic_pred with no ground location ---

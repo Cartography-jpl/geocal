@@ -454,9 +454,6 @@ def test_f143_control_no_correction():
     assert np.abs(residual_at_own_point(off_nadir_igc())).max() < 1e-3
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 143: collinearity_residual leaves out refraction"
-)
 def test_f143_collinearity_residual_refraction():
     igc = off_nadir_igc()
     gc0 = igc.ground_coordinate(ImageCoordinate(1000, 900))
@@ -464,11 +461,27 @@ def test_f143_collinearity_residual_refraction():
     assert np.abs(residual_at_own_point(igc)).max() < 1e-3
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 143: collinearity_residual leaves out velocity aberration",
-)
 def test_f143_collinearity_residual_velocity_aberration():
     igc = off_nadir_igc()
     igc.ipi.velocity_aberration = geocal.VelocityAberrationExact()
     assert np.abs(residual_at_own_point(igc)).max() < 1e-3
+
+
+def test_f143_collinearity_residual_jacobian_with_refraction():
+    # The ground part of the jacobian (the last 3 columns) against a
+    # finite difference of the residual, with both corrections
+    igc = off_nadir_igc()
+    gc0 = igc.ground_coordinate(ImageCoordinate(1000, 900))
+    igc.ipi.refraction = geocal.RefractionSdp(0, gc0.latitude)
+    igc.ipi.velocity_aberration = geocal.VelocityAberrationExact()
+    ic = igc.image_coordinate(gc0)
+    jac = np.array(igc.collinearity_residual_jacobian(gc0, ic))
+    p = np.array(gc0.convert_to_cf().position)
+    eps = 2.0
+    for i in range(3):
+        dp = np.zeros(3)
+        dp[i] = eps
+        rp = np.array(igc.collinearity_residual(geocal.Ecr(*(p + dp)), ic))
+        rm = np.array(igc.collinearity_residual(geocal.Ecr(*(p - dp)), ic))
+        fd = (rp - rm) / (2 * eps)
+        assert jac[:, -3 + i] == pytest.approx(fd, rel=1e-4, abs=1e-8)

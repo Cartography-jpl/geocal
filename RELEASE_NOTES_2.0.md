@@ -2060,6 +2060,14 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     call `close()` to see it. Not yet for GeoTIFF: GDAL 3.13 itself doesn't
     see a failed GeoTIFF write (libtiff prints it, and `FlushCache` and
     `Close` succeed), so that case is still silent.
+  - `IpiImageGroundConnection.collinearity_residual` and its jacobian
+    include the refraction and velocity aberration of the `Ipi`, as
+    `image_coordinate` does: the residual was up to a pixel (0.97 at 30
+    degrees off nadir with `RefractionSdp`) where `image_coordinate` is
+    exact, so a bundle adjustment with refraction was biased by that much.
+    With a correction the jacobian's ground part is a central difference.
+    `IgcRollingShutter` stores a refraction that it uses nowhere (not in
+    `image_coordinate` either), so its residual is consistent; unchanged.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

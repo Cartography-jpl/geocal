@@ -167,8 +167,12 @@ blitz::Array<double, 1> IpiImageGroundConnection::collinearity_residual(
   Time t;
   FrameCoordinate fc_actual;
   ipi_->time_table()->time(Ic_actual, t, fc_actual);
-  FrameCoordinate fc_predict =
-      ipi_->orbit()->frame_coordinate(t, Gc, *ipi_->camera(), ipi_->band());
+  // With the refraction and velocity aberration image_coordinate (Ipi)
+  // applies, so the residual is 0 where image_coordinate is exact
+  // (Phase 10 finding 143).
+  FrameCoordinate fc_predict = ipi_->orbit()->frame_coordinate(
+      t, Gc, *ipi_->camera(), ipi_->band(), ipi_->refraction(),
+      ipi_->velocity_aberration());
   Array<double, 1> result(2);
   result(0) = fc_predict.line - fc_actual.line;
   result(1) = fc_predict.sample - fc_actual.sample;
@@ -183,9 +187,11 @@ IpiImageGroundConnection::collinearity_residual_jacobian(
   FrameCoordinateWithDerivative fc_actual;
   ImageCoordinateWithDerivative ica(Ic_actual.line, Ic_actual.sample);
   ipi_->time_table()->time_with_derivative(ica, t, fc_actual);
+  const std::shared_ptr<Refraction>& ref = ipi_->refraction();
+  const std::shared_ptr<VelocityAberration>& vabb = ipi_->velocity_aberration();
   FrameCoordinateWithDerivative fc_predict =
       ipi_->orbit()->frame_coordinate_with_derivative(t, Gc, *ipi_->camera(),
-                                                      ipi_->band());
+                                                      ipi_->band(), ref, vabb);
   Array<double, 2> result(2, fc_predict.line.number_variable() + 3);
   result(0, Range(0, result.cols() - 4)) =
       (fc_predict.line - fc_actual.line).gradient();
@@ -194,6 +200,29 @@ IpiImageGroundConnection::collinearity_residual_jacobian(
 
   // Part of jacobian for cf coordinates.
   std::shared_ptr<OrbitData> od = ipi_->orbit()->orbit_data(t.value());
+  if(ref || vabb) {
+    // With refraction or velocity aberration, a central difference of
+    // the residual with the corrections (Phase 10 finding 143): they
+    // move the point the camera sees, so the look vector to Gc isn't
+    // the one to differentiate. 1 m changes the frame coordinate
+    // smoothly, and the second order error cancels.
+    const double eps = 1.0;
+    std::shared_ptr<CartesianFixed> gcf = Gc.convert_to_cf();
+    const Camera& cam = *ipi_->camera();
+    for(std::size_t i = 0; i < 3; ++i) {
+      std::array<double, 3> pp = gcf->position, pm = gcf->position;
+      pp[i] += eps;
+      pm[i] -= eps;
+      FrameCoordinate fp =
+          od->frame_coordinate(*gcf->create(pp), cam, ipi_->band(), ref, vabb);
+      FrameCoordinate fm =
+          od->frame_coordinate(*gcf->create(pm), cam, ipi_->band(), ref, vabb);
+      const int col = result.cols() - 3 + static_cast<int>(i);
+      result(0, col) = (fp.line - fm.line) / (2 * eps);
+      result(1, col) = (fp.sample - fm.sample) / (2 * eps);
+    }
+    return result;
+  }
   std::shared_ptr<CartesianFixed> p1 = od->position_cf();
   std::shared_ptr<CartesianFixed> p2 = Gc.convert_to_cf();
   CartesianFixedLookVectorWithDerivative lv;

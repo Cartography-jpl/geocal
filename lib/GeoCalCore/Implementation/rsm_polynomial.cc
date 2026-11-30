@@ -1,5 +1,8 @@
 #include "rsm_polynomial.h"
+#include <algorithm>
+#include <limits>
 #include <string_view>
+#include <vector>
 #include "geocal_serialize_support.h"
 #include "tre_support.h"
 using namespace GeoCal;
@@ -53,40 +56,114 @@ RsmPolynomial::RsmPolynomial(const RsmPolynomial& Rp)
 }
 
 //-----------------------------------------------------------------------
-/// Determine if we have a zero crossing. We use a simple sufficient
-/// test, and if that fails we look directly for zero crossings using
-/// A spacing in X,Y,Z of the given spacing.
+/// Determine if we have a zero crossing (a zero of the polynomial,
+/// so a pole for a denominator) in the normalized domain -1 to 1 in
+/// X, Y and Z. We use a simple sufficient test, and if that fails we
+/// look directly for zero crossings on a grid with the given spacing
+/// (or a little finer, so the grid ends at 1). A value of exactly 0
+/// counts as a crossing.
+///
+/// The answer doesn't depend on the scale of the polynomial (the
+/// constant term doesn't need to be 1).
 //-----------------------------------------------------------------------
 
 bool RsmPolynomial::check_zero_crossing(double Grid_spacing) const
 {
-  // A sufficient condition is the sum of all the abs value of all
-  // coefficients excluding positive coefficients with all even powers
-  // if < 1. Failure of this condition doesn't mean we have a zero
-  // crossing, but we then need a more exhaustive check.
-  double sum_abs = 0.0;
-  for(int i = 0; i < coefficient_.rows(); ++i)
-    for(int j = 0; j < coefficient_.cols(); ++j)
-      for(int k = 0; k < coefficient_.depth(); ++k) {
-        if(coefficient_(i, j, k) > 0 && i % 2 == 0 && j % 2 == 0 && k % 2 == 0)
-          sum_abs += 0;
-        else
-          sum_abs += fabs(coefficient_(i, j, k));
+  // A sufficient condition for no zero: the absolute value of the
+  // constant term is larger than the sum of the absolute values of all
+  // the other coefficients, leaving out those with all even powers
+  // that have the same sign as the constant term (those terms only
+  // move the polynomial away from 0).
+  double c0 = coefficient_(0, 0, 0);
+  if(c0 != 0) {
+    double sum_abs = 0.0;
+    for(int i = 0; i < coefficient_.rows(); ++i)
+      for(int j = 0; j < coefficient_.cols(); ++j)
+        for(int k = 0; k < coefficient_.depth(); ++k) {
+          if(i == 0 && j == 0 && k == 0)
+            continue;
+          double c = coefficient_(i, j, k);
+          if(c * c0 > 0 && i % 2 == 0 && j % 2 == 0 && k % 2 == 0)
+            continue;
+          sum_abs += fabs(c);
+        }
+    if(sum_abs < fabs(c0))
+      return false;
+  }
+  double vmin, vmax;
+  min_max_on_grid(Grid_spacing, vmin, vmax);
+  return vmin <= 0 && vmax >= 0;
+}
+
+//-----------------------------------------------------------------------
+/// Give the smallest and largest value of the polynomial on a grid
+/// in the normalized domain -1 to 1 in X, Y and Z, with the given
+/// spacing (or a little finer, so the grid includes both ends). In
+/// python this returns the tuple (Min, Max).
+//-----------------------------------------------------------------------
+
+void RsmPolynomial::min_max_on_grid(double Grid_spacing, double& Min,
+                                    double& Max) const
+{
+  if(!(Grid_spacing > 0))
+    throw Exception("Grid_spacing must be > 0");
+  int n = static_cast<int>(ceil(2.0 / Grid_spacing - 1e-8));
+  n = std::max(n, 1);
+  int ni = coefficient_.rows();
+  int nj = coefficient_.cols();
+  int nk = coefficient_.depth();
+  int np = std::max({ni, nj, nk});
+  // pw[m * np + p] is t_m^p, for the grid points t_m
+  int npw = (n + 1) * np;
+  std::vector<double> pw(static_cast<std::size_t>(npw));
+  for(int m = 0; m <= n; ++m) {
+    double t = -1.0 + 2.0 * m / n;
+    double v = 1.0;
+    for(int p = 0; p < np; ++p) {
+      int i = m * np + p;
+      pw[static_cast<std::size_t>(i)] = v;
+      v *= t;
+    }
+  }
+  // Index into a vector (an int expression cast as a whole is flagged by
+  // clang-tidy's misplaced widening cast check)
+  auto ind = [](int I) { return static_cast<std::size_t>(I); };
+  auto pv = [&](int M, int P) {
+    int i = M * np + P;
+    return pw[ind(i)];
+  };
+  int nb = nj * nk;
+  std::vector<double> b(static_cast<std::size_t>(nb));
+  std::vector<double> c(static_cast<std::size_t>(nk));
+  Min = std::numeric_limits<double>::max();
+  Max = -Min;
+  for(int mx = 0; mx <= n; ++mx) {
+    for(int j = 0; j < nj; ++j)
+      for(int k = 0; k < nk; ++k) {
+        double sum = 0;
+        for(int i = 0; i < ni; ++i)
+          sum += coefficient_(i, j, k) * pv(mx, i);
+        int jk = j * nk + k;
+        b[ind(jk)] = sum;
       }
-  if(sum_abs < 1)
-    return false;
-  int sign = ((*this)(-1, -1, -1) < 0 ? -1 : 1);
-  // Points -1, -1 + Grid_spacing, ... up to 1. Computed from an index,
-  // since adding up Grid_spacing can round past 1 and lose the last one.
-  int n = static_cast<int>(floor(2.0 / Grid_spacing + 1e-8));
-  for(int i = 0; i <= n; ++i)
-    for(int j = 0; j <= n; ++j)
-      for(int k = 0; k <= n; ++k)
-        if(sign * (*this)(-1.0 + i * Grid_spacing, -1.0 + j * Grid_spacing,
-                          -1.0 + k * Grid_spacing) <
-           0)
-          return true;
-  return false;
+    for(int my = 0; my <= n; ++my) {
+      for(int k = 0; k < nk; ++k) {
+        double sum = 0;
+        for(int j = 0; j < nj; ++j) {
+          int jk = j * nk + k;
+          sum += b[ind(jk)] * pv(my, j);
+        }
+        c[static_cast<std::size_t>(k)] = sum;
+      }
+      for(int mz = 0; mz <= n; ++mz) {
+        double v = 0;
+        for(int k = 0; k < nk; ++k)
+          v += c[static_cast<std::size_t>(k)] * pv(mz, k);
+        Min = std::min(Min, v);
+        Max = std::max(Max, v);
+      }
+    }
+  }
 }
 
 //-----------------------------------------------------------------------

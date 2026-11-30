@@ -252,6 +252,24 @@ BOOST_AUTO_TEST_CASE(zero_crossing)
   blitz::Array<double, 1> bad(3);
   bad = 0;
   BOOST_CHECK_THROW(ok.fitted_coefficent(bad), Exception);
+  // Finding 162: the answer doesn't depend on the constant term being 1.
+  // 0.5 + 0.8x crosses at -0.625, as does 1.5 + 2.4x.
+  RsmPolynomial p(1, 0, 0, false);
+  blitz::Array<double, 1> f2(2);
+  for(double scale : {1.0, 3.0, -2.0}) {
+    f2 = 0.5 * scale, 0.8 * scale;
+    p.fitted_coefficent(f2);
+    BOOST_CHECK(p.check_zero_crossing());
+  }
+  // 0.5 + 0.4x doesn't
+  f2 = 0.5, 0.4;
+  p.fitted_coefficent(f2);
+  BOOST_CHECK(!p.check_zero_crossing());
+  double vmin, vmax;
+  p.min_max_on_grid(0.1, vmin, vmax);
+  BOOST_CHECK_CLOSE(vmin, 0.1, 1e-8);
+  BOOST_CHECK_CLOSE(vmax, 0.9, 1e-8);
+  BOOST_CHECK_THROW(p.min_max_on_grid(0, vmin, vmax), Exception);
 }
 
 BOOST_AUTO_TEST_CASE(rpc_coefficients_and_print)

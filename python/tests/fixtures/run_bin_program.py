@@ -141,7 +141,9 @@ def make_rsm_image(
         if local_rc
         else geocal.GeodeticRadianConverter()
     )
-    rp = geocal.RsmRationalPolynomial(3, 3, 3, 3, 3, 3, 3, 3)
+    # Denominators of degree 1: a degree 3 fit of this small image has a
+    # denominator that changes sign, which the fit refuses (finding 205)
+    rp = geocal.RsmRationalPolynomial(3, 3, 3, 1, 1, 1, 3, 1)
     rp.fit(
         igc,
         conv,

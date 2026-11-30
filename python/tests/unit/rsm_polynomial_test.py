@@ -196,7 +196,9 @@ def test_multi_section_polynomial(rpc_data):
         rpc_data.nsamp,
         3,
         2,
-        RsmRationalPolynomial(3, 3, 3, 3, 3, 3, 3, 3),
+        # Denominators of degree 1: degree 3 section fits have a pole, which
+        # the fit refuses (finding 205)
+        RsmRationalPolynomial(3, 3, 3, 1, 1, 1, 3, 1),
     )
     r.fit(
         rpc_data.igc,
@@ -274,8 +276,9 @@ def test_multi_section_grid(rpc_data):
 @require_serialize
 def test_polynomial_plus_grid_fit(rpc_data):
     # The 2,2,2 will by test design be pretty crappy, so we give the
-    # correction grid something to do.
-    r = RsmRpPlusGrid(RsmRationalPolynomial(2, 2, 2, 2, 2, 2), RsmGrid(60, 60, 20))
+    # correction grid something to do. Denominators of degree 1: the degree 2
+    # fit has a pole, which the fit refuses (finding 205).
+    r = RsmRpPlusGrid(RsmRationalPolynomial(2, 2, 2, 1, 1, 1), RsmGrid(60, 60, 20))
     r.fit(
         rpc_data.igc,
         GeodeticConverter(),

@@ -6,7 +6,10 @@
 #include "geocal_linear_algebra.h"
 #include "geocal_serialize_support.h"
 #include "tre_support.h"
+#include "denominator_check.h"
 #include <algorithm>
+#include <cmath>
+#include <format>
 #include <sstream>
 
 using namespace GeoCal;
@@ -322,6 +325,46 @@ void RsmRationalPolynomial::fit_data(const std::vector<double>& Line,
 }
 
 //-----------------------------------------------------------------------
+/// Check the line and sample denominators over the image and height
+/// range the fit was for (finding 205, decision D5). With a Node_index
+/// (the first pass grid of fit, see for_each_refined_grid_point) on a
+/// grid 4 times finer than the fit's; with an empty Node_index at the
+/// given points (fit_data). If either denominator changes sign, or
+/// comes closer to 0 than denominator_tolerance times its largest
+/// absolute value, the rational polynomial has a pole (or nearly one)
+/// there, and we throw an exception that says so: a model with a pole
+/// isn't returned.
+//-----------------------------------------------------------------------
+
+void RsmRationalPolynomial::check_denominator(
+    const blitz::Array<int, 3>& Node_index, const std::vector<double>& X,
+    const std::vector<double>& Y, const std::vector<double>& Z) const
+{
+  DenominatorRange lden, sden;
+  auto f = [&](double Xv, double Yv, double Zv) {
+    double xs = (Xv - x_offset_) / x_scale_;
+    double ys = (Yv - y_offset_) / y_scale_;
+    double zs = (Zv - z_offset_) / z_scale_;
+    lden.add(line_den_(xs, ys, zs));
+    sden.add(sample_den_(xs, ys, zs));
+  };
+  if(Node_index.size() > 0)
+    for_each_refined_grid_point(Node_index, X, Y, Z, 4, f);
+  else
+    for(std::size_t i = 0; i < X.size(); ++i)
+      f(X[i], Y[i], Z[i]);
+  std::string where =
+      std::format("RsmRationalPolynomial fit (row section {}, column section "
+                  "{})",
+                  row_section_number_, col_section_number_);
+  const std::string advice =
+      "Try a lower order denominator (e.g., degree 1 or 2), more sections, "
+      "or a smaller height range";
+  lden.check(where, "line", denominator_tolerance, advice);
+  sden.check(where, "sample", denominator_tolerance, advice);
+}
+
+//-----------------------------------------------------------------------
 /// Generate a RsmRationalPolynomial that approximates the calculation
 /// done by a ImageGroundConnection.  We determine that X, Y, and Z
 /// range to use automatically to cover the range given by the
@@ -338,6 +381,9 @@ void RsmRationalPolynomial::fit(const ImageGroundConnection& Igc,
                                 int Max_sample)
 {
   std::vector<double> line, sample, x, y, z;
+  // The first pass grid, kept to check the denominators after the fit
+  blitz::Array<int, 3> node_index(nline_fit_, nsample_fit_, nheight_fit_);
+  node_index = -1;
   for(int i = 0; i < nline_fit_; ++i)
     for(int j = 0; j < nsample_fit_; ++j)
       for(int k = 0; k < nheight_fit_; ++k) {
@@ -349,6 +395,7 @@ void RsmRationalPolynomial::fit(const ImageGroundConnection& Igc,
               Min_height + (Max_height - Min_height) / (nheight_fit_ - 1.0) * k;
           std::shared_ptr<GroundCoordinate> gc =
               Igc.ground_coordinate_approx_height(ImageCoordinate(ln, smp), h);
+          node_index(i, j, k) = static_cast<int>(line.size());
           line.push_back(ln);
           sample.push_back(smp);
           double xv, yv, zv;
@@ -365,11 +412,20 @@ void RsmRationalPolynomial::fit(const ImageGroundConnection& Igc,
       }
   if(line.empty())
     throw Exception("Did not get any points for RsmRationalPolynomial fit");
+  double zmin = *std::ranges::min_element(z);
+  double zmax = *std::ranges::max_element(z);
+  // The z range is closed at both ends (decision D2, finding 109): when
+  // z is the height, make sure Min_height and Max_height are in it
+  // exactly (the approximate intersections above can be a little
+  // inside).
+  if(z_is_height(Cconv)) {
+    zmin = std::min(zmin, Min_height);
+    zmax = std::max(zmax, Max_height);
+  }
   fit_offset_and_scale(
       Min_line, Max_line, Min_sample, Max_sample, *std::ranges::min_element(x),
       *std::ranges::max_element(x), *std::ranges::min_element(y),
-      *std::ranges::max_element(y), *std::ranges::min_element(z),
-      *std::ranges::max_element(z));
+      *std::ranges::max_element(y), zmin, zmax);
   // Go back through, and also make even spacing in x, y, and
   // z. Without this we can get a polynomial that acts badly at the
   // edge of the fitted range
@@ -389,7 +445,10 @@ void RsmRationalPolynomial::fit(const ImageGroundConnection& Igc,
           bool success;
           try {
             Igc.image_coordinate_with_status(*gc, ic, success);
-            if(success) {
+            // Only points in the line and sample range we are fitting
+            // (a section), as Rsm::generate_data does.
+            if(success && ic.line >= Min_line && ic.line <= Max_line &&
+               ic.sample >= Min_sample && ic.sample <= Max_sample) {
               line.push_back(ic.line);
               sample.push_back(ic.sample);
               x.push_back(xv);
@@ -405,6 +464,7 @@ void RsmRationalPolynomial::fit(const ImageGroundConnection& Igc,
         }
   }
   fit_data(line, sample, x, y, z);
+  check_denominator(node_index, x, y, z);
 }
 
 void RsmRationalPolynomial::fit_data(const blitz::Array<double, 2>& Data,
@@ -433,6 +493,8 @@ void RsmRationalPolynomial::fit_data(const blitz::Array<double, 2>& Data,
       *std::ranges::max_element(y), *std::ranges::min_element(z),
       *std::ranges::max_element(z));
   fit_data(line, sample, x, y, z);
+  // We don't know the structure of the data, so check at the points
+  check_denominator(blitz::Array<int, 3>(), x, y, z);
 }
 
 //-----------------------------------------------------------------------

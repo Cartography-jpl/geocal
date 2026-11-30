@@ -75,7 +75,9 @@ def rsm_grid(igc_rpc):
 
 @pytest.fixture(scope="function")
 def rsm_ms_polynomial(igc_rpc):
-    rp = RsmRationalPolynomial(3, 3, 3, 3, 3, 3, 3, 3)
+    # Denominators of degree 1: a degree 3 fit of a section has a
+    # denominator that comes close to 0, which the fit refuses (finding 205)
+    rp = RsmRationalPolynomial(3, 3, 3, 1, 1, 1, 3, 1)
     res = RsmMultiSection(igc_rpc.number_line, igc_rpc.number_sample, 3, 2, rp)
     hmin = igc_rpc.rpc.height_offset - igc_rpc.rpc.height_scale
     hmax = igc_rpc.rpc.height_offset + igc_rpc.rpc.height_scale

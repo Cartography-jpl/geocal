@@ -422,10 +422,6 @@ def test_f154_with_parameter_share_mask_live():
 # This test serves P5 and P7 (finding 162 is listed in both; it is fixed once).
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 162: RsmPolynomial.check_zero_crossing assumes a constant term of 1",
-)
 @pytest.mark.parametrize("c0,c1", [(0.5, 0.8), (0.25, 0.5)])
 def test_f162_check_zero_crossing_constant(c0, c1):
     p = geocal.RsmPolynomial(1, 0, 0, False)
@@ -457,7 +453,10 @@ def rsm_with_adjustment(kind):
     ipi = geocal.Ipi(KeplerOrbit(), cam, 0, tt.min_time, tt.max_time, tt)
     igc = IpiImageGroundConnection(ipi, SimpleDem(), geocal.MemoryRasterImage(257, 256))
     rsm = geocal.Rsm(
-        geocal.RsmRationalPolynomial(3, 3, 3, 3, 3, 3), geocal.GeodeticRadianConverter()
+        # Denominators of degree 1: a degree 3 fit of this small image has a
+        # pole, which the fit refuses since P7 (finding 205)
+        geocal.RsmRationalPolynomial(3, 3, 3, 1, 1, 1, 3, 1),
+        geocal.GeodeticRadianConverter(),
     )
     rsm.fit(igc, 0, 1000)
     gp = igc.ground_coordinate_approx_height(ImageCoordinate(130, 120), 500)

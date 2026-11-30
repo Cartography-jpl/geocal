@@ -2,6 +2,8 @@
 // cxx_python_rules/nanobind/i_to_nanobind.py).
 #include "geocal_nb_opaque.h"
 #include "rsm_polynomial.h"
+#include <nanobind/stl/tuple.h>
+#include <tuple>
 
 namespace nb = nanobind;
 using namespace nb::literals;
@@ -22,6 +24,14 @@ void init_rsm_polynomial(nb::module_& m)
           "Max_order"_a = -1);
     c.def("check_zero_crossing", &RsmPolynomial::check_zero_crossing,
           "Grid_spacing"_a = 0.01, doc("check_zero_crossing"));
+    c.def(
+        "min_max_on_grid",
+        [](const RsmPolynomial& Self, double Grid_spacing) {
+          double vmin, vmax;
+          Self.min_max_on_grid(Grid_spacing, vmin, vmax);
+          return std::make_tuple(vmin, vmax);
+        },
+        "Grid_spacing"_a = 0.01, doc("min_max_on_grid"));
     c.def("__call__",
           nb::overload_cast<double, double, double>(&RsmPolynomial::operator(),
                                                     nb::const_),

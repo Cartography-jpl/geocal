@@ -40,6 +40,7 @@ public:
   blitz::Array<double, 1> jacobian(double X, double Y, double Z) const;
 
   bool check_zero_crossing(double Grid_spacing = 0.01) const;
+  void min_max_on_grid(double Grid_spacing, double& Min, double& Max) const;
 
   //-----------------------------------------------------------------------
   /// The full set of coefficients for the polynomial.

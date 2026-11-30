@@ -190,6 +190,7 @@ public:
   {
   }
 protected:
+  static bool z_is_height(const CoordinateConverter& Cconv);
   std::string image_identifier_, rsm_support_data_edition_;
 private:
   GEOCAL_SERIALIZABLE_WITH_SPLIT();

@@ -36,6 +36,14 @@ public:
     return line_den_.check_zero_crossing(Grid_spacing) ||
            sample_den_.check_zero_crossing(Grid_spacing);
   }
+
+  //-----------------------------------------------------------------------
+  /// The fits refuse a denominator that comes closer to 0, over the
+  /// image and height range of the fit, than this times its largest
+  /// absolute value there (or changes sign).
+  //-----------------------------------------------------------------------
+
+  static constexpr double denominator_tolerance = 0.05;
   std::shared_ptr<RsmBase> clone() const override
   {
     return std::shared_ptr<RsmBase>(new RsmRationalPolynomial(*this));
@@ -238,6 +246,10 @@ public:
 protected:
   RsmRationalPolynomial() = default;
 private:
+  void check_denominator(const blitz::Array<int, 3>& Node_index,
+                         const std::vector<double>& X,
+                         const std::vector<double>& Y,
+                         const std::vector<double>& Z) const;
   int row_section_number_{}, col_section_number_{};
   double line_offset_{}, line_scale_{}, sample_offset_{}, sample_scale_{},
       x_offset_{}, x_scale_{}, y_offset_{}, y_scale_{}, z_offset_{}, z_scale_{};

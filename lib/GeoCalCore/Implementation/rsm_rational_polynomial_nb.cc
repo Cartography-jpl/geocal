@@ -35,6 +35,8 @@ void init_rsm_rational_polynomial(nb::module_& m)
         "Ignore_igc_error_in_fit"_a = false, "Row_section_number"_a = 1,
         "Col_section_number"_a = 1, "Image_identifier"_a = "",
         "Rsm_support_data_edition"_a = "fake-1");
+    c.def_ro_static("denominator_tolerance",
+                    &RsmRationalPolynomial::denominator_tolerance);
     c.def("image_coordinate",
           nb::overload_cast<double, double, double>(
               &RsmRationalPolynomial::image_coordinate, nb::const_),

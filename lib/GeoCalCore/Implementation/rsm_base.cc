@@ -4,6 +4,7 @@
 #include "image_ground_connection.h"
 #include <boost/algorithm/string.hpp>
 #include "tre_support.h"
+#include "local_rectangular_coordinate.h"
 
 using namespace GeoCal;
 using namespace blitz;
@@ -92,4 +93,17 @@ blitz::Array<double, 4> RsmBase::generate_data(const ImageGroundConnection& Igc,
         }
       }
   return res;
+}
+
+//-----------------------------------------------------------------------
+/// True if the z coordinate of Cconv is the height above the
+/// reference surface (every converter except LocalRcConverter, whose
+/// z is along the local vertical of its own origin). The fits use
+/// this to make the fitted z range include the heights asked for
+/// exactly (decision D2: the range is closed at both ends).
+//-----------------------------------------------------------------------
+
+bool RsmBase::z_is_height(const CoordinateConverter& Cconv)
+{
+  return dynamic_cast<const LocalRcConverter*>(&Cconv) == nullptr;
 }

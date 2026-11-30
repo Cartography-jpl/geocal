@@ -1673,8 +1673,11 @@ def test_rsm_cov(isolated_dir):
     hmin = 50
     hmax = 150
     igc = OrbitDataImageGroundConnection(od, cam, dem, img)
+    # A frame camera is a rational polynomial with denominators of degree 1;
+    # a degree 3 fit has a denominator that changes sign, which the fit
+    # refuses (finding 205)
     r = Rsm(
-        RsmRationalPolynomial(3, 3, 3, 3, 3, 3, 3, 3),
+        RsmRationalPolynomial(3, 3, 3, 1, 1, 1, 3, 1),
         LocalRcConverter(LocalRcParameter(igc)),
     )
     r.fit(igc, hmin, hmax)

@@ -16,8 +16,7 @@ public:
     : OrbitCorrection(not_null(Orb_uncorr))
   {
   }
-  static const std::shared_ptr<Orbit>&
-  not_null(const std::shared_ptr<Orbit>& Orb)
+  static std::shared_ptr<Orbit> not_null(const std::shared_ptr<Orbit>& Orb)
   {
     if(!Orb)
       throw Exception("OrbitCorrection needs an orbit, not None");

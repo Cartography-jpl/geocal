@@ -11,7 +11,7 @@ from 201. Programs in `script/bug_hunt/findings_rifle/`. Scratch results in
 for AFIDS's Int16 Copernicus tiles; 139 partly confirmed; F10.3 explained by 205; K15 and K17 by reading.
 **Items run:** 1 (MSP against geocal, Opus), 2 (conform and oracle, build-pixi and the AirMSPI classes in
 build-mspi-shared), 3 (ISIS), 5 in part (24 program runs, swig-final against nanobind: no difference; no 1.28 on
-rifle). **Not run:** 4 (F4b on a real scene), 5 (real pipelines; 1.28), 6 (F14 T5), the
+rifle). **Not run:** 4 (F4b on a real scene: scene chosen, see its step record), 5 (real pipelines; 1.28), 6 (F14 T5), the
 thread sanitizer on the AirMSPI classes, 137/138 (no real MSPI configuration with an extra file found), the
 `find_isis_kernel_file` download failure.
 
@@ -188,3 +188,21 @@ Last updated 2026-11-29, Sonnet, after item 2. If this session stops, the next o
   commit. Rifle has `build-pixi`, `build-newest` and `build-newpkgs`, each with a `pixi.toml` and `pixi.lock`; which
   of them is the previous env (the lock before the last update, in git history of `env/`) was not checked. Not run:
   the tier C windows, the ECOSTRESS and EMIT command lines on real inputs, the two env comparison.
+
+### F12 item 4: scene chosen, not run (2026-11-29)
+* No SBA ground truth exists as data. The AirMSPI SBA data the unit tests name (`/data/smyth/...`) is not on rifle
+  (so `sba_test.py`'s AirMSPI tests skip here), and `/bigdata/smyth/raid21/EcostressForTom` is old (maintainer).
+* **Scene (maintainer's suggestion):** `/home/smyth/Local/ecostress-build/build-pixi/end_to_end_test_l1b_geo`, a
+  finished ECOSTRESS L1B_GEO end to end run of orbit 03663 (2019-02-27): `ECOv003_L1B_ATT_*.h5`,
+  `ECOv003_L1B_GEO_*.h5` (778 MB), reference images `ref_1_pass_2.img`, `ref_1_pass_3.img`, initial projections
+  `proj_initial_1_pass_{2,3}.img`, the matched tie points `tpmatch_1_pass_{2,3}_0/tpcol.ibis`, final projections
+  `proj_final_1_*.img`. It has no `igccol` or shelved tie point file: the strategy code that made it is
+  `ecostress/l1b_geo_process.py`, `l1b_geo_strategy.py`, `l1b_geo_strategy_3pass.py` (`/ldata/smyth/ecostress-level1`,
+  branch `geocal_2.0`), so the igc collection has to be rebuilt from the ATT file, the orbit and the camera.
+* **Caveat:** this is one image matched to a reference image (GCP tie points), so the adjustment is a one image
+  orbit and camera correction, not a multi-image bundle adjustment. It is still the real chain (collect tie points,
+  adjust). The truth is the scene's own corrected parameters: disturb them by known amounts, adjust, and check the
+  result returns to them. Refraction on (finding 143: the residual leaves it out) needs an igc with a refraction.
+* Method to follow: `script/bug_hunt/sba_truth.py`'s `exact`, `noise` and `collect` parts, with the real igc and
+  `tpcol.ibis` points in place of the synthetic ones. Not started; best done in a session that can read the
+  ECOSTRESS strategy code in full.

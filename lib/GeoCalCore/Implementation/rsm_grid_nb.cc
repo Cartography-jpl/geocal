@@ -20,19 +20,21 @@ void init_rsm_grid(nb::module_& m)
                     int Number_fractional_row_digit,
                     int Number_fractional_col_digit, int Row_section_number,
                     int Col_section_number, const std::string& Image_identifier,
-                    const std::string& Rsm_support_data_edition) {
+                    const std::string& Rsm_support_data_edition,
+                    int Interpolation_order) {
           return std::make_shared<RsmGrid>(
               N_x, N_y, N_z, Ignore_igc_error_in_fit, Total_number_row_digit,
               Total_number_col_digit, Number_fractional_row_digit,
               Number_fractional_col_digit, Row_section_number,
-              Col_section_number, Image_identifier, Rsm_support_data_edition);
+              Col_section_number, Image_identifier, Rsm_support_data_edition,
+              Interpolation_order);
         }),
         "N_x"_a, "N_y"_a, "N_z"_a, "Ignore_igc_error_in_fit"_a = false,
         "Total_number_row_digit"_a = 11, "Total_number_col_digit"_a = 11,
         "Number_fractional_row_digit"_a = 2,
         "Number_fractional_col_digit"_a = 2, "Row_section_number"_a = 1,
         "Col_section_number"_a = 1, "Image_identifier"_a = "",
-        "Rsm_support_data_edition"_a = "fake-1");
+        "Rsm_support_data_edition"_a = "fake-1", "Interpolation_order"_a = 3);
     c.def(
         "fit",
         [](RsmGrid& self, const std::shared_ptr<ImageGroundConnection>& Igc,
@@ -153,6 +155,11 @@ void init_rsm_grid(nb::module_& m)
                   doc("z_start"));
     c.def_prop_ro("z_delta", nb::overload_cast<>(&RsmGrid::z_delta, nb::const_),
                   doc("z_delta"));
+    c.def_prop_rw(
+        "interpolation_order",
+        nb::overload_cast<>(&RsmGrid::interpolation_order, nb::const_),
+        [](RsmGrid& self, int v) { self.interpolation_order(v); },
+        doc("interpolation_order"));
     c.def_prop_rw(
         "total_number_row_digit",
         nb::overload_cast<>(&RsmGrid::total_number_row_digit, nb::const_),

@@ -58,6 +58,15 @@ void RsmGrid::load(Archive& ar, const unsigned int version)
   } else {
     have_z_range_ = false;
   }
+  // Version 3 added the interpolation order. Older archives were
+  // evaluated with a 3 point (order 2) interpolation (findings 206 and
+  // 208).
+  if(version >= 3) {
+    ar& GEOCAL_NVP_(interpolation_order);
+    check_interpolation_order(interpolation_order_);
+  } else {
+    interpolation_order_ = 2;
+  }
 }
 
 template<class Archive>
@@ -90,6 +99,9 @@ void RsmGrid::save(Archive& ar, const unsigned int version) const
   if(version >= 2) {
     ar& GEOCAL_NVP_(have_z_range);
   }
+  if(version >= 3) {
+    ar& GEOCAL_NVP_(interpolation_order);
+  }
 }
 
 GEOCAL_SPLIT_IMPLEMENT(RsmGrid);
@@ -99,81 +111,147 @@ GEOCAL_SPLIT_IMPLEMENT(RsmGrid);
 // at the node.
 const double node_snap = 1e-6;
 
-// Have handling for NaN in interpolation
-inline double interp_nan(double x1, double x2, double delta)
+namespace {
+inline bool missing(double V)
 {
-  if(std::isnan(x1))
-    return x2;
-  if(std::isnan(x2))
-    return x1;
-  return x1 + (x2 - x1) * delta;
+  return std::isnan(V);
 }
-
-inline AutoDerivative<double> interp_nan(double x1, double x2,
-                                         const AutoDerivative<double>& delta)
+inline bool missing(const AutoDerivative<double>& V)
 {
-  if(std::isnan(x1))
-    return x2;
-  if(std::isnan(x2))
-    return x1;
-  return x1 + (x2 - x1) * delta;
+  return std::isnan(V.value());
 }
-
-inline AutoDerivative<double> interp_nan(const AutoDerivative<double>& x1,
-                                         const AutoDerivative<double>& x2,
-                                         const AutoDerivative<double>& delta)
+inline double value_of(double V)
 {
-  if(std::isnan(x1.value()))
-    return x2;
-  if(std::isnan(x2.value()))
-    return x1;
-  return x1 + (x2 - x1) * delta;
+  return V;
 }
-
-inline double lagrange_cubic_interp_nan(double x1, double x2, double x3,
-                                        double delta)
+inline double value_of(const AutoDerivative<double>& V)
 {
-  // For nans, fall back onto the linear interpolation)
-  if(std::isnan(x1))
-    return interp_nan(x2, x3, delta);
-  if(std::isnan(x3))
-    return interp_nan(x1, x2, 1 + delta);
-  if(std::isnan(x2))
-    return std::numeric_limits<double>::quiet_NaN();
-  return x1 * (-0.5 * delta + 0.5 * delta * delta) + x2 * (1 - delta * delta) +
-         x3 * (0.5 * delta + 0.5 * delta * delta);
-}
-
-inline AutoDerivative<double> lagrange_cubic_interp_nan(
-    AutoDerivative<double>& x1, AutoDerivative<double>& x2,
-    AutoDerivative<double>& x3, const AutoDerivative<double>& delta)
-{
-  if(std::isnan(x1.value()))
-    return interp_nan(x2, x3, delta);
-  if(std::isnan(x3.value()))
-    return interp_nan(x1, x2, 1 + delta);
-  if(std::isnan(x2.value()))
-    return std::numeric_limits<double>::quiet_NaN();
-  return x1 * (-0.5 * delta + 0.5 * delta * delta) + x2 * (1 - delta * delta) +
-         x3 * (0.5 * delta + 0.5 * delta * delta);
-}
-
-inline AutoDerivative<double>
-lagrange_cubic_interp_nan(double x1, double x2, double x3,
-                          const AutoDerivative<double>& delta)
-{
-  if(std::isnan(x1))
-    return interp_nan(x2, x3, delta);
-  if(std::isnan(x3))
-    return interp_nan(x1, x2, 1 + delta);
-  if(std::isnan(x2))
-    return std::numeric_limits<double>::quiet_NaN();
-  return x1 * (-0.5 * delta + 0.5 * delta * delta) + x2 * (1 - delta * delta) +
-         x3 * (0.5 * delta + 0.5 * delta * delta);
+  return V.value();
 }
 
 //-----------------------------------------------------------------------
+// The first node of the Lagrange window of Order + 1 nodes, for a point
+// Delta (0 <= Delta < 1, or a round off outside) past node I.
+//
+// STDI-0002 App. U (RSMGGA, INTORD) asks for Lagrange interpolation of
+// the given order but we couldn't find its wording on which nodes, so
+// this uses the window of the independent evaluator of the bug hunt
+// (window() in script/bug_hunt/rsm_samples_independent.py): for an odd
+// order the Order + 1 nodes around the cell (I - (Order - 1) / 2 on),
+// for an even order the Order + 1 nodes centred on the nearest node.
+// At the edges of the grid the evaluator shifts its window inside the
+// grid, where this falls back to a lower order (see lagrange_nan). NGA's
+// order 3 sample grids (cases 4 and 5) agree with the evaluator away
+// from the edges. Which window MSP
+// uses (for order 2 especially) is to be checked on rifle (fix plan 2,
+// section 16).
+//-----------------------------------------------------------------------
+
+inline int window_start(int I, double Delta, int Order)
+{
+  if(Order % 2 == 1)
+    return I - (Order - 1) / 2;
+  return (Delta >= 0.5 ? I + 1 : I) - Order / 2;
+}
+
+//-----------------------------------------------------------------------
+// Lagrange interpolation along one axis. V holds the values of the N
+// nodes of the window, node m at Start + m relative to the node I of
+// the point's cell, and the point is at Delta past I.
+//
+// Missing (NaN) nodes, including those outside of the grid, make this
+// fall back to a lower order: the nodes used are the run of nodes with
+// a value in the window that holds node I (or, if I has none, node
+// I + 1 when the point is past I), so a cell at the edge of the grid or
+// next to a missing node is interpolated with the nodes it has (linear
+// with 2, constant with 1; a run that ends at I extrapolates, as the 3
+// point interpolation of geocal 1.x did). If neither node has a value,
+// the result is NaN.
+//-----------------------------------------------------------------------
+
+template<class V, class D>
+auto lagrange_nan(const std::array<V, 4>& Val, int N, int Start, const D& Delta)
+    -> decltype(Val[0] * Delta)
+{
+  using R = decltype(Val[0] * Delta);
+  const auto at = [&](int M) { return Val[static_cast<std::size_t>(M)]; };
+  int m0 = -Start;
+  int anchor = -1;
+  if(!missing(at(m0)))
+    anchor = m0;
+  else if(m0 + 1 < N && value_of(Delta) > node_snap && !missing(at(m0 + 1)))
+    anchor = m0 + 1;
+  if(anchor < 0)
+    return R(std::numeric_limits<double>::quiet_NaN());
+  int lo = anchor, hi = anchor;
+  while(lo > 0 && !missing(at(lo - 1)))
+    --lo;
+  while(hi < N - 1 && !missing(at(hi + 1)))
+    ++hi;
+  if(lo == hi)
+    return R(at(lo));
+  R res(0.0);
+  for(int m = lo; m <= hi; ++m) {
+    D w(1.0);
+    for(int l = lo; l <= hi; ++l)
+      if(l != m)
+        w = w * ((Delta - double(Start + l)) / double(m - l));
+    res = res + at(m) * w;
+  }
+  return res;
+}
+
+inline double value_or_nan(const blitz::Array<double, 3>& A, int I, int J,
+                           int K)
+{
+  if(I < 0 || J < 0 || K < 0 || I >= A.rows() || J >= A.cols() ||
+     K >= A.depth())
+    return std::numeric_limits<double>::quiet_NaN();
+  return A(I, J, K);
+}
+
+//-----------------------------------------------------------------------
+// Interpolate grid A at the point Di, Dj, Dk past node (I, J, K), with
+// Lagrange interpolation of Order along x, then y, then z.
+//-----------------------------------------------------------------------
+
+template<class D>
+auto grid_interpolate(const blitz::Array<double, 3>& A, int Order, int I, int J,
+                      int K, const D& Di, const D& Dj, const D& Dk)
+    -> decltype(double() * Di)
+{
+  using R = decltype(double() * Di);
+  const int n = Order + 1;
+  const int si = window_start(I, value_of(Di), Order) - I;
+  const int sj = window_start(J, value_of(Dj), Order) - J;
+  const int sk = window_start(K, value_of(Dk), Order) - K;
+  std::array<std::array<R, 4>, 4> xinter{};
+  for(int b = 0; b < n; ++b)
+    for(int c = 0; c < n; ++c) {
+      std::array<double, 4> v{};
+      for(int a = 0; a < n; ++a)
+        v[static_cast<std::size_t>(a)] =
+            value_or_nan(A, I + si + a, J + sj + b, K + sk + c);
+      xinter[static_cast<std::size_t>(c)][static_cast<std::size_t>(b)] =
+          lagrange_nan(v, n, si, Di);
+    }
+  std::array<R, 4> yinter{};
+  for(std::size_t c = 0; c < static_cast<std::size_t>(n); ++c)
+    yinter[c] = lagrange_nan(xinter[c], n, sj, Dj);
+  return lagrange_nan(yinter, n, sk, Dk);
+}
+} // namespace
+
+//-----------------------------------------------------------------------
 /// Apply the grid to the given X, Y, and Z value.
+///
+/// This is Lagrange interpolation of interpolation_order() along each
+/// axis. The nodes used along an axis: for order 1 and 3 the 2 or 4
+/// nodes around the point (i, i + 1 or i - 1 to i + 2, where i is the
+/// node at or below it), for order 2 the 3 nodes centred on the nearest
+/// node. Where some of those nodes are missing (NaN, or past the edge
+/// of the grid) the interpolation falls back to the run of nodes that
+/// have a value next to the point's cell, so a lower order.
 //-----------------------------------------------------------------------
 
 ImageCoordinate RsmGrid::image_coordinate(double X, double Y, double Z,
@@ -221,38 +299,13 @@ ImageCoordinate RsmGrid::image_coordinate(double X, double Y, double Z,
      k >= line_.depth())
     return ImageCoordinate(std::numeric_limits<double>::quiet_NaN(),
                            std::numeric_limits<double>::quiet_NaN());
-  // Lagrange cubit interpolation.
-  Matrix<double, 3> xinter_line, xinter_sample;
-  for(int i1 = 0; i1 < 3; ++i1)
-    for(int i2 = 0; i2 < 3; ++i2) {
-      const auto u1 = static_cast<std::size_t>(i1);
-      const auto u2 = static_cast<std::size_t>(i2);
-      xinter_line[u1][u2] = lagrange_cubic_interp_nan(
-          line_value_or_nan(i - 1, j - 1 + i1, k - 1 + i2),
-          line_value_or_nan(i, j - 1 + i1, k - 1 + i2),
-          line_value_or_nan(i + 1, j - 1 + i1, k - 1 + i2), i_delta);
-      xinter_sample[u1][u2] = lagrange_cubic_interp_nan(
-          sample_value_or_nan(i - 1, j - 1 + i1, k - 1 + i2),
-          sample_value_or_nan(i, j - 1 + i1, k - 1 + i2),
-          sample_value_or_nan(i + 1, j - 1 + i1, k - 1 + i2), i_delta);
-    }
-  std::array<double, 3> yinter_line{}, yinter_sample{};
-  for(std::size_t i1 = 0; i1 < 3; ++i1) {
-    yinter_line[i1] = lagrange_cubic_interp_nan(
-        xinter_line[0][i1], xinter_line[1][i1], xinter_line[2][i1], j_delta);
-    yinter_sample[i1] =
-        lagrange_cubic_interp_nan(xinter_sample[0][i1], xinter_sample[1][i1],
-                                  xinter_sample[2][i1], j_delta);
-  }
-  double ln = lagrange_cubic_interp_nan(yinter_line[0], yinter_line[1],
-                                        yinter_line[2], k_delta);
-  double smp = lagrange_cubic_interp_nan(yinter_sample[0], yinter_sample[1],
-                                         yinter_sample[2], k_delta);
-
-  // Bunch of diagnostic messages. Leave stubbed out for now, we may
-  // want this when we go to the lagrange interpolation to debug
-  // problems.
-
+  // Lagrange interpolation of interpolation_order_ along each axis (see
+  // grid_interpolate). This was a 3 point interpolation, whatever the
+  // order (findings 206 and 208).
+  double ln = grid_interpolate(line_, interpolation_order_, i, j, k, i_delta,
+                               j_delta, k_delta);
+  double smp = grid_interpolate(sample_, interpolation_order_, i, j, k, i_delta,
+                                j_delta, k_delta);
   return ImageCoordinate(ln, smp);
 }
 
@@ -565,33 +618,11 @@ RsmGrid::image_coordinate_jacobian(double X, double Y, double Z,
     res = 0;
     return res;
   }
-  // Lagrange cubit interpolation.
-  Matrix<AutoDerivative<double>, 3> xinter_line, xinter_sample;
-  for(int i1 = 0; i1 < 3; ++i1)
-    for(int i2 = 0; i2 < 3; ++i2) {
-      const auto u1 = static_cast<std::size_t>(i1);
-      const auto u2 = static_cast<std::size_t>(i2);
-      xinter_line[u1][u2] = lagrange_cubic_interp_nan(
-          line_value_or_nan(i - 1, j - 1 + i1, k - 1 + i2),
-          line_value_or_nan(i, j - 1 + i1, k - 1 + i2),
-          line_value_or_nan(i + 1, j - 1 + i1, k - 1 + i2), i_delta);
-      xinter_sample[u1][u2] = lagrange_cubic_interp_nan(
-          sample_value_or_nan(i - 1, j - 1 + i1, k - 1 + i2),
-          sample_value_or_nan(i, j - 1 + i1, k - 1 + i2),
-          sample_value_or_nan(i + 1, j - 1 + i1, k - 1 + i2), i_delta);
-    }
-  std::array<AutoDerivative<double>, 3> yinter_line, yinter_sample;
-  for(std::size_t i1 = 0; i1 < 3; ++i1) {
-    yinter_line[i1] = lagrange_cubic_interp_nan(
-        xinter_line[0][i1], xinter_line[1][i1], xinter_line[2][i1], j_delta);
-    yinter_sample[i1] =
-        lagrange_cubic_interp_nan(xinter_sample[0][i1], xinter_sample[1][i1],
-                                  xinter_sample[2][i1], j_delta);
-  }
-  AutoDerivative<double> ln = lagrange_cubic_interp_nan(
-      yinter_line[0], yinter_line[1], yinter_line[2], k_delta);
-  AutoDerivative<double> smp = lagrange_cubic_interp_nan(
-      yinter_sample[0], yinter_sample[1], yinter_sample[2], k_delta);
+  // See image_coordinate
+  AutoDerivative<double> ln = grid_interpolate(line_, interpolation_order_, i,
+                                               j, k, i_delta, j_delta, k_delta);
+  AutoDerivative<double> smp = grid_interpolate(
+      sample_, interpolation_order_, i, j, k, i_delta, j_delta, k_delta);
   if(ln.is_constant())
     res(0, ra) = 0;
   else
@@ -674,6 +705,7 @@ void RsmGrid::print(std::ostream& Os) const
      << "  Number x: " << number_x(0) << "\n"
      << "  Number y: " << number_y(0) << "\n"
      << "  Number z: " << number_z() << "\n"
+     << "  Interpolation order: " << interpolation_order() << "\n"
      << "  Start:    (" << x_start() << ", " << y_start() << ", " << z_start()
      << ")\n"
      << "  Delta:    (" << x_delta() << ", " << y_delta() << ", " << z_delta()
@@ -758,11 +790,10 @@ std::string RsmGrid::tre_string() const
   // Don't fill in the row and column fit error
   std::string row_fit_error;
   std::string col_fit_error;
-  // Linear interpolation
-  // Note: Looks like the value needs to be set to one regardless of what
-  // the interpolation type is.
-  std::string int_ord = "1";
-  // std::string int_ord = "2";
+  // The interpolation order (INTORD) the grid is evaluated with. This
+  // was always written as 1, so other readers (MSP) interpolated
+  // linearly a grid geocal interpolated with 3 points (finding 206).
+  std::string int_ord = std::to_string(interpolation_order_);
   res += str_check_size(std::format(secformat, row_section_number_,
                                     col_section_number_, row_fit_error,
                                     col_fit_error, int_ord),
@@ -868,7 +899,22 @@ std::shared_ptr<RsmGrid> RsmGrid::read_tre_string(const std::string& Tre_in)
   res->col_section_number_ = read_size<int>(in, 3);
   std::string trash = read_size<std::string>(in, 21);
   trash = read_size<std::string>(in, 21);
-  trash = read_size<std::string>(in, 1);
+  // The interpolation order is honoured (it was ignored, and the grid
+  // interpolated with 3 points whatever it said, finding 208). An order
+  // geocal doesn't implement (0) is refused.
+  {
+    std::string t = read_size<std::string>(in, 1);
+    int ord = -1;
+    if(t.size() == 1 && t[0] >= '0' && t[0] <= '9')
+      ord = t[0] - '0';
+    if(ord < 1 || ord > 3) {
+      Exception e;
+      e << "RSMGGA interpolation order (INTORD) '" << t
+        << "' isn't implemented (geocal implements 1, 2 and 3)";
+      throw e;
+    }
+    res->interpolation_order_ = ord;
+  }
   int num_z = read_count(in, 3, "number of z planes");
   // 0 planes read as a grid with no data
   if(num_z < 1)

@@ -702,3 +702,158 @@ def test_p7_north_up_ground_domain_vertex():
     # (line 99.5 is the bottom edge, latitude about 35 - 0.1)
     assert v[0][1] == pytest.approx(np.deg2rad(35 - 0.1 * 49.5 / 50), rel=1e-4)
     rsm.rsm_id.tre_string()  # the TRE writer accepts the order
+
+
+# --- 206, 208: the RSMGGA interpolation order ---
+
+
+def _fitted_grid(r, order=None):
+    from geocal import GeodeticRadianConverter, RpcImageGroundConnection
+
+    igc = RpcImageGroundConnection(
+        r,
+        SimpleDem(),
+        MemoryRasterImage(int(r.line_offset * 2), int(r.sample_offset * 2), 0),
+    )
+    g = geocal.RsmGrid(15, 15, 6, False, 8, 8)
+    if order is not None:
+        g.interpolation_order = order
+    rsm = Rsm(g, GeodeticRadianConverter())
+    hmin = r.height_offset - r.height_scale
+    hmax = r.height_offset + r.height_scale
+    rsm.fit(igc, hmin, hmax)
+    return igc, rsm, (hmin, hmax)
+
+
+def test_f206_grid_tre_writes_its_order(rpc):
+    # INTORD (offset 168 of the TRE string) was always "1", whatever the
+    # interpolation; it is the grid's order now, and is read back
+    g = geocal.RsmGrid(5, 6, 4)
+    assert g.interpolation_order == 3
+    _, rsm, _ = _fitted_grid(rpc)
+    g = rsm.rsm_base
+    assert g.interpolation_order == 3
+    for order in (1, 2, 3):
+        g.interpolation_order = order
+        t = g.tre_string()
+        assert t[168] == str(order)
+        assert geocal.RsmGrid.read_tre_string(t).interpolation_order == order
+    t = g.tre_string()
+    with pytest.raises(RuntimeError, match="interpolation order"):
+        geocal.RsmGrid.read_tre_string(t[:168] + "0" + t[169:])
+    with pytest.raises(RuntimeError, match="interpolation order"):
+        g.interpolation_order = 4
+    # The order is pickled
+    import pickle
+
+    g.interpolation_order = 1
+    assert pickle.loads(pickle.dumps(g)).interpolation_order == 1
+
+
+def test_f206_nitf_round_trip_keeps_order(isolated_dir, rpc):
+    pynitf = pytest.importorskip("pynitf")
+    import geocal.geocal_nitf_rsm  # noqa: F401
+
+    igc, rsm, _ = _fitted_grid(rpc, order=2)
+    rsm.fill_in_ground_domain_vertex(igc, 400, 1600)
+    f = pynitf.NitfFile()
+    img = pynitf.NitfImageWriteNumpy(9, 10, np.uint8)
+    for i in range(9):
+        for j in range(10):
+            img[0, i, j] = i * 10 + j
+    f.image_segment.append(pynitf.NitfImageSegment(img))
+    f.image_segment[0].rsm = rsm
+    f.write("grid_order.ntf")
+    r2 = pynitf.NitfFile("grid_order.ntf").image_segment[0].rsm
+    assert r2.rsm_base.interpolation_order == 2
+
+
+def test_f208_order3_at_least_as_accurate_as_order2(rpc):
+    # A grid fitted to the real RPC fixture on a coarse grid, evaluated at
+    # random points against the RPC: the default order 3 is at least as
+    # good as 2 and much better than 1 (gridorder.py: max 0.0097, 0.015 and
+    # 1.45 pixel)
+    from geocal import GeodeticRadianConverter
+
+    igc, rsm, hr = _fitted_grid(rpc)
+    g = rsm.rsm_base
+    conv = GeodeticRadianConverter()
+    rng = np.random.default_rng(1)
+    pts = []
+    for _ in range(400):
+        ln = rng.uniform(0, igc.number_line - 1)
+        smp = rng.uniform(0, igc.number_sample - 1)
+        h = rng.uniform(*hr)
+        gc = igc.ground_coordinate_approx_height(ImageCoordinate(ln, smp), h)
+        pts.append((ln, smp, *conv.convert_to_coordinate(gc)))
+    err = {}
+    for order in (1, 2, 3):
+        g.interpolation_order = order
+        e = []
+        for ln, smp, x, y, z in pts:
+            ic = g.image_coordinate(x, y, z)
+            e.append(max(abs(ic.line - ln), abs(ic.sample - smp)))
+        err[order] = (max(e), np.sqrt(np.mean(np.square(e))))
+    assert err[3][0] <= err[2][0]
+    assert err[3][1] <= err[2][1]
+    assert err[3][0] < 0.02
+    assert err[1][0] > 0.5
+
+
+def _independent():
+    import os
+
+    d = os.path.join(os.path.dirname(__file__), "..", "..", "..", "script", "bug_hunt")
+    if not os.path.exists(os.path.join(d, "rsm_samples_independent.py")):
+        pytest.skip("script/bug_hunt/rsm_samples_independent.py isn't here")
+    sys.path.insert(0, os.path.abspath(d))
+    try:
+        import rsm_samples_independent
+    finally:
+        sys.path.pop(0)
+    return rsm_samples_independent
+
+
+@pytest.mark.parametrize("case", [4, 5])
+def test_f208_nga_order3_grids_agree_with_independent(case):
+    # NGA's order 3 grids (case 4 from Case4_parsed.txt, its NITF is
+    # damaged; case 5 i_6130e) evaluated by geocal and by the independent
+    # numpy evaluator of the TREs, at points whose 4 node windows are all
+    # in the plane (at the edges geocal falls back to a lower order, the
+    # evaluator shifts its window). geocal was a 3 point interpolation
+    # (0.17 pixel off on case 4).
+    ind = _independent()
+    if case == 4:
+        tres = ind.read_tres_parsed(nga_sample("Case4_parsed.txt"))
+    else:
+        tres = ind.read_tres(nga_sample("i_6130e.ntf"))
+    rng = np.random.default_rng(case)
+    nchecked = 0
+    worst = 0.0
+    for tag, s in tres:
+        if tag != "RSMGGA":
+            continue
+        ig = ind.Grid(s)
+        assert ig.intord == 3
+        g = geocal.RsmGrid.read_tre_string(ind.pad_grid_tre(s))
+        assert g.interpolation_order == 3
+        lg = np.array(g.line_grid)
+        nx, ny, nz = lg.shape
+        for _ in range(300):
+            u, v, w = (
+                rng.uniform(1, nx - 3),
+                rng.uniform(1, ny - 3),
+                rng.uniform(1, nz - 3),
+            )
+            i, j, k = int(u), int(v), int(w)
+            if np.isnan(lg[i - 1 : i + 3, j - 1 : j + 3, k - 1 : k + 3]).any():
+                continue
+            x = g.x_start + g.x_delta * u
+            y = g.y_start + g.y_delta * v
+            z = g.z_start + g.z_delta * w
+            ic = g.image_coordinate(x, y, z)
+            r, c = ig(x, y, z)
+            worst = max(worst, abs(ic.line - r), abs(ic.sample - c))
+            nchecked += 1
+    assert nchecked > 100
+    assert worst < 1e-6

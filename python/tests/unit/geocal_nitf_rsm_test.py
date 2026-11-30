@@ -615,7 +615,11 @@ def test_rsm_grid_with_msp(isolated_dir, rsm_g):
                 ic = ImageCoordinate(ln + 10, smp + 10)
                 p2 = rsm_g.ground_coordinate_approx_height(ic, h)
                 ic1 = igc_msp.image_coordinate(p2)
-                # MSP agrees to about 0.2 pixel (checked on rifle, 2026-11-09)
+                # MSP agreed to about 0.2 pixel (checked on rifle,
+                # 2026-11-09), because the grid was written with
+                # interpolation order 1 (finding 206). With the order
+                # written (3) this should be much closer: to check on
+                # rifle, then tighten.
                 assert abs(ic1.line - ic.line) < 0.5
                 assert abs(ic1.sample - ic.sample) < 0.5
 

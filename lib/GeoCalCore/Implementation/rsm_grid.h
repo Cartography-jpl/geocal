@@ -7,14 +7,18 @@ class ImageGroundConnection;
 class CoordinateConverter;
 
 /****************************************************************/ /**
-  Use a interpolation grid to map from ground to image. Right now we
-  only do a linear interpolation. The RSM documentation suggests doing
-  Lagrange interpolation of various orders, we can implement that in the
-  future.
+  Use a interpolation grid to map from ground to image.
+
+  The grid is interpolated with Lagrange interpolation of
+  interpolation_order() (1, 2 or 3; 3 by default) along each of the
+  three axes, the RSMGGA's interpolation order (INTORD). See
+  image_coordinate for which grid nodes are used.
 
   This can contain missing data, either because it is outside of the
   image or because the initial ImageGroundConnection failed for a
-  particular point. We record these as NaNs.
+  particular point. We record these as NaNs. Near a missing node (or the
+  edge of the grid) the interpolation falls back to a lower order, see
+  image_coordinate.
 
   Right now this just carries through, we should probably add some
   kind of a status for image_coordinate.
@@ -35,7 +39,8 @@ public:
           int Number_fractional_row_digit = 2,
           int Number_fractional_col_digit = 2, int Row_section_number = 1,
           int Col_section_number = 1, const std::string& Image_identifier = "",
-          const std::string& Rsm_support_data_edition = "fake-1")
+          const std::string& Rsm_support_data_edition = "fake-1",
+          int Interpolation_order = 3)
     : RsmBase(Image_identifier, Rsm_support_data_edition), have_z_range_(false),
       line_(grid_extent(N_x, N_y, N_z)), sample_(line_.shape()),
       ignore_igc_error_in_fit_(Ignore_igc_error_in_fit),
@@ -44,7 +49,8 @@ public:
       number_fractional_row_digit_(Number_fractional_row_digit),
       number_fractional_col_digit_(Number_fractional_col_digit),
       row_section_number_(Row_section_number),
-      col_section_number_(Col_section_number)
+      col_section_number_(Col_section_number),
+      interpolation_order_(check_interpolation_order(Interpolation_order))
   {
     // NaN is the grid's "no value": a grid that isn't fitted yet has
     // none (Phase 10 finding 14: it was uninitialized memory).
@@ -57,7 +63,8 @@ public:
     return std::shared_ptr<RsmBase>(new RsmGrid(
         line_.rows(), line_.cols(), line_.depth(), ignore_igc_error_in_fit_,
         total_number_row_digit_, total_number_col_digit_,
-        number_fractional_row_digit_, number_fractional_col_digit_));
+        number_fractional_row_digit_, number_fractional_col_digit_, 1, 1, "",
+        "fake-1", interpolation_order_));
   }
   bool check_zero_crossing(
       [[maybe_unused]] double Grid_spacing = 0.01) const override
@@ -302,6 +309,20 @@ public:
   int col_section_number() const override { return col_section_number_; }
   void col_section_number(int V) override { col_section_number_ = V; }
 
+  //-----------------------------------------------------------------------
+  /// The order of the Lagrange interpolation along each axis, 1, 2 or
+  /// 3 (the RSMGGA's INTORD). A new grid has 3. A grid read from an
+  /// archive of class version 2 or older has 2: it was evaluated with 3
+  /// points then (nodes i - 1, i, i + 1, where order 2 now takes the 3
+  /// centred on the nearest node, so the numbers differ a little).
+  //-----------------------------------------------------------------------
+
+  int interpolation_order() const { return interpolation_order_; }
+  void interpolation_order(int V)
+  {
+    interpolation_order_ = check_interpolation_order(V);
+  }
+
   int total_number_row_digit() const { return total_number_row_digit_; }
   void total_number_row_digit(int v) { total_number_row_digit_ = v; }
   int total_number_col_digit() const { return total_number_col_digit_; }
@@ -358,6 +379,16 @@ private:
     int x0 = 0, y0 = 0, nx = 0, ny = 0;
   };
   PlaneExtent plane_extent(int Zindex) const;
+  static int check_interpolation_order(int V)
+  {
+    if(V < 1 || V > 3) {
+      Exception e;
+      e << "RsmGrid interpolation order " << V
+        << " isn't implemented (geocal implements 1, 2 and 3)";
+      throw e;
+    }
+    return V;
+  }
   // The grid size, checked before the arrays are made: a negative extent
   // made an array that the NaN fill below wrote outside of.
   static blitz::TinyVector<int, 3> grid_extent(int N_x, int N_y, int N_z)
@@ -383,20 +414,6 @@ private:
     if(r == std::numeric_limits<double>::max())
       r = 0; //Handling for all nan data
     return static_cast<int>(floor(r));
-  }
-  double line_value_or_nan(int i, int j, int k) const
-  {
-    if(i < 0 || j < 0 || k < 0 || i >= line_.rows() || j >= line_.cols() ||
-       k >= line_.depth())
-      return std::numeric_limits<double>::quiet_NaN();
-    return line_(i, j, k);
-  }
-  double sample_value_or_nan(int i, int j, int k) const
-  {
-    if(i < 0 || j < 0 || k < 0 || i >= sample_.rows() || j >= sample_.cols() ||
-       k >= sample_.depth())
-      return std::numeric_limits<double>::quiet_NaN();
-    return sample_(i, j, k);
   }
   void extrapolate_line_helper(blitz::Array<double, 1>& d)
   {
@@ -443,9 +460,10 @@ private:
   int total_number_row_digit_{}, total_number_col_digit_{},
       number_fractional_row_digit_{}, number_fractional_col_digit_{};
   int row_section_number_{}, col_section_number_{};
+  int interpolation_order_{3};
   GEOCAL_SERIALIZABLE_SPLIT();
 };
 }
 
 GEOCAL_EXPORT_KEY(RsmGrid);
-GEOCAL_CLASS_VERSION(RsmGrid, 2);
+GEOCAL_CLASS_VERSION(RsmGrid, 3);

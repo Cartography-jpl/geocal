@@ -343,7 +343,7 @@
 			</px>
 		</rp>
 		<rgrid>
-			<px class_id="9" class_name="GeoCal::RsmGrid" tracking_level="1" version="2" object_id="_6">
+			<px class_id="9" class_name="GeoCal::RsmGrid" tracking_level="1" version="3" object_id="_6">
 				<RsmBase>
 					<image_identifier></image_identifier>
 					<rsm_support_data_edition>fake-1</rsm_support_data_edition>
@@ -144380,6 +144380,7 @@
 				<row_section_number>1</row_section_number>
 				<col_section_number>1</col_section_number>
 				<have_z_range>0</have_z_range>
+				<interpolation_order>3</interpolation_order>
 			</px>
 		</rgrid>
 	</px>

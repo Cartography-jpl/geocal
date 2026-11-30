@@ -2512,6 +2512,36 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   - Golden archives remade: `Rsm`, `RsmId`, `RsmImageGroundConnection`
     (FULLR/FULLC), `RsmMultiSection` (the test object now has degree 1
     denominators), `RsmRpPlusGrid` (version 1, and the fit changes above).
+  - **`RsmGrid` interpolates with the RSMGGA interpolation order, 3 by
+    default** (findings 206 and 208). The grid was interpolated with 3
+    points per axis (a quadratic through nodes i - 1, i, i + 1, called
+    "Lagrange cubic"), whatever the TRE said; its TRE was written with
+    interpolation order (INTORD) 1, so MSP interpolated geocal's grids
+    linearly (0.16 to 0.47 m off geocal), and the field was ignored on
+    read. Now `RsmGrid` has an `interpolation_order` (1, 2 or 3; a
+    constructor argument `Interpolation_order`, default 3, and a property),
+    used for Lagrange interpolation along each axis, for the value and the
+    jacobian: orders 1 and 3 take the 2 or 4 nodes around the point, order
+    2 the 3 nodes centred on the nearest node. Near a missing node or the
+    edge of the grid it falls back to the nodes there are (a lower order).
+    `tre_string` writes the order, `read_tre_string` uses the one in the
+    TRE and refuses an order other than 1 to 3 (0) with an error naming
+    it. **Numbers change:** a grid fitted by geocal is interpolated with 4
+    points (on the test RPC at 15 x 15 x 6 nodes the largest error goes
+    from 0.015 to 0.0097 pixel; on finer grids the change is 1e-4 pixel or
+    less). **A NITF file geocal wrote before says order 1, and is now
+    evaluated linearly, as MSP did** (1.45 pixel off on that RPC at 15 x
+    15; 0.19 at 35 x 35): write it again from the fit, or set
+    `interpolation_order` on the grid read. NGA's order 3 grids (sample
+    cases 4 and 5) now agree with an independent evaluation inside their
+    domain (to 7e-5 pixel; case 4 was 0.17 pixel off its forward table
+    and 0.31 off the inverse one). The archive format is version 3 (the
+    order is saved); older archives load as order 2, close to what they
+    were evaluated with, but not the same where the point is past the
+    middle of a cell (up to 0.001 pixel inside the golden archive's grid,
+    0.18 pixel in its cells at the grid's edge). `mars_rsm`'s correction
+    grids (3 nodes in x) are interpolated with 3 points in x and 4 in y
+    and z. Golden archives remade: `RsmGrid`, `RsmRpPlusGrid`.
 - Phase 11, fix plan 2, step P8: files and readers.
   - A planetocentric map (`PlanetocentricConverter`) is written to GDAL
     files: the coordinate system got the flattening where GDAL takes the

@@ -577,4 +577,213 @@ BOOST_AUTO_TEST_CASE(initial_grid_nan)
   BOOST_CHECK_THROW(RsmGrid(1, 1, -1), Exception);
 }
 
+// Findings 206 and 208: Lagrange interpolation of the grid's order along
+// each axis. A tensor product of polynomials of degree Order in the node
+// index is reproduced exactly (to round off) at points whose window is
+// inside the grid, the value and the jacobian; one degree higher isn't.
+namespace {
+double poly1(double U, int Deg, double A)
+{
+  double r = 1 + 0.3 * U * A;
+  if(Deg >= 2)
+    r += 0.05 * A * U * U;
+  if(Deg >= 3)
+    r += -0.004 * A * U * U * U;
+  return r;
+}
+double dpoly1(double U, int Deg, double A)
+{
+  double r = 0.3 * A;
+  if(Deg >= 2)
+    r += 0.1 * A * U;
+  if(Deg >= 3)
+    r += -0.012 * A * U * U;
+  return r;
+}
+} // namespace
+
+BOOST_AUTO_TEST_CASE(interpolation_order_exact)
+{
+  RsmGrid& r = *rg_from_rpc;
+  BOOST_CHECK_EQUAL(r.interpolation_order(), 3);
+  // Shares the data with the grid, so this sets the grid's values
+  Array<double, 3> ln = r.line_grid();
+  Array<double, 3> smp = r.sample_grid();
+  const int nx = ln.rows(), ny = ln.cols(), nz = ln.depth();
+  BOOST_REQUIRE(nz >= 4);
+  for(int order = 1; order <= 3; ++order)
+    for(int deg = order; deg <= order + 1; ++deg) {
+      if(deg > 3)
+        continue;
+      r.interpolation_order(order);
+      for(int i = 0; i < nx; ++i)
+        for(int j = 0; j < ny; ++j)
+          for(int k = 0; k < nz; ++k) {
+            ln(i, j, k) =
+                1000 * poly1(i, deg, 1) * poly1(j, deg, 0.7) * poly1(k, deg, 2);
+            smp(i, j, k) = 500 * poly1(i, deg, -0.4) * poly1(j, deg, 1.1) *
+                           poly1(k, deg, 0.5);
+          }
+      double max_err = 0, max_jac_err = 0;
+      // Points whose 4 node window is in the grid along every axis
+      for(double u : {1.0, 1.3, 2.5, 3.7, 5.9, nx - 3.2})
+        for(double v : {1.1, 2.6, 4.45, ny - 3.01})
+          for(double w : {1.0, 1.25, 1.5, 1.8}) {
+            double x = r.x_start() + r.x_delta() * u;
+            double y = r.y_start() + r.y_delta() * v;
+            double z = r.z_start() + r.z_delta() * w;
+            ImageCoordinate ic = r.image_coordinate(x, y, z);
+            double lexp =
+                1000 * poly1(u, deg, 1) * poly1(v, deg, 0.7) * poly1(w, deg, 2);
+            double sexp = 500 * poly1(u, deg, -0.4) * poly1(v, deg, 1.1) *
+                          poly1(w, deg, 0.5);
+            // Relative: the values are large, and x, y, z to node index
+            // has round off
+            max_err =
+                std::max({max_err, std::abs(ic.line - lexp) / std::abs(lexp),
+                          std::abs(ic.sample - sexp) / std::abs(sexp)});
+            Array<double, 2> jac = r.image_coordinate_jacobian(x, y, z);
+            std::array<double, 3> jl = {
+                1000 * dpoly1(u, deg, 1) * poly1(v, deg, 0.7) *
+                    poly1(w, deg, 2) / r.x_delta(),
+                1000 * poly1(u, deg, 1) * dpoly1(v, deg, 0.7) *
+                    poly1(w, deg, 2) / r.y_delta(),
+                1000 * poly1(u, deg, 1) * poly1(v, deg, 0.7) *
+                    dpoly1(w, deg, 2) / r.z_delta()};
+            std::array<double, 3> js = {
+                500 * dpoly1(u, deg, -0.4) * poly1(v, deg, 1.1) *
+                    poly1(w, deg, 0.5) / r.x_delta(),
+                500 * poly1(u, deg, -0.4) * dpoly1(v, deg, 1.1) *
+                    poly1(w, deg, 0.5) / r.y_delta(),
+                500 * poly1(u, deg, -0.4) * poly1(v, deg, 1.1) *
+                    dpoly1(w, deg, 0.5) / r.z_delta()};
+            for(std::size_t c = 0; c < 3; ++c) {
+              const int ci = static_cast<int>(c);
+              max_jac_err = std::max(
+                  {max_jac_err, std::abs(jac(0, ci) - jl[c]) / std::abs(jl[c]),
+                   std::abs(jac(1, ci) - js[c]) / std::abs(js[c])});
+            }
+          }
+      if(deg == order) {
+        BOOST_CHECK_MESSAGE(max_err < 1e-11, "order " << order << " degree "
+                                                      << deg << " error "
+                                                      << max_err);
+        BOOST_CHECK_MESSAGE(max_jac_err < 1e-8,
+                            "order " << order << " degree " << deg
+                                     << " jacobian error " << max_jac_err);
+      } else {
+        BOOST_CHECK_MESSAGE(max_err > 1e-5, "order " << order << " degree "
+                                                     << deg << " error "
+                                                     << max_err);
+      }
+    }
+  // At the grid's nodes every order gives the node's value
+  for(int order = 1; order <= 3; ++order) {
+    r.interpolation_order(order);
+    for(int i : {0, 1, nx - 1})
+      for(int k : {0, nz - 1}) {
+        ImageCoordinate ic = r.image_coordinate(r.x_start() + r.x_delta() * i,
+                                                r.y_start() + r.y_delta() * 2,
+                                                r.z_start() + r.z_delta() * k);
+        BOOST_CHECK_CLOSE(ic.line, ln(i, 2, k), 1e-10);
+      }
+  }
+  BOOST_CHECK_THROW(r.interpolation_order(0), Exception);
+  BOOST_CHECK_THROW(r.interpolation_order(4), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(interpolation_order_edge_and_nan)
+{
+  // In the cell next to the edge of the grid, or next to a missing node,
+  // the order 3 interpolation falls back to the 3 nodes it has: a
+  // quadratic is still exact there, the value is never NaN.
+  RsmGrid& r = *rg_from_rpc;
+  Array<double, 3> ln = r.line_grid();
+  const int nx = ln.rows(), ny = ln.cols(), nz = ln.depth();
+  for(int i = 0; i < nx; ++i)
+    for(int j = 0; j < ny; ++j)
+      for(int k = 0; k < nz; ++k)
+        ln(i, j, k) = 100 * poly1(i, 2, 1) * poly1(j, 2, 0.7) * poly1(k, 2, 2);
+  auto check = [&](double u, double v, double w) {
+    ImageCoordinate ic = r.image_coordinate(r.x_start() + r.x_delta() * u,
+                                            r.y_start() + r.y_delta() * v,
+                                            r.z_start() + r.z_delta() * w);
+    double expect = 100 * poly1(u, 2, 1) * poly1(v, 2, 0.7) * poly1(w, 2, 2);
+    BOOST_CHECK_SMALL((ic.line - expect) / expect, 1e-11);
+  };
+  check(0.4, 0.7, 0.2);
+  check(nx - 1.6, ny - 1.3, nz - 1.5);
+  ln(5, 5, 1) = std::numeric_limits<double>::quiet_NaN();
+  // Cell 6 to 7 along x: the window 5..8 lost node 5
+  check(6.5, 5, 1);
+  // Cell 4 to 5 along x: node 5 missing, node 4 there, the run is 3..4
+  // (linear extrapolation is exact only for a linear function, so just
+  // check it has a value)
+  ImageCoordinate ic = r.image_coordinate(r.x_start() + r.x_delta() * 4.5,
+                                          r.y_start() + r.y_delta() * 5,
+                                          r.z_start() + r.z_delta() * 1);
+  BOOST_CHECK(!std::isnan(ic.line));
+}
+
+BOOST_AUTO_TEST_CASE(interpolation_order_tre)
+{
+  // The RSMGGA's INTORD (offset 168 of the TRE string) is the grid's
+  // order, and is honoured when read (it was always written "1", and
+  // ignored on read: findings 206 and 208).
+  RsmGrid& r = *rg_from_rpc;
+  for(int order = 1; order <= 3; ++order) {
+    r.interpolation_order(order);
+    std::string t = r.tre_string();
+    BOOST_CHECK_EQUAL(t.substr(168, 1), std::to_string(order));
+    std::shared_ptr<RsmGrid> r2 = RsmGrid::read_tre_string(t);
+    BOOST_CHECK_EQUAL(r2->interpolation_order(), order);
+    BOOST_CHECK_EQUAL(
+        RsmGrid::read_tre_string(r2->tre_string())->interpolation_order(),
+        order);
+  }
+  std::string t = r.tre_string();
+  for(const char* bad : {"0", "4", " "}) {
+    std::string t2 = t;
+    t2.replace(168, 1, bad);
+    try {
+      RsmGrid::read_tre_string(t2);
+      BOOST_FAIL("Should have thrown");
+    } catch(const Exception& e) {
+      BOOST_CHECK(std::string(e.what()).contains("interpolation order"));
+    }
+  }
+}
+
+BOOST_AUTO_TEST_CASE(interpolation_order_serialize)
+{
+  if(!have_serialize_supported())
+    return;
+  RsmGrid& r = *rg_from_rpc;
+  r.interpolation_order(1);
+  std::string d = serialize_write_string(rg_from_rpc);
+  BOOST_CHECK_EQUAL(serialize_read_string<RsmGrid>(d)->interpolation_order(),
+                    1);
+  // An archive written before the order was saved (class version 2) was
+  // evaluated with 3 points: it loads as order 2
+  std::string old = d;
+  const std::string v3 = "class_name=\"GeoCal::RsmGrid\" tracking_level=\"1\" "
+                         "version=\"3\"";
+  auto p = old.find(v3);
+  BOOST_REQUIRE(p != std::string::npos);
+  old.replace(p + v3.size() - 2, 1, "2");
+  const std::string elem = "<interpolation_order>1</interpolation_order>";
+  p = old.find(elem);
+  BOOST_REQUIRE(p != std::string::npos);
+  old.erase(p, elem.size());
+  BOOST_CHECK_EQUAL(serialize_read_string<RsmGrid>(old)->interpolation_order(),
+                    2);
+  // A fresh grid, and its clone, have order 3
+  BOOST_CHECK_EQUAL(RsmGrid(3, 3, 3).interpolation_order(), 3);
+  BOOST_CHECK_EQUAL(
+      std::dynamic_pointer_cast<RsmGrid>(
+          RsmGrid(3, 3, 3, false, 11, 11, 2, 2, 1, 1, "", "fake-1", 1).clone())
+          ->interpolation_order(),
+      1);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

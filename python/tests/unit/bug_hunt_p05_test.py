@@ -406,10 +406,6 @@ def test_f144_offset_forwards_time():
 # --- 145: KeplerOrbit at the epoch ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 145: KeplerOrbit velocity is NaN where the eccentric anomaly is 0",
-)
 @pytest.mark.parametrize("ecc", [0.00128162, 0.0])
 def test_f145_kepler_orbit_epoch_velocity(ecc):
     t = Time.parse_time("2015-02-03T10:00:00Z")

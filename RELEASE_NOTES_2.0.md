@@ -2225,6 +2225,10 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     and `RsmImageGroundConnection.image_coordinate_jac_cf`) includes the
     derivative of an `RsmAdjustableParameter`'s adjustment (it was 3% to 20%
     off with A or B corrections).
+  - `KeplerOrbit`'s velocity (and so its attitude) is right at perigee and
+    apogee: it was NaN where the eccentric anomaly was exactly 0, the epoch
+    of an orbit with mean anomaly 0. Elsewhere the velocity changes in the
+    last bits (the golden archives holding a `KeplerOrbit`'s data remade).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

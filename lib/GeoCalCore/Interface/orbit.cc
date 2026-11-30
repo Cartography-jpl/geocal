@@ -363,8 +363,11 @@ std::shared_ptr<OrbitData> KeplerOrbit::orbit_data(Time T) const
   double r = a_ * (1 - e_ * cpsi);
   double psidot = freq_rev_ / (1 - e_ * cpsi);
   double rdot = a_ * e_ * spsi * psidot;
-  double thetadot = spsi * (1 - e_ * e_) /
-                    (sin(theta) * (1 - e_ * cpsi) * (1 - e_ * cpsi)) * psidot;
+  // d theta / d psi = sqrt(1 - e^2) / (1 - e cos psi). (This was
+  // written as sin(psi) (1 - e^2) / (sin(theta) (1 - e cos psi)^2), the
+  // same except where sin(theta) is 0, at perigee and apogee, where it
+  // was 0 / 0.)
+  double thetadot = sqrt(1 - e_ * e_) / (1 - e_ * cpsi) * psidot;
 
   //-----------------------------------------------------------------------
   // Get Cartesian coordinates of point & velocity
@@ -428,9 +431,9 @@ KeplerOrbit::orbit_data(const TimeWithDerivative& T) const
   AutoDerivative<double> r = a_ * (1 - e_ * cpsi);
   AutoDerivative<double> psidot = freq_rev_ / (1 - e_ * cpsi);
   AutoDerivative<double> rdot = a_ * e_ * spsi * psidot;
+  // See the double version for this form
   AutoDerivative<double> thetadot =
-      spsi * (1 - e_ * e_) /
-      (std::sin(theta) * (1 - e_ * cpsi) * (1 - e_ * cpsi)) * psidot;
+      sqrt(1 - e_ * e_) / (1 - e_ * cpsi) * psidot;
 
   //-----------------------------------------------------------------------
   // Get Cartesian coordinates of point & velocity

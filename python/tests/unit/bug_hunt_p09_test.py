@@ -162,9 +162,6 @@ def mars_params(wkt):
     return res
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 97: mars_fix_projection patterns match no minus sign"
-)
 def test_f97_mars_fix_projection_south(isolated_dir):
     from osgeo import gdal, osr
 

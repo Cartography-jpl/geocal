@@ -230,8 +230,8 @@ def mars_fix_projection(
     # this won't corrupt some actually good data, we only do this if the
     # user selected the --hirise-correction option
     if hirise_correction and re.search("Equirectangular[_ ]MARS", p):
-        m1 = re.search(r'PARAMETER\["latitude_of_origin",([\d.]+)\]', p)
-        m2 = re.search(r'PARAMETER\["standard_parallel_1",([\d.]+)\]', p)
+        m1 = re.search(r'PARAMETER\["latitude_of_origin",(-?[\d.]+(?:[eE][-+]?\d+)?)\]', p)
+        m2 = re.search(r'PARAMETER\["standard_parallel_1",(-?[\d.]+(?:[eE][-+]?\d+)?)\]', p)
         if m1 and m2 and m1.group(1) != m2.group(1):
             print("MSG:----------------------------------------------------\n")
             print(
@@ -239,12 +239,12 @@ def mars_fix_projection(
             )
             sys.stdout.flush()
             p = re.sub(
-                r'PARAMETER\["latitude_of_origin",[\d.]+\]',
+                r'PARAMETER\["latitude_of_origin",-?[\d.]+(?:[eE][-+]?\d+)?\]',
                 'PARAMETER["latitude_of_origin",' + m2.group(1) + "]",
                 p,
             )
             p = re.sub(
-                r'PARAMETER\["standard_parallel_1",[\d.]+\]',
+                r'PARAMETER\["standard_parallel_1",-?[\d.]+(?:[eE][-+]?\d+)?\]',
                 'PARAMETER["standard_parallel_1",' + m1.group(1) + "]",
                 p,
             )

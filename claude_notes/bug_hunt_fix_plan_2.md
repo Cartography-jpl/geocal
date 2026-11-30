@@ -667,3 +667,7 @@ maintainer decides with both in hand.
   first leap second after 1993, and that a POSIX time (from `time.time()`, a file's time) goes through
   `Time.parse_time` of its UTC string. §5's release note line about `time_unix` is withdrawn.
 * **D13: no silent number changes into `maintain_1.28`** unless a 1.28 user asks; the other old fixes go as usual.
+* **P0's 1.28 runs** (the final review's (b) 7): the 19 findings counted old without a 1.28 run were run under
+  1.28. 18 are old as recorded. **135's compressed geoid part is new in 2.0** (1.28 reads the compressed grid,
+  2.0 raises; probably `f6da172d7`, `DatumGeoid96` made thread safe through `VicarLiteFile`): it moves to P1.
+  (1.28's VICAR double labels lose precision, which 2.0 fixed: not a finding.)

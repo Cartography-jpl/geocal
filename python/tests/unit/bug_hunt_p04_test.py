@@ -297,9 +297,6 @@ def shifted_pair(dl, ds, size=200):
     return ref, new
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 90: CcorrMatcher never tries the last search offset"
-)
 @pytest.mark.parametrize("dl,ds", [(0, 14), (14, 0)])
 def test_f90_ccorr_matcher_search_range(dl, ds):
     # The default search is 14 pixels either side of the guess (the other
@@ -313,9 +310,6 @@ def test_f90_ccorr_matcher_search_range(dl, ds):
     assert ic.sample == pytest.approx(100 + ds, abs=0.5)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 90: CcorrMatcher truncates the reference location"
-)
 def test_f90_ccorr_matcher_fractional_reference_location():
     ref, new = shifted_pair(2, 3)
     ic, _, _, ok, diag = CcorrMatcher().match(

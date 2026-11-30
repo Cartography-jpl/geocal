@@ -68,10 +68,13 @@ void CcorrMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
 {
   FailedMatchGuard guard(New_res, Line_sigma, Sample_sigma, Success);
   Success = false; // We'll change this once we succeed.
-  int ref_line =
-      static_cast<int>(Ref_loc.line) - (template_number_line() - 1) / 2;
-  int ref_sample =
-      static_cast<int>(Ref_loc.sample) - (template_number_sample() - 1) / 2;
+  // The template is centred on the pixel nearest Ref_loc; the match is
+  // moved by Ref_loc's offset from that pixel's centre at the end, so a
+  // fractional Ref_loc gives the matching fractional location.
+  int ref_line_center = static_cast<int>(floor(Ref_loc.line + 0.5));
+  int ref_sample_center = static_cast<int>(floor(Ref_loc.sample + 0.5));
+  int ref_line = ref_line_center - (template_number_line() - 1) / 2;
+  int ref_sample = ref_sample_center - (template_number_sample() - 1) / 2;
   int new_line =
       static_cast<int>(New_guess.line) - (target_number_line() - 1) / 2;
   int new_sample =
@@ -86,12 +89,12 @@ void CcorrMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
   // and return.
   //-----------------------------------------------------------------------
 
-  if(ref_line < 0 || ref_line + template_number_line() >= Ref.number_line() ||
+  if(ref_line < 0 || ref_line + template_number_line() > Ref.number_line() ||
      ref_sample < 0 ||
-     ref_sample + template_number_sample() >= Ref.number_sample() ||
-     new_line < 0 || new_line + target_number_line() >= New.number_line() ||
+     ref_sample + template_number_sample() > Ref.number_sample() ||
+     new_line < 0 || new_line + target_number_line() > New.number_line() ||
      new_sample < 0 ||
-     new_sample + target_number_sample() >= New.number_sample()) {
+     new_sample + target_number_sample() > New.number_sample()) {
     if(Diagnostic_code)
       *Diagnostic_code = TOO_CLOSE_TO_IMAGE_EDGE;
     return;
@@ -141,8 +144,9 @@ void CcorrMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
   }
   int imax = -1, jmax = -1;
   double correlation_max = 0.0;
-  for(int i = 0; i < target.extent(0) - templ.extent(0); ++i)
-    for(int j = 0; j < target.extent(1) - templ.extent(1); ++j) {
+  // Every place the template fits in the target, the last included.
+  for(int i = 0; i <= target.extent(0) - templ.extent(0); ++i)
+    for(int j = 0; j <= target.extent(1) - templ.extent(1); ++j) {
       Range r1(i, i + templ.extent(0) - 1);
       Range r2(j, j + templ.extent(1) - 1);
       Array<double, 2> tsub(target_d(r1, r2));
@@ -169,8 +173,10 @@ void CcorrMatcher::match_mask(const RasterImage& Ref, const ImageMask& Ref_mask,
       *Diagnostic_code = CORRELATION_TO_LOW;
     return;
   }
-  New_res.line = new_line + imax + (template_number_line() - 1) / 2;
-  New_res.sample = new_sample + jmax + (template_number_sample() - 1) / 2;
+  New_res.line = new_line + imax + (template_number_line() - 1) / 2 +
+                 (Ref_loc.line - ref_line_center);
+  New_res.sample = new_sample + jmax + (template_number_sample() - 1) / 2 +
+                   (Ref_loc.sample - ref_sample_center);
   Line_sigma = 0.5;
   Sample_sigma = 0.5;
   if(Diagnostic_code)

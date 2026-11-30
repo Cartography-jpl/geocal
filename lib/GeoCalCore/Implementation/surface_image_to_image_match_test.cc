@@ -32,15 +32,17 @@ BOOST_AUTO_TEST_CASE(basic)
   imgtoimg.match(ImageCoordinate(1000, 1000), ic2, line_sigma, sample_sigma,
                  success);
   BOOST_CHECK(success);
+  // CcorrMatcher matches at the fractional reference location since
+  // Phase 11 (finding 90); the sample was 1022.133 before.
   BOOST_CHECK_CLOSE(ic2.line, 1032.539, 1e-3);
-  BOOST_CHECK_CLOSE(ic2.sample, 1022.133, 1e-3);
+  BOOST_CHECK_CLOSE(ic2.sample, 1022.150, 1e-3);
   ImageCoordinate ic1;
   std::shared_ptr<GroundCoordinate> gc =
       igc1->ground_coordinate(ImageCoordinate(1000, 1000));
   imgtoimg.match_surf(*gc, ic1, ic2, line_sigma, sample_sigma, success);
   BOOST_CHECK(success);
   BOOST_CHECK_CLOSE(ic2.line, 1032.539, 1e-3);
-  BOOST_CHECK_CLOSE(ic2.sample, 1022.133, 1e-3);
+  BOOST_CHECK_CLOSE(ic2.sample, 1022.150, 1e-3);
   BOOST_CHECK_CLOSE(ic1.line, 1000.0, 1e-3);
   BOOST_CHECK_CLOSE(ic1.sample, 1000.0, 1e-3);
 }
@@ -74,7 +76,8 @@ BOOST_AUTO_TEST_CASE(with_surface_image)
   imgtoimg.match(ImageCoordinate(1000, 1000), ic2, line_sigma, sample_sigma,
                  success);
   BOOST_CHECK(success);
-  BOOST_CHECK_CLOSE(ic2.line, 1032.539, 1e-2);
+  // 1032.539 before Phase 11 (finding 90, see above)
+  BOOST_CHECK_CLOSE(ic2.line, 1032.432, 1e-2);
   BOOST_CHECK_CLOSE(ic2.sample, 1022.133, 1e-2);
 }
 BOOST_AUTO_TEST_CASE(same_image_and_accessors)

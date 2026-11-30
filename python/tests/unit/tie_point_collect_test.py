@@ -218,8 +218,13 @@ def test_tie_point_grid_no_aoi():
     """Without an aoi we use feature detection on the first image."""
     tpcol, _diag = tp_collect.tie_point_grid(4, 4, border=200)
     assert len(tpcol) > 0
+    # The raw images are misregistered by about a pixel (the RPC offsets
+    # surface_image_to_image_match_test corrects are 0.95 and 0.97), so a
+    # tie point seen in only two of the images can have a residual over
+    # 1 pixel: since CcorrMatcher's fixes (Phase 11 finding 90) one such
+    # point is found, with 1.42.
     for tp in tpcol:
-        assert _reproject_error(tp, igc_coll) < 1.0
+        assert _reproject_error(tp, igc_coll) < 1.5
 
 
 def test_tie_point_grid_need_dem():

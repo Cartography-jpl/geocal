@@ -643,9 +643,6 @@ def test_f173_cf_look_vector_matches_ground_coordinate(kind, name):
 # --- 175: SubCamera forwards its camera's parameters ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 175: SubCamera doesn't forward the camera's parameters"
-)
 def test_f175_sub_camera_parameters():
     cam = geocal.QuaternionCamera(
         geocal.Quaternion_double(1, 0, 0, 0),

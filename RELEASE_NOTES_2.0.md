@@ -2259,6 +2259,9 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     `AveragedImageGroundConnection` with no image of their own have the
     size of the connection they wrap (averaged for the averaged one; they
     said 0 x 0), and the offset one forwards `has_time` and `pixel_time`.
+  - `SubCamera` has the parameters of its full camera (it had none, so a
+    collection over a `SubCamera`, as for CTX sample subsets, fitted
+    nothing). Setting them through the `SubCamera` notifies its observers.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

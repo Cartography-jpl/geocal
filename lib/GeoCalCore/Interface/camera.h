@@ -219,6 +219,39 @@ public:
     fc.sample += start_sample_;
     return cam_->sc_look_vector_with_derivative(fc, Band);
   }
+
+  //-----------------------------------------------------------------------
+  /// The parameters are those of the full camera (finding 175: there
+  /// were none, so a fit through a SubCamera fitted nothing). Setting
+  /// them through us notifies our observers.
+  //-----------------------------------------------------------------------
+
+  blitz::Array<double, 1> parameter() const override
+  {
+    return cam_->parameter();
+  }
+  void parameter(const blitz::Array<double, 1>& Parm) override
+  {
+    cam_->parameter(Parm);
+    notify_update_do(*this);
+  }
+  ArrayAd<double, 1> parameter_with_derivative() const override
+  {
+    return cam_->parameter_with_derivative();
+  }
+  void parameter_with_derivative(const ArrayAd<double, 1>& Parm) override
+  {
+    cam_->parameter_with_derivative(Parm);
+    notify_update_do(*this);
+  }
+  std::vector<std::string> parameter_name() const override
+  {
+    return cam_->parameter_name();
+  }
+  blitz::Array<bool, 1> parameter_mask() const override
+  {
+    return cam_->parameter_mask();
+  }
   void print(std::ostream& Os) const override;
   const std::shared_ptr<Camera>& full_camera() const { return cam_; }
   int start_line() const { return start_line_; }

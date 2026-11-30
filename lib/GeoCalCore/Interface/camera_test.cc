@@ -200,6 +200,31 @@ BOOST_AUTO_TEST_CASE(sub_camera_test)
   BOOST_CHECK_CLOSE(f3.sample, f4.sample, 1e-4);
 }
 
+// A SubCamera has the parameters of its full camera (finding 175: none)
+BOOST_AUTO_TEST_CASE(sub_camera_parameter)
+{
+  auto full = std::make_shared<QuaternionCamera>(
+      boost::math::quaternion<double>(1, 0, 0, 0), 1, 256, 2e-3, 2e-3, 2.85e3,
+      FrameCoordinate(0, 128));
+  full->fit_focal_length(true);
+  SubCamera sub(full, 0, 28, 1, 200);
+  BOOST_CHECK(sub.parameter_name() == full->parameter_name());
+  BOOST_CHECK(sub.parameter_name_subset() == full->parameter_name_subset());
+  BOOST_CHECK(sub.parameter_subset().rows() > 0);
+  blitz::Array<double, 1> p = sub.parameter();
+  p(0) += 1e-3;
+  sub.parameter(p);
+  BOOST_CHECK_CLOSE(full->parameter()(0), p(0), 1e-10);
+  // The derivative with the parameters goes through
+  sub.add_identity_gradient();
+  FrameCoordinateWithDerivative fc = sub.frame_coordinate_with_derivative(
+      sub.sc_look_vector_with_derivative(
+          FrameCoordinateWithDerivative(FrameCoordinate(0, 50)), 0),
+      0);
+  BOOST_CHECK_EQUAL(fc.sample.number_variable(), sub.parameter_subset().rows());
+  BOOST_CHECK_CLOSE(fc.sample.value(), 50.0, 1e-8);
+}
+
 BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())

@@ -63,11 +63,14 @@ void for_each_refined_grid_point(const blitz::Array<int, 3>& Node_index,
               double f0 = (s0 == 0 ? 0.0 : static_cast<double>(a) / s0);
               double f1 = (s1 == 0 ? 0.0 : static_cast<double>(b) / s1);
               double f2 = (s2 == 0 ? 0.0 : static_cast<double>(c) / s2);
-              std::array<double, 8> w = {
-                  (1 - f0) * (1 - f1) * (1 - f2), (1 - f0) * (1 - f1) * f2,
-                  (1 - f0) * f1 * (1 - f2),       (1 - f0) * f1 * f2,
-                  f0 * (1 - f1) * (1 - f2),       f0 * (1 - f1) * f2,
-                  f0 * f1 * (1 - f2),             f0 * f1 * f2};
+              std::array<double, 8> w = {(1 - f0) * (1 - f1) * (1 - f2),
+                                         (1 - f0) * (1 - f1) * f2,
+                                         (1 - f0) * f1 * (1 - f2),
+                                         (1 - f0) * f1 * f2,
+                                         f0 * (1 - f1) * (1 - f2),
+                                         f0 * (1 - f1) * f2,
+                                         f0 * f1 * (1 - f2),
+                                         f0 * f1 * f2};
               std::array<double, 3> p = {0, 0, 0};
               for(std::size_t m = 0; m < 8; ++m) {
                 p[0] += w[m] * at(X, corner[m]);

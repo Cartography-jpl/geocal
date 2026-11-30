@@ -219,6 +219,8 @@ and not chased (decision 5).
 | 204 | **MSP shifts NITF 2.0 RPCs by half a pixel; geocal follows the standards (not a geocal bug; a caution).** It follows the file version exactly: the two WorldView-2 strips that are `NITF02.00` (`10APR30183803-...P001`, `...P002`, `/bigdata/smyth/OlderStuff/CloudDataRaw`) are +0.5 line and +0.5 sample in MSP against geocal (2.09 m on the ground); every `NITF02.10` file agrees to 3e-7 pixel. geocal (through GDAL) reads RPC00B's LINE_OFF/SAMP_OFF as written in both. By reading: STDI-0002 App. E defines `rn = (Row - LINE_OFF)/LINE_SCALE`, and MIL-STD-2500A (NITF 2.0) and MIL-STD-2500C (NITF 2.1) (`MIL-STD-2500A.pdf`, `MIL-STD-2500C.pdf`, untracked in the source tree) both put pixel I(0,0) at the upper left and the image corners at (0,0) to (NROWS-1, NCOLS-1), with no sub-pixel difference between the versions. So the shift is MSP's own convention for 2.0 files. Worth a line in geocal's documentation: results compared with MSP (or a tool built on it) on NITF 2.0 RPC files differ by half a pixel | W (in MSP), cosmetic for geocal | V | py | old | confirmed (`0204_wv2_half_pixel.py`); convention by reading the standards | F12.1 |
 | 205 | **`RsmRationalPolynomial::fit` of degree 3 for a real image gives a denominator with a zero crossing, and nothing checks; MSP rightly refuses the result.** From the Dallas RPC (`DallasLove/rpc_row1350_cam03.ntf`, 3744 x 5616, heights -145 to 355 m) geocal fits `RsmRationalPolynomial(3,3,3,3,3,3,3,3)` (the unit test fixtures' choice) and `RsmMultiSection(3, 2, rp)`; MSP refuses both ("Model needs to be a RasterGM model"). Degree 1 and 2 are accepted in geodetic and local rectangular coordinates (`0205_isolate.py`). geocal's own `check_zero_crossing` is True for the degree 3 fit (denominator coefficients other than the constant sum to 2.3 and 2.8) and False for degree 2 (0.2) (`0205_zero.py`); `check_zero_crossing` is called nowhere in `lib/` or `python/` outside its binding and tests. The same family as finding 158 (the RPC fit), and the explanation of F10.3 and the `rsm_ms_rp_np` xfail: geocal writes a model with a pole. The RSMIDA and RSMPCA format is fine (`0205_tre_diff.py`) | W (model with a pole, written with no error) | V | py | old (`check_zero_crossing` unused in `swig-final` too: not checked) | confirmed (`0205_isolate.py`, `0205_zero.py`) | F12.1 |
 | 206 | **geocal's grid RSMs tell other readers to interpolate linearly, while geocal interpolates cubically.** `RsmGrid::tre_string` writes RSMGGA's interpolation order as `"1"` (`rsm_grid.cc:692` to `:696`; the comment says "needs to be set to one regardless of what the interpolation type is"), but `RsmGrid` evaluates with Lagrange cubic interpolation (`rsm_grid.cc:213`, `:542`), and `read_tre_string` throws the field away (`:808`). MSP honors the field. On a 35 x 35 x 4 grid fitted to the Dallas RPC, MSP and geocal differ by 0.163 m as written; with that one byte patched to 2 or 3 in a copy of the file they agree to 0.055 m, which is finding 201's forward tolerance (`0206_intord.py`). So every grid RSM geocal writes is evaluated less accurately by MSP, the more so the coarser the grid (0.47 m for 15 x 15); and an RSM from elsewhere with order 1 is evaluated cubically by geocal. The unit test's "MSP agrees to about 0.2 pixel" is this | W | V | py | old (same line in `swig-final`) | confirmed (`0206_intord.py`) | F12.1 |
+| 207 | **NGA's multi-section grid RSM (`i_6130e`) fails on two more refusals behind finding 202**: with the RSMGGA offsets zeroed, `RsmGrid::read_tre_string` refuses a point count that changes from plane to plane ("variable x/y size", `rsm_grid.cc:858` to `:867`; STDI-0002 allows it, and NGA's planes run 14 x 30 down to 8 x 14); and `RsmRpPlusGrid` takes a single `RsmGrid`, so a rational polynomial plus a multi-section grid is a `TypeError` (`rsm_rp_plus_grid.h:15`). Padded to one size and zero offsets the grid reads. (`i_6130d` can't be read by anyone: the file is damaged, byte identical to its `_corrupt` copy, with wrong RSMGGA lengths, which is likely why MSP refused it; `k92`) | A, E | V (a real NGA file) | py | old | confirmed (`candidates/k90_nga_grid_offset.py`) | NGA samples on frenchpeas |
+| 208 | **`RsmGrid`'s "Lagrange cubic" interpolation is a 3 point quadratic (nodes i-1, i, i+1), and the RSMGGA interpolation order is ignored on read.** On NGA's case 4 (made readable by padding) geocal is up to 0.17 pixel off the forward table and 0.31 off the inverse one, tracking a 3 point evaluation, where an order 3 evaluation is within 0.02; 16 pixels off at the corner outside the domain. Finding 206 calls geocal's interpolation cubic: it isn't, which changes what "write the order geocal uses" means | W | V | py | old | confirmed (`k91`, against an independent numpy evaluator of the TREs, `script/bug_hunt/rsm_samples_independent.py`) | NGA samples on frenchpeas |
 
 Findings 1 and 2 are the same kind: a C++ object that holds a plain reference to another, handed to python
 with nothing keeping the other alive. Both are valid python. Finding 32 is a third. Findings 3 to 6 are in classes the earlier probe
@@ -1210,6 +1212,32 @@ With this every suspicion of the phase on frenchpeas is run or closed. Open: rif
 K54) and the final review.
 
 Time: 22 and 11 minutes of the sub-agents, 40 to run again and record.
+
+### NGA's RSM samples on frenchpeas (2026-11-29, an Opus sub-agent, run again by the Opus session)
+
+The maintainer copied NGA's RSM samples to `/data2/smythdata/SampleRsm` (`i_6130a` to `g`, the expected values
+as `.xls`, the parsed TREs), with the warning that the `.xls` files have errors: a difference from them is
+suspicious, not a bug. With no MSP here, a third vote was written: `script/bug_hunt/rsm_samples_independent.py`,
+a numpy evaluator that reads the RSM TREs from the NITF bytes (no geocal, no pynitf); where geocal reads the
+file it agrees with geocal's inverse to 7e-7 pixel, and its TREs match NGA's parsed text byte for byte.
+`rsm_samples_compare.py` now runs without MSP and with a fixed parse (it had read the partial derivative and
+covariance tables as inverse rows; two of rifle's ".xls errors" were that). CSV copies of the `.xls`:
+`geocal-build/bug_hunt/rifle/samplersm`.
+
+| Case | File | Result |
+|---|---|---|
+| 1, 2, 3, 6, 7 | a, b, c, f, g (rational polynomial; f with RSMAPA) | forward off by up to 2.9 cm = finding 201 (the independent solve matches the `.xls` to 4e-6 m); inverse within 0.65 pixel = `.xls` errors (below); RSMAPA applied right (9e-7 pixel); the jacobian matches numeric partials to 1e-7 |
+| 4 | d (grid x 3) | damaged file (`k92`); padded, **208** |
+| 5 | e (RP plus grid x 3) | can't be read: 202 and **207**; padded, within 0.011 pixel |
+
+`.xls` errors the maintainer can take as settled (`k93`): every inverse table's ground points were computed from
+rounded image points (each maps to an integer pixel within 2e-7 with both evaluators; the `.xls` lists the
+unrounded value, up to 0.5 away: rifle's 0.1 to 0.73 pixel); case 1's two inverse rows with heights 35 and -10
+written as 350 and -100; a decimal latitude copied from the next row (case 1) or with a digit doubled (cases 2
+to 4, 459 m); a decimal longitude 186 m off (case 3); DMS longitudes not decremented east of -117 (93 km); case
+4's forward table in geodetic radians for rectangular TREs. For rifle with MSP (fix plan 2 §16): MSP's inverse at
+the `.xls` ground points should be integers; MSP's interpolation of the case 5 and padded case 4 grids (4 point
+cubic?); MSP's extrapolation at (10239, 9215).
 
 ## 4. Notes for later steps
 

@@ -688,6 +688,7 @@ pipelines against 1.28) and 6 (F14 T5) were not run, nor the thread sanitizer on
 | 202 | NGA's multi-section grid RSMs with a nonzero RSMGGA offset can't be read; a bare `AttributeError` | P7 (and P11 for the message) | read the offsets (STDI-0002 allows them); `geocal_nitf_rsm.py` raises a clear error for a TRE it can't parse |
 | 204 | not a geocal bug: MSP shifts NITF 2.0 RPCs by half a pixel | P18 | a line in the documentation |
 | 205 | a degree 3 `RsmRationalPolynomial` fit has a denominator zero crossing, written with no check (MSP refuses it; F10.3 explained) | P7, with 158 and 162 | **D5 extended**: after every RSM and RPC fit, check the denominators over the domain (`check_zero_crossing`, fixed by 162) and raise; the test fixtures' degree 3 choice reviewed |
+| 207, 208 | NGA's grid RSMs: variable point counts per plane and RP plus a multi-section grid refused (207); `RsmGrid`'s "cubic" is a 3 point quadratic and the order is ignored on read (208) | P7, with 202 and 206 | read variable sizes and offsets; let `RsmRpPlusGrid` hold a multi-section grid; for 208 and 206 see §16's note |
 | 206 | grid RSMs are written with RSMGGA interpolation order 1 while geocal interpolates cubically; MSP honors the field (0.16 to 0.47 m) | P7 | **decided 2026-11-29 (maintainer):** write the order geocal uses and honor the field when reading (or refuse an order geocal doesn't implement); remove the comment that says it must be 1 |
 
 Settled on real data: 104 and 105 hold (MSP is right, geocal's reader and writer are wrong), 71 and 157 hold
@@ -718,6 +719,12 @@ what needs rifle is collected for one rifle session when it can run again:
   build-mspi-shared, the ISIS and MSP tests); the MSP rechecks of P7's RSM fixes (`rsm_samples_compare.py`,
   `rsm_fit_msp_compare.py`, `rpc_msp_compare.py`); 71 and 157 on the real cubes (`0214`, `0215`); 139 with
   MSPI-Shared; MAIA and OCO-3 against the intended changes.
+
+**208 changes 206's fix (to confirm with the maintainer):** geocal's grid interpolation is a 3 point quadratic,
+not cubic. "Write the order geocal uses" would write 2, and NGA's samples use 3 (rifle's patched order 2 and 3
+both agreed with MSP to the 201 tolerance). Recommended: implement the orders the field allows (at least 1, 2
+and 3, with the 4 point Lagrange for 3) and honor the field on read, writing 3 by default; NGA's case 4 then
+checks the cubic against the independent evaluator here, and MSP on rifle.
 
 ## 17. Decision 177 (`GdalDem` height units): open, to discuss 2026-11-30
 

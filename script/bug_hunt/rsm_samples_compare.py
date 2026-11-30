@@ -8,15 +8,28 @@ so they are a third vote, not the truth: for each point we compare geocal, MSP
 and the spreadsheet pairwise. A geocal/MSP disagreement is a finding to judge;
 both agreeing against the spreadsheet is a spreadsheet error.
 
+Without MSP (frenchpeas) the MSP columns are NaN. The sample directory is
+$BH_SAMPLERSM, else /bigdata/smyth/SampleRsm (rifle) or
+/data2/smythdata/SampleRsm (frenchpeas), whichever exists. On frenchpeas the
+CSV files were made with xlrd 2.0 (a throwaway venv) by
+$BH_WORK/rifle/samplersm/xls_to_csv.py.
+
 Usage: py.sh python rsm_samples_compare.py [CASE ...]   (cases 1..7, default all)
 """
 import csv, os, sys, math
 import numpy as np
 import pynitf
 import geocal
-from geocal import ImageCoordinate, Geodetic, IgcMsp, distance
+from geocal import ImageCoordinate, Geodetic, distance
 
-SRC = "/bigdata/smyth/SampleRsm"
+try:
+    from geocal import IgcMsp
+except ImportError:  # no MSP (frenchpeas)
+    IgcMsp = None
+
+SRC = os.environ.get("BH_SAMPLERSM") or next(
+    (d for d in ("/bigdata/smyth/SampleRsm", "/data2/smythdata/SampleRsm")
+     if os.path.isdir(d)), "/bigdata/smyth/SampleRsm")
 CSV = os.path.join(os.environ.get("BH_WORK", "/ldata/smyth/geocal-build/bug_hunt"),
                    "rifle", "samplersm")
 FILES = dict(zip(range(1, 8), "abcdefg"))
@@ -38,7 +51,13 @@ def expected(case):
             if len(row) < 5:
                 continue
             if row[0] == "r" and row[1] == "c":
-                section = "fwd" if section is None else "inv"
+                # Only the first two r,c tables. The third is the partial
+                # derivative table, whose rows the first version took for
+                # inverse rows (skipped as "lat/lon out of range"; the
+                # covariance rows after it gave the 3830 pixel "errors").
+                section = {None: "fwd", "fwd": "inv"}.get(section, "done")
+                continue
+            if section == "done":
                 continue
             v = [num(x) for x in row[:5]]
             if None in v:
@@ -68,7 +87,7 @@ def run(case):
     f = pynitf.NitfFile(fn)
     rsm = f.image_segment[0].rsm
     print("geocal rsm:", type(rsm.rsm_base).__name__ if hasattr(rsm, "rsm_base") else type(rsm).__name__)
-    msp = try_(IgcMsp, fn)
+    msp = try_(IgcMsp, fn) if IgcMsp is not None else Exception("no MSP in this build")
     if isinstance(msp, Exception):
         print("MSP can't open it:", msp)
         msp = None

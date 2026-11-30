@@ -119,3 +119,13 @@ old env is `build-newest` (lock 2026-11-14, GDAL 3.13.3, proj 9.9.0, older gette
 package) and the new is `build-pixi` (lock 2026-11-27). `build-newest` is being rebuilt at the current commit
 (`build-newest/run_p16.sh`, `p16_*.log`) so both have the same geocal; then
 `GEOCAL_BUILD_ROOT=/ldata/smyth/geocal-build script/bug_hunt/env_compare.sh build-newest build-pixi`.
+
+Step 7 result so far (2026-11-30): **`env_compare.sh` can't compare `build-newest` with `build-pixi` at the same geocal.** The
+rebuild of `build-newest` at the current commit fails: (1) it was configured with automake 1.17, the tree now has 1.20
+(worked around with `ACLOCAL=aclocal ...` and `PATH` from build-pixi), then (2) `configure: Eigen headers... no`: its env
+(lock 2026-11-14) has no `eigen` package (build-pixi has eigen 5.0.1), which geocal needs since the GSL replacement.
+A first `env_compare.sh build-newest build-pixi` run (`build-pixi/p16_envcmp.log`) was therefore at *different* geocal
+commits and is **not valid**: 976 keys the same, 74 differ, mostly NITF corner lat/lon ~1e-7 relative (VICAR utm gdalinfo),
+`proj to_utm 10 180` (zone 0 vs 60), VICAR `translate` tests failing with the stale plugin (item B), numpy 2.4.6 vs 2.5.2.
+These need the like-for-like rerun before anyone reads them. Options: `pixi add eigen` in `build-newest` (touches only that
+scratch env, not build-pixi), reconfigure, rebuild, rerun.

@@ -2510,6 +2510,44 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   - `ArgusOrbit`: of two records of one camera in a row, `nav` keeps the
     second, as the warning says and as the orbit does (it kept the first,
     so `nav` and the orbit disagreed).
+- Phase 11, fix plan 2, step P9: python and programs.
+  - **The GLAS/GFM ids are `ImageGroundConnection` properties**
+    (`platform_id`, `payload_id`, `sensor_id`, empty by default), saved with
+    the object (`ImageGroundConnection` archive version 1; version 0 still
+    loads). They were python attributes, lost by pickling, by a shelve and
+    when the object came back from a C++ holder, so `GlasGfm.create` failed
+    with `AttributeError`. `GlasGfm.create` raises `ValueError` if one is
+    empty.
+  - `shelve_image --multi-band` with a GDAL file works: `GdalMultiBand` can
+    be written to an archive (and its first band takes the constructor's
+    tiling; it took the defaults).
+  - Program options that were accepted and ignored now work: `abachd
+    --pre-ms --subset` uses the pre-event multispectral file;
+    `mars_nest --thr-res`; `rsm_tiepoint --grid-spacing` (passed to
+    `rsm_project`); **`rsm_improve --verbose`** (sba was always verbose,
+    it now is only with the option). `tp_collect --add-tp` with a `.json`
+    output that doesn't exist yet writes a new file (it stopped with
+    `FileNotFoundError`). `rsm_improve` with the output the input updates
+    it in place.
+  - A `TiePointCollection`, `Vector_Time` or `ArrayRasterImage` written to
+    a `.json` shelve keeps its contents (it was written as an empty object).
+  - `GaussianStretch` scales the brightest pixel to 32767 (it was 32768,
+    which wrapped to -32768 in the 16 bit image).
+  - `mars_fix_projection(..., hirise_correction=True)` swaps
+    `latitude_of_origin` and `standard_parallel_1` for a negative latitude
+    too (it skipped the southern hemisphere with no message).
+  - `VicarImageGroundConnection` reads a band range whose first number has
+    two or more digits (`img10:12.vic` was read as `img1` with bands 0 to
+    12); the range must be in the file name, not the directory.
+  - `vicar_update_glas(f, f, orbit)` updates the file in place (it removed
+    the file first, then failed).
+  - An `IbisFile` column indexed out of range raises `IndexError` (it read
+    past the column and crashed); a negative index counts from the end, a
+    `for` loop over a column ends, and columns have `len()`. In C++,
+    `IbisColumn::data_get` and `data_set` check the row.
+  - `DemGenerate.height_all` with a pool finds the same points as without
+    one (the surface path lost `buffer_size`, the image path restarted the
+    stride in each chunk).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

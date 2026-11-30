@@ -29,7 +29,7 @@ except ImportError:
 
 if have_jsonpickle:
 
-    class _ReduceHandler(jsonpickle.handlers.BaseHandler):  # type: ignore[misc]
+    class _ReduceHandler(jsonpickle.handlers.BaseHandler):
         """jsonpickle doesn't use __reduce__ for an object that has
         __getitem__ and append (it takes it for a list), and such a bound
         class has no python state, so it was written as an empty object

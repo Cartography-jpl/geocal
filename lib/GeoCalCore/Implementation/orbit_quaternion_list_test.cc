@@ -100,6 +100,34 @@ BOOST_AUTO_TEST_CASE(basic)
       21.0, 1.0);
 }
 
+BOOST_AUTO_TEST_CASE(one_point)
+{
+  // Bug hunt finding 102 (K8): a list of one point gives that point at
+  // its time (it raised "orbit_data_create not implemented").
+  std::vector<std::shared_ptr<QuaternionOrbitData>> v;
+  v.emplace_back(od1);
+  OrbitQuaternionList orb1(v);
+  Time t1 = od1->time();
+  BOOST_CHECK(distance(*orb1.orbit_data(t1)->position_cf(),
+                       *od1->position_cf()) < 1e-6);
+  BOOST_CHECK(distance(*orb1.position_cf(t1), *od1->position_cf()) < 1e-6);
+  std::shared_ptr<OrbitData> odd = orb1.orbit_data(TimeWithDerivative(t1));
+  BOOST_CHECK(distance(*odd->position_cf(), *od1->position_cf()) < 1e-6);
+  // sc_look_vector(Time, const CartesianFixed&) is ambiguous with
+  // Orbit's (refraction and aberration defaulted), so name it
+  ScLookVector (OrbitQuaternionList::*slv)(Time, const CartesianFixed&) const =
+      &OrbitQuaternionList::sc_look_vector;
+  ScLookVector lv1 = (orb1.*slv)(t1, *od2->position_cf());
+  ScLookVector lv2 = od1->sc_look_vector(
+      CartesianFixedLookVector(*od1->position_cf(), *od2->position_cf()));
+  for(std::size_t i = 0; i < 3; ++i)
+    BOOST_CHECK_CLOSE(lv1.look_vector[i], lv2.look_vector[i], 1e-8);
+  // Only at its time, even with the range widened
+  orb1.set_max_time(t1 + 1.0);
+  BOOST_CHECK_THROW(orb1.orbit_data(t1 + 0.5), Exception);
+  BOOST_CHECK_THROW(orb1.orbit_data(TimeWithDerivative(t1 + 0.5)), Exception);
+}
+
 BOOST_AUTO_TEST_CASE(derivative_ci)
 {
   TimeWithDerivative t2 =

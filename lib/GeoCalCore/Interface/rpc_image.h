@@ -87,7 +87,7 @@ public:
            const ImageMatcher& Fine_im = CcorrLsmMatcher(true),
            double Match_search = 15, int Feature_grid_space = 100,
            double Blunder_threshold = 3, double Chisq_threshold = 1.0,
-           bool Blunder_detect = true);
+           bool Blunder_detect = true, const std::string& Diagnostic_dir = "");
 
   //-----------------------------------------------------------------------
   /// Return the location in the reference image used in the final
@@ -207,6 +207,8 @@ private:
   void interest_point(const FeatureDetector& Fd, const GroundMask& M,
                       int Feature_grid_space);
   double match(const RasterImage& New_img, const ImageMatcher& Im);
+  void write_fit_diagnostic(const RasterImage& Ref_img,
+                            const std::string& Dir) const;
   double fit_fine(const ImageMatcher& Im, double Blunder_threshold = 3,
                   double Chisq_threshold = 0.8, bool Blunder_detect = true);
   double fit_coarse(const RasterImage& Ref_img, const FeatureDetector& Fd,

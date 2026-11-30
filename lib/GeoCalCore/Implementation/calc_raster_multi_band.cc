@@ -86,15 +86,18 @@ Array<double, 3> CalcRasterMultiBand::read_double(int Lstart, int Sstart,
                                                   int Nline, int Nsamp) const
 {
   RasterImage::check_read_size(Nline, Nsamp);
+  // Checked before the cache, whose initial start is -1, -1 (bug hunt
+  // finding 102, K10: a new object returned an empty array for
+  // read_double(-1, -1, 0, 0)).
+  if(Lstart < 0 || Lstart + Nline > raster_image(0).number_line() ||
+     Sstart < 0 || Sstart + Nsamp > raster_image(0).number_sample())
+    throw Exception("Data out of range in CalcRasterMultiBand::read_double");
   // The bands read the same area in turn, so keep the last one. It is
   // a new array each time (never written after it is returned), so the
   // arrays we returned before don't change.
   if(Lstart == lstart && Sstart == sstart && last_.cols() == Nline &&
      last_.depth() == Nsamp)
     return last_;
-  if(Lstart < 0 || Lstart + Nline > raster_image(0).number_line() ||
-     Sstart < 0 || Sstart + Nsamp > raster_image(0).number_sample())
-    throw Exception("Data out of range in CalcRasterMultiBand::read_double");
   Array<double, 3> res(number_band(), Nline, Nsamp);
   calc(Lstart, Sstart, res);
   last_.reference(res);

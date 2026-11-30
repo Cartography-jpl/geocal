@@ -7,6 +7,7 @@
 #include "simple_dem.h"
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
 #include <fstream>
 #include <memory>
 #include "image_point_display.h"
@@ -308,6 +309,12 @@ double RpcImage::match(const RasterImage& New_img, const ImageMatcher& Im)
 /// This fine matching step is repeated until the change in average
 /// difference from one step to the next is less than a tolerance (5%
 /// change).
+///
+/// If Diagnostic_dir isn't empty, the diagnostic files dist.img,
+/// line.img, samp.img (images of the match distance and the line and
+/// sample differences) and dump.txt (one line per point that isn't a
+/// blunder) are written in that directory. By default no files are
+/// written (these used to be written in the current directory).
 //-----------------------------------------------------------------------
 
 void RpcImage::fit(const RasterImage& Ref_img, double Max_diff,
@@ -315,7 +322,7 @@ void RpcImage::fit(const RasterImage& Ref_img, double Max_diff,
                    const ImageMatcher& Coarse_im, const ImageMatcher& Fine_im,
                    double Match_search, int Feature_grid_space,
                    double Blunder_threshold, double Chisq_threshold,
-                   bool Blunder_detect)
+                   bool Blunder_detect, const std::string& Diagnostic_dir)
 {
   // Keep original MapInfo information. We'll update this as we go
   // along, and then put it back when done.
@@ -346,10 +353,35 @@ void RpcImage::fit(const RasterImage& Ref_img, double Max_diff,
     max_dist =
         fit_fine(Fine_im, Blunder_threshold, Chisq_threshold, Blunder_detect);
   }
-  ImagePointDisplay distimg("dist.img", "hfa", map_info(), GDT_UInt16);
-  ImagePointDisplay lineimg("line.img", "hfa", map_info(), GDT_UInt16);
-  ImagePointDisplay sampimg("samp.img", "hfa", map_info(), GDT_UInt16);
-  std::ofstream ds("dump.txt");
+  // Bug hunt finding 102 (K11): these were written with fixed names in
+  // the current directory.
+  if(!Diagnostic_dir.empty())
+    write_fit_diagnostic(Ref_img, Diagnostic_dir);
+  map_info_ = map_info_original;
+  number_line_ = map_info_->number_y_pixel();
+  number_sample_ = map_info_->number_x_pixel();
+}
+
+//-----------------------------------------------------------------------
+/// Write fit's diagnostic files in the directory Dir.
+//-----------------------------------------------------------------------
+
+void RpcImage::write_fit_diagnostic(const RasterImage& Ref_img,
+                                    const std::string& Dir) const
+{
+  std::filesystem::path dir(Dir);
+  ImagePointDisplay distimg((dir / "dist.img").string(), "hfa", map_info(),
+                            GDT_UInt16);
+  ImagePointDisplay lineimg((dir / "line.img").string(), "hfa", map_info(),
+                            GDT_UInt16);
+  ImagePointDisplay sampimg((dir / "samp.img").string(), "hfa", map_info(),
+                            GDT_UInt16);
+  std::ofstream ds(dir / "dump.txt");
+  if(!ds) {
+    Exception e;
+    e << "Can't write the file " << (dir / "dump.txt").string();
+    throw e;
+  }
   ds << "# Reference line sample New line sample Diff line Diff Sample "
         "Distance(m) Diagnostic\n"
      << "# ------------- ------- -------- ------ --------- ----------- "
@@ -386,9 +418,6 @@ void RpcImage::fit(const RasterImage& Ref_img, double Max_diff,
          << distance_new_and_reference()[i] << " "
          << image_match_succesful_diagnostic()[i] << "\n";
     }
-  map_info_ = map_info_original;
-  number_line_ = map_info_->number_y_pixel();
-  number_sample_ = map_info_->number_x_pixel();
 }
 
 //-----------------------------------------------------------------------

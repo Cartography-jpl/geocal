@@ -3,10 +3,10 @@
 #include "geodetic.h"
 #include "memory_raster_image.h"
 #include "simple_dem.h"
-#include "dir_change.h"
 #include "ccorr_matcher.h"
 #include "forstner_feature_detector.h"
 #include "ccorr_lsm_matcher.h"
+#include <filesystem>
 #include <fstream>
 #include <iomanip>
 #include <memory>
@@ -384,13 +384,17 @@ BOOST_AUTO_TEST_CASE(rpc_fit)
                           *rpc_bad.ground_coordinate(c, *dem));
   }
   BOOST_CHECK(err_before > 2.0);
-  {
-    // fit writes dist.img, line.img, samp.img and dump.txt to the working
-    // directory
-    DirChange dc("test_out");
-    ri.fit(ref, 50.0, CombinedGroundMask(), ForstnerFeatureDetector(),
-           CcorrMatcher(), CcorrLsmMatcher(true), 5, 20);
-  }
+  // fit writes dist.img, line.img, samp.img and dump.txt to the
+  // diagnostic directory, and nothing in the current directory (bug
+  // hunt finding 102, K11)
+  for(const char* f : {"dist.img", "line.img", "samp.img", "dump.txt"})
+    BOOST_CHECK(!std::filesystem::exists(f));
+  ri.fit(ref, 50.0, CombinedGroundMask(), ForstnerFeatureDetector(),
+         CcorrMatcher(), CcorrLsmMatcher(true), 5, 20, 3, 1.0, true,
+         "test_out");
+  for(const char* f : {"dist.img", "line.img", "samp.img", "dump.txt"})
+    BOOST_CHECK_MESSAGE(!std::filesystem::exists(f),
+                        f << " was written in the current directory");
   // fit restores the map info
   BOOST_CHECK_EQUAL(ri.map_info().number_x_pixel(), mi_before.number_x_pixel());
   BOOST_CHECK_EQUAL(ri.map_info().number_y_pixel(), mi_before.number_y_pixel());

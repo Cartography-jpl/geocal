@@ -245,9 +245,6 @@ def test_f160_ipi_image_coordinate_extended_bound():
 # --- 102: K8 and K10 (K11 is C++ only; K4 and K7 are in P4) ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 102 (K8): OrbitQuaternionList of one point"
-)
 def test_f102_orbit_quaternion_list_one_point():
     r = run_py(
         "t = Time.parse_time('2015-02-03T10:00:00Z')\n"
@@ -266,9 +263,6 @@ def test_f102_orbit_quaternion_list_one_point():
     assert "RIGHT" in r.stdout, r.stdout
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 102 (K10): CalcRasterMultiBand out of range, empty"
-)
 def test_f102_calc_raster_multi_band_out_of_range_empty():
     bands = []
     for b in range(2):

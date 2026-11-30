@@ -153,4 +153,19 @@ BOOST_AUTO_TEST_CASE(scale_image_ground_connection)
       distance(*psr->ground_coordinate(ic), *igc->ground_coordinate(ic)), 1e-6);
 }
 
+BOOST_AUTO_TEST_CASE(calc_raster_multi_band_out_of_range)
+{
+  // Bug hunt finding 102 (K10): a new CalcRasterMultiBand returned an
+  // empty array for read_double(-1, -1, 0, 0), its cache's initial start.
+  std::shared_ptr<RasterImageMultiBandVariable> mb =
+      std::make_shared<RasterImageMultiBandVariable>();
+  mb->add_raster_image(img);
+  mb->add_raster_image(img);
+  ScaleImageMultiBand s(mb, 2.0);
+  BOOST_CHECK_THROW(s.read_double(-1, -1, 0, 0), Exception);
+  s.read_double(1, 2, 3, 4);
+  BOOST_CHECK_THROW(s.read_double(-1, -1, 0, 0), Exception);
+  BOOST_CHECK_THROW(s.read_double(1, 2, 30, 4), Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

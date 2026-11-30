@@ -203,9 +203,13 @@ BOOST_AUTO_TEST_CASE(map_info_coordinate_systems)
     GdalRasterImage mem("", "MEM", 10, 10, 1, GdalRasterImage::Byte);
     gdal_map_info(*mem.data_set(), mi);
     std::string wkt = mem.data_set()->GetProjectionRef();
-    // Known limitation: writing planetocentric projections is not
-    // supported (see gdal_map_info), so no projection is recorded.
-    BOOST_CHECK(wkt.empty());
+    // Bug hunt finding 121: the projection is written (it was lost,
+    // the flattening was passed where SetGeogCS takes the inverse).
+    BOOST_CHECK(wkt.find("GCS_MARS") != std::string::npos);
+    OGRSpatialReference sr(wkt.c_str());
+    BOOST_CHECK_CLOSE(sr.GetSemiMajor(), PlanetConstant::a(499), 1e-8);
+    BOOST_CHECK_CLOSE(sr.GetInvFlattening(),
+                      PlanetConstant::inverse_flattening(499), 1e-6);
     std::array<double, 6> gt{};
     mem.data_set()->GetGeoTransform(gt.data());
     BOOST_CHECK_EQUAL(gt[0], 10.0);

@@ -330,11 +330,15 @@ void GeoCal::gdal_map_info(GDALDataset& D, const MapInfo& M)
     std::string name = PlanetConstant::name(conv->naif_code());
     std::string gcs_name = "GCS_" + name;
     std::string datum_name = "D_" + name;
-    // Not sure how we indicate planetocentric instead of planetodetic
-    int status = ogr.SetGeogCS(
-        gcs_name.c_str(), datum_name.c_str(), name.c_str(),
-        PlanetConstant::a(conv->naif_code()),
-        PlanetConstant::flattening(conv->naif_code()), "Reference_Meridian");
+    // Not sure how we indicate planetocentric instead of planetodetic.
+    // SetGeogCS takes the inverse flattening (bug hunt finding 121: it
+    // was given the flattening, PROJ refused the ellipsoid and the
+    // file got no projection).
+    int status =
+        ogr.SetGeogCS(gcs_name.c_str(), datum_name.c_str(), name.c_str(),
+                      PlanetConstant::a(conv->naif_code()),
+                      PlanetConstant::inverse_flattening(conv->naif_code()),
+                      "Reference_Meridian");
     if(status != OGRERR_NONE)
       throw Exception("SetGeogCS failed");
     // std::string pcs_name = "Equirectangular " + name;
@@ -367,7 +371,12 @@ void GeoCal::gdal_map_info(GDALDataset& D, const MapInfo& M)
     ogr = ogrconv->ogr().ogr();
   else
     throw Exception("Unrecognized coordinate converter in MapInfo");
-  int status = D.SetProjection(ogr.exportToWkt().c_str());
+  // An empty WKT would write a file with no projection and no error.
+  std::string wkt = ogr.exportToWkt();
+  if(wkt.empty())
+    throw Exception("Can't write the coordinate system of the MapInfo to the "
+                    "GDAL file (no WKT for it)");
+  int status = D.SetProjection(wkt.c_str());
   if(status == CE_Failure)
     throw Exception("SetProjection failed");
   status = D.SetGeoTransform(M.transform().data());
@@ -972,6 +981,22 @@ inline std::string to_s2(double x)
 void GeoCal::gdal_rpc(GDALDataset& D, const Rpc& R)
 {
   const std::scoped_lock lk(gdal_dataset_mutex(D));
+  // Most drivers keep the RPC metadata only in the auxiliary .aux.xml
+  // file (GDAL's PAM). With GDAL_PAM_ENABLED=NO that file isn't
+  // written, and the RPC was lost with no error (bug hunt finding 89).
+  // GTiff keeps it in the file, MEM and VRT in the dataset itself.
+  if(!CPLTestBool(CPLGetConfigOption("GDAL_PAM_ENABLED", "YES"))) {
+    std::string drv = (D.GetDriver() ? D.GetDriver()->GetDescription() : "");
+    if(drv != "GTiff" && drv != "MEM" && drv != "VRT") {
+      Exception e;
+      e << "Can't write an RPC to the " << (drv.empty() ? "unknown" : drv)
+        << " file " << D.GetDescription()
+        << " with GDAL_PAM_ENABLED=NO: this driver keeps the RPC only in the "
+        << ".aux.xml file, which GDAL then doesn't write. Use GTiff, or "
+        << "enable GDAL's auxiliary files";
+      throw e;
+    }
+  }
   if(R.rpc_type == Rpc::RPC_A)
     D.SetMetadataItem("NITF_CETAG", "RPC00A");
   else

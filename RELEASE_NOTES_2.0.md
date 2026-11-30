@@ -2466,6 +2466,11 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     (FULLR/FULLC), `RsmMultiSection` (the test object now has degree 1
     denominators), `RsmRpPlusGrid` (version 1, and the fit changes above).
 - Phase 11, fix plan 2, step P8: files and readers.
+  - A planetocentric map (`PlanetocentricConverter`) is written to GDAL
+    files: the coordinate system got the flattening where GDAL takes the
+    inverse flattening, PROJ refused it, and the file had no projection
+    (and read back with no map), with no error. A coordinate system that
+    can't be written as WKT now raises.
   - `VicarLiteFile` (so `VicarLiteRasterImage`, `VicarLiteDem` and
     `vicar_open`): a pixel is point map written as a transformation matrix
     is read at the pixel centres (it was half a pixel off, unlike the VICAR
@@ -2488,6 +2493,10 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     `VicarRasterImage` setters) deletes the label of the other kind (NITF
     against XML): the delete had its arguments swapped, so a model written
     in the other format left the old label, which the readers took first.
+  - **`GdalRasterImage.set_rpc` raises with `GDAL_PAM_ENABLED=NO`** for a
+    driver that keeps the RPC only in GDAL's `.aux.xml` file (NITF, ENVI and
+    most others; GTiff keeps it in the file, MEM and VRT in the dataset):
+    the RPC was lost with no error.
   - `MemoryMapArray` closes its file when its constructor throws (each
     failed `DidDatum` of a file too small left a file descriptor open).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are

@@ -264,9 +264,6 @@ def test_f135_geoid_compressed_file(isolated_dir):
 # --- 121: a planetocentric map written to a GDAL file ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 121: SetGeogCS gets the flattening, map is lost"
-)
 def test_f121_planetocentric_map_gdal(isolated_dir):
     mi = geocal.MapInfo(
         geocal.PlanetocentricConverter(499), 10.0, 20.0, 10.1, 19.9, 100, 100
@@ -351,9 +348,6 @@ def test_f85_mspi_config_read_error(isolated_dir, unit_test_data):
 # --- 89: an RPC set on a GDAL file lost with the auxiliary files off ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 89: set_rpc lost silently with GDAL_PAM_ENABLED=NO"
-)
 def test_f89_rpc_lost_without_pam(isolated_dir, unit_test_data):
     rpcfile = str(unit_test_data / "golden" / "cxx" / "Rpc.xml")
     r = run_py(

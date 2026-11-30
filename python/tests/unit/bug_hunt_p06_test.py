@@ -277,10 +277,6 @@ def simple_rpc():
     return rpc
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 126: GdalMultiBand.set_map_info and set_rpc don't reach the band objects",
-)
 def test_f126_gdal_multi_band_set_map_info_rpc(isolated_dir):
     mi = geocal.MapInfo(geocal.GeodeticConverter(), 10.0, 20.0, 10.01, 19.99, 10, 10)
     m = geocal.GdalMultiBand(

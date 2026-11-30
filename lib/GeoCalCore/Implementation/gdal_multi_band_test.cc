@@ -110,6 +110,22 @@ BOOST_AUTO_TEST_CASE(set_map_and_rpc_after_creation)
   BOOST_CHECK_CLOSE(r.raster_image(0).map_info().ulc_y(), 2.0, 1e-8);
 }
 
+// set_map_info and set_rpc reach the band objects (finding 126: only
+// the file had them until it was opened again)
+BOOST_AUTO_TEST_CASE(set_map_and_rpc_reach_bands)
+{
+  MapInfo mi(std::make_shared<GeodeticConverter>(), 1.0, 2.0, 1.5, 1.5, 10, 10);
+  GdalMultiBand m("test_out/gdal_mb_set_bands.tif", "GTiff", 10, 10, 3,
+                  GdalRasterImage::Byte);
+  m.set_map_info(mi);
+  m.set_rpc(rpc);
+  for(int b = 0; b < 3; ++b) {
+    BOOST_CHECK(m.raster_image(b).has_map_info());
+    BOOST_CHECK(m.raster_image(b).has_rpc());
+    BOOST_CHECK_CLOSE(m.raster_image(b).map_info().ulc_y(), 2.0, 1e-8);
+  }
+}
+
 BOOST_AUTO_TEST_CASE(copy_constructors_and_drivers)
 {
   RasterImageMultiBandVariable src = make_bands(20, 30, 3);

@@ -169,3 +169,33 @@ void GdalMultiBand::print(std::ostream& Os) const
   Os << "GdalMultiBand\n"
      << "  Filename: " << (fn.empty() ? std::string("") : fn[0]) << "\n";
 }
+
+//-----------------------------------------------------------------------
+/// Set the RPC of the file, and of each band (finding 126: only the
+/// file's was set, so the band objects had none until it was opened
+/// again).
+//-----------------------------------------------------------------------
+
+void GdalMultiBand::set_rpc(const Rpc& R)
+{
+  gdal_rpc(*open_data_set(), R);
+  for(int i = 0; i < number_band(); ++i) {
+    std::shared_ptr<GdalRasterImage> g = gdal_raster_image(i);
+    if(g)
+      g->set_rpc(R);
+  }
+}
+
+//-----------------------------------------------------------------------
+/// Set the map of the file, and of each band (finding 126).
+//-----------------------------------------------------------------------
+
+void GdalMultiBand::set_map_info(const MapInfo& M)
+{
+  gdal_map_info(*open_data_set(), M);
+  for(int i = 0; i < number_band(); ++i) {
+    std::shared_ptr<GdalRasterImage> g = gdal_raster_image(i);
+    if(g)
+      g->set_map_info(M);
+  }
+}

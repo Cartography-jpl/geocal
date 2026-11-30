@@ -33,8 +33,8 @@ public:
                 int Number_line, int Number_sample, int Number_band, int Dt,
                 const std::string& Options = "", int Number_tile = 4,
                 int Tile_number_line = -1, int Tile_number_sample = -1);
-  void set_rpc(const Rpc& R) { gdal_rpc(*open_data_set(), R); }
-  void set_map_info(const MapInfo& M) { gdal_map_info(*open_data_set(), M); }
+  void set_rpc(const Rpc& R);
+  void set_map_info(const MapInfo& M);
   static void save(const std::string& Oname, const std::string& Driver,
                    const RasterImageMultiBand& d, bool Log_progress = false,
                    int Dt = GDT_Byte, const std::string& Options = "");

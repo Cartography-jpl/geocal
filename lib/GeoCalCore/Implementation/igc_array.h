@@ -59,6 +59,9 @@ public:
     WithParameterNested::parameter_with_derivative(Parm);
   }
   void add_identity_gradient() override;
+  blitz::Array<double, 2>
+  image_coordinate_jac_parm(int Image_index,
+                            const CartesianFixed& Gc) const override;
   blitz::Array<double, 2> collinearity_residual_jacobian(
       int Image_index, const GroundCoordinate& Gc,
       const ImageCoordinate& Ic_actual) const override;

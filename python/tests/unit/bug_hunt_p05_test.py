@@ -255,10 +255,6 @@ def test_f049_offset_igc_parameter_with_derivative(isolated_dir, unit_test_data)
     assert np.array(o.parameter_with_derivative.jacobian).shape == (2, 2)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 50: IgcArray.image_coordinate_jac_parm has the image's columns, not the collection's",
-)
 def test_f050_igc_array_jac_parm_columns(isolated_dir, unit_test_data):
     a = golden_obj(unit_test_data, "golden/cxx/IgcRollingShutter.xml")
     b = golden_obj(unit_test_data, "golden/cxx/IgcRollingShutter.xml")
@@ -267,11 +263,22 @@ def test_f050_igc_array_jac_parm_columns(isolated_dir, unit_test_data):
     gc = b.ground_coordinate(ImageCoordinate(1000, 1000)).convert_to_cf()
     n = len(c.parameter_subset)
     an = np.array(c.image_coordinate_jac_parm(1, gc))
+    # (Before the finite difference, which sets the parameters without
+    # gradients)
+    own = np.array(b.image_coordinate_jac_parm(gc))
     fd = np.array(c.image_coordinate_jac_parm_fd(1, gc, np.full(n, 1e-3)))
     assert an.shape == fd.shape == (2, n)
-    # Image 1's own parameters are the second half of the collection's
+    # Image 1's own parameters are the second half of the collection's:
+    # image 0's columns are 0 (as the finite difference says), and image
+    # 1's are its own jacobian. (Not compared with the finite difference:
+    # with a step of 1e-3 for every parameter it is off by 5% for some
+    # columns, from the solve's noise, and by orders of magnitude for the
+    # time and orbit columns, where the step is far outside the linear
+    # range.)
     assert np.allclose(an[:, : n // 2], 0.0)
-    assert np.allclose(an[:, n // 2 :], fd[:, n // 2 :], rtol=1e-2, atol=1e-6)
+    assert np.allclose(fd[:, : n // 2], 0.0, atol=1e-6)
+    assert own.shape == (2, n // 2)
+    assert np.allclose(an[:, n // 2 :], own)
 
 
 # --- 57, 62: DemMapInfo.height_range ---

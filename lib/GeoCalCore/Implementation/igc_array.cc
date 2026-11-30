@@ -120,6 +120,50 @@ IgcArray::collinearity_residual_jacobian(int Image_index,
   return jac_res;
 }
 
+//-----------------------------------------------------------------------
+/// The jacobian of the image coordinates with respect to the parameters
+/// of the whole collection: a column per parameter of the collection.
+/// With assume_igc_independent each image has a gradient of its own
+/// parameters only (add_identity_gradient), so its columns are placed
+/// at that image's parameters and the others are 0, as
+/// collinearity_residual_jacobian does (finding 50: this returned the
+/// image's own columns, which read as the collection's put image 1's
+/// derivatives on image 0's parameters).
+//-----------------------------------------------------------------------
+
+blitz::Array<double, 2>
+IgcArray::image_coordinate_jac_parm(int Image_index,
+                                    const CartesianFixed& Gc) const
+{
+  if(!assume_igc_independent_)
+    return IgcCollection::image_coordinate_jac_parm(Image_index, Gc);
+  range_check(Image_index, 0, number_image());
+  int nvar = parameter_subset().rows();
+  int cstart = 0;
+  for(int i = 0; i < Image_index; ++i)
+    cstart += igc_list[static_cast<std::size_t>(i)]->parameter_subset().rows();
+  int nimg = igc_list[static_cast<std::size_t>(Image_index)]
+                 ->parameter_subset()
+                 .rows();
+  Array<double, 2> jac = igc_list[static_cast<std::size_t>(Image_index)]
+                             ->image_coordinate_jac_parm(Gc);
+  Array<double, 2> res(2, nvar);
+  res = 0;
+  // No gradient set (0 columns): the jacobian is 0, as before
+  if(jac.cols() == 0 || nimg == 0)
+    return res;
+  if(jac.cols() != nimg) {
+    Exception e;
+    e << "IgcArray::image_coordinate_jac_parm: image " << Image_index
+      << " has a jacobian with " << jac.cols() << " columns, but " << nimg
+      << " parameters. Call add_identity_gradient on the IgcArray "
+      << "first.";
+    throw e;
+  }
+  res(Range::all(), Range(cstart, cstart + nimg - 1)) = jac;
+  return res;
+}
+
 void IgcArray::add_identity_gradient()
 {
   if(assume_igc_independent_)

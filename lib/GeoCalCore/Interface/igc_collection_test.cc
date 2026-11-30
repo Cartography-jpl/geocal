@@ -230,17 +230,17 @@ BOOST_AUTO_TEST_CASE(jacobian_parameter_fd)
     BOOST_CHECK_SMALL(jfd(0, k), 1e-8);
     BOOST_CHECK_SMALL(jfd(1, k), 1e-8);
   }
-  // Same as analytic derivative of the igc
-  BOOST_CHECK_MATRIX_CLOSE_TOL(col.image_coordinate_jac_parm(0, g0),
-                               jfd(Range::all(), Range(0, 1)), 1e-6);
+  // Same as the analytic derivative, a column per parameter of the
+  // collection (finding 50: this had image 0's columns only)
+  BOOST_CHECK_MATRIX_CLOSE_TOL(col.image_coordinate_jac_parm(0, g0), jfd, 1e-6);
   // Image 1 depends on the second two parameters
   Ecr g1(Geodetic(29.98, 20.03, 0.0));
   Array<double, 2> jfd1 = col.image_coordinate_jac_parm_fd(1, g1, pstep);
   BOOST_CHECK_SMALL(jfd1(0, 0), 1e-8);
   BOOST_CHECK_CLOSE(jfd1(0, 2), 1.0, 1e-6);
   BOOST_CHECK_CLOSE(jfd1(1, 3), 1.0, 1e-6);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(col.image_coordinate_jac_parm(1, g1),
-                               jfd1(Range::all(), Range(2, 3)), 1e-6);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(col.image_coordinate_jac_parm(1, g1), jfd1,
+                               1e-6);
   // Parameters are restored
   BOOST_CHECK_MATRIX_CLOSE_TOL(col.parameter_subset(), p0, 1e-14);
   BOOST_CHECK_EQUAL(s1->pl, 4.0);

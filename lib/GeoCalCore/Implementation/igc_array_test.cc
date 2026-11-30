@@ -71,6 +71,33 @@ BOOST_AUTO_TEST_CASE(jacobian)
   BOOST_CHECK_EQUAL(jac3.cols(), 15);
 }
 
+// A column per parameter of the collection (finding 50: the image's own
+// columns only)
+BOOST_AUTO_TEST_CASE(image_coordinate_jac_parm_columns)
+{
+  igccol->add_identity_gradient();
+  ImageCoordinate ic(10, 20);
+  std::shared_ptr<CartesianFixed> gc =
+      igccol->ground_coordinate(1, ic)->convert_to_cf();
+  blitz::Array<double, 2> jac = igccol->image_coordinate_jac_parm(1, *gc);
+  BOOST_CHECK_EQUAL(jac.rows(), 2);
+  BOOST_CHECK_EQUAL(jac.cols(), 12);
+  blitz::Array<double, 1> eps(12);
+  eps = 1e-3;
+  blitz::Array<double, 2> jacfd =
+      igccol->image_coordinate_jac_parm_fd(1, *gc, eps);
+  BOOST_CHECK_EQUAL(jacfd.cols(), 12);
+  for(int i = 0; i < 2; ++i)
+    for(int j = 0; j < 12; ++j) {
+      if(j < 4 || j >= 8)
+        BOOST_CHECK_EQUAL(jac(i, j), 0.0);
+      BOOST_CHECK(fabs(jac(i, j) - jacfd(i, j)) <
+                  1e-3 * std::max(1.0, fabs(jacfd(i, j))));
+    }
+  // Not all zero: image 1's parameters move image 1
+  BOOST_CHECK(fabs(jac(0, 4)) > 0.1 || fabs(jac(1, 6)) > 0.1);
+}
+
 BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())

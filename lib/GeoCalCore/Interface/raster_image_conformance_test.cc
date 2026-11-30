@@ -50,7 +50,10 @@ const int nline = 20, nsamp = 20;
 
 // The values: smooth (so interpolating them is close to them) and
 // fractional everywhere.
-double value(int I, int J) { return 100.25 + 1.5 * I + 0.375 * J; }
+double value(int I, int J)
+{
+  return 100.25 + 1.5 * I + 0.375 * J;
+}
 
 Array<double, 2> data(int Nl = nline, int Ns = nsamp)
 {
@@ -79,8 +82,8 @@ template<class T> std::shared_ptr<RasterImage> memory_ref()
   auto v = std::make_shared<std::vector<T>>(nline * nsamp);
   for(int i = 0; i < nline; ++i)
     for(int j = 0; j < nsamp; ++j)
-      (*v)[static_cast<std::size_t>(i * nsamp + j)] =
-          static_cast<T>(value(i, j));
+      (*v)[(static_cast<std::size_t>(i) * nsamp) +
+           static_cast<std::size_t>(j)] = static_cast<T>(value(i, j));
   return std::make_shared<MemoryRasterImageRef<T>>(v, 0, nline, nsamp);
 }
 
@@ -128,7 +131,10 @@ Rpc test_rpc()
 
 // The middle of test_map, for the classes that resample it (so the
 // edges, where they fill, are left out).
-MapInfo inner_map() { return test_map().subset(4, 4, 12, 12); }
+MapInfo inner_map()
+{
+  return test_map().subset(4, 4, 12, 12);
+}
 
 std::shared_ptr<RasterImage> map_igc_image(bool Simulated)
 {
@@ -170,87 +176,78 @@ struct Case {
   factory make;
 };
 
+void add(std::vector<Case>& C, const std::string& Name,
+         const std::vector<std::string>& Classes, const factory& Make)
+{
+  C.push_back(Case{.name = Name, .classes = Classes, .make = Make});
+}
+
 std::vector<Case> cases()
 {
   std::vector<Case> c;
-  c.push_back({"MemoryRasterImageFloat", {"MemoryRasterImageFloat"},
-               memory_float});
-  c.push_back({"MemoryRasterImageRef<float>", {"MemoryRasterImageRef"},
-               memory_ref<float>});
-  c.push_back({"MemoryRasterImageRef<double>", {"MemoryRasterImageRef"},
-               memory_ref<double>});
-  c.push_back({"GdalRasterImage Float32",
-               {"GdalRasterImage", "RasterImageTiledFile"},
-               gdal_float});
-  c.push_back({"GdalRasterImage::read_all_bands Float32", {}, [] {
-                 gdal_float();
-                 return GdalRasterImage::read_all_bands(
-                     "test_out/conform.tif")[0];
-               }});
-  c.push_back({"SubRasterImage", {"SubRasterImage"}, [] {
-                 return std::make_shared<SubRasterImage>(gdal_float(), 2, 3,
-                                                         12, 14);
-               }});
-  c.push_back({"RasterSubSample", {"RasterSubSample"}, [] {
-                 return std::make_shared<RasterSubSample>(gdal_float(), 2, 2);
-               }});
-  c.push_back({"MapReprojectedImage", {"MapReprojectedImage"}, [] {
-                 return std::make_shared<MapReprojectedImage>(gdal_float(),
-                                                              inner_map());
-               }});
-  c.push_back({"RasterAveraged", {"RasterAveraged"}, [] {
-                 return std::make_shared<RasterAveraged>(gdal_float(), 2, 2);
-               }});
-  c.push_back({"ScaleImage", {"ScaleImage"}, [] {
-                 return std::make_shared<ScaleImage>(gdal_float(), 1.5);
-               }});
-  c.push_back({"SmoothImage", {"SmoothImage"}, [] {
-                 return std::make_shared<SmoothImage>(gdal_float(), 1);
-               }});
-  c.push_back({"ApplyMask", {"ApplyMask"}, [] {
-                 return std::make_shared<ApplyMask>(
-                     gdal_float(),
-                     std::make_shared<MemoryRasterImage>(nline, nsamp, 0));
-               }});
-  c.push_back({"MagnifyBilinear", {"MagnifyBilinear"}, [] {
-                 return std::make_shared<MagnifyBilinear>(gdal_float(), 2);
-               }});
-  c.push_back({"MagnifyReplicate", {"MagnifyReplicate"}, [] {
-                 return std::make_shared<MagnifyReplicate>(gdal_float(), 2);
-               }});
-  c.push_back({"QuickMosaic, NaN fill", {"QuickMosaic"}, [] {
-                 std::vector<std::shared_ptr<RasterImage>> l{gdal_float()};
-                 return std::make_shared<QuickMosaic>(
-                     test_map(), l, -1, -1,
-                     std::numeric_limits<double>::quiet_NaN());
-               }});
-  c.push_back({"DemToRaster", {"DemToRaster"}, [] {
-                 return std::make_shared<DemToRaster>(
-                     std::make_shared<SimpleDem>(100.25), test_map());
-               }});
-  c.push_back({"IgcMapProjected (read into memory)", {"IgcMapProjected"},
-               [] { return map_igc_image(false); }});
-  c.push_back({"IgcSimulated (read into memory)", {"IgcSimulated"},
-               [] { return map_igc_image(true); }});
-  c.push_back({"RpcImage (averaged in memory)", {"RpcImage"}, [] {
-                 return std::make_shared<RpcImage>(
-                     gdal_float(), test_rpc(),
-                     std::make_shared<SimpleDem>(0.0), inner_map(), 2);
-               }});
-  c.push_back({"CopernicusDemData Float32 tile",
-               {"CopernicusDemData", "RasterMultifile", "CartLabMultifile",
-                "GdalCartLabMultifile"},
-               copernicus});
-  c.push_back({"VicarLiteRasterImage REAL", {"VicarLiteRasterImage"}, [] {
-                 vicar_float("test_out/conform_lite.img");
-                 return std::make_shared<VicarLiteRasterImage>(
-                     "test_out/conform_lite.img");
-               }});
-  c.push_back({"VicarRasterImage REAL", {"VicarRasterImage"}, [] {
-                 vicar_float("test_out/conform_vicar.img");
-                 return std::make_shared<VicarRasterImage>(
-                     "test_out/conform_vicar.img");
-               }});
+  add(c, "MemoryRasterImageFloat", {"MemoryRasterImageFloat"}, memory_float);
+  add(c, "MemoryRasterImageRef<float>", {"MemoryRasterImageRef"},
+      memory_ref<float>);
+  add(c, "MemoryRasterImageRef<double>", {"MemoryRasterImageRef"},
+      memory_ref<double>);
+  add(c, "GdalRasterImage Float32", {"GdalRasterImage", "RasterImageTiledFile"},
+      gdal_float);
+  add(c, "GdalRasterImage::read_all_bands Float32", {}, [] {
+    gdal_float();
+    return GdalRasterImage::read_all_bands("test_out/conform.tif")[0];
+  });
+  add(c, "SubRasterImage", {"SubRasterImage"}, [] {
+    return std::make_shared<SubRasterImage>(gdal_float(), 2, 3, 12, 14);
+  });
+  add(c, "RasterSubSample", {"RasterSubSample"},
+      [] { return std::make_shared<RasterSubSample>(gdal_float(), 2, 2); });
+  add(c, "MapReprojectedImage", {"MapReprojectedImage"}, [] {
+    return std::make_shared<MapReprojectedImage>(gdal_float(), inner_map());
+  });
+  add(c, "RasterAveraged", {"RasterAveraged"},
+      [] { return std::make_shared<RasterAveraged>(gdal_float(), 2, 2); });
+  add(c, "ScaleImage", {"ScaleImage"},
+      [] { return std::make_shared<ScaleImage>(gdal_float(), 1.5); });
+  add(c, "SmoothImage", {"SmoothImage"},
+      [] { return std::make_shared<SmoothImage>(gdal_float(), 1); });
+  add(c, "ApplyMask", {"ApplyMask"}, [] {
+    return std::make_shared<ApplyMask>(
+        gdal_float(), std::make_shared<MemoryRasterImage>(nline, nsamp, 0));
+  });
+  add(c, "MagnifyBilinear", {"MagnifyBilinear"},
+      [] { return std::make_shared<MagnifyBilinear>(gdal_float(), 2); });
+  add(c, "MagnifyReplicate", {"MagnifyReplicate"},
+      [] { return std::make_shared<MagnifyReplicate>(gdal_float(), 2); });
+  add(c, "QuickMosaic, NaN fill", {"QuickMosaic"}, [] {
+    std::vector<std::shared_ptr<RasterImage>> l{gdal_float()};
+    return std::make_shared<QuickMosaic>(
+        test_map(), l, -1, -1, std::numeric_limits<double>::quiet_NaN());
+  });
+  add(c, "DemToRaster", {"DemToRaster"}, [] {
+    return std::make_shared<DemToRaster>(std::make_shared<SimpleDem>(100.25),
+                                         test_map());
+  });
+  add(c, "IgcMapProjected (read into memory)", {"IgcMapProjected"},
+      [] { return map_igc_image(false); });
+  add(c, "IgcSimulated (read into memory)", {"IgcSimulated"},
+      [] { return map_igc_image(true); });
+  add(c, "RpcImage (averaged in memory)", {"RpcImage"}, [] {
+    return std::make_shared<RpcImage>(gdal_float(), test_rpc(),
+                                      std::make_shared<SimpleDem>(0.0),
+                                      inner_map(), 2);
+  });
+  add(c, "CopernicusDemData Float32 tile",
+      {"CopernicusDemData", "RasterMultifile", "CartLabMultifile",
+       "GdalCartLabMultifile"},
+      copernicus);
+  add(c, "VicarLiteRasterImage REAL", {"VicarLiteRasterImage"}, [] {
+    vicar_float("test_out/conform_lite.img");
+    return std::make_shared<VicarLiteRasterImage>("test_out/conform_lite.img");
+  });
+  add(c, "VicarRasterImage REAL", {"VicarRasterImage"}, [] {
+    vicar_float("test_out/conform_vicar.img");
+    return std::make_shared<VicarRasterImage>("test_out/conform_vicar.img");
+  });
   return c;
 }
 
@@ -284,9 +281,8 @@ const std::map<std::string, std::string>& not_built()
       {"TrexDemData", "a CartLabMultifile, as CopernicusDemData (HALF tiles)"},
       {"TrexLwmData", "a CartLabMultifile land water mask"},
       {"GdalTrexDemData", "a CartLabMultifile, as CopernicusDemData"},
-      {"AirMspiL1b1",
-       "MSPI-Shared, not built here: a float TiledFile, so "
-       "RasterImageTiledFile::copy_needs_double is true"},
+      {"AirMspiL1b1", "MSPI-Shared, not built here: a float TiledFile, so "
+                      "RasterImageTiledFile::copy_needs_double is true"},
       {"Srtm90mData", "MSPI-Shared, not built here (a RasterMultifile)"},
       {"UsgsDemData", "MSPI-Shared, not built here (a RasterMultifile)"},
   };
@@ -298,7 +294,8 @@ const std::map<std::string, std::string>& not_built()
 std::set<std::string> raster_image_classes(const std::filesystem::path& Dir)
 {
   const std::regex cls(R"(class\s+(\w+)\s*(?:final\s*)?:\s*([^{;]*)\{)");
-  const std::regex base(R"((?:public|protected|private)\s+(?:virtual\s+)?([\w:]+))");
+  const std::regex base(
+      R"((?:public|protected|private)\s+(?:virtual\s+)?([\w:]+))");
   std::map<std::string, std::set<std::string>> parents;
   for(const auto& f : std::filesystem::recursive_directory_iterator(Dir)) {
     if(f.path().extension() != ".h")
@@ -309,12 +306,11 @@ std::set<std::string> raster_image_classes(const std::filesystem::path& Dir)
     const std::string s = ss.str();
     for(std::sregex_iterator i(s.begin(), s.end(), cls), e; i != e; ++i) {
       const std::string bases = (*i)[2];
-      for(std::sregex_iterator k(bases.begin(), bases.end(), base), ke;
-          k != ke; ++k) {
+      for(std::sregex_iterator k(bases.begin(), bases.end(), base), ke; k != ke;
+          ++k) {
         std::string b = (*k)[1];
-        parents[(*i)[1]].insert(b.substr(b.rfind(':') == std::string::npos
-                                             ? 0
-                                             : b.rfind(':') + 1));
+        parents[(*i)[1]].insert(
+            b.substr(b.rfind(':') == std::string::npos ? 0 : b.rfind(':') + 1));
       }
     }
   }
@@ -388,8 +384,8 @@ BOOST_AUTO_TEST_CASE(every_class_listed)
     listed.insert(c.classes.begin(), c.classes.end());
   for(const auto& [c, why] : not_built())
     listed.insert(c);
-  std::set<std::string> found =
-      raster_image_classes(std::filesystem::path(test_data_dir()) / ".." / "lib");
+  std::set<std::string> found = raster_image_classes(
+      std::filesystem::path(test_data_dir()) / ".." / "lib");
   BOOST_CHECK(found.size() > 40);
   for(const auto& c : found)
     BOOST_CHECK_MESSAGE(listed.contains(c),
@@ -398,8 +394,8 @@ BOOST_AUTO_TEST_CASE(every_class_listed)
                             << " is not in raster_image_conformance_test.cc: "
                                "add a case with a real source, or say why not");
   for(const auto& c : listed)
-    BOOST_CHECK_MESSAGE(found.contains(c), "Listed class " << c
-                                                           << " isn't found");
+    BOOST_CHECK_MESSAGE(found.contains(c),
+                        "Listed class " << c << " isn't found");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

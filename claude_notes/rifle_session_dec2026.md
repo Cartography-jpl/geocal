@@ -101,3 +101,14 @@ Not yet traced: "fullr number is out of range" (MSP message at the end of `sampl
   with geocal 2.0 built in it (its `geocal_build/build_geocal.sh` does that: own env, `pixi remove geocal`, configure,
   make install) or adding those packages to `build-pixi` (an env change, gotchas 9 and 11). `oco3-level1` is a 2017
   skeleton (no OCO-3 code, detached at `c5d8665`): nothing real to test. Asked the maintainer.
+
+## Step 6 (brief item 4, F4b on a real scene): blocked (2026-11-30)
+The scene (`/home/smyth/Local/ecostress-build/build-pixi/end_to_end_test_l1b_geo`, orbit 03663) needs ECOSTRESS's python
+(`ecostress.l1b_geo_*`, its camera and igc classes). With geocal 2.0 (`build-pixi`) `import ecostress` from
+`/ldata/smyth/ecostress-level1/python` (branch `geocal_2.0`) fails: `ModuleNotFoundError: No module named 'ecostress_swig'`.
+That branch has only its C++ library compiled for `ecostress_archive_check` (geocal 2.0 API); its python and bindings are
+still SWIG, not ported to nanobind. The ECOSTRESS env (`/ldata/smyth/ecostress-build/build-pixi`) has geocal 20260627
+(1.x, python 3.13). So the real chain can't run against 2.0 until ECOSTRESS's python is ported (not this session's work),
+or the scene's igc is rebuilt with geocal classes alone (the ECOSTRESS camera and orbit classes are C++ in ecostress).
+Decision needed from the maintainer: skip item 4, or rebuild the igc from geocal classes (a generic `QuaternionCamera`
+or `ScLookVector` camera standing in for the ECOSTRESS one: not the real chain).

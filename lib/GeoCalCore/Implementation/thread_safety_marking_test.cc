@@ -2,6 +2,7 @@
 #include "geocal_build_config.h"
 #include "aircraft_orbit_data.h"
 #include "camera.h"
+#include "calc_raster.h"
 #include "camera_radial_distortion.h"
 #include "coordinate_converter.h"
 #include "combine_orbit.h"

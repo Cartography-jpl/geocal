@@ -54,9 +54,31 @@ void QuickBirdTimeTable::init(const std::string& Fname)
   }
   in.exceptions(std::ifstream::eofbit | std::ifstream::failbit |
                 std::ifstream::badbit);
+  // What we are looking for, for the message if the file ends early or
+  // can't be read.
+  std::string reading;
+  try {
+    read_file(in, reading);
+  } catch(const std::ios_base::failure&) {
+    Exception e;
+    e << "File \"" << file_name()
+      << "\" ended early or couldn't be read, while looking for " << reading;
+    throw e;
+  }
+}
+
+//-----------------------------------------------------------------------
+/// Read the TLC list from the open file. Reading says what we are
+/// looking for, for init's message when the stream fails.
+//-----------------------------------------------------------------------
+
+void QuickBirdTimeTable::read_file(std::istream& in, std::string& reading)
+{
   std::string buf;
+  reading = "\"BEGIN_GROUP = IMAGE_1\"";
   while(!buf.contains("BEGIN_GROUP = IMAGE_1"))
     getline(in, buf);
+  reading = "TLCTime";
   while(!buf.contains("TLCTime"))
     getline(in, buf);
   std::smatch m;
@@ -64,20 +86,36 @@ void QuickBirdTimeTable::init(const std::string& Fname)
     throw Exception("File " + file_name() +
                     " seems to be corrupt. Trouble reading TLCTime");
   Time tlctime = Time::parse_time(m[1]);
+  reading = "TLCList";
   while(!buf.contains("TLCList"))
     getline(in, buf);
   std::vector<int> larr;
   std::vector<Time> tarr;
+  reading = "the end of TLCList, \");\"";
   while(!buf.contains(");")) {
     getline(in, buf);
+    // A list closed on a line of its own ("  );") has no entry there
+    if(buf.find_first_not_of(" \t\r") != std::string::npos &&
+       buf[buf.find_first_not_of(" \t\r")] == ')')
+      break;
     std::stringstream ins(buf);
-    char t1, t2;
-    int line;
-    double toffset;
+    char t1{}, t2{};
+    int line = 0;
+    double toffset = 0;
     ins >> t1 >> line >> t2 >> toffset;
+    if(!ins || t1 != '(' || t2 != ',') {
+      Exception e;
+      e << "File \"" << file_name()
+        << "\" seems to be corrupt. Trouble reading the TLCList entry \"" << buf
+        << "\"";
+      throw e;
+    }
     larr.push_back(line);
     tarr.push_back(toffset + tlctime);
   }
+  if(larr.empty())
+    throw Exception("File \"" + file_name() +
+                    "\" seems to be corrupt. TLCList has no entries");
   int lsize = static_cast<int>(larr.size());
   minl = larr[0];
   maxl = larr[static_cast<std::size_t>(lsize - 1)];

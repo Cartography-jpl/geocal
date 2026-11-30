@@ -6,6 +6,10 @@
 #include <iostream>
 #include <cmath>
 #include <memory>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <string>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -324,6 +328,59 @@ BOOST_AUTO_TEST_CASE(serialization)
       serialize_read_string<QuickBirdOrbit>(d);
   BOOST_CHECK(fabs(orbr->min_time() -
                    Time::parse_time("2006-01-06T03:38:26.790529Z")) < 1e-3);
+}
+
+BOOST_AUTO_TEST_CASE(damaged_file_message)
+{
+  // Bug hunt finding 82: a file that ends early gave only
+  // "basic_ios::clear: iostream error"; the message names the file.
+  std::filesystem::create_directories("test_out");
+  for(const char* ext : {".EPH", ".ATT"}) {
+    std::string fname =
+        test_data_dir() + "06JAN06033849-P1BS-005545519120_01_P001" + ext;
+    std::string txt;
+    {
+      std::ifstream in(fname);
+      txt.assign(std::istreambuf_iterator<char>(in),
+                 std::istreambuf_iterator<char>());
+    }
+    // Cut in the header, and in the data lines
+    for(std::size_t len : {std::size_t(200), txt.size() / 2}) {
+      std::string out_name = std::string("test_out/cut") + ext;
+      {
+        std::ofstream out(out_name);
+        out << txt.substr(0, len);
+      }
+      std::string m;
+      try {
+        if(std::string(ext) == ".EPH")
+          (void)QuickBirdEphemeris(out_name);
+        else
+          (void)QuickBirdAttitude(out_name);
+      } catch(const Exception& E) {
+        m = E.what();
+      }
+      BOOST_CHECK_MESSAGE(m.contains(std::string("cut") + ext), m);
+    }
+  }
+}
+
+BOOST_AUTO_TEST_CASE(attitude_file_name)
+{
+  // Bug hunt finding 185: the attitude name replaced too much after
+  // ".EPH", and took a ".EPH" in a directory name.
+  std::string base =
+      test_data_dir() + "06JAN06033849-P1BS-005545519120_01_P001";
+  for(const char* d : {"test_out/qb_a", "test_out/qb.EPH"}) {
+    std::filesystem::create_directories(d);
+    for(const char* ext : {".EPH", ".ATT"}) {
+      std::string to = std::string(d) + "/qb" + ext + ".txt";
+      std::filesystem::copy_file(
+          base + ext, to, std::filesystem::copy_options::overwrite_existing);
+    }
+    QuickBirdOrbit qorb(std::string(d) + "/qb.EPH.txt");
+    BOOST_CHECK(qorb.min_time() < qorb.max_time());
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

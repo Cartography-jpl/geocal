@@ -41,9 +41,6 @@ def error_text(f, *a) -> str:
     return str(ei.value)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 82: QuickBirdEphemeris gives a bare iostream error"
-)
 def test_f82_quickbird_ephemeris_names_file(isolated_dir, unit_test_data):
     src = unit_test_data / "06JAN06033849-P1BS-005545519120_01_P001.EPH"
     with open("damaged.EPH", "wb") as fh:
@@ -51,9 +48,6 @@ def test_f82_quickbird_ephemeris_names_file(isolated_dir, unit_test_data):
     assert "damaged.EPH" in error_text(geocal.QuickBirdEphemeris, "damaged.EPH")
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 82: QuickBirdAttitude gives a bare iostream error"
-)
 def test_f82_quickbird_attitude_names_file(isolated_dir, unit_test_data):
     src = unit_test_data / "06JAN06033849-P1BS-005545519120_01_P001.ATT"
     with open("damaged.ATT", "wb") as fh:
@@ -61,9 +55,6 @@ def test_f82_quickbird_attitude_names_file(isolated_dir, unit_test_data):
     assert "damaged.ATT" in error_text(geocal.QuickBirdAttitude, "damaged.ATT")
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 82: QuickBirdTimeTable gives a bare iostream error"
-)
 def test_f82_quickbird_time_table_names_file(isolated_dir, unit_test_data):
     src = unit_test_data / "06JAN06033849-P1BS-005545519120_01_P001.IMD"
     with open("damaged.IMD", "wb") as fh:
@@ -71,9 +62,6 @@ def test_f82_quickbird_time_table_names_file(isolated_dir, unit_test_data):
     assert "damaged.IMD" in error_text(geocal.QuickBirdTimeTable, "damaged.IMD")
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 82: ArgusOrbit gives a bare iostream error"
-)
 def test_f82_argus_orbit_names_file(isolated_dir, unit_test_data):
     lines = (unit_test_data / "argus.csv").read_text().splitlines()
     with open("damaged.csv", "w") as fh:
@@ -81,9 +69,6 @@ def test_f82_argus_orbit_names_file(isolated_dir, unit_test_data):
     assert "damaged.csv" in error_text(geocal.ArgusOrbit, "damaged.csv")
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 82: IkonosReflectance with a field missing"
-)
 def test_f82_ikonos_reflectance_missing_field(isolated_dir, unit_test_data):
     lines = (unit_test_data / "418524_meta.txt").read_text().splitlines()
     kept = [x for x in lines if "Acquisition Date/Time:" not in x]
@@ -380,9 +365,6 @@ def test_f185_tie_point_collection_data_array_images():
     assert 12.0 in a[1] and 22.0 in a[1], a.tolist()
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 185: QuickBirdOrbit builds the .ATT name wrongly"
-)
 def test_f185_quickbird_orbit_att_name(isolated_dir, unit_test_data):
     base = "06JAN06033849-P1BS-005545519120_01_P001"
     shutil.copy(unit_test_data / (base + ".EPH"), "qb.EPH.txt")

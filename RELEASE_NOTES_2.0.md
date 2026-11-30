@@ -2586,6 +2586,19 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     read row -1: wrong velocities, or a crash for Lagrange). An
     `AttCsattb` of one record gives that record for every interpolation
     type.
+- Phase 11, fix plan 2, step P11: errors, leaks and the rest on valid input.
+  - **Errors name the file and what was being read**: `QuickBirdEphemeris`,
+    `QuickBirdAttitude` and `QuickBirdTimeTable` (a file that ends early, a
+    data line or TLC entry that can't be read) and `ArgusOrbit` (a line
+    that isn't 9 comma separated fields, a number that can't be read) said
+    only `basic_ios::clear: iostream error`. `ArgusOrbit` reads a last line
+    with no line break (that raised). `IkonosReflectance` raises
+    `ValueError` naming the file and the missing field (an
+    `AttributeError` for `year` came later).
+  - `QuickBirdOrbit(eph)` finds the attitude file for a name with text
+    after `.EPH` (`qb.EPH.txt` gives `qb.ATT.txt`) or a directory with
+    `.EPH` in its name: the last `.EPH` of the file name is replaced, and
+    only those 4 characters.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

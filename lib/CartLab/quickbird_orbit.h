@@ -7,6 +7,8 @@
 #include <vector>
 #include <array>
 #include <fstream>
+#include <sstream>
+#include <string>
 #include <regex>
 #include <boost/math/quaternion.hpp>
 
@@ -37,49 +39,16 @@ public:
     }
     in.exceptions(std::ifstream::eofbit | std::ifstream::failbit |
                   std::ifstream::badbit);
-    std::string buf;
-    bool p1 = false, p2 = false, p3 = false;
-    while(!buf.contains("List")) {
-      std::smatch m;
-      if(std::regex_match(buf, m,
-                          std::regex("startTime\\s*=\\s*([^ ]+)\\s*;"))) {
-        p1 = true;
-        stime = Time::parse_time(m[1]);
-      }
-      if(std::regex_match(buf, m,
-                          std::regex("numPoints\\s*=\\s*(\\d+)\\s*;"))) {
-        p2 = true;
-        d.resize(static_cast<std::size_t>(parse_int(m[1].str().c_str())));
-      }
-      if(std::regex_match(
-             buf, m, std::regex("timeInterval\\s*=\\s*([\\d\\.]+)\\s*;"))) {
-        p3 = true;
-        tspace = parse_double(m[1].str().c_str());
-      }
-      getline(in, buf);
-    }
-    if(!(p1 && p2 && p3))
-      throw Exception("File \"" + file_name() +
-                      "\" doesn't have all the expected values in it");
-    using d_ref = std::array<double, D>;
-    int lnum_expect = 1;
-    for(d_ref& e : d) {
-      getline(in, buf);
-
-      std::stringstream ins(buf);
-      char ctrash;
-      int lnum;
-      ins >> ctrash >> lnum >> ctrash;
-      if(lnum != lnum_expect) {
-        Exception err;
-        err << "File\"" << file_name()
-            << "\" seems to be corrupt. Trouble reading line" << lnum_expect;
-        throw err;
-      }
-      lnum_expect += 1;
-      for(double& er : e) {
-        ins >> er >> ctrash;
-      }
+    // What we are reading, for the error message if the file ends early
+    // or can't be read.
+    std::string reading = "the header (startTime, numPoints, timeInterval)";
+    try {
+      read_data(in, reading);
+    } catch(const std::ios_base::failure&) {
+      Exception e;
+      e << "File \"" << file_name()
+        << "\" ended early or couldn't be read, while reading " << reading;
+      throw e;
     }
   }
 
@@ -127,6 +96,68 @@ private:
   std::vector<std::array<double, D>> d;
   double tspace{};
   Time stime;
+
+  //-----------------------------------------------------------------------
+  /// Read the header and the data lines. Reading stores what it is
+  /// reading, for init's message when the stream fails.
+  //-----------------------------------------------------------------------
+
+  void read_data(std::ifstream& in, std::string& reading)
+  {
+    std::string buf;
+    bool p1 = false, p2 = false, p3 = false;
+    while(!buf.contains("List")) {
+      std::smatch m;
+      if(std::regex_match(buf, m,
+                          std::regex("startTime\\s*=\\s*([^ ]+)\\s*;"))) {
+        p1 = true;
+        stime = Time::parse_time(m[1]);
+      }
+      if(std::regex_match(buf, m,
+                          std::regex("numPoints\\s*=\\s*(\\d+)\\s*;"))) {
+        p2 = true;
+        d.resize(static_cast<std::size_t>(parse_int(m[1].str().c_str())));
+      }
+      if(std::regex_match(
+             buf, m, std::regex("timeInterval\\s*=\\s*([\\d\\.]+)\\s*;"))) {
+        p3 = true;
+        tspace = parse_double(m[1].str().c_str());
+      }
+      getline(in, buf);
+    }
+    if(!(p1 && p2 && p3))
+      throw Exception("File \"" + file_name() +
+                      "\" doesn't have all the expected values in it");
+    using d_ref = std::array<double, D>;
+    int lnum_expect = 1;
+    for(d_ref& e : d) {
+      reading = "data line " + std::to_string(lnum_expect) + " of " +
+                std::to_string(d.size());
+      getline(in, buf);
+
+      std::stringstream ins(buf);
+      char ctrash{};
+      int lnum = 0;
+      ins >> ctrash >> lnum >> ctrash;
+      if(!ins || lnum != lnum_expect) {
+        Exception err;
+        err << "File \"" << file_name()
+            << "\" seems to be corrupt. Trouble reading line " << lnum_expect;
+        throw err;
+      }
+      lnum_expect += 1;
+      for(double& er : e) {
+        ins >> er >> ctrash;
+      }
+      if(!ins) {
+        Exception err;
+        err << "File \"" << file_name() << "\" seems to be corrupt. Line "
+            << lnum_expect - 1 << " doesn't have the " << D
+            << " numbers expected";
+        throw err;
+      }
+    }
+  }
 };
 
 /****************************************************************/ /**

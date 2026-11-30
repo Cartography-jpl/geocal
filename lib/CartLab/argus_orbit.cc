@@ -248,14 +248,47 @@ void ArgusOrbit::init(const std::string& Fname)
     e << "Can't open file " << fname.description();
     throw e;
   }
-  is.exceptions(std::ifstream::failbit | std::ifstream::badbit);
+  // Read line by line, so a last line without a newline is read and
+  // an error names the file and the line (bug hunt finding 82: a
+  // stream exception said only "basic_ios::clear: iostream error").
   std::string ln;
-  std::string ln2;
-  is >> ln; // Skip first line, which is a header
-  int ln_n = 1;
-  is >> ln >> ln2 >> std::ws; // Epoch
-  Time epoch = Time::parse_time(ln + " " + ln2);
-  ln_n += 1;
+  int ln_n = 0;
+  auto next_line = [&]() {
+    while(std::getline(is, ln)) {
+      ++ln_n;
+      boost::algorithm::trim(ln);
+      if(!ln.empty())
+        return true;
+    }
+    if(is.bad()) {
+      Exception e;
+      e << "Error reading the ArgusOrbit file " << fname.description()
+        << " after line number " << ln_n;
+      throw e;
+    }
+    return false;
+  };
+  auto line_error = [&](const std::string& What) {
+    Exception e;
+    e << "Trouble reading the ArgusOrbit file " << fname.description()
+      << " at line number " << ln_n << ", " << What;
+    return e;
+  };
+  if(!next_line()) // Skip first line, which is a header
+    throw line_error("the file is empty");
+  if(!next_line())
+    throw line_error("the epoch line is missing");
+  Time epoch;
+  {
+    std::istringstream ins(ln);
+    std::string d, t;
+    ins >> d >> t;
+    try {
+      epoch = Time::parse_time(d + " " + t);
+    } catch(const Exception& E) {
+      throw line_error(std::string("trouble parsing the epoch: ") + E.what());
+    }
+  }
   std::array<double, 3> vel = {{0.0, 0.0, 0.0}};
   using time_data_map = std::multimap<Time, std::shared_ptr<ArgusOrbitData>>;
 
@@ -265,36 +298,34 @@ void ArgusOrbit::init(const std::string& Fname)
   /// same time.
   time_data_map time_data;
 
-  while(!is.eof()) {
-    is >> ln >> std::ws;
-    ln_n += 1;
+  while(next_line()) {
     std::vector<std::string> ln_s;
     boost::algorithm::split(ln_s, ln, boost::algorithm::is_any_of(","));
-    if(ln_s.size() != 9) {
-      Exception e;
-      e << "Trouble reading the ArgusOrbit file " << fname.description()
-        << " at line number " << ln_n;
-      throw e;
-    }
+    if(ln_s.size() != 9)
+      throw line_error("expected 9 comma separated fields, found " +
+                       std::to_string(ln_s.size()));
+    for(std::string& f : ln_s)
+      boost::algorithm::trim(f);
     std::string frame_fname = ln_s[0];
     // cam_index is a name line "CAM01"
     std::smatch m;
-    if(!std::regex_match(ln_s[1], m, std::regex("\\D*(\\d+).*"))) {
-      Exception e;
-      e << "Trouble reading the ArgusOrbit file " << fname.description()
-        << " at line number " << ln_n << ", trouble parsing camera name";
-      throw e;
+    if(!std::regex_match(ln_s[1], m, std::regex("\\D*(\\d+).*")))
+      throw line_error("trouble parsing camera name");
+    std::shared_ptr<ArgusOrbitData> od;
+    try {
+      int cam_index = string_to<int>(m[1].str());
+      double toffset = string_to<double>(ln_s[2]);
+      Geodetic pos(string_to<double>(ln_s[3]), string_to<double>(ln_s[4]),
+                   string_to<double>(ln_s[5]));
+      double roll = string_to<double>(ln_s[6]);
+      double pitch = string_to<double>(ln_s[7]);
+      double heading = string_to<double>(ln_s[8]);
+      od = std::make_shared<ArgusOrbitData>(epoch + toffset, frame_fname,
+                                            cam_index, pos, vel, roll, pitch,
+                                            heading);
+    } catch(const Exception& E) {
+      throw line_error(E.what());
     }
-    int cam_index = string_to<int>(m[1].str());
-    double toffset = string_to<double>(ln_s[2]);
-    Geodetic pos(string_to<double>(ln_s[3]), string_to<double>(ln_s[4]),
-                 string_to<double>(ln_s[5]));
-    double roll = string_to<double>(ln_s[6]);
-    double pitch = string_to<double>(ln_s[7]);
-    double heading = string_to<double>(ln_s[8]);
-    std::shared_ptr<ArgusOrbitData> od(
-        new ArgusOrbitData(epoch + toffset, frame_fname, cam_index, pos, vel,
-                           roll, pitch, heading));
     time_data.insert(std::make_pair(od->time(), od));
     orbit_data_map[od->time()] = od;
   }

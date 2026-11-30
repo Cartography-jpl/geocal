@@ -98,10 +98,14 @@ QuickBirdOrbit::QuickBirdOrbit(const std::string& Ephemeris_file,
   eph = std::make_shared<QuickBirdEphemeris>(Ephemeris_file);
   std::string atf = Attitude_file;
   if(atf.empty()) {
+    // The last ".EPH" in the file name (not in a directory name), and
+    // only those 4 characters (bug hunt finding 185: the count was
+    // t + 4, and the first ".EPH" of the path was taken).
     atf = Ephemeris_file;
-    size_t t = atf.find(".EPH");
-    if(t != std::string::npos)
-      atf.replace(t, t + 4, ".ATT");
+    size_t slash = atf.find_last_of('/');
+    size_t t = atf.rfind(".EPH");
+    if(t != std::string::npos && (slash == std::string::npos || t > slash))
+      atf.replace(t, 4, ".ATT");
   }
   att = std::make_shared<QuickBirdAttitude>(atf);
   min_tm = std::max(eph->min_time(), att->min_time());

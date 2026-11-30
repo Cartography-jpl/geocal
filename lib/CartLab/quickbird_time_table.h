@@ -3,6 +3,8 @@
 #include "archive_path.h"
 #include <map>
 #include <utility>
+#include <istream>
+#include <string>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -88,6 +90,7 @@ private:
   std::map<int, Interval> line_to_time;
   std::map<Time, Interval> time_to_line;
   void init(const std::string& Fname);
+  void read_file(std::istream& in, std::string& reading);
   const Interval& interval_for_time(const Time& T) const;
   Time time_min_area() const;
   Time time_max_area() const;

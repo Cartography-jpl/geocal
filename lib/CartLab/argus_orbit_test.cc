@@ -2,6 +2,8 @@
 #include "unit_test_support.h"
 #include <filesystem>
 #include <fstream>
+#include <string>
+#include <vector>
 #include "argus_orbit.h"
 #include "argus_camera.h"
 #include "simple_dem.h"
@@ -79,6 +81,43 @@ BOOST_AUTO_TEST_CASE(orbit_data_details)
   std::shared_ptr<RasterImage> img;
   BOOST_CHECK_THROW(od0->add_ortho_to_image(img, img, img, cam, dem),
                     Exception);
+}
+
+BOOST_AUTO_TEST_CASE(damaged_file_message)
+{
+  // Bug hunt finding 82: a damaged file gave only "basic_ios::clear:
+  // iostream error". A last line with no line break is read; a cut one
+  // gives an error naming the file and the line.
+  std::vector<std::string> lines;
+  {
+    std::ifstream in(test_data_dir() + "argus.csv");
+    std::string ln;
+    while(std::getline(in, ln))
+      lines.push_back(ln);
+  }
+  BOOST_REQUIRE(lines.size() > 5);
+  std::filesystem::create_directories("test_out");
+  {
+    std::ofstream out("test_out/argus_no_newline.csv");
+    for(std::size_t i = 0; i < 5; ++i)
+      out << lines[i] << (i < 4 ? "\n" : "");
+  }
+  ArgusOrbit orb("test_out/argus_no_newline.csv");
+  BOOST_CHECK(orb.min_time() < orb.max_time());
+  {
+    std::ofstream out("test_out/argus_cut.csv");
+    for(std::size_t i = 0; i < 4; ++i)
+      out << lines[i] << "\n";
+    out << lines[4].substr(0, 30);
+  }
+  std::string m;
+  try {
+    ArgusOrbit orb2("test_out/argus_cut.csv");
+  } catch(const Exception& E) {
+    m = E.what();
+  }
+  BOOST_CHECK_MESSAGE(
+      m.contains("argus_cut.csv") && m.contains("line number 5"), m);
 }
 
 BOOST_AUTO_TEST_CASE(orbit_data_image)

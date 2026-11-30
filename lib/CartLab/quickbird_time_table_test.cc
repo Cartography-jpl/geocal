@@ -4,6 +4,8 @@
 #include <iostream>
 #include <fstream>
 #include <filesystem>
+#include <iterator>
+#include <string>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(quickbird_time_table, GlobalFixture)
@@ -109,6 +111,43 @@ BOOST_AUTO_TEST_CASE(first_and_last_half_pixel)
   BOOST_CHECK_SMALL(tt.image_coordinate(t, f).line - (tt.max_line() + 0.3),
                     1e-3);
   BOOST_CHECK_THROW(tt.time(ImageCoordinate(-0.6, 10), t, f), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(damaged_file_message)
+{
+  // Bug hunt finding 82: a file that ends early gave only
+  // "basic_ios::clear: iostream error"; the message names the file and
+  // what was looked for.
+  std::string fname =
+      test_data_dir() + "06JAN06033849-P1BS-005545519120_01_P001.IMD";
+  std::string txt;
+  {
+    std::ifstream in(fname);
+    txt.assign(std::istreambuf_iterator<char>(in),
+               std::istreambuf_iterator<char>());
+  }
+  std::filesystem::create_directories("test_out");
+  auto message = [](const std::string& F) -> std::string {
+    try {
+      QuickBirdTimeTable tt(F);
+    } catch(const Exception& E) {
+      return E.what();
+    }
+    return "";
+  };
+  {
+    std::ofstream out("test_out/cut_tt.IMD");
+    out << txt.substr(0, 200);
+  }
+  std::string m = message("test_out/cut_tt.IMD");
+  BOOST_CHECK_MESSAGE(m.contains("cut_tt.IMD") && m.contains("BEGIN_GROUP"), m);
+  // Cut inside the TLC list
+  {
+    std::ofstream out("test_out/cut_tlc.IMD");
+    out << txt.substr(0, txt.find("TLCList") + 20);
+  }
+  m = message("test_out/cut_tlc.IMD");
+  BOOST_CHECK_MESSAGE(m.contains("cut_tlc.IMD"), m);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

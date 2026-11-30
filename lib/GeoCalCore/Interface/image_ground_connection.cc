@@ -10,13 +10,16 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void ImageGroundConnection::serialize(Archive& ar,
-                                      const unsigned int UNUSED(version))
+void ImageGroundConnection::serialize(Archive& ar, const unsigned int version)
 {
   GEOCAL_GENERIC_BASE(WithParameter);
   GEOCAL_BASE(ImageGroundConnection, WithParameter);
   ar& GEOCAL_NVP_(dem) & GEOCAL_NVP_(image) & GEOCAL_NVP_(image_mb) &
       GEOCAL_NVP_(title) & GEOCAL_NVP_(image_mask) & GEOCAL_NVP_(ground_mask);
+  // Version 1: the GLAS/GFM ids (finding 54). Version 0 has none.
+  if(version > 0)
+    ar& GEOCAL_NVP_(platform_id) & GEOCAL_NVP_(payload_id) &
+        GEOCAL_NVP_(sensor_id);
 }
 
 template<class Archive>

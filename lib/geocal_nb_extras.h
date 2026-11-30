@@ -53,6 +53,32 @@ template<class C> void igc_extras(C& c)
                               self.footprint_resolution_sample(Line, Sample));
       },
       "Line"_a, "Sample"_a);
+  // The GLAS/GFM ids (ImageGroundConnection::platform_id). Python code
+  // used to set these as python attributes, so they keep those names.
+  c.def_prop_rw(
+      "platform_id",
+      [](const T& self) { return self.ImageGroundConnection::platform_id(); },
+      [](T& self, const std::string& V) {
+        self.ImageGroundConnection::platform_id(V);
+      },
+      "Platform id of the image (CSEXRB TRE of a GLAS/GFM), empty if not "
+      "known.");
+  c.def_prop_rw(
+      "payload_id",
+      [](const T& self) { return self.ImageGroundConnection::payload_id(); },
+      [](T& self, const std::string& V) {
+        self.ImageGroundConnection::payload_id(V);
+      },
+      "Payload id of the image (CSEXRB TRE of a GLAS/GFM), empty if not "
+      "known.");
+  c.def_prop_rw(
+      "sensor_id",
+      [](const T& self) { return self.ImageGroundConnection::sensor_id(); },
+      [](T& self, const std::string& V) {
+        self.ImageGroundConnection::sensor_id(V);
+      },
+      "Sensor id of the image (CSEXRB TRE of a GLAS/GFM), empty if not "
+      "known.");
 }
 
 //-----------------------------------------------------------------------

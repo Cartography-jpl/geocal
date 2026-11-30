@@ -299,6 +299,31 @@ public:
   virtual void title(const std::string& Title) { title_ = Title; }
 
   //-----------------------------------------------------------------------
+  /// Platform, payload and sensor ids of the image, as in the CSEXRB TRE
+  /// of a GLAS/GFM NITF file (e.g., "MRO", "MRO" and "CTX"). Empty if not
+  /// known. GlasGfm.create writes these, and GlasGfm.igc sets them. These
+  /// are saved with the object (they were python attributes, which
+  /// pickling, a shelve and a C++ holder lost).
+  //-----------------------------------------------------------------------
+
+  const std::string& platform_id() const { return platform_id_; }
+  void platform_id(const std::string& V) { platform_id_ = V; }
+
+  //-----------------------------------------------------------------------
+  /// Payload id, see platform_id.
+  //-----------------------------------------------------------------------
+
+  const std::string& payload_id() const { return payload_id_; }
+  void payload_id(const std::string& V) { payload_id_ = V; }
+
+  //-----------------------------------------------------------------------
+  /// Sensor id, see platform_id.
+  //-----------------------------------------------------------------------
+
+  const std::string& sensor_id() const { return sensor_id_; }
+  void sensor_id(const std::string& V) { sensor_id_ = V; }
+
+  //-----------------------------------------------------------------------
   /// Return image coordinate that goes with a particular
   /// GroundCoordinate.
   ///
@@ -544,6 +569,8 @@ protected:
   /// Ground mask to use, should be set by constructor (can set to
   /// empty CombinedGroundMask if there is no mask).
   std::shared_ptr<GroundMask> ground_mask_;
+  /// GLAS/GFM ids (see platform_id), empty if not known.
+  std::string platform_id_, payload_id_, sensor_id_;
 private:
   GEOCAL_SERIALIZABLE();
 };
@@ -893,5 +920,6 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(ImageGroundConnection);
+GEOCAL_CLASS_VERSION(ImageGroundConnection, 1);
 GEOCAL_EXPORT_KEY(OffsetImageGroundConnection);
 GEOCAL_EXPORT_KEY(ImageGroundConnectionCopy);

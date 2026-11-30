@@ -84,10 +84,11 @@ class GlasGfm:
         We'll probably want to add a bit to fill this in, I think a fair
         amount can be calculated from the igc.
 
-        We do need a bit of extra metadata. These should just be added
-        the ImageGroundConnection as python attributes. Perhaps we can
-        create a special Python/C++ class, but for now we just "know"
-        to add these attributes. Look a the unit test for an example.
+        We do need a bit of extra metadata: the igc's platform_id,
+        payload_id and sensor_id (ImageGroundConnection properties, saved
+        with it; they were python attributes, which pickling and shelves
+        lost). A ValueError is raised if one is empty. Look at the unit test
+        for an example.
 
         It isn't clear exactly how to handle the GlasGfmCovariance. This
         sort of belongs in the igc, but we don't really have the
@@ -103,9 +104,14 @@ class GlasGfm:
         res = GlasGfm(iseg, None)
         t = pynitf.TreCSEXRB()
         t.generate_uuid_if_needed()
-        t.platform_id = igc.platform_id  # type: ignore[attr-defined]
-        t.payload_id = igc.payload_id  # type: ignore[attr-defined]
-        t.sensor_id = igc.sensor_id  # type: ignore[attr-defined]
+        for n in ("platform_id", "payload_id", "sensor_id"):
+            if not getattr(igc, n):
+                raise ValueError(
+                    f"The ImageGroundConnection needs a {n} for a GLAS/GFM"
+                )
+        t.platform_id = igc.platform_id
+        t.payload_id = igc.payload_id
+        t.sensor_id = igc.sensor_id
         if isinstance(igc, IpiImageGroundConnection):
             orb = igc.ipi.orbit
             cam = igc.ipi.camera
@@ -267,10 +273,11 @@ class GlasGfm:
             )
         else:
             raise RuntimeError("Unrecognized tre_csexrb sensor type")
-        # Add some useful metadata, as python attributes
-        igc.platform_id = self.tre_csexrb.platform_id  # type: ignore[union-attr]
-        igc.payload_id = self.tre_csexrb.payload_id  # type: ignore[union-attr]
-        igc.sensor_id = self.tre_csexrb.sensor_id  # type: ignore[union-attr]
+        # Add some useful metadata (the ids are ImageGroundConnection
+        # properties, the rest python attributes)
+        igc.platform_id = self.tre_csexrb.platform_id
+        igc.payload_id = self.tre_csexrb.payload_id
+        igc.sensor_id = self.tre_csexrb.sensor_id
         igc.dynamic_range = self.tre_csexrb.dynamic_range  # type: ignore[union-attr]
         igc.glas_gfm_covariance = self.glas_gfm_covariance  # type: ignore[union-attr]
         if include_image:

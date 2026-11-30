@@ -33,9 +33,6 @@ def run_py(code: str) -> subprocess.CompletedProcess:
 
 
 @require_serialize
-@pytest.mark.xfail(
-    strict=True, reason="finding 54: igc.platform_id doesn't survive pickling"
-)
 def test_f54_platform_id_survives(isolated_dir, unit_test_data):
     src = unit_test_data / "golden" / "cxx" / "OrbitDataImageGroundConnection.xml"
     with open("a.xml", "w") as fh:
@@ -51,6 +48,24 @@ def test_f54_platform_id_survives(isolated_dir, unit_test_data):
     del igc
     gc.collect()
     assert col.image_ground_connection(0).platform_id == "MRO"
+
+
+@require_serialize
+def test_f54_glas_gfm_create_needs_ids(isolated_dir, unit_test_data):
+    """An igc without the ids gives a clear error, not a GLAS/GFM with
+    blank ids (before, an AttributeError)."""
+    pynitf = pytest.importorskip("pynitf")
+    from geocal.glas_gfm import GlasGfm
+
+    src = unit_test_data / "golden" / "cxx" / "OrbitDataImageGroundConnection.xml"
+    with open("a.xml", "w") as fh:
+        fh.write(
+            src.read_text().replace("@GEOCAL_TEST_DATA@/", str(unit_test_data) + "/")
+        )
+    igc = geocal.read_shelve("a.xml")
+    assert igc.platform_id == ""
+    with pytest.raises(ValueError, match="platform_id"):
+        GlasGfm.create(pynitf.NitfImageSegment(), igc)
 
 
 # --- 55: shelve_image --multi-band with a GDAL file ---

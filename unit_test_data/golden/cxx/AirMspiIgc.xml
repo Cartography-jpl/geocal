@@ -4,7 +4,7 @@
 <geocal_object class_id="0" tracking_level="0" version="1">
 	<px class_id="2" class_name="GeoCal::AirMspiIgc" tracking_level="1" version="0" object_id="_0">
 		<IpiImageGroundConnection class_id="3" tracking_level="1" version="0" object_id="_1">
-			<ImageGroundConnection class_id="4" tracking_level="0" version="0">
+			<ImageGroundConnection class_id="4" tracking_level="0" version="1">
 				<dem class_id="5" tracking_level="0" version="1">
 					<px class_id="6" class_name="GeoCal::SimpleDem" tracking_level="1" version="0" object_id="_2">
 						<h>0.00000000000000000e+00</h>
@@ -69,6 +69,9 @@
 						</mask_list>
 					</px>
 				</ground_mask>
+				<platform_id></platform_id>
+				<payload_id></payload_id>
+				<sensor_id></sensor_id>
 			</ImageGroundConnection>
 			<ipi class_id="27" tracking_level="0" version="1">
 				<px class_id="28" tracking_level="1" version="4" object_id="_8">

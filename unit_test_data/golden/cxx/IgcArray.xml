@@ -9,7 +9,7 @@
 				<item_version>1</item_version>
 				<item class_id="5" tracking_level="0" version="1">
 					<px class_id="7" class_name="GeoCal::OrbitDataImageGroundConnection" tracking_level="1" version="1" object_id="_2">
-						<ImageGroundConnection class_id="8" tracking_level="0" version="0">
+						<ImageGroundConnection class_id="8" tracking_level="0" version="1">
 							<dem class_id="9" tracking_level="0" version="1">
 								<px class_id="10" class_name="GeoCal::SimpleDem" tracking_level="1" version="0" object_id="_3">
 									<h>1.00000000000000000e+02</h>
@@ -55,6 +55,9 @@
 									</mask_list>
 								</px>
 							</ground_mask>
+							<platform_id></platform_id>
+							<payload_id></payload_id>
+							<sensor_id></sensor_id>
 						</ImageGroundConnection>
 						<orb class_id="27" tracking_level="0" version="1">
 							<px class_id="-1"></px>
@@ -352,6 +355,9 @@
 									</mask_list>
 								</px>
 							</ground_mask>
+							<platform_id></platform_id>
+							<payload_id></payload_id>
+							<sensor_id></sensor_id>
 						</ImageGroundConnection>
 						<orb>
 							<px class_id="-1"></px>

@@ -8,6 +8,7 @@ import geocal
 import pynitf
 import sys
 import numpy as np
+from typing import cast
 
 version = "July 10, 2020"
 usage='''Usage:
@@ -31,11 +32,15 @@ Options:
 args = geocal.docopt_simple(usage, version=version)
 if(args.to_nitf):
     # "buffer" here is used to read stdin as bytes rather than a str
-    igc_g = geocal.serialize_read_binary_generic_string(sys.stdin.buffer.read())
-    # Perhaps we should add this to igc, but for now just fake it
-    igc_g.platform_id = "FAKEPL"  # type: ignore[attr-defined]
-    igc_g.payload_id = "FAKEPY"  # type: ignore[attr-defined]
-    igc_g.sensor_id = "FAKESN"  # type: ignore[attr-defined]
+    igc_g = cast(geocal.ImageGroundConnection,
+                 geocal.serialize_read_binary_generic_string(sys.stdin.buffer.read()))
+    # The ids are saved with the igc; fake the ones it doesn't have
+    if(not igc_g.platform_id):
+        igc_g.platform_id = "FAKEPL"
+    if(not igc_g.payload_id):
+        igc_g.payload_id = "FAKEPY"
+    if(not igc_g.sensor_id):
+        igc_g.sensor_id = "FAKESN"
     f = pynitf.NitfFile()
     img = pynitf.NitfImageWriteNumpy(1, 1, np.uint8)
     img[0,0,0] = 0

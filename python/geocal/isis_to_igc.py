@@ -142,9 +142,9 @@ class CtxIsisToIgc:
             igc_r.ipi.time_table,
         )
         igc_g = IpiImageGroundConnection(ipi_g, igc_r.dem, igc_r.image)
-        igc_g.platform_id = "MRO"  # type: ignore[attr-defined]
-        igc_g.payload_id = "MRO"  # type: ignore[attr-defined]
-        igc_g.sensor_id = "CTX"  # type: ignore[attr-defined]
+        igc_g.platform_id = "MRO"
+        igc_g.payload_id = "MRO"
+        igc_g.sensor_id = "CTX"
         return igc_g
 
     def isis_to_igc(
@@ -294,9 +294,9 @@ class HrscIsisToIgc:
             igc_r.ipi.time_table,
         )
         igc_g = IpiImageGroundConnection(ipi_g, igc_r.dem, igc_r.image)
-        igc_g.platform_id = "MEX"  # type: ignore[attr-defined]
-        igc_g.payload_id = "MEX"  # type: ignore[attr-defined]
-        igc_g.sensor_id = "HRSC"  # type: ignore[attr-defined]
+        igc_g.platform_id = "MEX"
+        igc_g.payload_id = "MEX"
+        igc_g.sensor_id = "HRSC"
         return igc_g
 
     def isis_to_igc(
@@ -480,9 +480,9 @@ class LroWacIsisToIgc:
             igc_r.ipi.time_table,
         )
         igc_g = IpiImageGroundConnection(ipi_g, igc_r.dem, igc_r.image)
-        igc_g.platform_id = "LRO"  # type: ignore[attr-defined]
-        igc_g.payload_id = "LRO"  # type: ignore[attr-defined]
-        igc_g.sensor_id = "WAC"  # type: ignore[attr-defined]
+        igc_g.platform_id = "LRO"
+        igc_g.payload_id = "LRO"
+        igc_g.sensor_id = "WAC"
         return igc_g
 
     def isis_to_igc(
@@ -676,9 +676,9 @@ class LroNacIsisToIgc:
             igc_r.ipi.time_table,
         )
         igc_g = IpiImageGroundConnection(ipi_g, igc_r.dem, igc_r.image)
-        igc_g.platform_id = "LRO"  # type: ignore[attr-defined]
-        igc_g.payload_id = "LRO"  # type: ignore[attr-defined]
-        igc_g.sensor_id = "NAC"  # type: ignore[attr-defined]
+        igc_g.platform_id = "LRO"
+        igc_g.payload_id = "LRO"
+        igc_g.sensor_id = "NAC"
         return igc_g
 
     def isis_to_igc(
@@ -835,9 +835,9 @@ class HiriseIsisToIgc:
             igc_r.ipi.time_table,
         )
         igc_g = IpiImageGroundConnection(ipi_g, igc_r.dem, igc_r.image)
-        igc_g.platform_id = "MRO"  # type: ignore[attr-defined]
-        igc_g.payload_id = "MRO"  # type: ignore[attr-defined]
-        igc_g.sensor_id = "HIRISE"  # type: ignore[attr-defined]
+        igc_g.platform_id = "MRO"
+        igc_g.payload_id = "MRO"
+        igc_g.sensor_id = "HIRISE"
         return igc_g
 
     def isis_to_igc(

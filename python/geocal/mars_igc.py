@@ -203,9 +203,9 @@ def igc_mro_context_to_glas(
         igc_r.ipi.time_table,
     )
     igc_g = IpiImageGroundConnection(ipi_g, igc_r.dem, None)
-    igc_g.platform_id = "MRO"  # type: ignore[attr-defined]
-    igc_g.payload_id = "MRO"  # type: ignore[attr-defined]
-    igc_g.sensor_id = "CTX"  # type: ignore[attr-defined]
+    igc_g.platform_id = "MRO"
+    igc_g.payload_id = "MRO"
+    igc_g.sensor_id = "CTX"
     return igc_g
 
 
@@ -451,9 +451,9 @@ def igc_mro_hirise_to_glas(igc_r: IpiImageGroundConnection) -> IpiImageGroundCon
         igc_r.ipi.time_table,
     )
     igc_g = IpiImageGroundConnection(ipi_g, igc_r.dem, None)
-    igc_g.platform_id = "MRO"  # type: ignore[attr-defined]
-    igc_g.payload_id = "MRO"  # type: ignore[attr-defined]
-    igc_g.sensor_id = "HiRISE"  # type: ignore[attr-defined]
+    igc_g.platform_id = "MRO"
+    igc_g.payload_id = "MRO"
+    igc_g.sensor_id = "HiRISE"
     return igc_g
 
 

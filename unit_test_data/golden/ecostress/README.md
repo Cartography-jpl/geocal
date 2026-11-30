@@ -65,7 +65,9 @@ geocal 1.28 (with ecostress-level1 `27fabc7`) wrote after reading them.
 * `file:` and `fnv:`: the archive is written back differently, and this is what geocal 1.28 wrote. For the
   cameras that is a file. For `c2_38184_igccol_sba` it is a hash and a size, because the file would be
   another 7 MB. The differences from the archive are the minimum and maximum time of the orbit (they come
-  from the stand-in orbit file, see below) and the class version of `VicarCartLabMultifile`.
+  from the stand-in orbit file, see below) and the class version of `VicarCartLabMultifile`. Since fix plan 2
+step P9 (finding 54) it also has the `ImageGroundConnection` class version 1, with the (empty) GLAS/GFM ids
+of each image ground connection; the value before that was `fnv:7ad5418b4bfa9d8f:72342107`.
 
 All of the values were checked against geocal 1.28 on 2026-11-14 (frenchpeas): 1.28 and `develop_2_0` at
 `10703ee0` wrote the same bytes for every file.

@@ -207,11 +207,18 @@ BOOST_AUTO_TEST_CASE(serialize)
       new ConstantRasterImage(cam->number_line(0), cam->number_sample(0), 10));
   std::shared_ptr<ImageGroundConnection> igc(
       new OrbitDataImageGroundConnection(od, cam, dem, img));
+  // The GLAS/GFM ids are saved (finding 54)
+  igc->platform_id("MRO");
+  igc->payload_id("MRO-P");
+  igc->sensor_id("CTX");
   std::string d = serialize_write_string(igc);
   if(false)
     std::cerr << d;
   std::shared_ptr<OrbitDataImageGroundConnection> igcr =
       serialize_read_string<OrbitDataImageGroundConnection>(d);
+  BOOST_CHECK_EQUAL(igcr->platform_id(), "MRO");
+  BOOST_CHECK_EQUAL(igcr->payload_id(), "MRO-P");
+  BOOST_CHECK_EQUAL(igcr->sensor_id(), "CTX");
   ImageCoordinate ic(1.0, 1504 / 2);
   Geodetic g(*igcr->ground_coordinate(ic));
   BOOST_CHECK_CLOSE(g.latitude(), -4.8406639328445964, 1e-2);

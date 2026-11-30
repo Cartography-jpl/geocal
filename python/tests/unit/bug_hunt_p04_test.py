@@ -378,9 +378,6 @@ def test_f123_ray_caster_resampler_start_sample(which):
 # --- 102: K4 (QuickBirdTimeTable edges) and K7 (the resampler at a half pixel) ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 102 (K4): QuickBirdTimeTable.time refuses line -0.3"
-)
 def test_f102_quickbird_time_table_first_pixel(unit_test_data):
     qb = geocal.QuickBirdTimeTable(
         str(unit_test_data / "06JAN06033849-P1BS-005545519120_01_P001.IMD")
@@ -389,13 +386,12 @@ def test_f102_quickbird_time_table_first_pixel(unit_test_data):
     t, _ = qb.time(ImageCoordinate(-0.3, 10))
     t0, _ = qb.time(ImageCoordinate(0.0, 10))
     dt = (qb.max_time - qb.min_time) / (qb.max_line - qb.min_line)
-    assert t - t0 == pytest.approx(-0.3 * dt, abs=1e-9)
+    # Time is a double of seconds since 1993 (about 4e8 s here), so a
+    # difference of times is good to about 1e-7 s (6e-8 s is one ulp), not
+    # the 1e-9 this test first asked for: 1e-7 s is 0.0007 of a line.
+    assert t - t0 == pytest.approx(-0.3 * dt, abs=1e-7)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 102 (K7): the Resampler fills where determine_range says outside",
-)
 @pytest.mark.parametrize("nx,lon0", [(10, -3.0), (9, 9.0)])
 def test_f102_resampler_half_pixel_matches_determine_range(nx, lon0):
     mi = MapInfo(GeodeticConverter(), 0.0, 10.0, float(nx), 0.0, nx, 10)

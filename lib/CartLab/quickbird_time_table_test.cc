@@ -92,4 +92,23 @@ BOOST_AUTO_TEST_CASE(round_trip_and_errors)
   BOOST_CHECK_THROW(QuickBirdTimeTable("test_out/bad_tt.IMD"), std::exception);
 }
 
+BOOST_AUTO_TEST_CASE(first_and_last_half_pixel)
+{
+  // Phase 11 finding 102 (K4): pixel 0 covers lines -0.5 to 0.5
+  QuickBirdTimeTable tt(test_data_dir() +
+                        "06JAN06033849-P1BS-005545519120_01_P001.IMD");
+  Time t, t0;
+  FrameCoordinate f;
+  tt.time(ImageCoordinate(-0.3, 10), t, f);
+  tt.time(ImageCoordinate(0.0, 10), t0, f);
+  double dt = (tt.max_time() - tt.min_time()) / (tt.max_line() - tt.min_line());
+  // dt is the average spacing, and Time has about 1e-7 s precision
+  BOOST_CHECK_CLOSE(t - t0, -0.3 * dt, 0.5);
+  BOOST_CHECK_SMALL(tt.image_coordinate(t, f).line + 0.3, 1e-3);
+  tt.time(ImageCoordinate(tt.max_line() + 0.3, 10), t, f);
+  BOOST_CHECK_SMALL(tt.image_coordinate(t, f).line - (tt.max_line() + 0.3),
+                    1e-3);
+  BOOST_CHECK_THROW(tt.time(ImageCoordinate(-0.6, 10), t, f), Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

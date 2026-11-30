@@ -96,17 +96,47 @@ void QuickBirdTimeTable::init(const std::string& Fname)
 }
 
 //-----------------------------------------------------------------------
+/// The interval of the TLC list for time T; before the first time the
+/// first, after the last time the last.
+//-----------------------------------------------------------------------
+
+const QuickBirdTimeTable::Interval&
+QuickBirdTimeTable::interval_for_time(const Time& T) const
+{
+  if(time_to_line.empty())
+    throw Exception("QuickBirdTimeTable has no time intervals");
+  auto i = time_to_line.lower_bound(T);
+  if(i == time_to_line.end())
+    --i;
+  return i->second;
+}
+
+//-----------------------------------------------------------------------
+/// The times of lines min_line() - 0.5 and max_line() + 0.5, the ends of
+/// the range time() takes.
+//-----------------------------------------------------------------------
+
+Time QuickBirdTimeTable::time_min_area() const
+{
+  return mint - 0.5 * interval_for_time(mint).tspace;
+}
+
+Time QuickBirdTimeTable::time_max_area() const
+{
+  return maxt + 0.5 * interval_for_time(maxt).tspace;
+}
+
+//-----------------------------------------------------------------------
 /// Convert from Time and FrameCoordinate to ImageCoordinate.
 //-----------------------------------------------------------------------
 
 ImageCoordinate
 QuickBirdTimeTable::image_coordinate(Time T, const FrameCoordinate& F) const
 {
-  range_check(T, mint, maxt);
-  std::map<Time, Interval>::const_iterator i = time_to_line.lower_bound(T);
-  if(i == time_to_line.end())
-    throw Exception("This should be impossible");
-  const Interval& intv = (*i).second;
+  // The image covers lines min_line() - 0.5 to max_line() + 0.5 (the
+  // pixel convention of RasterImage), the same range time() takes.
+  range_check(T, time_min_area(), time_max_area());
+  const Interval& intv = interval_for_time(T);
   ImageCoordinate res;
   res.sample = F.sample;
   res.line = (T - intv.tstart) / intv.tspace + intv.lstart + F.line;
@@ -122,12 +152,8 @@ ImageCoordinateWithDerivative
 QuickBirdTimeTable::image_coordinate_with_derivative(
     const TimeWithDerivative& T, const FrameCoordinateWithDerivative& F) const
 {
-  range_check(T.value(), mint, maxt);
-  std::map<Time, Interval>::const_iterator i =
-      time_to_line.lower_bound(T.value());
-  if(i == time_to_line.end())
-    throw Exception("This should be impossible");
-  const Interval& intv = (*i).second;
+  range_check(T.value(), time_min_area(), time_max_area());
+  const Interval& intv = interval_for_time(T.value());
   ImageCoordinateWithDerivative res;
   res.sample = F.sample;
   res.line = (T - intv.tstart) / intv.tspace + intv.lstart + F.line;
@@ -141,7 +167,8 @@ QuickBirdTimeTable::image_coordinate_with_derivative(
 void QuickBirdTimeTable::time(const ImageCoordinate& Ic, Time& T,
                               FrameCoordinate& F) const
 {
-  range_check(Ic.line, static_cast<double>(minl), maxl + 0.5);
+  // Pixel 0 covers lines -0.5 to 0.5 (RasterImage's pixel convention)
+  range_check(Ic.line, minl - 0.5, maxl + 0.5);
   std::map<int, Interval>::const_iterator i =
       line_to_time.lower_bound(static_cast<int>(floor(Ic.line + 0.5)));
   if(i == line_to_time.end())
@@ -161,7 +188,7 @@ void QuickBirdTimeTable::time_with_derivative(
     const ImageCoordinateWithDerivative& Ic, TimeWithDerivative& T,
     FrameCoordinateWithDerivative& F) const
 {
-  range_check(Ic.line.value(), static_cast<double>(minl), maxl + 0.5);
+  range_check(Ic.line.value(), minl - 0.5, maxl + 0.5);
   std::map<int, Interval>::const_iterator i =
       line_to_time.lower_bound(static_cast<int>(floor(Ic.line.value() + 0.5)));
   if(i == line_to_time.end())

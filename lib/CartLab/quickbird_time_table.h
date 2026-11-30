@@ -88,6 +88,9 @@ private:
   std::map<int, Interval> line_to_time;
   std::map<Time, Interval> time_to_line;
   void init(const std::string& Fname);
+  const Interval& interval_for_time(const Time& T) const;
+  Time time_min_area() const;
+  Time time_max_area() const;
 protected:
   QuickBirdTimeTable() = default;
 private:

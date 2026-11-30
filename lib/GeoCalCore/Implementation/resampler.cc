@@ -820,10 +820,11 @@ void Resampler::init(int Number_row, int Number_col, F Coor, const MapInfo& Mi,
           continue;
         }
         Mi.coordinate_to_index(x, y, xindex, yindex);
-        // This is the same as blitz::cast<int>(blitz::rint(..)) that
-        // we used to use.
-        int ln = static_cast<int>(std::rint(yindex));
-        int smp = static_cast<int>(std::rint(xindex));
+        // The map pixel the point is in: pixel i covers [i - 0.5, i +
+        // 0.5) (RasterImage's pixel convention), so a point exactly on
+        // an edge goes to the pixel after it, as determine_range has it.
+        int ln = static_cast<int>(std::floor(yindex + 0.5));
+        int smp = static_cast<int>(std::floor(xindex + 0.5));
         data_index_(i, j, 0) = ln;
         data_index_(i, j, 1) = smp;
         if(!r.found) {
@@ -976,9 +977,10 @@ void Resampler::range_in_mi(const blitz::Array<double, 2>& X_coor_interpolated,
         double xindex, yindex;
         Mi.coordinate_to_index(x, y, xindex, yindex);
         // Range check in double, so NaN (missing) fails it. This is
-        // the same as 0 <= std::round(index) < n, since std::round
-        // rounds half way cases away from zero.
-        if(yindex > -0.5 && yindex < nline_mi - 0.5 && xindex > -0.5 &&
+        // the same as 0 <= floor(index + 0.5) < n, the pixel the
+        // constructor puts the point in (pixel i covers [i - 0.5, i +
+        // 0.5)).
+        if(yindex >= -0.5 && yindex < nline_mi - 0.5 && xindex >= -0.5 &&
            xindex < nsamp_mi - 0.5) {
           r.lstart = std::min(r.lstart, i);
           r.lend = std::max(r.lend, i);

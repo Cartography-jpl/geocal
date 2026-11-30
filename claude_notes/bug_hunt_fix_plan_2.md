@@ -729,7 +729,8 @@ what needs rifle is collected for one rifle session when it can run again:
   with offsets and trimmed planes, degree 1 fits); MSP on `i_6130e` read through geocal; `rpc_msp_compare.py` with
   the new grid and the pole check; `rsm_samples_compare.py`; whether real RPCs and RSMs (MSP's own fits, NGA's
   samples) pass D5's check. From P8: `AirMspiIgc` and `AirMspiIgcCollection` load with real AirMSPI
-  camera models in build-mspi-shared (85's required gimbal keys).
+  camera models in build-mspi-shared (85's required gimbal keys). From P9: `golden-check` in build-mspi-shared (the hand
+  edited `AirMspiIgc.xml`, 54's ids).
 
 **208 changes 206's fix (to confirm with the maintainer):** geocal's grid interpolation is a 3 point quadratic,
 not cubic. "Write the order geocal uses" would write 2, and NGA's samples use 3 (rifle's patched order 2 and 3
@@ -1017,3 +1018,34 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   Seen, not fixed (P16's list): other `MapInfo::subset` callers (`SubRasterImage`) could leave a Geodetic map past
   180; `MspiConfigFile::value_string`'s "keyword is not found" doesn't name the keyword; lite still takes VAX reals
   when there is no REALFMT label.
+
+* **P9 done (2026-11-30, an Opus sub-agent; `9cf7b0780` to `d75c55a7a`, 11 commits).** Fixed: 54 (`platform_id`,
+  `payload_id`, `sensor_id` are C++ members of `ImageGroundConnection`, empty by default, bound on every igc class
+  through `igc_extras`, serialized as archive version 1 with version 0 still loading; `GlasGfm.create` raises
+  `ValueError` for an empty id; 17 golden archives remade with `make golden-update`, `AirMspiIgc.xml` edited by hand,
+  and ECOSTRESS `c2_38184_igccol_sba`'s MANIFEST size +990 bytes), 55 (`GdalMultiBand` boost serialization; its
+  first band now takes the constructor's tiling), 67 (every ignored option implemented, none removed; **user
+  visible: `rsm_improve` runs `sba` quietly unless `--verbose`, as its usage text says: the maintainer may want the
+  old default**; `rsm_improve` with the output equal to the input updates in place, 153's sibling; new bintest
+  `program_options_test.py`, 47 tests, checks every usage text option of the 42 `docopt_simple` programs is read),
+  70, 97, 148, 153, 69 (`IbisColumn` range check in C++; python negative indexes and `len()`), 178 (the pool splits
+  the region the serial path covers). New bug found and fixed: a `TiePointCollection`, `Vector_Time` or
+  `ArrayRasterImage` written to `.json` came out empty (jsonpickle treats a class with `__getitem__` and `append`
+  as a list); `cxx_shelve.py` registers a handler that goes through `__reduce__`. Tests changed: `test_f148` (wrong
+  multiband `read` signature), `test_f55` (asked for `number_line` on the multiband image); new
+  `test_p9_json_list_like`, `test_f54_glas_gfm_create_needs_ids`.
+  **Intended number changes:** `GaussianStretch` maximum 32767 (was -32768); `mars_fix_projection` of a southern
+  HiRISE file; `DemGenerate.height_all` with a pool gives the serial point set; `VicarImageGroundConnection` with a
+  two digit band range reads the right files; every igc archive has three more (empty) tags.
+  Checks: `check_all.sh` all ok (engine names after `d75c55a7a`), installcheck 2402 passed, 287 skipped, 73
+  xfailed (10 marks off, 49 new tests), mypy and ruff clean. The finders' programs (k16, k66, k67, f227, f259,
+  0069/0070) right; f227's first line prints its own copy of the old regex.
+  Downstream: ECOSTRESS builds, archive check 9 ok after the MANIFEST update; EMIT's `GdalMultiBand(fname, 4,
+  "ENVI")` tiling 4 equals the default; neither uses the changed programs, `VicarImageGroundConnection`, `IbisFile`,
+  `DemGenerate`, `mars_fix_projection`, the ids or `.json` shelves of those classes. Both keep their own copies of
+  `gaussian_stretch.py` with the 32768 bug. MAIA and OCO-3 not run (rifle).
+  Seen, not fixed (P16's list): `MapInfoImageGroundConnection` and the python `GdalImageGroundConnection` /
+  `VicarImageGroundConnection` pickle their constructor arguments and lose the ids; `GlasGfm.igc` still sets
+  `dynamic_range` and `glas_gfm_covariance` as python attributes; the `Vector_*` classes have no pickle;
+  `tp_collect --add-tp` still catches `RuntimeError`, so a corrupt existing `.xml` output is silently replaced;
+  the downstream `GaussianStretch` copies.

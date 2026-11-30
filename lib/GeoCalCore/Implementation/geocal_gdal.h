@@ -137,6 +137,11 @@ inline std::shared_ptr<GDALDataset> gdal_dataset_ptr(GDALDataset* D)
           }};
 }
 
+void gdal_check_write(CPLErr Status, const std::string& What,
+                      const std::string& Fname);
+void gdal_flush_dataset(GDALDataset& D);
+void gdal_close_dataset(std::shared_ptr<GDALDataset>& D);
+
 std::shared_ptr<GDALDataset>
 gdal_openex(const std::string& Fname, bool Update = false,
             const std::string& Allowed_drivers = "",
@@ -204,8 +209,10 @@ public:
       // Not holding the dataset's lock: if this is the last reference,
       // closing removes the lock.
       mutex_.store(nullptr, std::memory_order_relaxed);
-      data_set_.reset(static_cast<GDALDataset*>(nullptr));
       raster_band_ = nullptr;
+      // Throws if this was the last reference and GDAL failed to write
+      // the file (we are closed either way).
+      gdal_close_dataset(data_set_);
     }
   }
 
@@ -265,7 +272,7 @@ public:
       // drop GDAL's block cache for everything reading it.
       if(data_set_->GetAccess() == GA_ReadOnly)
         return;
-      data_set_->FlushCache();
+      gdal_flush_dataset(*data_set_);
     }
   }
 
@@ -594,7 +601,7 @@ public:
         return;
       const auto lk = lock();
       TiledFile<T, 2>::flush();
-      data_set_->FlushCache();
+      gdal_flush_dataset(*data_set_);
     }
   }
 
@@ -730,8 +737,7 @@ protected:
     CPLErr status = raster_band_->RasterIO(
         GF_Write, x, y, nx, ny, const_cast<T*>(V), nx, ny,
         static_cast<GDALDataType>(GdalType::gdal_data_type<T>()), 0, 0);
-    if(status == CE_Failure)
-      throw Exception("Read failed for GDAL");
+    gdal_check_write(status, "Write", data_set_->GetDescription());
   }
 };
 

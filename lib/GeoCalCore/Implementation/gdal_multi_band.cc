@@ -158,8 +158,8 @@ void GdalMultiBand::close()
       b->close();
   }
   // Release our reference too, otherwise the dataset (and the file)
-  // stays open.
-  gd.reset();
+  // stays open. Throws if that closes the file and writing it failed.
+  gdal_close_dataset(gd);
 }
 
 void GdalMultiBand::print(std::ostream& Os) const

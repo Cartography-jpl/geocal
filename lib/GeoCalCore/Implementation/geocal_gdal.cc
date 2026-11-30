@@ -556,6 +556,80 @@ bool GdalBase::has_map_info() const
 
 //-----------------------------------------------------------------------
 /// \ingroup Gdal
+/// Throw if Status (what a GDAL write, FlushCache or Close returned)
+/// is a failure, with GDAL's message and the file name. GDAL itself
+/// only prints the error (a full disk, say), so without this a program
+/// ended with status 0 and a damaged file (Phase 10 finding 84).
+//-----------------------------------------------------------------------
+
+void GeoCal::gdal_check_write(CPLErr Status, const std::string& What,
+                              const std::string& Fname)
+{
+  if(Status != CE_Failure && Status != CE_Fatal)
+    return;
+  Exception e;
+  e << What << " failed for GDAL file " << Fname;
+  const char* msg = CPLGetLastErrorMsg();
+  if(msg && *msg)
+    e << ": " << msg;
+  throw e;
+}
+
+//-----------------------------------------------------------------------
+/// \ingroup Gdal
+/// Write a dataset's cached blocks to its file (FlushCache), throwing
+/// if that fails.
+//-----------------------------------------------------------------------
+
+void GeoCal::gdal_flush_dataset(GDALDataset& D)
+{
+  // Some drivers report a failed write only as an error message (GTiff
+  // passes on libtiff's "_tiffWriteProc: No space left on device" and
+  // returns CE_None), so look at the last error too.
+  CPLErrorReset();
+#if GDAL_VERSION_NUM >= GDAL_COMPUTE_VERSION(3, 7, 0)
+  CPLErr status = D.FlushCache();
+#else
+  D.FlushCache();
+  CPLErr status = CE_None;
+#endif
+  gdal_check_write(std::max(status, CPLGetLastErrorType()), "Writing",
+                   D.GetDescription());
+}
+
+//-----------------------------------------------------------------------
+/// \ingroup Gdal
+/// Drop our reference to a dataset (D is null afterwards). If it was
+/// the last one and the dataset is open for update, it is closed here,
+/// and a failure to write the file then (a driver writes its headers
+/// and the rest of the data on close) throws, after D is released. A
+/// dataset open read only, or still used elsewhere, is just released.
+//-----------------------------------------------------------------------
+
+void GeoCal::gdal_close_dataset(std::shared_ptr<GDALDataset>& D)
+{
+  if(!D)
+    return;
+  CPLErr status = CE_None;
+  std::string fname;
+  if(D.use_count() == 1 && D->GetAccess() == GA_Update) {
+    fname = D->GetDescription();
+    // As in gdal_flush_dataset, the last error counts too.
+    CPLErrorReset();
+#if GDAL_VERSION_NUM >= GDAL_COMPUTE_VERSION(3, 7, 0)
+    status = D->Close();
+#else
+    D->FlushCache();
+#endif
+    status = std::max(status, CPLGetLastErrorType());
+  }
+  // GDALClose (the deleter) of a closed dataset only frees it.
+  D.reset();
+  gdal_check_write(status, "Closing", fname);
+}
+
+//-----------------------------------------------------------------------
+/// \ingroup Gdal
 /// Utility to create a new file. This is a thin wrapper around
 /// the GDAL library that gets the requested driver and creates the
 /// file with the given options.

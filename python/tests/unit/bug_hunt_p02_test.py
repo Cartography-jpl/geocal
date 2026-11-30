@@ -363,7 +363,10 @@ def run_limited(code):
 
 
 @pytest.mark.xfail(
-    strict=True, reason="finding 84: a write error on a new GDAL GTiff is silent"
+    strict=True,
+    reason="finding 84, GTiff: GDAL 3.13 itself doesn't see the write error "
+    "(libtiff prints it, FlushCache and Close return CE_None); a geocal "
+    "workaround is the maintainer's decision",
 )
 def test_f84_gdal_new_file_write_error(isolated_dir):
     r = run_limited(
@@ -382,7 +385,10 @@ def test_f84_gdal_new_file_write_error(isolated_dir):
 
 
 @pytest.mark.xfail(
-    strict=True, reason="finding 84: a write error on a GDAL copy is silent"
+    strict=True,
+    reason="finding 84, GTiff: GDAL 3.13 itself doesn't see the write error "
+    "(libtiff prints it, FlushCache and Close return CE_None); a geocal "
+    "workaround is the maintainer's decision",
 )
 def test_f84_gdal_copy_write_error(isolated_dir):
     r = run_limited(
@@ -402,10 +408,6 @@ def test_f84_gdal_copy_write_error(isolated_dir):
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 84: a write error through the VICAR GDAL plugin is silent",
-)
 def test_f84_gdal_vicar_write_error(isolated_dir):
     r = run_limited(
         """

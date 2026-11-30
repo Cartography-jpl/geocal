@@ -2052,6 +2052,14 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     transposed, and an object that kept such an array (the `kappa_inverse`
     of `CameraRationalPolyomial`) pickled it transposed. The test is now on
     the strides (`is_c_contiguous`, in the rules library).
+  - A write error that GDAL reports raises (a full disk, say): `flush`,
+    `close` (when it closes the file) and `GdalMultiBand.close` check what
+    GDAL returns and its last error, so a program that ended with status 0
+    and a cut off file (through the VICAR plugin, for one) now fails with
+    GDAL's message. The destructor can't raise: it prints the error, so
+    call `close()` to see it. Not yet for GeoTIFF: GDAL 3.13 itself doesn't
+    see a failed GeoTIFF write (libtiff prints it, and `FlushCache` and
+    `Close` succeed), so that case is still silent.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

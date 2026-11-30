@@ -999,7 +999,7 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   the tile code uses to extend one pixel past 180: `VicarOgr::from_vicar` builds the map with the `MapInfo`
   constructor; `to_vicar` deletes every geokey and the tie point, scale and matrix labels before writing, keeping
   RPC, NAIF and RSM labels), 134 (`label_delete`), 121 (inverse flattening; an empty WKT raises), 89 (`gdal_rpc`
-  raises with `GDAL_PAM_ENABLED=NO` for drivers other than GTiff, MEM, VRT: **a judgement call for the maintainer**),
+  raises with `GDAL_PAM_ENABLED=NO` for drivers other than GTiff, MEM, VRT: **a judgement call for the maintainer**; **2026-11-30: list approved, VICAR to be added** (checked by the plan's session: the JPL VICAR driver keeps the RPC in the file with PAM off; it is refused today), and the other create-capable drivers tested),
   125 (`DemTiledFile`), 85 (`MspiConfigFile` raises on a read error; `MspiGimbal` requires its three keys), 180
   (`ArgusOrbit` keeps the second duplicate, as its warning says). 84 for GeoTIFF left (open decision).
   Tests changed: `test_f180` (used a nonexistent `Quaternion.quaternion`), `test_f99` (counted every descriptor of

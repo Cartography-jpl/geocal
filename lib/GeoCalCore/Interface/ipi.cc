@@ -184,7 +184,8 @@ void Ipi::image_coordinate_with_derivative_extended(
 //-----------------------------------------------------------------------
 /// Look for the image location that a point is seen. Note that unlike
 /// time, if a point is seen only outside of the sample range of the
-/// image then we consider the Ipi a failure. If Success is true, then
+/// image (-0.5 to number_sample - 0.5, RasterImage's pixel convention)
+/// then we consider the Ipi a failure. If Success is true, then
 /// Ic will have a line and sample number inside of the image given by
 /// the Camera and TimeTable.
 //-----------------------------------------------------------------------
@@ -196,7 +197,7 @@ void Ipi::image_coordinate(const GroundCoordinate& Gp, ImageCoordinate& Ic,
   FrameCoordinate fres;
   time(Gp, tres, fres, Success);
   if(Success) {
-    if(fres.sample < 0 || fres.sample >= cam->number_sample(band_) ||
+    if(fres.sample < -0.5 || fres.sample >= cam->number_sample(band_) - 0.5 ||
        tres < tt->min_time() || tres >= tt->max_time())
       Success = false;
     else
@@ -212,8 +213,8 @@ void Ipi::image_coordinate_with_derivative(const GroundCoordinate& Gp,
   FrameCoordinateWithDerivative fres;
   time_with_derivative(Gp, tres, fres, Success);
   if(Success) {
-    if(fres.sample.value() < 0 ||
-       fres.sample.value() >= cam->number_sample(band_) ||
+    if(fres.sample.value() < -0.5 ||
+       fres.sample.value() >= cam->number_sample(band_) - 0.5 ||
        tres.value() < tt->min_time() || tres.value() >= tt->max_time())
       Success = false;
     else
@@ -230,8 +231,8 @@ void Ipi::image_coordinate_with_derivative(
   FrameCoordinateWithDerivative fres;
   time_with_derivative(Gp, Gp_with_der, tres, fres, Success);
   if(Success) {
-    if(fres.sample.value() < 0 ||
-       fres.sample.value() >= cam->number_sample(band_) ||
+    if(fres.sample.value() < -0.5 ||
+       fres.sample.value() >= cam->number_sample(band_) - 0.5 ||
        tres.value() < tt->min_time() || tres.value() >= tt->max_time())
       Success = false;
     else

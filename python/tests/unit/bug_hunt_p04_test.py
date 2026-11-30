@@ -223,10 +223,6 @@ def test_f119_magnify_replicate_own_map(m):
 # --- 156: Ipi.image_coordinate at the sample edges ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 156: Ipi.image_coordinate pixel edges shifted half a pixel",
-)
 def test_f156_ipi_image_coordinate_sample_edges():
     cam = geocal.QuaternionCamera(
         geocal.Quaternion_double(1, 0, 0, 0),

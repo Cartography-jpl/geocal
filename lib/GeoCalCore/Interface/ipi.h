@@ -96,8 +96,22 @@ struct LastTime {
   aberration allow it.
 *******************************************************************/
 
-class Ipi : public Printable<Ipi> {
+class Ipi : public Printable<Ipi>, public Observable<Ipi> {
 public:
+  //-----------------------------------------------------------------------
+  /// Observers are told when a setter changes us (a new camera, band,
+  /// orbit, ...). IpiImageGroundConnection uses this to observe the new
+  /// camera and drop its look vector cache.
+  //-----------------------------------------------------------------------
+
+  void add_observer(Observer<Ipi>& Obs) override
+  {
+    add_observer_do(Obs, *this);
+  }
+  void remove_observer(Observer<Ipi>& Obs) override
+  {
+    remove_observer_do(Obs, *this);
+  }
   GEOCAL_THREAD_SAFE(Ipi)
   void
   thread_safety_members(std::vector<const GenericObject*>& Res) const override
@@ -160,28 +174,44 @@ public:
   {
     return time_acquisition_adjustment_;
   }
-  void time_acquisition_adjustment(bool V) { time_acquisition_adjustment_ = V; }
+  void time_acquisition_adjustment(bool V)
+  {
+    time_acquisition_adjustment_ = V;
+    notify_update_do(*this);
+  }
 
   //-----------------------------------------------------------------------
   /// Orbit that we are using.
   //-----------------------------------------------------------------------
 
   const std::shared_ptr<Orbit>& orbit() const { return orb; }
-  void orbit(const std::shared_ptr<Orbit>& Orb) { orb = Orb; }
+  void orbit(const std::shared_ptr<Orbit>& Orb)
+  {
+    orb = Orb;
+    notify_update_do(*this);
+  }
 
   //-----------------------------------------------------------------------
   /// Camera that we are using.
   //-----------------------------------------------------------------------
 
   const std::shared_ptr<Camera>& camera() const { return cam; }
-  void camera(const std::shared_ptr<Camera>& Cam) { cam = Cam; }
+  void camera(const std::shared_ptr<Camera>& Cam)
+  {
+    cam = Cam;
+    notify_update_do(*this);
+  }
 
   //-----------------------------------------------------------------------
   /// TimeTable that we are using.
   //-----------------------------------------------------------------------
 
   const std::shared_ptr<TimeTable>& time_table() const { return tt; }
-  void time_table(const std::shared_ptr<TimeTable>& Tt) { tt = Tt; }
+  void time_table(const std::shared_ptr<TimeTable>& Tt)
+  {
+    tt = Tt;
+    notify_update_do(*this);
+  }
 
   //-----------------------------------------------------------------------
   /// Synonym of orbit, for backwards compatibility. This is deprecated,
@@ -197,7 +227,11 @@ public:
   //-----------------------------------------------------------------------
 
   const std::shared_ptr<Refraction>& refraction() const { return ref; }
-  void refraction(const std::shared_ptr<Refraction>& Ref) { ref = Ref; }
+  void refraction(const std::shared_ptr<Refraction>& Ref)
+  {
+    ref = Ref;
+    notify_update_do(*this);
+  }
 
   //-----------------------------------------------------------------------
   /// VelocityAberration object we are using. May be null if we are using
@@ -211,6 +245,7 @@ public:
   void velocity_aberration(const std::shared_ptr<VelocityAberration>& V)
   {
     velocity_aberration_ = V;
+    notify_update_do(*this);
   }
 
   //-----------------------------------------------------------------------
@@ -223,7 +258,11 @@ public:
   /// Set band that we are using.
   //-----------------------------------------------------------------------
 
-  void band(int B) { band_ = B; }
+  void band(int B)
+  {
+    band_ = B;
+    notify_update_do(*this);
+  }
 
   //-----------------------------------------------------------------------
   /// Minimum time that we are using.

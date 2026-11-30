@@ -14,11 +14,41 @@ void IpiImageGroundConnection::serialize(
   ar& GEOCAL_NVP_(ipi) & GEOCAL_NVP(res) & GEOCAL_NVP(max_h);
   // Only on load: saving must not change the camera.
   if constexpr(Archive::is_loading::value)
-    ipi_->camera()->add_observer(*this);
+    observe_ipi();
 }
 
 GEOCAL_IMPLEMENT(IpiImageGroundConnection);
 #endif
+
+//-----------------------------------------------------------------------
+/// Observe our Ipi and its camera.
+//-----------------------------------------------------------------------
+
+void IpiImageGroundConnection::observe_ipi()
+{
+  ipi_->add_observer(*this);
+  observe_camera();
+}
+
+//-----------------------------------------------------------------------
+/// Observe the Ipi's camera (and stop observing one it replaced), and
+/// clear the look vector cache.
+//-----------------------------------------------------------------------
+
+void IpiImageGroundConnection::observe_camera()
+{
+  std::shared_ptr<Camera> old = observed_camera_.lock();
+  const std::shared_ptr<Camera>& cam = ipi_->camera();
+  if(old != cam) {
+    if(old)
+      old->remove_observer(*this);
+    if(cam)
+      cam->add_observer(*this);
+    observed_camera_ = cam;
+  }
+  std::scoped_lock lck(sc_look_vector_cache_mutex);
+  sc_look_vector_cache.reset();
+}
 
 // See base class for description
 void IpiImageGroundConnection::footprint_resolution(
@@ -77,11 +107,13 @@ blitz::Array<double, 7> IpiImageGroundConnection::cf_look_vector_arr(
     cache = sc_look_vector_cache;
   }
   if(!cache || cache->nsubpixel_line != nsubpixel_line ||
-     cache->nsubpixel_sample != nsubpixel_sample) {
+     cache->nsubpixel_sample != nsubpixel_sample ||
+     cache->band != ipi_->band()) {
     auto c =
         std::make_shared<IpiImageGroundConnectionDetail::ScLookVectorCache>();
     c->nsubpixel_line = nsubpixel_line;
     c->nsubpixel_sample = nsubpixel_sample;
+    c->band = ipi_->band();
     c->sc_look_vector.resize(nline_framelet, nsamp_camera, nsubpixel_line,
                              nsubpixel_sample);
     double fline_space = 1.0 / nsubpixel_line;

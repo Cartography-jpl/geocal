@@ -17,6 +17,7 @@ namespace IpiImageGroundConnectionDetail {
 
 struct ScLookVectorCache {
   int nsubpixel_line = 0, nsubpixel_sample = 0;
+  int band = 0;
   blitz::Array<ScLookVector, 4> sc_look_vector;
 };
 } // namespace IpiImageGroundConnectionDetail
@@ -37,7 +38,8 @@ struct ScLookVectorCache {
 *******************************************************************/
 
 class IpiImageGroundConnection : public virtual ImageGroundConnection,
-                                 public Observer<Camera> {
+                                 public Observer<Camera>,
+                                 public Observer<Ipi> {
 public:
   GEOCAL_THREAD_SAFE(IpiImageGroundConnection)
   void
@@ -59,7 +61,7 @@ public:
                             Title),
       ipi_(I), res(Resolution), max_h(Max_height)
   {
-    ipi_->camera()->add_observer(*this);
+    observe_ipi();
   }
 
   //-----------------------------------------------------------------------
@@ -70,6 +72,16 @@ public:
   {
     std::scoped_lock lck(sc_look_vector_cache_mutex);
     sc_look_vector_cache.reset();
+  }
+
+  //-----------------------------------------------------------------------
+  /// Our Ipi changed (a setter): observe its camera if it is a new one,
+  /// and clear the cache (finding 142).
+  //-----------------------------------------------------------------------
+
+  void notify_update([[maybe_unused]] const Ipi& Observed_object) override
+  {
+    observe_camera();
   }
   void cf_look_vector(const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
                       std::shared_ptr<CartesianFixed>& P) const override
@@ -243,9 +255,13 @@ protected:
     ipi_ = I;
     res = Resolution;
     max_h = Max_height;
-    ipi_->camera()->add_observer(*this);
+    observe_ipi();
   }
 private:
+  void observe_ipi();
+  void observe_camera();
+  // The camera we observe: the Ipi's, unless it was replaced since.
+  std::weak_ptr<Camera> observed_camera_;
   std::shared_ptr<Ipi> ipi_;
   double res{}, max_h{};
   // Look vectors for cf_look_vector_arr, replaced (never changed) under

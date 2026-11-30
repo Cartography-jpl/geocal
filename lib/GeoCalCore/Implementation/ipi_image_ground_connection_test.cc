@@ -202,6 +202,47 @@ BOOST_AUTO_TEST_CASE(camera_change_clears_cache)
                       lv.look_vector[static_cast<std::size_t>(k)], 1e-6);
 }
 
+// Replacing the Ipi's camera clears the cache and observes the new
+// camera instead of the old one, also after a serialization round trip
+// (finding 142)
+BOOST_AUTO_TEST_CASE(camera_replaced)
+{
+  IpiIgcSetup t;
+  const int lstart = 10, sstart = 20;
+  auto check = [&](const IpiImageGroundConnection& Igc) {
+    blitz::Array<double, 7> a =
+        Igc.cf_look_vector_arr(lstart, sstart, 1, 1, 1, 1, 1);
+    CartesianFixedLookVector lv;
+    std::shared_ptr<CartesianFixed> p;
+    Igc.cf_look_vector(ImageCoordinate(lstart, sstart), lv, p);
+    for(int k = 0; k < 3; ++k)
+      BOOST_CHECK_CLOSE(a(0, 0, 0, 0, 0, 1, k),
+                        lv.look_vector[static_cast<std::size_t>(k)], 1e-6);
+  };
+  std::vector<std::shared_ptr<IpiImageGroundConnection>> igcs{t.igc};
+  if(have_serialize_supported())
+    igcs.push_back(serialize_read_string<IpiImageGroundConnection>(
+        serialize_write_string(t.igc)));
+  for(const auto& igc : igcs) {
+    auto old_cam =
+        std::dynamic_pointer_cast<QuaternionCamera>(igc->ipi()->camera());
+    check(*igc); // Fills the cache
+    auto cam2 = std::make_shared<QuaternionCamera>(
+        boost::math::quaternion<double>(1, 0, 0, 0), 1, 1000, 0.01, 0.01, 50.0,
+        FrameCoordinate(0, 499.5));
+    igc->ipi_ptr()->camera(cam2);
+    check(*igc);
+    cam2->focal_length(25.0);
+    check(*igc);
+    // The old camera no longer clears our cache
+    old_cam->focal_length(10.0);
+    check(*igc);
+    // A band change doesn't use the other band's cache
+    igc->ipi_ptr()->band(0);
+    check(*igc);
+  }
+}
+
 BOOST_AUTO_TEST_CASE(threads)
 {
   // Several threads sharing one IpiImageGroundConnection, calling

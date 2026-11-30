@@ -167,10 +167,6 @@ def test_f066_orbit_time_shift_observes():
     assert distance(g2, g3) < 1.0
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 142: an Ipi igc keeps its look vector cache after ipi.camera is replaced",
-)
 def test_f142_ipi_camera_replaced():
     t = Time.parse_time(T0)
     tt = geocal.ConstantSpacingTimeTable(t, t + 1.0, 0.01)

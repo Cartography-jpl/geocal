@@ -1171,3 +1171,29 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   doesn't observe its connection; `GeometricModel` isn't observable (`GeometricModelImage` needs `clear_cache`);
   `RpcImageGroundConnection::parameter` setter writes every numerator term regardless of the `fit_*` flags;
   ECOSTRESS's connection setters don't notify.
+
+* **206 and 208 done (2026-11-30, an Opus sub-agent; `24cf26889`), orders 1 to 3, 3 by default.** `RsmGrid` takes
+  `Interpolation_order` (last constructor argument, property `interpolation_order`, kept by `clone`); one Lagrange
+  routine for value and jacobian; `tre_string` writes the order, `read_tre_string` honours INTORD (anything but 1
+  to 3 raises). Class version 3; version 2 and older archives load as order 2. Golden `RsmGrid`, `RsmRpPlusGrid`
+  remade. Window: STDI-0002's wording not found, so the independent evaluator's `window()` (odd orders the nodes
+  around the point; order 2 the 3 centred on the nearest node), said in the code comment; MSP's window is §16's
+  rifle check. Near NaN nodes and at the grid edges it falls back to a lower order, as before (the evaluator shifts
+  its window instead; they differ only in edge cells and outside the domain, 1.09 px at NGA case 4's outside
+  corner).
+  **Intended number changes:** every grid evaluation (real RPC 15x15x6: max 0.0152 to 0.0097 px; 35x35 and the
+  frame/push broom cases 1e-4 px or less; `igc_staring2` slightly worse, 42 to 51 px at 15x15); NGA case 4 forward
+  0.17 to 0.0216 px, inverse 0.31 to 0.001 px; grids read from NITF use their INTORD, so **files geocal wrote
+  before say 1 and are now linear** (1.45 px max on the real RPC at 15x15; as MSP already reads them); old archives
+  close but not identical (the order 2 window is now centred: 0.0012 px inside, up to 0.18 px in edge cells of the
+  golden 40x40 grid); `mars_rsm` correction grids (3 x nodes: the first x cell now quadratic; not run here).
+  Checks: `check_all.sh` all ok, installcheck 2456 passed, 287 skipped, 33 xfailed, mypy clean. Finders: `k91`
+  case 4 and 5 now the order 3 evaluation (case 5 0.0109 to 0.00195 px against the spreadsheet); point by point
+  against the independent evaluator inside the domain 7e-5 px or less; `rsm_samples_compare.py` unchanged; the
+  plan's session reran `gridorder.py` against the code: geocal orders 1 and 3 equal numpy to 2e-11 px.
+  `0206_intord.py` needs MSP (rifle, §16). Downstream: EMIT and ECOSTRESS use no RSM class.
+  **For the maintainer (open):** (1) old archives: exact old numbers (a legacy floor based order 2 for version 2
+  archives) or close is fine; (2) old geocal NITF files now read linear; (3) edges: keep the lower order fallback or
+  shift the window as the evaluator does.
+  Seen, not fixed (P16's list): `RsmGrid::clone` drops the image identifier, edition and section numbers; `Rsm`
+  image to ground differs from the evaluator at mm level inside the domain (solver tolerance, probably).

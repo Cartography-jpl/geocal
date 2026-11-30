@@ -5139,6 +5139,7 @@ NB_STUB_DEPENDS = $(wildcard $(srcdir)/python/geocal/*.py)
 # make check TESTS entry run by lib/run_test_suite.sh. lib/check_test_suites.sh
 # (also run by make check) fails if this is out of date.
 GEOCAL_CXX_TESTS = \
+	cxx_test/orbit_sc_coor_offset_derivative.cxxtest \
 	cxx_test/raster_image_conformance.cxxtest \
 	cxx_test/gdal_thread.cxxtest \
 	cxx_test/shared_tile_cache.cxxtest \

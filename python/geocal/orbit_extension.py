@@ -45,8 +45,7 @@ def _kepler_orbit_from_tle(cls: type[KeplerOrbit], tle: str) -> KeplerOrbit:
     yy = int(t[0:2])
     year = 1900 + yy if yy >= 57 else 2000 + yy
     epoch = (
-        Time.parse_time(f"{year}-01-01T00:00:00Z")
-        + (float(t[2:]) - 1) * 24 * 60 * 60
+        Time.parse_time(f"{year}-01-01T00:00:00Z") + (float(t[2:]) - 1) * 24 * 60 * 60
     )
     # Look for mu at http://www.orbiterwiki.org/wiki/Orbital_elements
     mu = 398600441800000

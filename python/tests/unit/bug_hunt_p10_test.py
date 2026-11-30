@@ -54,9 +54,6 @@ def test_f32_memory_multi_band_band_outlives_parent():
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True, reason="finding 74: refused write is rewritten in the destructor"
-)
 @pytest.mark.parametrize("access", ["UPDATE", "READ"])
 def test_f74_refused_write_then_destroy(isolated_dir, access):
     r = run_py(
@@ -81,9 +78,6 @@ def test_f74_refused_write_then_destroy(isolated_dir, access):
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True, reason="finding 75: lite write to a read only map is a segfault"
-)
 def test_f75_lite_write_read_only(isolated_dir):
     f = geocal.VicarRasterImage("f75.img", "BYTE", 10, 10)
     f.write(0, 0, 1)
@@ -128,9 +122,6 @@ def strace_run(code: str, fname: str, when: int) -> subprocess.CompletedProcess:
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True, reason="finding 83: failed close of a VICAR file closes it twice"
-)
 def test_f83_vicar_close_fails(isolated_dir):
     r = strace_run(
         "mi = MapInfo(GeodeticConverter(), 10, 20, 15, 15, 10, 10)\n"
@@ -150,9 +141,6 @@ def test_f83_vicar_close_fails(isolated_dir):
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True, reason="finding 83: failed close of an IBIS file closes it twice"
-)
 def test_f83_ibis_close_fails(isolated_dir):
     r = strace_run(
         'f = IbisFile("f83.img", 10, ["FULL", "DOUB"])\n'

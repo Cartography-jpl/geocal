@@ -1,6 +1,7 @@
 #pragma once
 #include "vicar_file.h"
 #include "tiled_file.h"
+#include <iostream>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -40,7 +41,37 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  ~VicarTiledFile() override { TiledFile<T, 2>::flush(); }
+  ~VicarTiledFile() override
+  {
+    // A destructor can't throw (that aborts), so report a failed flush.
+    try {
+      TiledFile<T, 2>::flush();
+    } catch(const std::exception& e) {
+      std::cerr << "Error flushing VICAR file in destructor: " << e.what()
+                << "\n";
+    }
+  }
+
+  //-----------------------------------------------------------------------
+  /// Write a value. The access is checked first, so a refused write
+  /// leaves nothing to write later (finding 74).
+  //-----------------------------------------------------------------------
+
+  void write_int(const std::array<index, 2>& Index, int Val) override
+  {
+    check_write_access();
+    TiledFile<T, 2>::write_int(Index, Val);
+  }
+
+  //-----------------------------------------------------------------------
+  /// Write a value. The access is checked first, as for write_int.
+  //-----------------------------------------------------------------------
+
+  void write_double(const std::array<index, 2>& Index, double Val) override
+  {
+    check_write_access();
+    TiledFile<T, 2>::write_double(Index, Val);
+  }
 
   //-----------------------------------------------------------------------
   /// True if we have map info.
@@ -121,9 +152,7 @@ protected:
                   const std::array<index, 2>& Max_index,
                   const T* V) const override
   {
-    if(vicar_file().access() != VicarFile::WRITE)
-      throw Exception("As far as I can tell, file access must by WRITE, not "
-                      "UPDATE or READ");
+    check_write_access();
     if(Min_index[1] != 0 || Max_index[1] != TiledFile<T, 2>::size()[1])
       throw Exception(
           "Right now, we require full lines to be written. This could be "
@@ -139,6 +168,13 @@ protected:
     }
   }
 private:
+  void check_write_access() const
+  {
+    if(vicar_file().access() != VicarFile::WRITE)
+      throw Exception("Can't write to " + vicar_file().file_name() +
+                      ": a VICAR file can be written only when opened "
+                      "with WRITE access, not UPDATE or READ");
+  }
   std::shared_ptr<VicarFile> vicar_file_;
   int band_id;
 };

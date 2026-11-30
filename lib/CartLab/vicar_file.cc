@@ -480,14 +480,16 @@ void VicarFile::close()
   const std::scoped_lock rtl_lock(serial_io_mutex());
 #ifdef HAVE_VICAR_RTL
   if(unit() != -1) {
-    int status = zvclose(unit(), "CLOS_ACT", "FREE", NULL);
-    if(status != 1 && status != FILE_NOT_OPEN) {
-      VicarException e(status);
-      e << "Call to zvclose failed for unit " << unit() << " file name "
-        << file_name();
-      throw e;
-    }
+    int u = unit();
+    int status = zvclose(u, "CLOS_ACT", "FREE", NULL);
+    // The file is closed even when zvclose fails: calling zvclose again
+    // on the unit (the destructor's close, say) crashes the VICAR
+    // library (finding 83).
     unit_ = -1;
+    if(status != 1 && status != FILE_NOT_OPEN)
+      throw VicarException(status, "Call to zvclose failed for unit " +
+                                       std::to_string(u) + " file name " +
+                                       file_name());
   }
 #else
   throw VicarNotAvailableException();
@@ -1080,12 +1082,17 @@ void VicarFile::reopen_file() const
 {
   const std::scoped_lock rtl_lock(serial_io_mutex());
 #ifdef HAVE_VICAR_RTL
-  int status = zvclose(unit(), NULL);
+  if(unit() == -1)
+    throw Exception("VICAR file " + fname_.description() + " is closed");
+  int u = unit();
+  int status = zvclose(u, NULL);
   if(status != 1 && status != FILE_NOT_OPEN) {
-    VicarException e(status);
-    e << "Call to zvclose failed for unit " << unit() << " file name "
-      << file_name();
-    throw e;
+    // The file counts as closed: calling zvclose again on the unit (the
+    // destructor's close, say) crashes the VICAR library (finding 83).
+    unit_ = -1;
+    throw VicarException(status, "Call to zvclose failed for unit " +
+                                     std::to_string(u) + " file name " +
+                                     file_name());
   }
   // Use UPDATE access for both WRITE and UPDATE, since you can't
   // reopen a file for WRITE.

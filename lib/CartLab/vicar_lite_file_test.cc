@@ -570,9 +570,12 @@ BOOST_AUTO_TEST_CASE(synthetic_update)
         VicarLiteFile f2("test_out/synth_update.img");
         BOOST_CHECK_EQUAL(f2.read_double(1, 2, 3), 99);
         BOOST_CHECK_EQUAL(f2.read_double(0, 1, 2), 42);
-        // And a read only file can't be written (it is mapped read only,
-        // so skip trying; we only check the access mode)
+        // And a read only file can't be written: it is mapped read only,
+        // and a write was a segmentation fault (finding 75)
         BOOST_CHECK(f2.access() == VicarLiteFile::READ);
+        BOOST_CHECK_THROW(f2.write_int(1, 2, 3, 5), Exception);
+        BOOST_CHECK_THROW(f2.write_double(1, 2, 3, 5.0), Exception);
+        BOOST_CHECK_EQUAL(f2.read_double(1, 2, 3), 99);
       }
     }
 }

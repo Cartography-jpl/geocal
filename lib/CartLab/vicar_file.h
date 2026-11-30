@@ -349,7 +349,7 @@ private:
   std::set<std::string> prop_set_; ///<List of properties.
   ArchivePath fname_;
   bool force_area_pixel_{};
-  int unit_{};
+  mutable int unit_{}; ///< -1 once closed (reopen_file can close it)
   mutable int number_line_{};
   mutable int number_sample_{};
   mutable int number_band_{};

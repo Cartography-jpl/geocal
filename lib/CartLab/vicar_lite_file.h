@@ -924,6 +924,11 @@ inline void VicarLiteFile::write_int(int B, int L, int S, int V) const
 {
   if(is_compressed_)
     throw Exception("Can't use VicarLiteFile to write a compressed file");
+  // The map of a file opened for reading is read only: a store into
+  // it is a segmentation fault (finding 75).
+  if(access_ == READ)
+    throw Exception("Can't write to " + fname_.description() +
+                    ": the VicarLiteFile was opened for reading");
   if(swap_needed_)
     switch(type_) {
     case VICAR_BYTE:
@@ -980,6 +985,11 @@ inline void VicarLiteFile::write_double(int B, int L, int S, double V) const
 {
   if(is_compressed_)
     throw Exception("Can't use VicarLiteFile to write a compressed file");
+  // The map of a file opened for reading is read only: a store into
+  // it is a segmentation fault (finding 75).
+  if(access_ == READ)
+    throw Exception("Can't write to " + fname_.description() +
+                    ": the VicarLiteFile was opened for reading");
   if(swap_needed_)
     switch(type_) {
     case VICAR_BYTE:

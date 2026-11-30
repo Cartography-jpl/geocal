@@ -440,7 +440,15 @@ public:
     using Tl = Tile<T, D>;
     for(Tl& t : tile_) {
       if(t.changed) {
-        write_tile(t.min_index(), t.max_index(), t.data_ptr());
+        try {
+          write_tile(t.min_index(), t.max_index(), t.data_ptr());
+        } catch(...) {
+          // A tile that can't be written is dropped, so the cache
+          // matches the file and a later flush (a destructor's, say)
+          // doesn't try it again (finding 74).
+          drop_tile(t);
+          throw;
+        }
         t.changed = false;
       }
     }
@@ -843,6 +851,17 @@ protected:
                          T* Res) const = 0;
 
   //-----------------------------------------------------------------------
+  /// Empty a tile (no data, not changed), after a read or write of it
+  /// failed.
+  //-----------------------------------------------------------------------
+
+  static void drop_tile(Tile<T, D>& Til)
+  {
+    std::array<index, D> empty{};
+    Til.swap(empty, empty);
+  }
+
+  //-----------------------------------------------------------------------
   /// Return reference to tile that contains item pointed to by Index,
   /// performing a swap if necessary
   //-----------------------------------------------------------------------
@@ -883,8 +902,14 @@ protected:
     //-----------------------------------------------------------------------
 
     if((*next_swap_).changed) {
-      write_tile((*next_swap_).min_index(), (*next_swap_).max_index(),
-                 (*next_swap_).data_ptr());
+      try {
+        write_tile((*next_swap_).min_index(), (*next_swap_).max_index(),
+                   (*next_swap_).data_ptr());
+      } catch(...) {
+        // As in flush: drop the tile that can't be written.
+        drop_tile(*next_swap_);
+        throw;
+      }
       (*next_swap_).changed = false;
     }
 
@@ -897,10 +922,7 @@ protected:
       (*next_swap_).swap(min_index, max_index);
       read_tile(min_index, max_index, (*next_swap_).data_ptr());
     } catch(...) {
-      std::array<index, D> t{};
-      for(std::size_t i = 0; i < D; ++i)
-        t[i] = 0;
-      next_swap_->swap(t, t);
+      drop_tile(*next_swap_);
       throw;
     }
 

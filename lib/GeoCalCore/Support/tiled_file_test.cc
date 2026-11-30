@@ -35,6 +35,8 @@ public:
                   const std::array<index, 3>& Max_index,
                   const int* V) const override
   {
+    if(fail_write)
+      throw Exception("write_tile failed");
     for(int i1 = static_cast<int>(Min_index[0]); i1 < Max_index[0]; ++i1)
       for(int i2 = static_cast<int>(Min_index[1]); i2 < Max_index[1]; ++i2)
         for(int i3 = static_cast<int>(Min_index[2]); i3 < Max_index[2];
@@ -42,6 +44,7 @@ public:
           data(i1, i2, i3) = *V;
   }
   mutable atype data;
+  bool fail_write = false;
 };
 
 using atype = std::array<std::ptrdiff_t, 3>;
@@ -140,6 +143,32 @@ public:
 };
 
 using atype2 = std::array<std::ptrdiff_t, 2>;
+
+BOOST_AUTO_TEST_CASE(failed_write_drops_tile)
+{
+  // A tile that can't be written is dropped, so a later flush (a
+  // destructor's) doesn't write it again and the cache matches the
+  // file (finding 74)
+  atype fsize = {{10, 20, 30}};
+  atype tsize = {{5, 6, 7}};
+  TestClass tc(fsize, tsize, 1);
+  const TestClass& ctc = tc;
+  tc(1, 2, 3) = 5;
+  tc.fail_write = true;
+  BOOST_CHECK_THROW(tc.flush(), Exception);
+  BOOST_CHECK_NO_THROW(tc.flush());
+  BOOST_CHECK_EQUAL(ctc(1, 2, 3), 0);
+  // The same when the tile is swapped out
+  tc(1, 2, 3) = 7;
+  BOOST_CHECK_THROW((void)ctc(9, 19, 29), Exception);
+  BOOST_CHECK_NO_THROW(tc.flush());
+  BOOST_CHECK_EQUAL(ctc(9, 19, 29), 0);
+  BOOST_CHECK_EQUAL(ctc(1, 2, 3), 0);
+  tc.fail_write = false;
+  tc(1, 2, 3) = 8;
+  tc.flush();
+  BOOST_CHECK_EQUAL(tc.data(1, 2, 3), 8);
+}
 
 BOOST_AUTO_TEST_CASE(reference_operators)
 {

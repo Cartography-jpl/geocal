@@ -2555,6 +2555,19 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     is gone (it read freed memory: garbage, or a wrong
     `WorldView2CloudMask` made from a temporary). In C++,
     `MemoryRasterImageRef` has a constructor sharing a `blitz::Array`.
+  - **A write refused by a `VicarRasterImage` opened with `UPDATE` or
+    `READ` is refused before anything changes**, so the destructor no longer
+    writes it again and aborts the process. More generally, a `TiledFile`
+    tile that can't be written is dropped (the cache matches the file), and
+    `VicarTiledFile`'s destructor reports a failed flush on stderr instead
+    of throwing.
+  - `VicarLiteRasterImage.write` (and `VicarLiteFile::write_int`,
+    `write_double`) on a file opened for reading raises (it stored into a
+    read only map: a segmentation fault).
+  - When closing a VICAR or IBIS file fails (a full disk, say), the
+    exception is raised and the file counts as closed, so the destructor
+    doesn't close it again (that crashed the VICAR library). The messages
+    of these errors start with the text, then the VICAR status code.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

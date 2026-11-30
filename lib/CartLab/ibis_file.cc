@@ -169,21 +169,37 @@ IbisFile::IbisFile(const std::string& Fname, int Number_row,
 void IbisFile::close()
 {
 #ifdef HAVE_VICAR_RTL
-  flush();
-  if(ibis_fh_ != -1) {
-    int status = IBISFileClose(ibis_fh_, nullptr);
-    if(status != 1) {
-      VicarException e(status);
-      e << "Call to IBISFileClose failed for unit " << unit() << " file name "
-        << file_name();
-      throw e;
-    }
-  }
-  ibis_fh_ = -1;
-  if(unit_ != -1)
+  if(unit_ == -1)
+    return; // Already closed
+  // The file is closed even when this fails: flushing or closing it
+  // again (the destructor's close, say) writes into a closed file and
+  // crashes the VICAR library (finding 83).
+  auto mark_closed = [this]() {
+    for(auto& c : col)
+      c->update = false;
+    if(access_ == WRITE)
+      access_ = UPDATE; // So a later flush has nothing to write
+    ibis_fh_ = -1;
     v2_deactivate_a_unit(unit_); // Can't do this through IBIS close
-  // like we can for a vicar file.
-  unit_ = -1;
+    // like we can for a vicar file.
+    unit_ = -1;
+  };
+  try {
+    flush(); // This closes ibis_fh_, unless the file is open for READ
+    if(ibis_fh_ != -1) {
+      int fh = ibis_fh_;
+      ibis_fh_ = -1;
+      int status = IBISFileClose(fh, nullptr);
+      if(status != 1)
+        throw VicarException(status, "Call to IBISFileClose failed for unit " +
+                                         std::to_string(unit()) +
+                                         " file name " + file_name());
+    }
+  } catch(...) {
+    mark_closed();
+    throw;
+  }
+  mark_closed();
 #else
   throw VicarNotAvailableException();
 #endif
@@ -218,10 +234,10 @@ IbisFile::data_type IbisFile::read_column_data_type(int I) const
     return VICAR_DOUBLE;
   if(tname[0] == 'A')
     return VICAR_ASCII;
-  VicarException e(status);
-  e << "Call to IBISColumnGet returned an unrecognized type '" << tname.data()
-    << "' for file " << fname_.description() << " column " << I;
-  throw e;
+  throw VicarException(
+      status, "Call to IBISColumnGet returned an unrecognized type '" +
+                  std::string(tname.data()) + "' for file " +
+                  fname_.description() + " column " + std::to_string(I));
 #else
   throw VicarNotAvailableException();
 #endif
@@ -382,12 +398,18 @@ void IbisFile::flush()
     i->flush();
   }
   if(ibis_fh_ != -1) {
-    int status = IBISFileClose(ibis_fh_, nullptr);
+    int fh = ibis_fh_;
+    ibis_fh_ = -1;
+    int status = IBISFileClose(fh, nullptr);
     if(status != 1) {
-      VicarException e(status);
-      e << "Call to IBISFileClose failed for unit " << unit() << " file name "
-        << file_name();
-      throw e;
+      // The handle is gone even when IBISFileClose fails, and the
+      // columns aren't written again into it (finding 83).
+      access_ = UPDATE;
+      for(c_ref& i : col)
+        i->update = false;
+      throw VicarException(status, "Call to IBISFileClose failed for unit " +
+                                       std::to_string(unit()) + " file name " +
+                                       file_name());
     }
   }
 
@@ -395,7 +417,6 @@ void IbisFile::flush()
   // an existing file.
 
   access_ = UPDATE;
-  ibis_fh_ = -1;
 #else
   throw VicarNotAvailableException();
 #endif

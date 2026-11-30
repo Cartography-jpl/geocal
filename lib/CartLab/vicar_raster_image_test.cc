@@ -361,6 +361,54 @@ BOOST_AUTO_TEST_CASE(failures)
       Exception);
 }
 
+BOOST_AUTO_TEST_CASE(refused_write)
+{
+  // Finding 74: a write refused for the access is refused before the
+  // tile is changed, so the destructor has nothing to write (it used to
+  // write it again, and the exception leaving the destructor aborted).
+  if(!VicarFile::vicar_available())
+    return;
+  {
+    VicarRasterImage f("test_out/vicar_refused.img", "BYTE", 10, 10);
+    f.write(0, 0, 1);
+    f.close();
+  }
+  for(auto acc : {VicarFile::UPDATE, VicarFile::READ}) {
+    {
+      VicarRasterImage f("test_out/vicar_refused.img", 1, acc);
+      BOOST_CHECK_THROW(f.write(0, 0, 5), Exception);
+      BOOST_CHECK_THROW(f.write(0, 0, 5.0), Exception);
+      BOOST_CHECK_EQUAL(f(0, 0), 1);
+    }
+    VicarRasterImage f("test_out/vicar_refused.img");
+    BOOST_CHECK_EQUAL(f(0, 0), 1);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(close_fails)
+{
+  // Finding 83: when closing the file fails (here every write fails, as
+  // with a full disk: the file is /dev/full), the error is raised and the
+  // file counts as closed, so the destructor doesn't close it again (that
+  // crashed the VICAR library).
+  if(!VicarFile::vicar_available() || !std::filesystem::exists("/dev/full"))
+    return;
+  std::filesystem::remove("test_out/vicar_full.img");
+  std::filesystem::create_symlink("/dev/full", "test_out/vicar_full.img");
+  {
+    VicarRasterImage f("test_out/vicar_full.img", "BYTE", 10, 10);
+    BOOST_CHECK_THROW(
+        {
+          f.write(0, 0, 5);
+          f.close();
+        },
+        Exception);
+    // Closed, so these raise rather than call the VICAR library
+    BOOST_CHECK_NO_THROW(f.close());
+    BOOST_CHECK_THROW(f.vicar_file().reopen_file(), Exception);
+  }
+}
+
 BOOST_AUTO_TEST_CASE(glas_gfm_xml)
 {
   // GLAS/GFM is stored in a detached file. We use the xml form because

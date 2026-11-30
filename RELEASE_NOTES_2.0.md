@@ -2548,6 +2548,13 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   - `DemGenerate.height_all` with a pool finds the same points as without
     one (the surface path lost `buffer_size`, the image path restarted the
     stride in each chunk).
+- Phase 11, fix plan 2, step P10: crashes on valid input. Each of these
+  ended the process (a segmentation fault, an abort, or freed memory read);
+  each now works or raises an exception.
+  - A band of a `MemoryMultiBand` keeps its data when the `MemoryMultiBand`
+    is gone (it read freed memory: garbage, or a wrong
+    `WorldView2CloudMask` made from a temporary). In C++,
+    `MemoryRasterImageRef` has a constructor sharing a `blitz::Array`.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

@@ -1,6 +1,7 @@
 #include "unit_test_support.h"
 #include "memory_raster_image.h"
 #include "raster_image_multi_band_variable.h"
+#include "memory_multi_band.h"
 #include <memory>
 
 using namespace GeoCal;
@@ -157,6 +158,35 @@ BOOST_AUTO_TEST_CASE(serialization)
   for(int i = 0; i < imgr->number_line(); ++i)
     for(int j = 0; j < imgr->number_sample(); ++j, ++val)
       BOOST_CHECK_EQUAL((*imgr)(i, j), val);
+}
+
+BOOST_AUTO_TEST_CASE(memory_multi_band_band_outlives_parent)
+{
+  // Finding 32: a band of a MemoryMultiBand pointed into the
+  // MemoryMultiBand's array, so it read freed memory once the
+  // MemoryMultiBand was gone. It shares the array now.
+  std::vector<std::shared_ptr<RasterImage>> rlist;
+  for(int b = 0; b < 2; ++b) {
+    auto m = std::make_shared<MemoryRasterImage>(20, 30);
+    for(int i = 0; i < 20; ++i)
+      for(int j = 0; j < 30; ++j)
+        m->write(i, j, 100 * b + i + j);
+    rlist.push_back(m);
+  }
+  std::shared_ptr<RasterImage> band;
+  {
+    auto mb =
+        std::make_shared<MemoryMultiBand>(RasterImageMultiBandVariable(rlist));
+    band = mb->raster_image_ptr(1);
+    // The band and the MemoryMultiBand see the same data
+    band->write(0, 0, 7);
+    BOOST_CHECK_EQUAL(mb->data()(1, 0, 0), 7);
+  }
+  rlist.clear();
+  BOOST_CHECK_EQUAL(band->number_line(), 20);
+  BOOST_CHECK_EQUAL(band->number_sample(), 30);
+  BOOST_CHECK_EQUAL(band->read(0, 0), 7);
+  BOOST_CHECK_EQUAL(band->read(19, 29), 100 + 19 + 29);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

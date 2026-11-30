@@ -131,6 +131,17 @@ public:
   }
 
   //-----------------------------------------------------------------------
+  /// Variation of constructor that shares the data of a blitz array
+  /// (a reference, counted by blitz, so the data lives as long as this
+  /// object does, whatever happens to the array it came from).
+  //-----------------------------------------------------------------------
+
+  explicit MemoryRasterImageRef(const blitz::Array<T, 2>& Data)
+    : RasterImageVariable(Data.rows(), Data.cols()), data_(Data)
+  {
+  }
+
+  //-----------------------------------------------------------------------
   /// Variation of constructor that takes ownership of an underlying
   /// vector with the data. This can give a simpler interface in
   /// instances where we don't want to maintain ownership outside of

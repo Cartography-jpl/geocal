@@ -33,16 +33,17 @@ GEOCAL_SPLIT_IMPLEMENT(MemoryMultiBand);
 #endif
 
 //-----------------------------------------------------------------------
-/// Create the bands, which refer to data_.
+/// Create the bands, which share data_ (blitz counts the references),
+/// so a band keeps its data when the MemoryMultiBand is gone (finding
+/// 32; this was a plain pointer into data_).
 //-----------------------------------------------------------------------
 
 void MemoryMultiBand::init_band()
 {
   raster_image_.clear();
   for(int i = 0; i < data_.extent(0); ++i)
-    raster_image_.push_back(
-        std::shared_ptr<RasterImage>(new MemoryRasterImageRef<int>(
-            &data_(i, 0, 0), data_.extent(1), data_.extent(2))));
+    raster_image_.push_back(std::make_shared<MemoryRasterImageRef<int>>(
+        data_(i, blitz::Range::all(), blitz::Range::all())));
 }
 
 //-----------------------------------------------------------------------

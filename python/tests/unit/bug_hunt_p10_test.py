@@ -34,9 +34,6 @@ def assert_ok(r: subprocess.CompletedProcess) -> None:
 # --- 32: a band of a MemoryMultiBand after the MemoryMultiBand is gone ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 32: MemoryMultiBand bands don't keep its array alive"
-)
 def test_f32_memory_multi_band_band_outlives_parent():
     r = run_py(
         "import gc\n"

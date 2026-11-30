@@ -1,4 +1,6 @@
 #include "image_ground_connection.h"
+#include <optional>
+#include <algorithm>
 #include <memory>
 #include "simple_dem.h"
 #include "ostream_pad.h"
@@ -264,18 +266,45 @@ MapInfo ImageGroundConnection::cover(const MapInfo& Mi, int Boundary) const
 blitz::Array<double, 2>
 ImageGroundConnection::image_coordinate_jac_cf(const CartesianFixed& Gc) const
 {
-  // Default is just to do a numerical derivative.
-  double eps = 0.1;
+  // Default is a central difference with a 1 m step. A one sided 0.1 m
+  // step (as this was) is below the noise of an image_coordinate that is
+  // solved iteratively (refraction, Ipi): elements were 1% to 33% off.
+  // Where one side is outside the image (a ground point within a step of
+  // the edge), take the one sided difference from the other.
+  double eps = 1.0;
   blitz::Array<double, 2> res(2, 3);
-  ImageCoordinate ic0 = image_coordinate(Gc);
   std::shared_ptr<CartesianFixed> gcx = Gc.convert_to_cf();
-  for(int i = 0; i < 3; ++i) {
-    gcx->position[static_cast<std::size_t>(i)] += eps;
-    ImageCoordinate ic = image_coordinate(*gcx);
-    res(0, i) = (ic.line - ic0.line) / eps;
-    res(1, i) = (ic.sample - ic0.sample) / eps;
+  std::optional<ImageCoordinate> ic0;
+  auto ic_at = [&](int i, double step) -> std::optional<ImageCoordinate> {
+    gcx->position[static_cast<std::size_t>(i)] =
+        Gc.position[static_cast<std::size_t>(i)] + step;
+    std::optional<ImageCoordinate> r;
+    try {
+      r = image_coordinate(*gcx);
+    } catch(const ImageGroundConnectionFailed&) {
+      r.reset();
+    }
     gcx->position[static_cast<std::size_t>(i)] =
         Gc.position[static_cast<std::size_t>(i)];
+    return r;
+  };
+  for(int i = 0; i < 3; ++i) {
+    std::optional<ImageCoordinate> icp = ic_at(i, eps);
+    std::optional<ImageCoordinate> icm = ic_at(i, -eps);
+    double step = 2 * eps;
+    if(!icp || !icm) {
+      if(!ic0)
+        ic0 = image_coordinate(Gc);
+      if(!icp)
+        icp = ic0;
+      else
+        icm = ic0;
+      step = eps;
+      if(!icp || !icm)
+        throw ImageGroundConnectionFailed();
+    }
+    res(0, i) = (icp->line - icm->line) / step;
+    res(1, i) = (icp->sample - icm->sample) / step;
   }
   return res;
 }

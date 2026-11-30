@@ -169,10 +169,6 @@ def test_f040b_rolling_shutter_sample_tolerance(isolated_dir, unit_test_data):
 # --- 41: the default image_coordinate_jac_cf ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 41: default image_coordinate_jac_cf is a one sided 0.1 m difference",
-)
 def test_f041_jac_cf_against_central_difference(isolated_dir, unit_test_data):
     igc = golden_obj(unit_test_data, "igc_refraction_glas.xml")
     cf = igc.ground_coordinate(ImageCoordinate(1024, 1024)).convert_to_cf()

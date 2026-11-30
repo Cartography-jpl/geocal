@@ -2246,6 +2246,12 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     `SpiceOrbit`, `SpiceKeplerOrbit`, `SpicePlanetOrbit` and `TleOrbit` give
     the position's derivative with time from their velocity (velocity and
     attitude held constant).
+  - The default `image_coordinate_jac_cf` (every connection without its
+    own: `IpiImageGroundConnection`, `OrbitDataImageGroundConnection`,
+    `IgcRollingShutter`, python subclasses) is a central difference with a
+    1 m step (it was one sided, 0.1 m, below the noise of an iteratively
+    solved `image_coordinate`: 1% to 33% off with refraction), one sided
+    only where a step leaves the image. Bundle adjustment jacobians change.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

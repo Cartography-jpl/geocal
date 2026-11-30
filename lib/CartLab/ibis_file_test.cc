@@ -177,8 +177,26 @@ BOOST_AUTO_TEST_CASE(set_column_type_and_flush)
     BOOST_CHECK_EQUAL(f.column_data_type(0), IbisFile::VICAR_DOUBLE);
     BOOST_CHECK_CLOSE(f.data<VicarDouble>(1, 0), 101.0, 1e-8);
     f.data<VicarDouble>(0, 0) = 7;
+    f.mark_updated(0);
     f.flush();
     f.data<VicarDouble>(1, 0) = 8;
+    f.mark_updated(0);
+  }
+  // In a new file, values written before set_column_type are kept (f197)
+  {
+    IbisFile f("test_out/ibis_settype_write.img", 3, fmt);
+    for(int i = 0; i < 3; ++i)
+      f.data<VicarHalf>(i, 0) = static_cast<VicarHalf>(10 + i);
+    f.set_column_type(0, IbisFile::VICAR_DOUBLE);
+    BOOST_CHECK_CLOSE(f.data<VicarDouble>(2, 0), 12.0, 1e-8);
+    f.data<VicarDouble>(1, 0) = 5;
+    f.data<VicarFull>(1, 1) = 6;
+  }
+  {
+    IbisFile w("test_out/ibis_settype_write.img");
+    BOOST_CHECK_EQUAL(w.data<VicarHalf>(1, 0), 5);
+    BOOST_CHECK_EQUAL(w.data<VicarHalf>(2, 0), 12);
+    BOOST_CHECK_EQUAL(w.data<VicarFull>(1, 1), 6);
   }
   IbisFile g("test_out/ibis_settype_flush.img");
   BOOST_CHECK_EQUAL(g.data<VicarHalf>(0, 0), 7);

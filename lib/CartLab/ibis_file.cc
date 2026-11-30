@@ -484,9 +484,11 @@ template<> void IbisColumn<std::string>::print(std::ostream& Os) const
 //-----------------------------------------------------------------------
 /// IBIS has support for  casting a column type to and from a
 /// different type for reading and writing. This changes whatever the
-/// native type is to the given type. Note that this is fixed. Also
-/// anything done with the previous type column is lost, so you should
-/// call this before changing values in an IBIS column.
+/// native type is to the given type, until the file is closed (a flush
+/// keeps it). Values changed in the previous type's column are written
+/// first (in UPDATE mode only if the column is marked updated), and
+/// the new column reads them. A column object of the old type held
+/// elsewhere (e.g. in python) is detached: don't use it afterwards.
 //-----------------------------------------------------------------------
 
 void IbisFile::set_column_type(int i, data_type dt)
@@ -515,6 +517,16 @@ void IbisFile::set_column_type(int i, data_type dt)
     throw Exception("This shouldn't be able to happen");
   }
 
+  // Write what the old column has (if it is to be written), so the new
+  // column reads it (f197: unflushed values were lost). A new file
+  // (WRITE) is written out first, as flush does, so the new column can
+  // read it; its columns stay marked to be written, as in WRITE.
+  const bool was_write = (access_ == WRITE);
+  if(was_write) {
+    flush();
+    mark_updated();
+  } else if(access_ == UPDATE)
+    col[static_cast<std::size_t>(i)]->flush();
   // The VICAR C API takes char*, but doesn't modify the strings
   int status =
       IbisFile::IBISColumnSetw(ibis_fh(), const_cast<char*>("U_FORMAT"),
@@ -550,4 +562,6 @@ void IbisFile::set_column_type(int i, data_type dt)
   default:
     throw Exception("This shouldn't be able to happen");
   }
+  if(was_write)
+    mark_updated(i);
 }

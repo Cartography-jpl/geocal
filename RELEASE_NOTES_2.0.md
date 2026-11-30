@@ -2375,6 +2375,9 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   - `IbisFile.set_column_type` updates `column_data_type` (it kept the old
     type, so `f[i, j]` raised), and the type survives a `flush` (the column
     was written raw in its old type after one: [0, 0, 0] for [7, 8, 102]).
+    Values written before the change are kept: the old column is written
+    first (in a new file, the file is flushed, as `flush` does), and the
+    new column reads them (they were lost).
   - `VicarFile` reads its map again after `label_set` or `label_delete` of a
     GEOTIFF label (it kept the map it had read; with the labels deleted it
     still reported it).

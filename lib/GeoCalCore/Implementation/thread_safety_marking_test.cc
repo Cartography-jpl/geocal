@@ -33,13 +33,13 @@
 #include "time_table.h"
 #include "tle_orbit.h"
 #include "velocity_aberration_exact.h"
-#ifdef HAVE_HDF5
 #include "eci_tod.h"
-#include "hdf_orbit.h"
 #include "igc_map_projected.h"
 #include "igc_array.h"
 #include "igc_collection_orbit_data.h"
 #include "raster_averaged.h"
+#ifdef HAVE_HDF5
+#include "hdf_orbit.h"
 #endif
 #include <atomic>
 #include <thread>

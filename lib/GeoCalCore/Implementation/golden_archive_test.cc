@@ -198,7 +198,7 @@ BOOST_AUTO_TEST_CASE(rewrite_identical)
 
 // Golden files with no entry in the table (a class was removed or renamed).
 // Classes that are only in the table when geocal is built with an optional
-// library (the AirMSPI classes need MSPI-Shared) are written on a machine
+// library (the AirMSPI classes need MSPI-Shared, HdfOrbit HDF5) are written on a machine
 // that has it, so a build without that library has golden files for them
 // but no entries.
 BOOST_AUTO_TEST_CASE(no_orphan_files)
@@ -215,6 +215,11 @@ BOOST_AUTO_TEST_CASE(no_orphan_files)
 #endif
   for(const auto& f : std::filesystem::directory_iterator(golden_dir())) {
     std::string n = f.path().filename().string();
+#ifndef HAVE_HDF5
+    // The HdfOrbit instances are only in the table with HDF5
+    if(n.starts_with("HdfOrbit"))
+      continue;
+#endif
     BOOST_CHECK_MESSAGE(names.count(n) == 1,
                         "Golden archive " << n
                                           << " has no entry in the table in "

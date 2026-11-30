@@ -51,6 +51,23 @@ BOOST_AUTO_TEST_CASE(ibis_file_create)
   BOOST_CHECK_EQUAL(f2.column<std::string>(5).data[1], "abcdefghij");
 }
 
+BOOST_AUTO_TEST_CASE(data_get_range_check)
+{
+  // Finding 69: data_get and data_set (what python indexes through) check
+  // the row, rather than reading past the column's buffer.
+  if(!VicarFile::vicar_available())
+    return;
+  std::vector<std::string> fmt(1, "FULL");
+  IbisFile f("test_out/ibis_range.img", 3, fmt);
+  IbisColumn<VicarFull>& c = f.column<VicarFull>(0);
+  c.data_set(2, 12);
+  BOOST_CHECK_EQUAL(c.data_get(2), 12);
+  BOOST_CHECK_THROW(c.data_get(3), Exception);
+  BOOST_CHECK_THROW(c.data_get(-1), Exception);
+  BOOST_CHECK_THROW(c.data_set(3, 1), Exception);
+  BOOST_CHECK_THROW(c.data_set(-1, 1), Exception);
+}
+
 BOOST_AUTO_TEST_CASE(zero_rows)
 {
   // A file with no rows has empty column buffers. Reading and writing

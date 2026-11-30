@@ -220,9 +220,6 @@ def test_f153_vicar_update_glas_in_place(isolated_dir):
 # --- 69: an IbisFile column indexed out of range from python ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 69: IbisFile column index out of range crashes"
-)
 def test_f69_ibis_column_index_error(isolated_dir):
     r = run_py(
         'f = IbisFile("t.ibis", 3, ["FULL"])\n'

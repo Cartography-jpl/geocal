@@ -31,12 +31,30 @@ def _column(self: IbisFile, cindex: int) -> Any:
         raise RuntimeError(f"Unrecognized type {t:d}")
 
 
+def _column_index(self: Any, i: int) -> int:
+    """Python's index rules for an IbisColumn: a negative index counts from
+    the end, and an index out of range raises IndexError (which also ends a
+    for loop over the column)."""
+    n = self.data_size
+    j = int(i)
+    if j < 0:
+        j += n
+    if j < 0 or j >= n:
+        raise IndexError(f"IbisColumn index {i} out of range for size {n}")
+    return j
+
+
+def _column_len(self: Any) -> int:
+    """Number of rows of an IbisColumn."""
+    return int(self.data_size)
+
+
 def _column_getitem(self: Any, i: int | slice) -> Any:
     """Element i of an IbisColumn, or a list for a slice (from the SWIG
     .i file's python code)."""
     if isinstance(i, slice):
         return [self.data_get(j) for j in range(*i.indices(self.data_size))]
-    return self.data_get(i)
+    return self.data_get(_column_index(self, i))
 
 
 def _column_setitem(self: Any, i: int | slice, v: Any) -> None:
@@ -47,7 +65,7 @@ def _column_setitem(self: Any, i: int | slice, v: Any) -> None:
         for j, k in enumerate(range(*i.indices(self.data_size))):
             self.data_set(k, v[j])
     else:
-        self.data_set(i, v)
+        self.data_set(_column_index(self, i), v)
 
 
 if have_ibis_file:
@@ -61,6 +79,7 @@ if have_ibis_file:
         _c = getattr(_cxx, f"IbisColumn_{_n}")
         _c.__getitem__ = _column_getitem
         _c.__setitem__ = _column_setitem
+        _c.__len__ = _column_len
 
 
 def _getitem(self: IbisFile, index: tuple[int | slice, int | slice]) -> Any:

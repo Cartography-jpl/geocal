@@ -73,8 +73,16 @@ public:
   void flush() override;
   std::vector<T> data;
   void print(std::ostream& Os) const override;
-  T data_get(int i) const { return data[static_cast<std::size_t>(i)]; }
-  void data_set(int i, const T& V) { data[static_cast<std::size_t>(i)] = V; }
+  T data_get(int i) const
+  {
+    range_check(i, 0, data_size());
+    return data[static_cast<std::size_t>(i)];
+  }
+  void data_set(int i, const T& V)
+  {
+    range_check(i, 0, data_size());
+    data[static_cast<std::size_t>(i)] = V;
+  }
   int data_size() const { return static_cast<int>(data.size()); }
 private:
   // Only IbisFile can call this.

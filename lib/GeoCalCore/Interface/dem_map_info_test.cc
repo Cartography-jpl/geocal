@@ -49,6 +49,58 @@ public:
   }
 };
 
+// A datum whose undulation is the longitude, so x and y can't be confused
+class DatumLongitude : public Datum {
+public:
+  double undulation(const GroundCoordinate& Gc) const override
+  {
+    return Gc.longitude();
+  }
+  double undulation(const Geodetic& Gc) const override
+  {
+    return Gc.longitude();
+  }
+  void print(std::ostream& Os) const override { Os << "DatumLongitude\n"; }
+};
+
+// A DEM of constant height, below the ellipsoid
+class DemMapInfoConstant : public DemMapInfo {
+public:
+  explicit DemMapInfoConstant(const std::shared_ptr<Datum>& D, double H)
+    : DemMapInfo(D, MapInfo(std::shared_ptr<CoordinateConverter>(
+                                new GeodeticConverter),
+                            50, 60, 50 + 100, 60 + 25, 100, 25)),
+      h(H)
+  {
+  }
+  void print(std::ostream& Os) const override { Os << "DemMapInfoConstant\n"; }
+  double elevation(int /*Y_index*/, int /*X_index*/) const override
+  {
+    return h;
+  }
+  double h;
+};
+
+BOOST_AUTO_TEST_CASE(height_range_datum_and_negative)
+{
+  // The datum is taken at the right pixel (finding 57: line and sample
+  // were swapped), and a range below the ellipsoid has its maximum there
+  // (finding 62: the maximum started at the smallest positive double).
+  DemMapInfoConstant d(std::make_shared<DatumLongitude>(), -50);
+  double min_h, max_h;
+  // Longitude 60.2 to 69.8 is x index 9.7 to 19.3, so x 9 to 20; pixel
+  // centres are at longitude 50.5 + x
+  d.height_range(Geodetic(80.0, 60.2, 0), Geodetic(65.0, 69.8, 0), min_h, max_h,
+                 0);
+  BOOST_CHECK_CLOSE(min_h, -50 + 50.5 + 9, 1e-8);
+  BOOST_CHECK_CLOSE(max_h, -50 + 50.5 + 20, 1e-8);
+  DemMapInfoConstant d2(std::make_shared<SimpleDatum>(0), -50);
+  d2.height_range(Geodetic(80.0, 60.2, 0), Geodetic(65.0, 69.8, 0), min_h,
+                  max_h, 0);
+  BOOST_CHECK_CLOSE(min_h, -50, 1e-8);
+  BOOST_CHECK_CLOSE(max_h, -50, 1e-8);
+}
+
 BOOST_AUTO_TEST_CASE(dem_map_info_test)
 {
   DemMapInfoTest d;

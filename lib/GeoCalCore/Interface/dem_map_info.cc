@@ -427,7 +427,7 @@ void DemMapInfo::height_range(const GroundCoordinate& Ulc,
   int jmin = static_cast<int>(floor(std::min(x1, x2)));
   int jmax = static_cast<int>(ceil(std::max(x1, x2)));
   Min_h = std::numeric_limits<double>::max();
-  Max_h = std::numeric_limits<double>::min();
+  Max_h = std::numeric_limits<double>::lowest();
   bool had_point = false;
   for(int i = imin; i <= imax; ++i)
     for(int j = jmin; j <= jmax; ++j)
@@ -439,8 +439,9 @@ void DemMapInfo::height_range(const GroundCoordinate& Ulc,
           had_point = true;
         }
       } else {
+        // Line i is y, sample j is x
         double h = elevation(i, j) +
-                   datum().undulation(*map_info_.ground_coordinate(i, j));
+                   datum().undulation(*map_info_.ground_coordinate(j, i));
         Min_h = std::min(h, Min_h);
         Max_h = std::max(h, Max_h);
         had_point = true;

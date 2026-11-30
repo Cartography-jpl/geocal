@@ -2211,6 +2211,10 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   - `ArgusCamera.frame_coordinate` uses the principal point (it used the
     image centre, the principal point's default): with the principal point
     moved, as a fit does, the round trip was off by the move.
+  - `DemMapInfo.height_range` (every DEM on a grid) takes the datum's
+    undulation at the right pixel (line and sample were swapped), and an
+    area wholly below the ellipsoid has its own maximum (it was 0). The
+    range starts the ray casters' intersections.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

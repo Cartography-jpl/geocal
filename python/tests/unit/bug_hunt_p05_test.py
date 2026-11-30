@@ -316,10 +316,6 @@ def test_f050_igc_array_jac_parm_columns(isolated_dir, unit_test_data):
 # --- 57, 62: DemMapInfo.height_range ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 57: DemMapInfo.height_range swaps x and y for the datum",
-)
 def test_f057_height_range_datum_x_y():
     mi = MapInfo(geocal.GeodeticConverter(), -120.0, 40.0, -80.0, 39.9, 4000, 10)
     d = MemoryDem(geocal.DatumGeoid96(), mi)
@@ -335,10 +331,6 @@ def test_f057_height_range_datum_x_y():
     assert r[1] == pytest.approx(max(u), abs=0.5)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 62: DemMapInfo.height_range starts its maximum at numeric_limits::min()",
-)
 def test_f062_height_range_below_ellipsoid(isolated_dir):
     G = GdalRasterImage
     mi = MapInfo(geocal.GeodeticConverter(), -118.0, 35.0, -117.9, 34.9, 10, 10)

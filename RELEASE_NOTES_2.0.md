@@ -2498,9 +2498,12 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     against XML): the delete had its arguments swapped, so a model written
     in the other format left the old label, which the readers took first.
   - **`GdalRasterImage.set_rpc` raises with `GDAL_PAM_ENABLED=NO`** for a
-    driver that keeps the RPC only in GDAL's `.aux.xml` file (NITF, ENVI and
-    most others; GTiff keeps it in the file, MEM and VRT in the dataset):
-    the RPC was lost with no error.
+    driver that keeps the RPC only in GDAL's `.aux.xml` file (NITF, ENVI,
+    HFA and most others): the RPC was lost with no error. GTiff, COG, VICAR
+    (the JPL plugin, in the label) and TileDB keep it in the file, MEM and
+    VRT in the dataset, so those are allowed (every GDAL 3.13.3 driver that
+    can create a file was checked). The VICAR driver can't open an existing
+    file for update, so only a new VICAR file can take an RPC.
   - **An MSPI configuration file whose read fails raises**, and
     `MspiGimbal` requires `gimbal_epsilon`, `gimbal_psi` and `gimbal_theta`
     in its configuration (a failed read, or a file without them, gave

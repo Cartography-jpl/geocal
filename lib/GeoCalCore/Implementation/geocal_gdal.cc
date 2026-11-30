@@ -703,9 +703,13 @@ void GeoCal::gdal_check_write(CPLErr Status, const std::string& What,
 
 void GeoCal::gdal_flush_dataset(GDALDataset& D)
 {
-  // Some drivers report a failed write only as an error message (GTiff
-  // passes on libtiff's "_tiffWriteProc: No space left on device" and
-  // returns CE_None), so look at the last error too.
+  // Some drivers report a failed write only as an error message and
+  // return CE_None (the VICAR plugin, for example), so look at the last
+  // error too. GTiff doesn't even do that: with GDAL 3.13.3 libtiff's
+  // "_tiffWriteProc: No space left on device" goes to stderr and never
+  // reaches GDAL, so a failed GeoTIFF write isn't caught here (bug hunt
+  // finding 84, not fixed by decision; see
+  // claude_notes/gdal_gtiff_write_error_silent.md).
   CPLErrorReset();
 #if GDAL_VERSION_NUM >= GDAL_COMPUTE_VERSION(3, 7, 0)
   CPLErr status = D.FlushCache();
@@ -1053,16 +1057,23 @@ void GeoCal::gdal_rpc(GDALDataset& D, const Rpc& R)
   // Most drivers keep the RPC metadata only in the auxiliary .aux.xml
   // file (GDAL's PAM). With GDAL_PAM_ENABLED=NO that file isn't
   // written, and the RPC was lost with no error (bug hunt finding 89).
-  // GTiff keeps it in the file, MEM and VRT in the dataset itself.
+  // GTiff, COG, VICAR (the JPL plugin, in the label) and TileDB keep it
+  // in the file, MEM and VRT in the dataset itself. These are the
+  // drivers that kept it when every driver of GDAL 3.13.3 that can
+  // create a file was checked with PAM off (Phase 11, 2026-11-30). A
+  // driver that keeps it only through CreateCopy (NITF, JP2OpenJPEG)
+  // gets it from a MEM dataset copied to it, which this allows.
   if(!CPLTestBool(CPLGetConfigOption("GDAL_PAM_ENABLED", "YES"))) {
+    static const std::array<std::string_view, 6> keeps = {
+        "GTiff", "COG", "VICAR", "TileDB", "MEM", "VRT"};
     std::string drv = (D.GetDriver() ? D.GetDriver()->GetDescription() : "");
-    if(drv != "GTiff" && drv != "MEM" && drv != "VRT") {
+    if(std::ranges::find(keeps, drv) == keeps.end()) {
       Exception e;
       e << "Can't write an RPC to the " << (drv.empty() ? "unknown" : drv)
         << " file " << D.GetDescription()
         << " with GDAL_PAM_ENABLED=NO: this driver keeps the RPC only in the "
-        << ".aux.xml file, which GDAL then doesn't write. Use GTiff, or "
-        << "enable GDAL's auxiliary files";
+        << ".aux.xml file, which GDAL then doesn't write. Use GTiff or "
+        << "VICAR, or enable GDAL's auxiliary files";
       throw e;
     }
   }

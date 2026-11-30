@@ -358,6 +358,33 @@ def test_f89_rpc_lost_without_pam(isolated_dir, unit_test_data):
     assert "RAISED" in r.stdout or "HAS_RPC True" in r.stdout, r.stdout
 
 
+def test_f89_rpc_vicar_without_pam(isolated_dir, unit_test_data):
+    # The VICAR driver keeps the RPC in the file's label, so an RPC written to
+    # a new VICAR file with GDAL's auxiliary files off reads back.
+    from osgeo import gdal
+
+    if gdal.GetDriverByName("VICAR") is None:
+        pytest.skip("no GDAL VICAR driver")
+    rpcfile = str(unit_test_data / "golden" / "cxx" / "Rpc.xml")
+    r = run_py(
+        f"rpc = read_shelve({rpcfile!r})\n"
+        "out = GdalRasterImage('f89.img', 'VICAR', 16, 24, 1, GdalRasterImage.Byte)\n"
+        "out.write(0, 0, np.ones((16, 24), dtype=np.int32))\n"
+        "out.set_rpc(rpc)\n"
+        "out.close()\n"
+        "r = GdalRasterImage('f89.img', 1, 'VICAR', '', '', 4, False).rpc\n"
+        "for a in ('line_offset', 'sample_scale', 'height_offset', 'latitude_scale'):\n"
+        "    assert getattr(r, a) == getattr(rpc, a), a\n"
+        "for a in ('line_numerator', 'sample_denominator'):\n"
+        "    assert np.allclose(getattr(r, a), getattr(rpc, a), rtol=1e-14, atol=0), a\n"
+        "print('OK')\n",
+        env={"GDAL_PAM_ENABLED": "NO"},
+    )
+    assert r.returncode == 0, r.stderr[-1000:]
+    assert "OK" in r.stdout, r.stdout
+    assert not [f for f in os.listdir(".") if f.endswith(".aux.xml")]
+
+
 # --- 99: MemoryMapArray leaves its descriptor open when it throws ---
 
 

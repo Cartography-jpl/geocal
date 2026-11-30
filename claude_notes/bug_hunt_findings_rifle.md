@@ -10,7 +10,8 @@ from 201. Programs in `script/bug_hunt/findings_rifle/`. Scratch results in
 104, 105, 71, 157 confirmed on real data; 107, 109 settled (MSP gives the same result either way); 136 mostly moot
 for AFIDS's Int16 Copernicus tiles; 139 partly confirmed; F10.3 explained by 205; K15 and K17 by reading.
 **Items run:** 1 (MSP against geocal, Opus), 2 (conform and oracle, build-pixi and the AirMSPI classes in
-build-mspi-shared), 3 (ISIS). **Not run:** 4 (F4b on a real scene), 5 (1.28 against 2.0 pipelines), 6 (F14 T5), the
+build-mspi-shared), 3 (ISIS), 5 in part (24 program runs, swig-final against nanobind: no difference; no 1.28 on
+rifle). **Not run:** 4 (F4b on a real scene), 5 (real pipelines; 1.28), 6 (F14 T5), the
 thread sanitizer on the AirMSPI classes, 137/138 (no real MSPI configuration with an extra file found), the
 `find_isis_kernel_file` download failure.
 
@@ -44,7 +45,7 @@ Last updated 2026-11-29, Sonnet, after item 2. If this session stops, the next o
    sample, height range ends). Then check findings 104 (single section grid line range 0..0), 105 (grid TRE with 5+
    fractional digits), 107 (RSMIDA FULLR/FULLC), 109 (height range ends), 110 (section fit), 158 (RPC pole in a
    small image) against MSP. Open: finding 204's cause (MSP's half pixel on one WV2 file).
-2. **Items 2 and 3 done** (3: findings 71, 157 confirmed; K15, K17 by reading; `find_isis_kernel_file` with a failed download not run). Item 2 done except the thread sanitizer on the AirMSPI classes (136, 137, 138 need data rifle doesn't have, see the settled table).** **Next: brief items 4 to 6**: 4 = F4b chain on a real scene (`script/bug_hunt/sba_truth.py`; data: `/data/smyth/MSPI-Ground/scripts_test/2013-01-31/sba/` or the SBA tests' data; refraction on, finding 143); 5 = pipelines 1.28 against 2.0 (`py128.sh` paths need checking on rifle: `GEOCAL_128_ENV`, `GEOCAL_128_INSTALL`, `GEOCAL_128_SRC`, probably `build-swig-final`); 6 = F14 T5 (`script/bug_hunt/env_compare.sh`) (`phase10_rifle_brief.md` §1). Items 2 and later can run on Sonnet.
+2. **Items 2 and 3 done** (3: findings 71, 157 confirmed; K15, K17 by reading; `find_isis_kernel_file` with a failed download not run). Item 2 done except the thread sanitizer on the AirMSPI classes (136, 137, 138 need data rifle doesn't have, see the settled table).** **Next: brief items 4 to 6 (5 partly done, see its step record)**: 4 = F4b chain on a real scene (`script/bug_hunt/sba_truth.py`; data: `/data/smyth/MSPI-Ground/scripts_test/2013-01-31/sba/` or the SBA tests' data; refraction on, finding 143); 5 = pipelines 1.28 against 2.0 (`py128.sh` paths need checking on rifle: `GEOCAL_128_ENV`, `GEOCAL_128_INSTALL`, `GEOCAL_128_SRC`, probably `build-swig-final`); 6 = F14 T5 (`script/bug_hunt/env_compare.sh`) (`phase10_rifle_brief.md` §1). Items 2 and later can run on Sonnet.
 3. Run any probe with `GEOCAL_BUILD_ROOT=/ldata/smyth/geocal-build script/bug_hunt/py.sh python $PWD/x.py` (and
    `BH_PAM=YES` for NITF RPCs). MSP prints RSMIDA warnings on stdout; filter them with
    `grep -v "^RSMIDA\|^Warning\|^Jtw"`.
@@ -154,3 +155,28 @@ Last updated 2026-11-29, Sonnet, after item 2. If this session stops, the next o
   (b) confirmed (table above). New tool: `findings_rifle/0214_071_subset.py`, `0215_157_kernels.py`.
 * K15 and K17 by reading (table above). Not done: `find_isis_kernel_file` with a failed download (needs the web
   or a mocked `curl`), the other F8.3 questions.
+
+### F12 item 5: pipelines, last SWIG state against nanobind (2026-11-29, Sonnet) -- partial
+* **There is no 1.28 install on rifle** (`geocal-build-1.28` doesn't exist here; frenchpeas's 11,000 comparisons used
+  it). What is here is `build-swig-final` (the tag `swig-final`, 2.0 with SWIG, python 3.14), so this compares the
+  last SWIG build against the nanobind build, which tests the Phase 6 switch, not the 1.28 to 2.0 changes. New
+  wrapper `script/bug_hunt/py_swigfinal.sh` (results in `geocal-build/bug_hunt_swigfinal`, programs from
+  `swig-final-src/python/bin`).
+* `bin_compare.py` (24 small runs of the programs: `shelve_image`, `shelve_dem`, `write_image`, `gdal_to_erdas`,
+  `nitfinfo`, `gdal_to_nitf`, `shelve_igccol`, `igc_to_rpc`, with the files they make read back and summarized):
+  **24 commands, 0 differ** between the swig-final and nanobind builds (outputs in `bug_hunt/rifle/bin_sf.json`,
+  `bin_20.json`).
+* Python test totals, SWIG baseline (`phase5_baseline`) against now: `build-mspi-shared` 2532 tests, 3 failed, 270
+  skipped, now 2440 tests, 3 failed (the same preload ones), 189 skipped: 92 fewer tests (SWIG-only tests removed
+  in Phases 5 and 6) and 81 fewer skips (tests that now run); no new failure. `build-pixi`: baseline 2532 tests,
+  0 failed, 285 skipped; now 2227 passed, 210 skipped, 3 xfailed, 0 failed.
+* **Not done:** the real pipelines of the brief (`sba`, `igc_project`, `dem_generate`, RSM generation, tie point
+  collection, the AirMSPI and ISIS paths) with real inputs under both builds and the outputs compared: needs real
+  inputs chosen and run (hours of run time); a real 1.28 comparison needs `maintain_1.28` built here
+  (`git branch maintain_1.28` exists; build with its own env).
+
+### F12 item 6 (F14 T5): not started
+* `script/bug_hunt/env_compare.sh OLD NEW` needs two build directories that each have their own pixi env, with
+  geocal installed at the same commit; rifle has only `build-pixi` (plus `build-newest`, `build-newpkgs`: check
+  whether either is an env at the previous version). The previous env's lock is in git history of `env/`.
+  Needs the test data variable name and paths the plan leaves to T5 (`third_party_testing_plan.md` section 5).

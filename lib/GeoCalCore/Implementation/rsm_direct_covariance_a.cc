@@ -45,6 +45,18 @@ constexpr std::string_view str_format = "{:<80}";
 
 std::string RsmDirectCovarianceA::tre_string() const
 {
+  // NPART (the total number of parameters of the images) is the size of
+  // the covariance the TRE holds (finding 111: this wrote whatever the
+  // covariance was, and it read back as another size).
+  int npart = total_num_parameter();
+  if(cov.rows() != npart || cov.cols() != npart) {
+    Exception e;
+    e << "RsmDirectCovarianceA::tre_string: the covariance is " << cov.rows()
+      << " x " << cov.cols() << ", but the images (add_image) have " << npart
+      << " parameters in total (NPART). The covariance needs to be " << npart
+      << " x " << npart;
+    throw e;
+  }
   std::string res = base_tre_string();
   res += str_check_size(std::format(numint, num_parameter()), 2);
   res += str_check_size(std::format(numint3, number_image()), 3);

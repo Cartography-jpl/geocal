@@ -84,6 +84,7 @@ public:
 
   void add_image(const std::string& Image_identifier, int Number_parm)
   {
+    range_min_check(Number_parm, 0);
     iidi.push_back(Image_identifier);
     npari.push_back(Number_parm);
   }

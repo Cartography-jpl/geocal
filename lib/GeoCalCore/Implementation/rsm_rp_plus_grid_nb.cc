@@ -15,7 +15,7 @@ void init_rsm_rp_plus_grid(nb::module_& m)
     const auto doc = cxx_python_rules_nb::docs("GeoCal::RsmRpPlusGrid");
     nb::class_<RsmRpPlusGrid, RsmBase> c(m, "RsmRpPlusGrid", doc());
     c.def(nb::new_([](const std::shared_ptr<RsmBase>& Rp,
-                      const std::shared_ptr<RsmGrid>& Rgrid) {
+                      const std::shared_ptr<RsmBase>& Rgrid) {
             return std::make_shared<RsmRpPlusGrid>(Rp, Rgrid);
           }),
           "Rp"_a, "Rgrid"_a);

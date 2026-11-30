@@ -116,10 +116,11 @@ void init_local_rectangular_coordinate(nb::module_& m)
   {
     const auto doc = cxx_python_rules_nb::docs("GeoCal::LocalZDem");
     nb::class_<LocalZDem, Dem> c(m, "LocalZDem", doc());
-    c.def(nb::new_([](const std::shared_ptr<LocalRcConverter>& Cconv, int Z) {
-            return std::make_shared<LocalZDem>(Cconv, Z);
-          }),
-          "Cconv"_a, "Z"_a);
+    c.def(
+        nb::new_([](const std::shared_ptr<LocalRcConverter>& Cconv, double Z) {
+          return std::make_shared<LocalZDem>(Cconv, Z);
+        }),
+        "Cconv"_a, "Z"_a);
     c.def("distance_to_surface", &LocalZDem::distance_to_surface, "Gp"_a,
           doc("distance_to_surface"));
     c.def("height_reference_surface", &LocalZDem::height_reference_surface,

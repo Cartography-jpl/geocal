@@ -182,6 +182,7 @@ RsmIndirectCovarianceB::RsmIndirectCovarianceB(const RsmIndirectCovarianceB& V)
   // RsmBParameterDesc can't be copied, so copy its part here. (It used to
   // be left default constructed, so a copy lost the normalization, powers
   // and parameters.)
+  cconv = V.cconv;
   normalization_scale_.reference(V.normalization_scale_.copy());
   normalization_offset_.reference(V.normalization_offset_.copy());
   row_power_.reference(V.row_power_.copy());
@@ -303,8 +304,15 @@ RsmBUnmodeledCovariance::RsmBUnmodeledCovariance(
   : cov_(Cov.copy()), row_time_correlation_(Row_time_correlation.copy()),
     col_time_correlation_(Col_time_correlation.copy())
 {
-  if(Cov.rows() != Cov.cols())
-    throw Exception("Cov needs to be square");
+  // The unmodeled error covariance is of the line and sample: 2 x 2.
+  // The TRE (RSMECB) holds only that (finding 164: other sizes were
+  // written, and the TRE couldn't be read back).
+  if(Cov.rows() != 2 || Cov.cols() != 2) {
+    Exception e;
+    e << "Cov needs to be 2 x 2 (the line and sample covariance), it is "
+      << Cov.rows() << " x " << Cov.cols();
+    throw e;
+  }
   if(!(row_time_correlation_.cols() == 2 ||
        (row_time_correlation_.rows() == 1 &&
         row_time_correlation_.cols() == 4))) {
@@ -331,8 +339,15 @@ RsmBUnmodeledCovariance::RsmBUnmodeledCovariance(
     double Col_beta, double Col_T)
   : cov_(Cov.copy()), row_time_correlation_(1, 4), col_time_correlation_(1, 4)
 {
-  if(Cov.rows() != Cov.cols())
-    throw Exception("Cov needs to be square");
+  // The unmodeled error covariance is of the line and sample: 2 x 2.
+  // The TRE (RSMECB) holds only that (finding 164: other sizes were
+  // written, and the TRE couldn't be read back).
+  if(Cov.rows() != 2 || Cov.cols() != 2) {
+    Exception e;
+    e << "Cov needs to be 2 x 2 (the line and sample covariance), it is "
+      << Cov.rows() << " x " << Cov.cols();
+    throw e;
+  }
   row_time_correlation_ = Row_A, Row_alpha, Row_beta, Row_T;
   col_time_correlation_ = Col_A, Col_alpha, Col_beta, Col_T;
 }

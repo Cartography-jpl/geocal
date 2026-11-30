@@ -9,13 +9,26 @@ using namespace blitz;
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
-void RsmRpPlusGrid::serialize(Archive& ar,
-                              [[maybe_unused]] const unsigned int version)
+void RsmRpPlusGrid::save(Archive& ar,
+                         [[maybe_unused]] const unsigned int version) const
 {
   ar& GEOCAL_BASE_OBJECT_NVP(RsmBase) & GEOCAL_NVP(rp) & GEOCAL_NVP(rgrid);
 }
 
-GEOCAL_IMPLEMENT(RsmRpPlusGrid);
+template<class Archive>
+void RsmRpPlusGrid::load(Archive& ar, const unsigned int version)
+{
+  ar& GEOCAL_BASE_OBJECT_NVP(RsmBase) & GEOCAL_NVP(rp);
+  // Version 0 held a RsmGrid only
+  if(version == 0) {
+    std::shared_ptr<RsmGrid> g;
+    ar& GEOCAL_NVP2("rgrid", g);
+    rgrid = g;
+  } else
+    ar& GEOCAL_NVP(rgrid);
+}
+
+GEOCAL_SPLIT_IMPLEMENT(RsmRpPlusGrid);
 #endif
 
 //-----------------------------------------------------------------------
@@ -26,7 +39,7 @@ ImageCoordinate RsmRpPlusGrid::image_coordinate(double X, double Y,
                                                 double Z) const
 {
   ImageCoordinate ic = rp->image_coordinate(X, Y, Z);
-  ImageCoordinate ic_corr = rgrid->image_coordinate(X, Y, Z, true);
+  ImageCoordinate ic_corr = grid_at(X, Y, Z).image_coordinate(X, Y, Z, true);
   //  std::cerr << "Ic: " << ic << " Ic_corr: " << ic_corr << "\n";
   ic.line += ic_corr.line;
   ic.sample += ic_corr.sample;
@@ -123,9 +136,32 @@ void RsmRpPlusGrid::fit(const ImageGroundConnection& Igc,
                         double Max_height, int Min_line, int Max_line,
                         int Min_sample, int Max_sample)
 {
+  auto g = std::dynamic_pointer_cast<RsmGrid>(rgrid);
+  if(!g)
+    throw Exception("RsmRpPlusGrid::fit is only implemented for a single "
+                    "RsmGrid correction grid, not a RsmMultiSection");
   rp->fit(Igc, Cconv, Min_height, Max_height, Min_line, Max_line, Min_sample,
           Max_sample);
-  rgrid->fit_corr(Igc, Cconv, *rp);
+  g->fit_corr(Igc, Cconv, *rp);
+}
+
+//-----------------------------------------------------------------------
+/// The RsmGrid of the correction grid to use at the given point: the
+/// grid, or the section of a multi-section grid.
+//-----------------------------------------------------------------------
+
+const RsmGrid& RsmRpPlusGrid::grid_at(double X, double Y, double Z) const
+{
+  const auto* g = dynamic_cast<const RsmGrid*>(rgrid.get());
+  if(!g) {
+    const auto* ms = dynamic_cast<const RsmMultiSection*>(rgrid.get());
+    if(ms)
+      g = dynamic_cast<const RsmGrid*>(ms->section_xyz(X, Y, Z).get());
+  }
+  if(!g)
+    throw TypeError("RsmRpPlusGrid correction grid needs to be a RsmGrid "
+                    "or a RsmMultiSection of RsmGrid");
+  return *g;
 }
 
 //-----------------------------------------------------------------------
@@ -137,7 +173,7 @@ blitz::Array<double, 2>
 RsmRpPlusGrid::image_coordinate_jacobian(double X, double Y, double Z) const
 {
   Array<double, 2> res = rp->image_coordinate_jacobian(X, Y, Z);
-  res += rgrid->image_coordinate_jacobian(X, Y, Z, true);
+  res += grid_at(X, Y, Z).image_coordinate_jacobian(X, Y, Z, true);
   return res;
 }
 

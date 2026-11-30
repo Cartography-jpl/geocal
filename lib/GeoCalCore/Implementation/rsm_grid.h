@@ -235,6 +235,31 @@ public:
   int max_line() const override { return max_line_; }
   int min_sample() const override { return min_sample_; }
   int max_sample() const override { return max_sample_; }
+
+  //-----------------------------------------------------------------------
+  /// False for a grid read from its TRE (the RSMGGA doesn't hold the
+  /// image range, the RSMIDA does) until the range is set, by
+  /// image_range or by Rsm::rsm_base from its RsmId. The range is
+  /// then empty, so no image coordinate is in the valid range.
+  //-----------------------------------------------------------------------
+
+  bool have_image_range() const
+  {
+    return min_line_ <= max_line_ && min_sample_ <= max_sample_;
+  }
+
+  //-----------------------------------------------------------------------
+  /// Set the image range the grid covers (min_line to max_line and
+  /// min_sample to max_sample, both ends included).
+  //-----------------------------------------------------------------------
+
+  void image_range(int Min_line, int Max_line, int Min_sample, int Max_sample)
+  {
+    min_line_ = Min_line;
+    max_line_ = Max_line;
+    min_sample_ = Min_sample;
+    max_sample_ = Max_sample;
+  }
   double min_x() const override { return x_start(); }
   // The last grid node is at number - 1 (this used to be number, one node
   // past the end of the grid).
@@ -305,9 +330,10 @@ public:
     int res = 80 + 40 + 3 + 3 + 21 + 21 + 1 + 3 + 21 + 21 + 21 + 21 + 21 + 21 +
               9 + 9 + 2 + 2 + 1 + 1 + (number_z() - 1) * (4 + 4) +
               (number_z()) * (3 + 3);
-    for(int i = 0; i < number_z(); ++i)
-      res += number_x(i) * number_y(i) *
-             (total_number_row_digit_ + total_number_col_digit_);
+    for(int i = 0; i < number_z(); ++i) {
+      PlaneExtent e = plane_extent(i);
+      res += e.nx * e.ny * (total_number_row_digit_ + total_number_col_digit_);
+    }
     return res;
   }
 
@@ -328,6 +354,10 @@ public:
 protected:
   RsmGrid() : have_z_range_(false) {}
 private:
+  struct PlaneExtent {
+    int x0 = 0, y0 = 0, nx = 0, ny = 0;
+  };
+  PlaneExtent plane_extent(int Zindex) const;
   // The grid size, checked before the arrays are made: a negative extent
   // made an array that the NaN fill below wrote outside of.
   static blitz::TinyVector<int, 3> grid_extent(int N_x, int N_y, int N_z)

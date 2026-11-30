@@ -56,6 +56,14 @@ void init_rsm_direct_covariance_a(nb::module_& m)
           self.covariance(v);
         },
         doc("covariance"));
+    c.def("add_image", &RsmDirectCovarianceA::add_image, "Image_identifier"_a,
+          "Number_parm"_a, doc("add_image"));
+    c.def_prop_ro("number_image", &RsmDirectCovarianceA::number_image,
+                  doc("number_image"));
+    c.def("image_identifier_i", &RsmDirectCovarianceA::image_identifier_i,
+          "ind"_a, doc("image_identifier_i"));
+    c.def("number_parameter_i", &RsmDirectCovarianceA::number_parameter_i,
+          "ind"_a, doc("number_parameter_i"));
     c.def_prop_ro(
         "parameter_name",
         nb::overload_cast<>(&RsmDirectCovarianceA::parameter_name, nb::const_),

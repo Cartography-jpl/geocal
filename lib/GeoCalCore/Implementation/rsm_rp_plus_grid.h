@@ -1,5 +1,6 @@
 #pragma once
 #include "rsm_grid.h"
+#include "rsm_multi_section.h"
 #include "rsm_rational_polynomial.h"
 
 namespace GeoCal {
@@ -8,20 +9,29 @@ class CoordinateConverter;
 
 /****************************************************************/ /**
   This uses a RsmRationalPolynomial plus a RsmGrid for correcting it.
+
+  The correction grid is either a RsmGrid, or a RsmMultiSection of
+  RsmGrid sections (STDI-0002 allows a multi-section grid with a
+  rational polynomial, NGA's sample i_6130e has one). fit is only
+  implemented for a single RsmGrid.
 *******************************************************************/
 
 class RsmRpPlusGrid : public RsmBase {
 public:
   RsmRpPlusGrid(const std::shared_ptr<RsmBase>& Rp,
-                const std::shared_ptr<RsmGrid>& Rgrid)
+                const std::shared_ptr<RsmBase>& Rgrid)
     : rp(Rp), rgrid(Rgrid)
   {
+    if(!std::dynamic_pointer_cast<RsmGrid>(rgrid) &&
+       !std::dynamic_pointer_cast<RsmMultiSection>(rgrid))
+      throw TypeError("RsmRpPlusGrid correction grid needs to be a RsmGrid "
+                      "or a RsmMultiSection of RsmGrid");
   }
   void print(std::ostream& Os) const override;
   std::shared_ptr<RsmBase> clone() const override
   {
-    return std::shared_ptr<RsmBase>(new RsmRpPlusGrid(
-        rp->clone(), std::dynamic_pointer_cast<RsmGrid>(rgrid->clone())));
+    return std::shared_ptr<RsmBase>(
+        new RsmRpPlusGrid(rp->clone(), rgrid->clone()));
   }
   ImageCoordinate image_coordinate(double X, double Y, double Z) const override;
   blitz::Array<double, 2>
@@ -69,7 +79,7 @@ public:
   /// RsmGrid we are using to correction rational_polynomial.
   //-----------------------------------------------------------------------
 
-  const std::shared_ptr<RsmGrid>& correction_grid() const { return rgrid; }
+  const std::shared_ptr<RsmBase>& correction_grid() const { return rgrid; }
 
   const std::string& image_identifier() const override
   {
@@ -109,10 +119,12 @@ public:
 protected:
   RsmRpPlusGrid() = default;
 private:
+  const RsmGrid& grid_at(double X, double Y, double Z) const;
   std::shared_ptr<RsmBase> rp;
-  std::shared_ptr<RsmGrid> rgrid;
-  GEOCAL_SERIALIZABLE();
+  std::shared_ptr<RsmBase> rgrid;
+  GEOCAL_SERIALIZABLE_SPLIT();
 };
 }
 
 GEOCAL_EXPORT_KEY(RsmRpPlusGrid);
+GEOCAL_CLASS_VERSION(RsmRpPlusGrid, 1);

@@ -1,5 +1,6 @@
 #include "unit_test_support.h"
 #include <cmath>
+#include <format>
 #include "rsm_grid.h"
 #include "rsm_fixture.h"
 #include "local_rectangular_coordinate.h"
@@ -396,6 +397,110 @@ BOOST_AUTO_TEST_CASE(tre_details)
   BOOST_CHECK_THROW(big.tre_string(), Exception);
   RsmGrid wide(1000, 2, 2);
   BOOST_CHECK_THROW(wide.tre_string(), Exception);
+}
+
+// Findings 202 and 207: a plane can start at an offset from the first
+// plane, and have its own number of points (STDI-0002 allows both)
+BOOST_AUTO_TEST_CASE(tre_offset_and_variable_size)
+{
+  RsmGrid& r = *rg_from_rpc;
+  const std::string t = r.tre_string();
+  std::shared_ptr<RsmGrid> r0 = RsmGrid::read_tre_string(t);
+  int nx = r.number_x(0), ny = r.number_y(0), nz = r.number_z();
+  BOOST_REQUIRE(nz >= 2);
+  const std::size_t at = 322 + 8 * static_cast<std::size_t>(nz - 1);
+  const std::size_t vsz = static_cast<std::size_t>(r.total_number_row_digit()) +
+                          static_cast<std::size_t>(r.total_number_col_digit());
+  const std::size_t plane1 =
+      at + 6 +
+      static_cast<std::size_t>(nx) * static_cast<std::size_t>(ny) * vsz;
+  BOOST_CHECK_EQUAL(t.substr(322, 8), "+000+000");
+  BOOST_CHECK_EQUAL(std::stoi(t.substr(plane1, 3)), nx);
+  // Plane 1 starts one x node later, with one x node fewer
+  std::string t1 = t;
+  t1.replace(plane1, 6 + static_cast<std::size_t>(ny) * vsz,
+             std::format("{:03d}{:03d}", nx - 1, ny));
+  t1.replace(322, 8, "+001+000");
+  std::shared_ptr<RsmGrid> r1 = RsmGrid::read_tre_string(t1);
+  BOOST_CHECK_EQUAL(r1->number_x(0), nx);
+  BOOST_CHECK_CLOSE(r1->x_start(), r0->x_start(), 1e-12);
+  for(int j = 0; j < ny; ++j) {
+    BOOST_CHECK(std::isnan(r1->line_grid()(0, j, 1)));
+    BOOST_CHECK_CLOSE(r1->line_grid()(3, j, 1), r0->line_grid()(3, j, 1),
+                      1e-12);
+    BOOST_CHECK_CLOSE(r1->sample_grid()(0, j, 0), r0->sample_grid()(0, j, 0),
+                      1e-12);
+  }
+  // Plane 1 starts one x node earlier (a negative offset, as in NGA's
+  // i_6130e): the grid starts there, the other planes move by one node
+  std::string t2 = t;
+  t2.replace(322, 8, "-001+000");
+  std::shared_ptr<RsmGrid> r2 = RsmGrid::read_tre_string(t2);
+  BOOST_CHECK_EQUAL(r2->number_x(0), nx + 1);
+  BOOST_CHECK_CLOSE(r2->x_start(), r0->x_start() - r0->x_delta(), 1e-12);
+  for(int j = 0; j < ny; ++j) {
+    BOOST_CHECK(std::isnan(r2->line_grid()(0, j, 0)));
+    BOOST_CHECK(std::isnan(r2->line_grid()(nx, j, 1)));
+    BOOST_CHECK_CLOSE(r2->line_grid()(5, j, 0), r0->line_grid()(4, j, 0),
+                      1e-12);
+    BOOST_CHECK_CLOSE(r2->line_grid()(4, j, 1), r0->line_grid()(4, j, 1),
+                      1e-12);
+  }
+  // Written again, each plane is trimmed to its values, with the offsets:
+  // the same TRE
+  std::string t3 = r2->tre_string();
+  BOOST_CHECK_EQUAL(t3.substr(322, 8), "-001+000");
+  BOOST_CHECK(t3 == t2);
+  // Planes other than 1 are where they were, so a point on plane 0 gives
+  // the same image coordinate
+  ImageCoordinate ic0 =
+      r0->image_coordinate(r0->x_start() + 10.3 * r0->x_delta(),
+                           r0->y_start() + 11.6 * r0->y_delta(), r0->z_start());
+  ImageCoordinate ic2 =
+      r2->image_coordinate(r0->x_start() + 10.3 * r0->x_delta(),
+                           r0->y_start() + 11.6 * r0->y_delta(), r0->z_start());
+  BOOST_CHECK_CLOSE(ic0.line, ic2.line, 1e-10);
+  BOOST_CHECK_CLOSE(ic0.sample, ic2.sample, 1e-10);
+  // A grid read from its TRE has no image range until it is given one
+  // (finding 104)
+  BOOST_CHECK(!r0->have_image_range());
+  r0->image_range(0, 99, 0, 199);
+  BOOST_CHECK(r0->have_image_range());
+  BOOST_CHECK_EQUAL(r0->max_sample(), 199);
+}
+
+// Finding 105: a value its field can't hold is refused, not overflowed
+BOOST_AUTO_TEST_CASE(tre_field_overflow)
+{
+  double hmin = rpc.height_offset - rpc.height_scale;
+  double hmax = rpc.height_offset + rpc.height_scale;
+  RsmGrid r(10, 10, 3, false, 7, 7);
+  r.fit(*igc, *cconv, hmin, hmax, 0, static_cast<int>(rpc.line_offset * 2), 0,
+        static_cast<int>(rpc.sample_offset * 2));
+  // 7 total digits, 2 fractional: values up to 99999 lines from the
+  // reference row. This grid has about 5800 lines, so 4 fractional digits
+  // is too many.
+  r.number_fractional_row_digit(4);
+  try {
+    r.tre_string();
+    BOOST_FAIL("Should have thrown");
+  } catch(const Exception& e) {
+    BOOST_CHECK(std::string(e.what()).contains("doesn't fit"));
+  }
+  r.number_fractional_row_digit(2);
+  // 11 digits with 5 fractional digits: more than an int holds, written
+  // right now
+  r.total_number_row_digit(11);
+  r.total_number_col_digit(11);
+  r.number_fractional_row_digit(5);
+  r.number_fractional_col_digit(5);
+  std::shared_ptr<RsmGrid> r2 = RsmGrid::read_tre_string(r.tre_string());
+  Array<double, 3> d(r.line_grid().shape());
+  d = where(blitz_isnan(r.line_grid()), 0, r2->line_grid() - r.line_grid());
+  BOOST_CHECK(max(abs(d)) < 1e-5);
+  d = where(blitz_isnan(r.sample_grid()), 0,
+            r2->sample_grid() - r.sample_grid());
+  BOOST_CHECK(max(abs(d)) < 1e-5);
 }
 
 // RsmGrid::max_x/y/z are the last grid node, start + delta * (number - 1)

@@ -1,9 +1,15 @@
 # Fix plan 2 (claude_notes/bug_hunt_fix_plan_2.md), step P7: RSM and RPC. One
-# test per finding (or part), written to the decided behavior; each is a strict
-# xfail until its fix removes the mark (in the commit that fixes it). The
-# finder's programs are in script/bug_hunt/findings and
-# script/bug_hunt/candidates. Finding 162 (check_zero_crossing) has its test in
-# bug_hunt_p05_test.py, which serves both steps; 143 and 84 are P2's.
+# test per finding (or part), written to the decided behavior (they were strict
+# xfails until P7 fixed them). The finder's programs are in
+# script/bug_hunt/findings and script/bug_hunt/candidates.
+#
+# The RSM rational polynomials fitted here have denominators of degree 1: with
+# decision D5 (finding 205) a fit whose denominator changes sign or comes close
+# to 0 over the image and height range raises, and the degree 3 denominators
+# these tests first used do that for this small push broom image.
+#
+# Finding 162 (check_zero_crossing) has its test in bug_hunt_p05_test.py, which
+# serves both steps; 143 and 84 are P2's.
 import subprocess
 import sys
 
@@ -105,7 +111,12 @@ def recorded_fit_grid(nl, ns, hmin, hmax):
         true_rpc_with_rest(), SimpleDem(), geocal.ConstantRasterImage(nl, ns, 0)
     )
     igc = RecordingIgc(base)
-    Rpc.generate_rpc(igc, hmin, hmax)
+    # These small corners of the fixture RPC give an RPC with a pole, which
+    # generate_rpc refuses (D5, finding 158); the grid is recorded before that
+    try:
+        Rpc.generate_rpc(igc, hmin, hmax)
+    except RuntimeError as e:
+        assert "pole" in str(e)
     return np.array(igc.calls)
 
 
@@ -128,10 +139,6 @@ def true_rpc_with_rest():
     return ns["rpc"]()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 68: generate_rpc spaces its fit grid with an integer division",
-)
 @pytest.mark.parametrize("nl", [39, 19, 1019])
 def test_f068_generate_rpc_grid_spans_the_image(nl):
     pts = recorded_fit_grid(nl, 1000, 500.0, 1500.0)
@@ -141,10 +148,6 @@ def test_f068_generate_rpc_grid_spans_the_image(nl):
     assert np.diff(lines).max() <= (nl - 1) / 20 + 1e-9
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 72: generate_rpc never samples the top of the height range",
-)
 def test_f072_generate_rpc_grid_reaches_max_height():
     pts = recorded_fit_grid(1000, 1000, 500.0, 1500.0)
     heights = np.unique(pts[:, 2])
@@ -179,10 +182,6 @@ def test_f158_generate_rpc_pole_in_image():
 # --- 103: Rsm.ground_coordinate with a planet converter and PlanetSimpleDem ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 103: Rsm.ground_coordinate with a PlanetSimpleDem is a segmentation fault",
-)
 def test_f103_rsm_planet_simple_dem():
     check_no_crash(
         """
@@ -218,10 +217,6 @@ def from_tre(rsm, cls):
     return r
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 104: a single section RsmGrid from its TRE has the line and sample range 0 to 0",
-)
 def test_f104_rsm_grid_from_tre_valid_range():
     igc = push_broom_igc()
     rsm = Rsm(geocal.RsmGrid(20, 20, 5), geocal.GeodeticRadianConverter())
@@ -249,10 +244,6 @@ def test_f104_rsm_grid_from_tre_valid_range():
 # --- 105: RsmGrid.tre_string and the int overflow ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 105: RsmGrid.tre_string overflows an int with no error",
-)
 def test_f105_rsm_grid_tre_string_overflow():
     nl, nfrac = 257, 7
     igc = push_broom_igc(nl, 256)
@@ -276,10 +267,6 @@ def truncating_size():
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 106: RsmMultiSection.fit_start(Data) truncates the section size",
-)
 def test_f106_multi_section_fit_start_last_line():
     n, k = truncating_size()
     igc = push_broom_igc(n, n)
@@ -293,10 +280,6 @@ def test_f106_multi_section_fit_start_last_line():
     assert ms.max_sample == n - 1
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 106: RsmMultiSection.clone truncates the section size",
-)
 def test_f106_multi_section_clone_section_size():
     n, k = truncating_size()
     proto = geocal.RsmRationalPolynomial(2, 2, 2, 1, 1, 1, -1, -1, 10, 10, 5, 0)
@@ -310,30 +293,45 @@ def test_f106_multi_section_clone_section_size():
 
 
 def rsm_with_domain(conv_name):
-    igc = push_broom_igc(300, 256)
+    # A frame camera with fixed orbit data in Ecr. (The push broom's
+    # KeplerOrbit goes through the Eci to Ecr conversion, which depends on
+    # whether SPICE is set up; with it, as in make installcheck, the image's
+    # footprint is rotated so that Rsm.fill_in_ground_domain_vertex's corner
+    # ordering falls back to the bounding box, a limitation of its own.)
+    t = Time.time_pgs(100)
+    od = geocal.QuaternionOrbitData(
+        t + 50.0,
+        geocal.Ecr(6340038.96377099, -3153209.32145001, -371293.463374568),
+        [-7414.2, 1101.67, -7485.97],
+        geocal.Quaternion_double(0.167454, 0.528917, -0.440527, -0.705791),
+    )
+    cam = geocal.QuaternionCamera(
+        geocal.Quaternion_double(1, 0, 0, 0),
+        300,
+        256,
+        2e-3,
+        2e-3,
+        2.85e3,
+        FrameCoordinate(150, 128),
+    )
+    igc = geocal.OrbitDataImageGroundConnection(
+        od, cam, SimpleDem(), MemoryRasterImage(300, 256)
+    )
     if conv_name == "geodetic":
         conv = geocal.GeodeticRadianConverter()
     else:
         conv = geocal.LocalRcConverter(geocal.LocalRcParameter(igc))
-    rsm = Rsm(geocal.RsmRationalPolynomial(3, 3, 3, 3, 3, 3), conv)
+    rsm = Rsm(geocal.RsmRationalPolynomial(3, 3, 3, 1, 1, 1, 3, 1), conv)
     rsm.fit(igc, 100.3, 900.7)
     return igc, rsm, conv
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 107: the RsmId's full image size is the last line and sample",
-)
 def test_f107_rsm_id_full_size():
     igc, rsm, _ = rsm_with_domain("geodetic")
     assert rsm.rsm_id.full_number_line == igc.number_line
     assert rsm.rsm_id.full_number_sample == igc.number_sample
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 107: the ground domain always falls back to the bounding box",
-)
 def test_f107_rsm_id_ground_domain_not_bounding_box():
     _, rsm, conv = rsm_with_domain("geodetic")
     b = rsm.rsm_base
@@ -354,10 +352,6 @@ def test_f107_rsm_id_ground_domain_not_bounding_box():
     assert not np.allclose(v, box, rtol=1e-12, atol=1e-9)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 107: LocalZDem(Cconv, int Z) truncates the height",
-)
 def test_f107_local_z_dem_keeps_fraction():
     _, _, conv = rsm_with_domain("local")
     assert geocal.LocalZDem(conv, 100.5).z == pytest.approx(100.5)
@@ -378,10 +372,6 @@ def fit_points(igc, nl, ns, h0, h1):
     ]
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 108: Rsm.fit with an RsmGrid leaves the cells at the image edge wrong",
-)
 def test_f108_rsm_grid_fit_at_image_edge():
     nl, ns = 300, 256
     igc = push_broom_igc(nl, ns)
@@ -398,15 +388,12 @@ def test_f108_rsm_grid_fit_at_image_edge():
 # --- 109: the ends of the fitted height range (D2: closed) ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 109: an RsmRationalPolynomial refuses points at exactly the maximum height",
-)
 def test_f109_rational_polynomial_max_height_valid():
     nl, ns = 300, 256
     igc = push_broom_igc(nl, ns)
     rsm = Rsm(
-        geocal.RsmRationalPolynomial(3, 3, 3, 3, 3, 3), geocal.GeodeticRadianConverter()
+        geocal.RsmRationalPolynomial(3, 3, 3, 1, 1, 1, 3, 1),
+        geocal.GeodeticRadianConverter(),
     )
     rsm.fit(igc, 0.0, 1000.0)
     rigc = geocal.RsmImageGroundConnection(rsm, SimpleDem(1000.0), igc.image)
@@ -420,10 +407,6 @@ def test_f109_rational_polynomial_max_height_valid():
             assert ic2.line == pytest.approx(ln, abs=0.1)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 109: an RsmGrid gives NaN at exactly the minimum height",
-)
 def test_f109_grid_min_height_not_nan():
     nl, ns = 300, 256
     igc = push_broom_igc(nl, ns)
@@ -446,10 +429,6 @@ def test_f109_grid_min_height_not_nan():
 # --- 110: a section fit keeps points from outside the section ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 110: RsmRationalPolynomial.fit over a section keeps points outside it",
-)
 def test_f110_rational_polynomial_section_fit():
     nl, ns = 300, 256
     h0, h1 = 0.0, 1000.0
@@ -457,7 +436,7 @@ def test_f110_rational_polynomial_section_fit():
     conv = geocal.GeodeticRadianConverter()
 
     def rp():
-        return geocal.RsmRationalPolynomial(3, 3, 3, 3, 3, 3)
+        return geocal.RsmRationalPolynomial(3, 3, 3, 1, 1, 1, 3, 1)
 
     def err(p, l0, l1, s0, s1):
         worst = 0.0
@@ -489,14 +468,11 @@ def test_f110_rational_polynomial_section_fit():
 # --- 111: RsmDirectCovarianceA and NPART ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 111: RsmDirectCovarianceA.add_image isn't bound, NPART is always 0",
-)
 def test_f111_direct_covariance_a_add_image():
     igc = push_broom_igc()
     rsm = Rsm(
-        geocal.RsmRationalPolynomial(3, 3, 3, 3, 3, 3), geocal.GeodeticRadianConverter()
+        geocal.RsmRationalPolynomial(3, 3, 3, 1, 1, 1, 3, 1),
+        geocal.GeodeticRadianConverter(),
     )
     rsm.fit(igc, 0.0, 1000.0)
     d = geocal.RsmDirectCovarianceA(igc, rsm.rsm_id, "", False, True)
@@ -518,7 +494,7 @@ cam = QuaternionCamera(Quaternion_double(1, 0, 0, 0), 1, 256, 2e-3, 2e-3, 2.85e3
 tt = ConstantSpacingTimeTable(t, t + 7.5e-5 * 256, 7.5e-5)
 ipi = Ipi(KeplerOrbit(), cam, 0, tt.min_time, tt.max_time, tt)
 igc = IpiImageGroundConnection(ipi, SimpleDem(), MemoryRasterImage(257, 256))
-rsm = Rsm(RsmRationalPolynomial(3, 3, 3, 3, 3, 3), GeodeticRadianConverter())
+rsm = Rsm(RsmRationalPolynomial(3, 3, 3, 1, 1, 1, 3, 1), GeodeticRadianConverter())
 rsm.fit(igc, 0, 1000)
 adj = RsmAdjustableParameterB(igc, 0, 1000, rsm.rsm_id)
 gp = igc.ground_coordinate_approx_height(ImageCoordinate(100, 100), 500)
@@ -530,10 +506,6 @@ adj.col_power = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0]], dtype=int)
 """
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 140: RsmAdjustableParameterB with powers and no parameters crashes",
-)
 def test_f140_adjustable_parameter_b_no_parameters_image_coordinate():
     # A python exception is the right answer (the sizes are checked); a crash is not
     code = (
@@ -546,10 +518,6 @@ def test_f140_adjustable_parameter_b_no_parameters_image_coordinate():
     check_no_crash(code)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 140: the TRE of an RsmAdjustableParameterB with powers and no parameters doesn't read back",
-)
 def test_f140_adjustable_parameter_b_no_parameters_tre():
     # Either the size is checked (an exception before the TRE is written), or
     # what is written reads back
@@ -574,7 +542,7 @@ cam = QuaternionCamera(Quaternion_double(1, 0, 0, 0), 1, 256, 2e-3, 2e-3, 2.85e3
 tt = ConstantSpacingTimeTable(t, t + 7.5e-5 * 256, 7.5e-5)
 ipi = Ipi(KeplerOrbit(), cam, 0, tt.min_time, tt.max_time, tt)
 igc = IpiImageGroundConnection(ipi, SimpleDem(), MemoryRasterImage(257, 256))
-rsm = Rsm(RsmRationalPolynomial(3, 3, 3, 3, 3, 3), GeodeticRadianConverter())
+rsm = Rsm(RsmRationalPolynomial(3, 3, 3, 1, 1, 1, 3, 1), GeodeticRadianConverter())
 rsm.fit(igc, 0, 1000)
 gp = igc.ground_coordinate_approx_height(ImageCoordinate(230, 240), 900)
 ic0, _ = rsm.image_coordinate(gp)
@@ -590,10 +558,6 @@ x3 = dline([3, 0, 0])
 """
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 163: RsmBParameterDesc::delta_ls reads past its power table for a power of 6 to 9",
-)
 @pytest.mark.parametrize(
     "power,expected",
     [
@@ -615,15 +579,12 @@ def test_f163_power_beyond_the_table(power, expected):
 # --- 164: RsmBUnmodeledCovariance with a size other than 2 x 2 ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 164: RsmBUnmodeledCovariance accepts any square covariance and writes a TRE nobody can read",
-)
 @pytest.mark.parametrize("n", [3, 1])
 def test_f164_unmodeled_covariance_size(n):
     igc = push_broom_igc()
     rsm = Rsm(
-        geocal.RsmRationalPolynomial(3, 3, 3, 3, 3, 3), geocal.GeodeticRadianConverter()
+        geocal.RsmRationalPolynomial(3, 3, 3, 1, 1, 1, 3, 1),
+        geocal.GeodeticRadianConverter(),
     )
     rsm.fit(igc, 0.0, 1000.0)
     cov = geocal.RsmIndirectCovarianceB(igc, 0, 1000, rsm.rsm_id, "t")
@@ -639,24 +600,72 @@ def test_f164_unmodeled_covariance_size(n):
 # --- 168: Rpc.fit from python ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 168: Rpc.fit can't be called from python"
-)
 def test_f168_rpc_fit_with_a_python_set():
-    igc = push_broom_igc()
-    rpc = Rpc.generate_rpc(igc, 0, 1000)
+    # The fixture RPC and its image (generate_rpc of the small push broom
+    # has a pole since P7, D5), with its line offset moved by 2 lines
+    true = true_rpc_with_rest()
+    igc = geocal.RpcImageGroundConnection(
+        true, SimpleDem(), geocal.ConstantRasterImage(5762, 27526, 0)
+    )
+    rpc = Rpc(true)
     rpc.line_offset = rpc.line_offset + 2
     gcs, ics = [], []
     for i in range(30):
-        ln, smp = 8.0 * i + 5, 7.0 * ((i * 7) % 30) + 10
+        ln, smp = 190.0 * i + 5, 900.0 * ((i * 7) % 30) + 10
         ic = ImageCoordinate(ln, smp)
-        gcs.append(igc.ground_coordinate_approx_height(ic, 100.0 * (i % 9)))
+        gcs.append(igc.ground_coordinate_approx_height(ic, 500.0 + 100.0 * (i % 9)))
         ics.append(ic)
-    test_ic = ImageCoordinate(128, 128)
-    test_gc = igc.ground_coordinate_approx_height(test_ic, 500)
+    test_ic = ImageCoordinate(2000, 13000)
+    test_gc = igc.ground_coordinate_approx_height(test_ic, 1000)
     assert abs(rpc.image_coordinate(test_gc).line - test_ic.line) > 1.0
     rpc.fit_line_numerator = [True] + [False] * 19
     rpc.fit_sample_numerator = [True] + [False] * 19
-    blunder: set[int] = set()
-    rpc.fit(gcs, ics, [0.1] * len(ics), [0.1] * len(ics), blunder)
+    blunder: set[int] = {99}
+    res = rpc.fit(gcs, ics, [0.1] * len(ics), [0.1] * len(ics), blunder)
     assert abs(rpc.image_coordinate(test_gc).line - test_ic.line) < 0.01
+    # The set is filled in place (here: no blunders) and returned
+    assert blunder == set()
+    assert res is blunder
+    # It can be left out
+    assert rpc.fit(gcs, ics, [0.1] * len(ics), [0.1] * len(ics)) == set()
+
+
+# --- 202, 207: NGA's RSM samples (on frenchpeas and rifle only) ---
+
+
+def nga_sample(name):
+    import os
+
+    for d in (
+        os.environ.get("BH_SAMPLERSM", ""),
+        "/data2/smythdata/SampleRsm",
+        "/bigdata/smyth/SampleRsm",
+    ):
+        if d and os.path.exists(os.path.join(d, name)):
+            return os.path.join(d, name)
+    pytest.skip(f"NGA's RSM sample {name} isn't here")
+
+
+def test_f202_f207_nga_multi_section_grid_offsets():
+    # i_6130e: a rational polynomial plus a 3 section grid, whose RSMGGA
+    # planes have nonzero x offsets and different numbers of points
+    pynitf = pytest.importorskip("pynitf")
+    f = pynitf.NitfFile(nga_sample("i_6130e.ntf"))
+    rsm = f.image_segment[0].rsm
+    assert isinstance(rsm.rsm_base, geocal.RsmRpPlusGrid)
+    assert isinstance(rsm.rsm_base.correction_grid, geocal.RsmMultiSection)
+    # Round trip in geocal's own evaluation
+    ic = ImageCoordinate(5000, 4000)
+    gp = rsm.ground_coordinate_z(ic, 0)
+    ic2, _ = rsm.image_coordinate(gp)
+    assert ic2.line == pytest.approx(ic.line, abs=0.01)
+    assert ic2.sample == pytest.approx(ic.sample, abs=0.01)
+
+
+def test_f202_unreadable_rsm_tre_error():
+    # i_6130d's RSMGGA TREs are damaged (k92): a clear error, not a bare
+    # AttributeError
+    pynitf = pytest.importorskip("pynitf")
+    fname = nga_sample("i_6130d.ntf")
+    with pytest.warns(Warning), pytest.raises(RuntimeError, match="RSMGGA"):
+        pynitf.NitfFile(fname).image_segment[0].rsm  # noqa: B018

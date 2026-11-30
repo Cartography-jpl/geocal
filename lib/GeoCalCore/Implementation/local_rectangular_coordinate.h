@@ -161,7 +161,7 @@ public:
   //-----------------------------------------------------------------------
   /// Constructor
   //-----------------------------------------------------------------------
-  LocalZDem(const std::shared_ptr<LocalRcConverter>& Cconv, int Z)
+  LocalZDem(const std::shared_ptr<LocalRcConverter>& Cconv, double Z)
     : z_(Z), cconv(Cconv)
   {
   }

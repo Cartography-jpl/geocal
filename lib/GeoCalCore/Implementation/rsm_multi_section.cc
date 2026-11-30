@@ -281,9 +281,9 @@ void RsmMultiSection::fit_start(const blitz::Array<double, 2>& Data)
   // find the section range; this used to be left unset, so the python
   // parallel fit got empty sections).
   lp.min_line(0);
-  lp.max_line(static_cast<int>(nline_sec * sec.rows()) - 1);
+  lp.max_line(number_line() - 1);
   lp.min_sample(0);
-  lp.max_sample(static_cast<int>(nsamp_sec * sec.cols()) - 1);
+  lp.max_sample(number_sample() - 1);
   // Based on examples, the MSP library seems to prefer that all
   // sections have the same z start and delta. This isn't actually
   // required from the RSM standard, but seems to be one of the those
@@ -567,9 +567,9 @@ RsmMultiSection::read_tre_string(const std::string& Tre_in)
   res->nline_sec = read_size<double>(in, 21);
   res->nsamp_sec = read_size<double>(in, 21);
   res->lp.min_line(0);
-  res->lp.max_line(static_cast<int>(floor(res->nline_sec * nrow + 0.5)) - 1);
+  res->lp.max_line(res->number_line() - 1);
   res->lp.min_sample(0);
-  res->lp.max_sample(static_cast<int>(floor(res->nsamp_sec * ncol + 0.5)) - 1);
+  res->lp.max_sample(res->number_sample() - 1);
   check_end_of_stream(in);
   return res;
 }

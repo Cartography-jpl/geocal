@@ -87,6 +87,10 @@ void init_rsm_multi_section(nb::module_& m)
         "number_col_section",
         nb::overload_cast<>(&RsmMultiSection::number_col_section, nb::const_),
         doc("number_col_section"));
+    c.def_prop_ro("number_line", &RsmMultiSection::number_line,
+                  doc("number_line"));
+    c.def_prop_ro("number_sample", &RsmMultiSection::number_sample,
+                  doc("number_sample"));
     c.def_prop_ro("number_line_per_section",
                   nb::overload_cast<>(&RsmMultiSection::number_line_per_section,
                                       nb::const_),

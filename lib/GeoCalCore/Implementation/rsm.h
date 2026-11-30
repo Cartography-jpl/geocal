@@ -104,7 +104,7 @@ public:
                 int Min_line = 0, int Max_line = -1, int Min_sample = 0,
                 int Max_sample = -1, bool Ignore_igc_error = true) const;
   const std::shared_ptr<RsmBase>& rsm_base() const { return rp; }
-  void rsm_base(const std::shared_ptr<RsmBase>& V) { rp = V; }
+  void rsm_base(const std::shared_ptr<RsmBase>& V);
   const std::shared_ptr<CoordinateConverter>& coordinate_converter() const
   {
     return rid->coordinate_converter();

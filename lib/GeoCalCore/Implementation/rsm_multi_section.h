@@ -1,6 +1,7 @@
 #pragma once
 #include "rsm_base.h"
 #include "rsm_low_order_polynomial.h"
+#include <cmath>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -19,9 +20,8 @@ public:
   std::shared_ptr<RsmBase> clone() const override
   {
     return std::shared_ptr<RsmBase>(
-        new RsmMultiSection(static_cast<int>(nline_sec * sec.rows()),
-                            static_cast<int>(nsamp_sec * sec.cols()),
-                            sec.rows(), sec.cols(), *sec(0, 0), border_));
+        new RsmMultiSection(number_line(), number_sample(), sec.rows(),
+                            sec.cols(), *sec(0, 0), border_));
   }
   ImageCoordinate image_coordinate(double X, double Y, double Z) const override
   {
@@ -121,6 +121,21 @@ public:
   read_tre_string(const std::string& Tre_in);
 
   double number_line_per_section() const { return nline_sec; }
+
+  //-----------------------------------------------------------------------
+  /// Number of lines and samples of the image the sections cover. The
+  /// section size is a real number, so this is rounded (finding 106:
+  /// it was truncated, one short for many sizes).
+  //-----------------------------------------------------------------------
+
+  int number_line() const
+  {
+    return static_cast<int>(std::lround(nline_sec * sec.rows()));
+  }
+  int number_sample() const
+  {
+    return static_cast<int>(std::lround(nsamp_sec * sec.cols()));
+  }
   double number_sample_per_section() const { return nsamp_sec; }
   int number_row_section() const { return sec.rows(); }
   int number_col_section() const { return sec.cols(); }

@@ -1,5 +1,6 @@
 #include "unit_test_support.h"
 #include "rsm_rp_plus_grid.h"
+#include "rsm_multi_section.h"
 #include "rsm_fixture.h"
 using namespace GeoCal;
 using namespace blitz;
@@ -191,6 +192,43 @@ BOOST_AUTO_TEST_CASE(identifiers_clone_print_failures)
   ImageCoordinate ym = r->image_coordinate(x, y - e, z);
   BOOST_CHECK_CLOSE(jac(0, 0), (xp.line - xm.line) / (2 * e), 1.0);
   BOOST_CHECK_CLOSE(jac(1, 1), (yp.sample - ym.sample) / (2 * e), 1.0);
+}
+
+// Finding 207: the correction grid can be a multi-section grid
+BOOST_AUTO_TEST_CASE(multi_section_grid)
+{
+  double hmin = rpc.height_offset - rpc.height_scale;
+  double hmax = rpc.height_offset + rpc.height_scale;
+  int nl = igc->number_line(), ns = igc->number_sample();
+  auto rp = std::make_shared<RsmRationalPolynomial>(3, 3, 3, 1, 1, 1, 3, 1);
+  rp->fit(*igc, *cconv, hmin, hmax, 0, nl - 1, 0, ns - 1);
+  // A grid of corrections in each section, all 0.5 line and -0.25 sample
+  auto ms = std::make_shared<RsmMultiSection>(nl, ns, 2, 2,
+                                              RsmGrid(10, 10, 3, false));
+  ms->fit(*igc, *cconv, hmin, hmax, 0, nl - 1, 0, ns - 1);
+  for(int i = 0; i < 2; ++i)
+    for(int j = 0; j < 2; ++j) {
+      auto g = std::dynamic_pointer_cast<RsmGrid>(ms->section(i, j));
+      BOOST_REQUIRE(g);
+      Array<double, 3> lg = g->line_grid();
+      Array<double, 3> sg = g->sample_grid();
+      lg = 0.5;
+      sg = -0.25;
+    }
+  RsmRpPlusGrid r(rp, ms);
+  BOOST_CHECK(std::dynamic_pointer_cast<RsmMultiSection>(r.correction_grid()));
+  ImageCoordinate ic0 = rp->image_coordinate(gp.longitude(), gp.latitude(),
+                                             gp.height_reference_surface());
+  ImageCoordinate ic = r.image_coordinate(gp.longitude(), gp.latitude(),
+                                          gp.height_reference_surface());
+  BOOST_CHECK_CLOSE(ic.line, ic0.line + 0.5, 1e-8);
+  BOOST_CHECK_CLOSE(ic.sample, ic0.sample - 0.25, 1e-8);
+  BOOST_CHECK(r.clone());
+  // fit is only for a single RsmGrid
+  BOOST_CHECK_THROW(r.fit(*igc, *cconv, hmin, hmax, 0, nl - 1, 0, ns - 1),
+                    Exception);
+  // The correction grid must be a grid
+  BOOST_CHECK_THROW(RsmRpPlusGrid(rp, rp), TypeError);
 }
 
 BOOST_AUTO_TEST_CASE(serialize)

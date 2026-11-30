@@ -29,6 +29,7 @@ try:
         TreRSMIDA,
         TreRSMPCA,
         TreRSMPIA,
+        TreUnknown,
         read_tre_data,
     )
 
@@ -75,6 +76,19 @@ if have_pynitf and not suppress_rsm:
     TreRSMECB.tre_implementation_field = "rsm_indirect_covariance"
     TreRSMECB.tre_implementation_class = RsmIndirectCovarianceB
 
+
+# The geocal class of each RSM TRE, to say why a TRE couldn't be parsed
+_rsm_tre_class: dict[str, Any] = {
+    "RSMGGA": RsmGrid,
+    "RSMPCA": RsmRationalPolynomial,
+    "RSMGIA": RsmMultiSection,
+    "RSMPIA": RsmMultiSection,
+    "RSMIDA": RsmId,
+    "RSMAPA": RsmAdjustableParameterA,
+    "RSMAPB": RsmAdjustableParameterB,
+    "RSMDCA": RsmDirectCovarianceA,
+    "RSMECB": RsmIndirectCovarianceB,
+}
 
 # ---------------------------------------------------------
 # This provides a higher level interface to the RSM TREs,
@@ -226,9 +240,32 @@ if have_pynitf and not suppress_rsm:
                 )
             return t[0] if len(t) == 1 else None
 
+        def _rsm_check_parsed(self, seg: Any) -> None:
+            """Raise a RuntimeError that says why, if one of the RSM TREs
+            couldn't be parsed. pynitf keeps a TRE it can't parse as a
+            TreUnknown (with a warning), which used to give a bare
+            AttributeError here (finding 202)."""
+            for t in seg.tre_list:
+                if isinstance(t, TreUnknown) and t.tre_tag in self.rsm_tre_tag_list:
+                    cls = _rsm_tre_class[t.tre_tag]
+                    # pynitf reads the TRE, then writes it again to check
+                    # it: either can fail
+                    try:
+                        obj = cls.read_tre_string(t.tre_bytes.decode("utf-8"))
+                        obj.tre_string()
+                        reason = "pynitf couldn't parse it"
+                    except Exception as e:  # noqa: BLE001
+                        reason = str(e).strip()
+                    raise RuntimeError(
+                        f"Can't read the RSM of this image segment: its {t.tre_tag}"
+                        f" TRE can't be read. {cls.__name__} says: {reason}"
+                    )
+
         def after_read_hook(self, seg: Any, nitf_file: Any) -> None:
             """Read all the RSM TREs to fill in seg.rsm. If there are no RSM TREs,
-            then set seg.rsm to None."""
+            then set seg.rsm to None. If an RSM TRE couldn't be parsed, raise a
+            RuntimeError that says which and why."""
+            self._rsm_check_parsed(seg)
             # Currently only handle one RSM TRE set. We could extend this if needed.
             if self._rsm_find_tre(seg, "RSMIDA") is None:
                 return

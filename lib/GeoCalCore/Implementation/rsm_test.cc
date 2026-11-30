@@ -10,6 +10,9 @@
 #include "planet_coordinate.h"
 #include "simple_dem.h"
 #include "geodetic.h"
+#include "ecr.h"
+#include "rsm_grid.h"
+#include <cmath>
 #include <memory>
 #include <array>
 using namespace GeoCal;
@@ -361,6 +364,100 @@ BOOST_AUTO_TEST_CASE(serialize)
   BOOST_CHECK(in_valid_range);
   BOOST_CHECK_CLOSE(ic_expect.line, ic.line, 1e-4);
   BOOST_CHECK_CLOSE(ic_expect.sample, ic.sample, 1e-4);
+}
+
+// Finding 103: a planet RSM with a PlanetSimpleDem (this used the null
+// SimpleDem cast)
+BOOST_AUTO_TEST_CASE(planet_simple_dem)
+{
+  Rpc r = rpc;
+  r.line_numerator.fill(0);
+  r.line_numerator[2] = -1;
+  r.sample_numerator.fill(0);
+  r.sample_numerator[1] = 1;
+  r.line_denominator.fill(0);
+  r.line_denominator[0] = 1;
+  r.sample_denominator.fill(0);
+  r.sample_denominator[0] = 1;
+  auto rp = std::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3);
+  rp->set_rpc_coeff(r);
+  Rsm rsm_mars(rp, std::make_shared<PlanetocentricConverter>(499));
+  ImageCoordinate ic(1000, 2000);
+  auto want = rsm_mars.ground_coordinate_z(ic, 1000);
+  auto got = rsm_mars.ground_coordinate(ic, PlanetSimpleDem(1000, 499));
+  BOOST_CHECK(distance(*want, *got) < 1e-3);
+}
+
+// Finding 107: FULLR/FULLC are the image size
+BOOST_AUTO_TEST_CASE(ground_domain)
+{
+  double hmin = rpc.height_offset - rpc.height_scale;
+  double hmax = rpc.height_offset + rpc.height_scale;
+  Rsm r(std::make_shared<RsmRationalPolynomial>(3, 3, 3, 2, 2, 2, 3, 2), cconv);
+  r.fit(*igc, hmin, hmax);
+  BOOST_CHECK_EQUAL(r.rsm_id()->full_number_line().value_or(-1),
+                    igc->number_line());
+  BOOST_CHECK_EQUAL(r.rsm_id()->full_number_sample().value_or(-1),
+                    igc->number_sample());
+  // (The ground domain of this image is the bounding box anyway: no corner
+  // of its footprint is lower left in both x and y, so the vertex ordering
+  // falls back to the box. bug_hunt_p07_test.py's test_f107 checks the
+  // domain on a push broom.)
+  // LocalZDem keeps the fraction of its z
+  auto lconv = std::make_shared<LocalRcConverter>(
+      std::make_shared<LocalRcParameter>(*igc));
+  BOOST_CHECK_CLOSE(LocalZDem(lconv, 100.5).z(), 100.5, 1e-12);
+}
+
+// Finding 104: a single section RsmGrid read from its TRE gets its image
+// range from the RsmId
+BOOST_AUTO_TEST_CASE(grid_range_from_rsm_id)
+{
+  double hmin = rpc.height_offset - rpc.height_scale;
+  double hmax = rpc.height_offset + rpc.height_scale;
+  auto g = std::make_shared<RsmGrid>(20, 20, 4);
+  auto rconv = std::make_shared<GeodeticRadianConverter>();
+  Rsm r(g, rconv);
+  r.fit(*igc, hmin, hmax);
+  Rsm r2(RsmId::read_tre_string(r.rsm_id()->tre_string()));
+  auto g2 = RsmGrid::read_tre_string(g->tre_string());
+  BOOST_CHECK(!g2->have_image_range());
+  r2.rsm_base(g2);
+  BOOST_CHECK(g2->have_image_range());
+  BOOST_CHECK_EQUAL(g2->max_line(), g->max_line());
+  BOOST_CHECK_EQUAL(g2->max_sample(), g->max_sample());
+  ImageCoordinate ic;
+  bool valid;
+  r2.image_coordinate(gp, ic, valid);
+  BOOST_CHECK(valid);
+}
+
+// Finding 109 (decision D2): the fitted height range is closed at both ends
+BOOST_AUTO_TEST_CASE(height_range_closed)
+{
+  double hmin = rpc.height_offset - rpc.height_scale;
+  double hmax = rpc.height_offset + rpc.height_scale;
+  for(int kind = 0; kind < 2; ++kind) {
+    std::shared_ptr<RsmBase> b;
+    if(kind == 0)
+      b = std::make_shared<RsmRationalPolynomial>(3, 3, 3, 2, 2, 2, 3, 2);
+    else
+      b = std::make_shared<RsmGrid>(30, 30, 5);
+    Rsm r(b, cconv);
+    r.fit(*igc, hmin, hmax);
+    BOOST_CHECK(b->min_z() <= hmin);
+    BOOST_CHECK(b->max_z() >= hmax);
+    for(double h : {hmin, hmax}) {
+      auto g =
+          igc->ground_coordinate_approx_height(ImageCoordinate(2000, 9000), h);
+      Ecr pt(Geodetic(g->latitude(), g->longitude(), h));
+      ImageCoordinate ic;
+      bool valid;
+      r.image_coordinate(pt, ic, valid);
+      BOOST_CHECK(!std::isnan(ic.line));
+      BOOST_CHECK_SMALL(ic.line - 2000, 0.1);
+    }
+  }
 }
 
 BOOST_AUTO_TEST_CASE(mars_example)

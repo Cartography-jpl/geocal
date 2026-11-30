@@ -8,6 +8,7 @@
 #include "simple_dem.h"
 #include "planet_coordinate.h"
 #include "image_ground_connection.h"
+#include "rsm_grid.h"
 #include <array>
 #include <algorithm>
 #include <memory>
@@ -65,6 +66,26 @@ Rsm::Rsm(const std::shared_ptr<RsmBase>& Rp,
   : rp(Rp)
 {
   rid = std::make_shared<RsmId>(rp, Cconv);
+}
+
+//-----------------------------------------------------------------------
+/// Set the RsmBase.
+///
+/// A single section RsmGrid read from its TRE (RSMGGA) doesn't know
+/// the image range it covers: that is in the RSMIDA (the RsmId). So
+/// if V is a RsmGrid without an image range, we give it the range of
+/// our RsmId (finding 104).
+//-----------------------------------------------------------------------
+
+void Rsm::rsm_base(const std::shared_ptr<RsmBase>& V)
+{
+  rp = V;
+  auto g = std::dynamic_pointer_cast<RsmGrid>(rp);
+  if(g && !g->have_image_range() && rid && rid->min_line() >= 0 &&
+     rid->max_line() >= rid->min_line() && rid->min_sample() >= 0 &&
+     rid->max_sample() >= rid->min_sample())
+    g->image_range(rid->min_line(), rid->max_line(), rid->min_sample(),
+                   rid->max_sample());
 }
 
 //-----------------------------------------------------------------------
@@ -199,7 +220,7 @@ Rsm::ground_coordinate(const ImageCoordinate& Ic, const Dem& D) const
       dynamic_cast<const PlanetocentricConverter*>(
           coordinate_converter().get());
   if(pdem && pconv)
-    return ground_coordinate_z(Ic, sdem->h());
+    return ground_coordinate_z(Ic, pdem->h());
 
   // We now have more general case.
   const double delta_z = 10.0;
@@ -405,6 +426,24 @@ Rsm::ground_coordinate_approx_height(const ImageCoordinate& Ic, double H) const
   return ground_coordinate(Ic, d);
 }
 
+namespace {
+//-----------------------------------------------------------------------
+/// The ground range of an RsmBase is closed at both ends (decision D2):
+/// a point a round off outside (1e-9 of the range, e.g. a point at the
+/// top or bottom height given as an Ecr) is in it (finding 109).
+//-----------------------------------------------------------------------
+
+bool in_ground_range(const RsmBase& R, double X, double Y, double Z)
+{
+  auto in = [](double V, double Vmin, double Vmax) {
+    double tol = 1e-9 * (Vmax - Vmin);
+    return V >= Vmin - tol && V <= Vmax + tol;
+  };
+  return in(X, R.min_x(), R.max_x()) && in(Y, R.min_y(), R.max_y()) &&
+         in(Z, R.min_z(), R.max_z());
+}
+} // namespace
+
 //-----------------------------------------------------------------------
 /// Return the image coordinates for the given Gc. This can return Nan
 /// if we are outside the range of a RsmGrid, indicating we can't
@@ -447,16 +486,12 @@ void Rsm::image_coordinate(double X, double Y, double Z, ImageCoordinate& Res,
     double xadj, yadj, zadj;
     coordinate_converter()->convert_to_coordinate(*gcadj, xadj, yadj, zadj);
     Res = rp->image_coordinate(xadj, yadj, zadj);
-    In_valid_range =
-        (xadj >= rp->min_x() && xadj <= rp->max_x() && yadj >= rp->min_y() &&
-         yadj <= rp->max_y() && zadj >= rp->min_z() && zadj <= rp->max_z());
+    In_valid_range = in_ground_range(*rp, xadj, yadj, zadj);
     Res.line += lndelta;
     Res.sample += smpdelta;
   } else {
     Res = rp->image_coordinate(X, Y, Z);
-    In_valid_range =
-        (X >= rp->min_x() && X <= rp->max_x() && Y >= rp->min_y() &&
-         Y <= rp->max_y() && Z >= rp->min_z() && Z <= rp->max_z());
+    In_valid_range = in_ground_range(*rp, X, Y, Z);
   }
   // Already checked that we were in the ground domain, now check that
   // we are in the image domain. Allow a little slop, because round
@@ -724,8 +759,10 @@ void Rsm::fill_in_ground_domain_vertex(const ImageGroundConnection& Igc,
         coordinate_converter()->convert_from_coordinate(
             top_pt[ptind2[k]][0], top_pt[ptind2[k]][1], top_pt[ptind2[k]][2]);
   }
-  rid->full_number_line(rp->max_line());
-  rid->full_number_sample(rp->max_sample());
+  // FULLR and FULLC are the number of lines and samples of the full
+  // image
+  rid->full_number_line(Igc.number_line());
+  rid->full_number_sample(Igc.number_sample());
   rid->min_line(rp->min_line());
   rid->max_line(rp->max_line());
   rid->min_sample(rp->min_sample());
@@ -738,15 +775,15 @@ void Rsm::fill_in_ground_domain_vertex(const ImageGroundConnection& Igc,
   std::vector<ImageCoordinate> iclist2;
   iclist2.emplace_back(rp->min_line() + 0.5, rp->min_sample() + 0.5);
   iclist2.emplace_back(rp->max_line() - 0.5, rp->min_sample() + 0.5);
-  iclist.emplace_back(rp->max_line() - 0.5, rp->max_sample() - 0.5);
-  iclist.emplace_back(rp->min_line() + 0.5, rp->max_sample() - 0.5);
+  iclist2.emplace_back(rp->max_line() - 0.5, rp->max_sample() - 0.5);
+  iclist2.emplace_back(rp->min_line() + 0.5, rp->max_sample() - 0.5);
   int nstep = 10;
   double h_step = (Max_height - Min_height) / (nstep - 1);
   for(int hi = 0; hi < nstep; ++hi) {
     double h = Min_height + h_step * hi;
     for(int k = 0; k < 4; ++k) {
       auto gc = Igc.ground_coordinate_approx_height(
-          iclist[static_cast<std::size_t>(k)], h);
+          iclist2[static_cast<std::size_t>(k)], h);
       if(!rid->in_ground_domain(*gc)) {
         fill_in_ground_domain_vertex();
         return;
@@ -791,8 +828,10 @@ void Rsm::fill_in_ground_domain_vertex()
   rid->ground_domain_vertex()[7] =
       coordinate_converter()->convert_from_coordinate(rp->max_x(), rp->max_y(),
                                                       rp->max_z());
-  rid->full_number_line(rp->max_line());
-  rid->full_number_sample(rp->max_sample());
+  // FULLR and FULLC are the number of lines and samples of the full
+  // image. Without the Igc, the best we have is the range of the RSM.
+  rid->full_number_line(rp->max_line() + 1);
+  rid->full_number_sample(rp->max_sample() + 1);
   rid->min_line(rp->min_line());
   rid->max_line(rp->max_line());
   rid->min_sample(rp->min_sample());

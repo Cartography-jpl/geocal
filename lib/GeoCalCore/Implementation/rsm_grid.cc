@@ -7,6 +7,10 @@
 #include "tre_support.h"
 #include "local_rectangular_coordinate.h"
 #include "simple_dem.h"
+#include <algorithm>
+#include <cmath>
+#include <format>
+#include <vector>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -91,6 +95,10 @@ void RsmGrid::save(Archive& ar, const unsigned int version) const
 GEOCAL_SPLIT_IMPLEMENT(RsmGrid);
 #endif
 
+// A grid index within this of a node (in units of the grid step) is
+// at the node.
+const double node_snap = 1e-6;
+
 // Have handling for NaN in interpolation
 inline double interp_nan(double x1, double x2, double delta)
 {
@@ -174,9 +182,12 @@ ImageCoordinate RsmGrid::image_coordinate(double X, double Y, double Z,
   double iv = (X - x_start_) / x_delta_;
   double jv = (Y - y_start_) / y_delta_;
   double kv = (Z - z_start_) / z_delta_;
-  int i = static_cast<int>(floor(iv));
-  int j = static_cast<int>(floor(jv));
-  int k = static_cast<int>(floor(kv));
+  // The grid's range is closed at both ends (decision D2): a point a
+  // round off below a node is taken at the node, so the first node
+  // isn't refused for a point at it (finding 109).
+  int i = static_cast<int>(floor(iv + node_snap));
+  int j = static_cast<int>(floor(jv + node_snap));
+  int k = static_cast<int>(floor(kv + node_snap));
   double i_delta = iv - i;
   double j_delta = jv - j;
   double k_delta = kv - k;
@@ -399,6 +410,13 @@ void RsmGrid::fit(const ImageGroundConnection& Igc,
   x_delta_ = (max_x - min_x) / (number_x(0) - 1);
   y_delta_ = (max_y - min_y) / (number_y(0) - 1);
   if(!have_z_range_) {
+    // The z range is closed at both ends (decision D2, finding 109):
+    // when z is the height, make sure Min_height and Max_height are
+    // in it exactly (the intersections above can be a little inside).
+    if(z_is_height(Cconv)) {
+      min_z = std::min(min_z, Min_height);
+      max_z = std::max(max_z, Max_height);
+    }
     z_start_ = min_z;
     z_delta_ = (max_z - min_z) / (number_z() - 1);
   }
@@ -432,6 +450,13 @@ void RsmGrid::fit(const ImageGroundConnection& Igc,
           sample_(i, j, k) = std::numeric_limits<double>::quiet_NaN();
         }
       }
+  // Fill in the nodes the Igc couldn't give (outside of the image, or
+  // where it failed) by extrapolating. Without this the interpolation
+  // of the cells at the edge of the image falls back to fewer nodes and
+  // can be off by up to a grid step (finding 108).
+  extrapolate_y_direction();
+  extrapolate_x_direction();
+  extrapolate_z_direction();
 }
 
 //-----------------------------------------------------------------------
@@ -502,9 +527,10 @@ RsmGrid::image_coordinate_jacobian(double X, double Y, double Z,
   AutoDerivative<double> iv = (xd - x_start_) / x_delta_;
   AutoDerivative<double> jv = (yd - y_start_) / y_delta_;
   AutoDerivative<double> kv = (zd - z_start_) / z_delta_;
-  int i = static_cast<int>(floor(iv.value()));
-  int j = static_cast<int>(floor(jv.value()));
-  int k = static_cast<int>(floor(kv.value()));
+  // See image_coordinate for node_snap
+  int i = static_cast<int>(floor(iv.value() + node_snap));
+  int j = static_cast<int>(floor(jv.value() + node_snap));
+  int k = static_cast<int>(floor(kv.value() + node_snap));
   AutoDerivative<double> i_delta = iv - i;
   AutoDerivative<double> j_delta = jv - j;
   AutoDerivative<double> k_delta = kv - k;
@@ -676,9 +702,52 @@ constexpr std::string_view szformat = "{:03d}{:03d}";
 /// revisit this in the future if we need to).
 //-----------------------------------------------------------------------
 
+//-----------------------------------------------------------------------
+/// The nodes of plane Zindex that have a value (the bounding box of
+/// them), or the whole plane if none has.
+//-----------------------------------------------------------------------
+
+RsmGrid::PlaneExtent RsmGrid::plane_extent(int Zindex) const
+{
+  PlaneExtent res;
+  int xmin = line_.rows(), xmax = -1, ymin = line_.cols(), ymax = -1;
+  for(int i = 0; i < line_.rows(); ++i)
+    for(int j = 0; j < line_.cols(); ++j)
+      if(!std::isnan(line_(i, j, Zindex)) ||
+         !std::isnan(sample_(i, j, Zindex))) {
+        xmin = std::min(xmin, i);
+        xmax = std::max(xmax, i);
+        ymin = std::min(ymin, j);
+        ymax = std::max(ymax, j);
+      }
+  if(xmax < 0) {
+    res.x0 = 0;
+    res.y0 = 0;
+    res.nx = line_.rows();
+    res.ny = line_.cols();
+  } else {
+    res.x0 = xmin;
+    res.y0 = ymin;
+    res.nx = xmax - xmin + 1;
+    res.ny = ymax - ymin + 1;
+  }
+  return res;
+}
+
 std::string RsmGrid::tre_string() const
 {
-  // Before starting, check that all the data will fit
+  // Before starting, check that all the data will fit. Give a better
+  // error message for too large size.
+  for(int i = 0; i < number_z(); ++i) {
+    PlaneExtent e = plane_extent(i);
+    if(e.nx > 999 || e.ny > 999) {
+      Exception err;
+      err << "The NITF TRE supports a maximum number_x and number_y of 999\n"
+          << "  number_x(" << i << "): " << e.nx << "\n"
+          << "  number_y(" << i << "): " << e.ny << "\n";
+      throw err;
+    }
+  }
   if(tre_size() > 99999) {
     Exception e;
     e << "Maximimum size of TRE is 99999\n"
@@ -704,16 +773,24 @@ std::string RsmGrid::tre_string() const
   // numbers.
   int refrow = min_value_handle_nan(line_);
   int refcol = min_value_handle_nan(sample_);
+  // Each plane is written trimmed to its nodes that have a value, at an
+  // offset from the first plane (a grid read from a TRE with offsets and
+  // different sizes per plane is held padded with NaN, see
+  // read_tre_string; findings 202 and 207). A grid with values at every
+  // node (a fitted one) is written whole, with offsets of 0.
+  std::vector<PlaneExtent> ext(static_cast<std::size_t>(number_z()));
+  for(int i = 0; i < number_z(); ++i)
+    ext[static_cast<std::size_t>(i)] = plane_extent(i);
   res += str_check_size(
       std::format(gplaneformat, number_z(), z_delta_, x_delta_, y_delta_,
-                  z_start_, x_start_, y_start_, refrow, refcol,
+                  z_start_, x_start_ + ext[0].x0 * x_delta_,
+                  y_start_ + ext[0].y0 * y_delta_, refrow, refcol,
                   total_number_row_digit_, total_number_col_digit_,
                   number_fractional_row_digit_, number_fractional_col_digit_),
       3 + 6 * 21 + 2 * 9 + 2 * 2 + 2 * 1);
-  for(int i = 1; i < number_z(); ++i) {
-    // Offset held to 0 for now
-    int xoff = 0;
-    int yoff = 0;
+  for(std::size_t i = 1; i < ext.size(); ++i) {
+    int xoff = ext[i].x0 - ext[0].x0;
+    int yoff = ext[i].y0 - ext[0].y0;
     res += str_check_size(std::format(igoffformat, xoff, yoff), 2 * 4);
   }
   // The actual grid value size depends on the total_number_rol_digit_
@@ -721,41 +798,38 @@ std::string RsmGrid::tre_string() const
   // than having a static variable defined.
   double lnscale = pow(10, number_fractional_row_digit_);
   double smpscale = pow(10, number_fractional_col_digit_);
-  for(int i = 0; i < number_z(); ++i) {
-    // Give a better error message for too large size
-    if(number_x(i) > 999 || number_y(i) > 999) {
+  // A value is written as an integer of total_number_*_digit_ digits
+  // (finding 105: this used to go through an int, which overflowed
+  // with no error for a grid far from its reference row or with many
+  // fractional digits).
+  auto field = [](double V, int Ref, double Scale, int Ndigit, int Nfrac,
+                  const char* Name) {
+    if(std::isnan(V))
+      return std::string(static_cast<std::size_t>(Ndigit), ' ');
+    double f = floor((V - Ref) * Scale + 0.5);
+    if(!(f >= 0 && f < pow(10.0, std::min(Ndigit, 18)))) {
       Exception e;
-      e << "The NITF TRE supports a maximum number_x and number_y of 999\n"
-        << "  number_x(" << i << "): " << number_x(i) << "\n"
-        << "  number_y(" << i << "): " << number_y(i) << "\n";
+      e << "RsmGrid::tre_string: the " << Name << " value " << V
+        << " (relative to the reference " << Name << " " << Ref
+        << ") doesn't fit in a field of " << Ndigit << " digits with " << Nfrac
+        << " fractional digits. Use fewer fractional digits or "
+        << "more total digits (Number_fractional_" << Name
+        << "_digit, Total_number_" << Name << "_digit)";
       throw e;
     }
-    res +=
-        str_check_size(std::format(szformat, number_x(i), number_y(i)), 2 * 3);
-    for(int i1 = 0; i1 < number_x(i); ++i1)
-      for(int i2 = 0; i2 < number_y(i); ++i2) {
-        if(std::isnan(line_(i1, i2, i)))
-          res +=
-              str_check_size(std::format("{:>{}}", "", total_number_row_digit_),
-                             total_number_row_digit_);
-        else
-          res += str_check_size(
-              std::format("{:0{}d}",
-                          static_cast<int>(floor(
-                              (line_(i1, i2, i) - refrow) * lnscale + 0.5)),
-                          total_number_row_digit_),
-              total_number_row_digit_);
-        if(std::isnan(sample_(i1, i2, i)))
-          res +=
-              str_check_size(std::format("{:>{}}", "", total_number_col_digit_),
-                             total_number_col_digit_);
-        else
-          res += str_check_size(
-              std::format("{:0{}d}",
-                          static_cast<int>(floor(
-                              (sample_(i1, i2, i) - refcol) * smpscale + 0.5)),
-                          total_number_col_digit_),
-              total_number_col_digit_);
+    return str_check_size(
+        std::format("{:0{}d}", static_cast<long long>(f), Ndigit), Ndigit);
+  };
+  for(int i = 0; i < number_z(); ++i) {
+    const PlaneExtent& e = ext[static_cast<std::size_t>(i)];
+    res += str_check_size(std::format(szformat, e.nx, e.ny), 2 * 3);
+    for(int i1 = e.x0; i1 < e.x0 + e.nx; ++i1)
+      for(int i2 = e.y0; i2 < e.y0 + e.ny; ++i2) {
+        res += field(line_(i1, i2, i), refrow, lnscale, total_number_row_digit_,
+                     number_fractional_row_digit_, "row");
+        res +=
+            field(sample_(i1, i2, i), refcol, smpscale, total_number_col_digit_,
+                  number_fractional_col_digit_, "col");
       }
   }
   // Don't fill in the row and column fit error
@@ -786,17 +860,6 @@ std::string RsmGrid::tre_string() const
 
 std::shared_ptr<RsmGrid> RsmGrid::read_tre_string(const std::string& Tre_in)
 {
-  // Have check in place for xoffset or number of pixels being
-  // different from one grid level to the next. We don't currently
-  // support this. Only matters for reading RsmGrid that we didn't
-  // generate ourselves. We can add support for this is needed, just
-  // need to work through saving the offset/number and making sure
-  // line_ and sample_ are big enough. Note we use the convention that
-  // line_ doesn't account for xoffset, instead we have an array big
-  // enough for all the data. We pad it with NaN on the outside, and
-  // only trim when we read and write the TRE (we could revisit this
-  // if needed, but seems to make a difference in speed of using the
-  // grid).
 
   std::stringstream in(Tre_in);
   std::shared_ptr<RsmGrid> res(new RsmGrid);
@@ -822,60 +885,71 @@ std::shared_ptr<RsmGrid> RsmGrid::read_tre_string(const std::string& Tre_in)
   res->total_number_col_digit_ = read_size<int>(in, 2);
   res->number_fractional_row_digit_ = read_size<int>(in, 1);
   res->number_fractional_col_digit_ = read_size<int>(in, 1);
-  // Values are set by tre, so just put in dummy values here
+  // The image range isn't in the RSMGGA: for a single section grid
+  // it is in the RSMIDA (Rsm::rsm_base sets it from the RsmId), for a
+  // section of a multi-section grid the RsmMultiSection has it. Until
+  // then the range is empty (have_image_range() is false), so nothing
+  // is in the valid range rather than a wrong range (finding 104).
   res->min_line_ = 0;
-  res->max_line_ = 0;
+  res->max_line_ = -1;
   res->min_sample_ = 0;
-  res->max_sample_ = 0;
+  res->max_sample_ = -1;
   res->ignore_igc_error_in_fit_ = true;
-  for(int i = 1; i < num_z; ++i) {
-    int xoff = read_size<int>(in, 4);
-    int yoff = read_size<int>(in, 4);
-    // Offset held to 0 for now
-    if(xoff != 0 || yoff != 0) {
-      Exception e;
-      e << "We don't currently support a initial x or y offset other than 0\n"
-        << "Z index:  " << i << "\n"
-        << "X offset: " << xoff << "\n"
-        << "Y offset: " << yoff << "\n";
-      throw e;
-    }
+  // Each plane after the first can start at an offset in x and y from
+  // the first plane, and the planes can have different numbers of
+  // points (STDI-0002 allows both; NGA's sample i_6130e has them,
+  // findings 202 and 207). We keep the convention of one array for all
+  // the planes (see line_ in the header): the array covers every plane,
+  // its first node is at the smallest offset, and the nodes a plane
+  // doesn't have are NaN.
+  std::vector<int> xoff(static_cast<std::size_t>(num_z), 0);
+  std::vector<int> yoff(static_cast<std::size_t>(num_z), 0);
+  for(std::size_t i = 1; i < static_cast<std::size_t>(num_z); ++i) {
+    xoff[i] = read_size<int>(in, 4);
+    yoff[i] = read_size<int>(in, 4);
   }
-  int num_x = -1;
-  int num_y = -1;
   double lnscale = pow(10, res->number_fractional_row_digit_);
   double smpscale = pow(10, res->number_fractional_col_digit_);
-  for(int i = 0; i < num_z; ++i) {
-    int num_x_new = read_size<int>(in, 3);
-    int num_y_new = read_size<int>(in, 3);
-    if(i == 0) {
-      num_x = num_x_new;
-      num_y = num_y_new;
-      // Checked: a negative count from the file went to resize as a
-      // huge size (std::bad_alloc, an abort under the sanitizers).
-      res->line_.resize(grid_extent(num_x, num_y, num_z));
-      res->sample_.resize(res->line_.shape());
-    }
-    if(num_x_new != num_x || num_y_new != num_y) {
-      Exception e;
-      e << "We don't currently support variable x/y size\n"
-        << "Z index:  " << i << "\n"
-        << "Number x: " << num_x_new << "\n"
-        << "Number y: " << num_y_new << "\n"
-        << "Number x previous layer: " << num_x << "\n"
-        << "Number y previous layer: " << num_y << "\n";
-      throw e;
-    }
+  std::vector<blitz::Array<double, 2>> pline, psample;
+  for(std::size_t i = 0; i < static_cast<std::size_t>(num_z); ++i) {
+    int num_x = read_count(in, 3, "number of x points");
+    int num_y = read_count(in, 3, "number of y points");
+    blitz::Array<double, 2> ln(num_x, num_y), smp(num_x, num_y);
     for(int i1 = 0; i1 < num_x; ++i1)
       for(int i2 = 0; i2 < num_y; ++i2) {
-        res->line_(i1, i2, i) =
+        ln(i1, i2) =
             (read_size_nan(in, res->total_number_row_digit_) / lnscale) +
             refrow;
-        res->sample_(i1, i2, i) =
+        smp(i1, i2) =
             (read_size_nan(in, res->total_number_col_digit_) / smpscale) +
             refcol;
       }
+    pline.push_back(ln);
+    psample.push_back(smp);
   }
+  int xmin = 0, xmax = 0, ymin = 0, ymax = 0;
+  for(std::size_t i = 0; i < static_cast<std::size_t>(num_z); ++i) {
+    xmin = std::min(xmin, xoff[i]);
+    ymin = std::min(ymin, yoff[i]);
+    xmax = std::max(xmax, xoff[i] + pline[i].rows());
+    ymax = std::max(ymax, yoff[i] + pline[i].cols());
+  }
+  res->line_.resize(grid_extent(xmax - xmin, ymax - ymin, num_z));
+  res->sample_.resize(res->line_.shape());
+  res->line_ = std::numeric_limits<double>::quiet_NaN();
+  res->sample_ = std::numeric_limits<double>::quiet_NaN();
+  for(std::size_t i = 0; i < static_cast<std::size_t>(num_z); ++i) {
+    int k = static_cast<int>(i);
+    for(int i1 = 0; i1 < pline[i].rows(); ++i1)
+      for(int i2 = 0; i2 < pline[i].cols(); ++i2) {
+        res->line_(xoff[i] - xmin + i1, yoff[i] - ymin + i2, k) =
+            pline[i](i1, i2);
+        res->sample_(xoff[i] - xmin + i1, yoff[i] - ymin + i2, k) =
+            psample[i](i1, i2);
+      }
+  }
+  res->x_start_ += xmin * res->x_delta_;
+  res->y_start_ += ymin * res->y_delta_;
   // res->nline_fit_ = 20;
   // res->nsample_fit_ = 20;
   // res->nheight_fit_ = 20;

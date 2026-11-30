@@ -2381,6 +2381,90 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   - `VicarFile` reads its map again after `label_set` or `label_delete` of a
     GEOTIFF label (it kept the map it had read; with the labels deleted it
     still reported it).
+- Phase 11, fix plan 2, step P7: RSM and RPC.
+  - `Rpc.generate_rpc` samples the whole image and height range: the fit
+    grid goes from the first to the last line and sample (an integer
+    division left half of a 39 line image unsampled, and every point of a
+    19 line image on line 0) and from `Min_height` to `Max_height` (the top
+    10% of the height range had no point).
+  - **`Rpc.generate_rpc` raises for an RPC with a pole in the image**
+    (decision D5): after the fit the line and sample denominators are
+    evaluated over the image and height range, on a grid 4 times finer than
+    the fit's; if either changes sign, or comes closer to 0 than
+    `Rpc.denominator_tolerance` (0.05) times its largest absolute value, it
+    raises a `RuntimeError` that says so. This happens for small images
+    (chips) and for synthetic push brooms, where the 78 term fit is poorly
+    determined: `igc_to_rpc` of the 1024 x 1024, 2 m push broom test
+    fixture with heights 0 to 2000 m now fails (its RPC reproduced the
+    connection to 0.002 pixel on a dense grid, the numerator having nearly
+    the same zero, but its denominator goes from -0.57 to 1). There is no
+    fallback (a refit with first order denominators is a possible later
+    addition).
+  - **Every `RsmRationalPolynomial` fit raises for a denominator with a pole**
+    (finding 205, the same check as the RPC's, `denominator_tolerance` 0.05):
+    `fit` checks over the image and height range (its first pass grid, 4
+    times finer), `fit_data` at the data points. Degree 3 denominators
+    (`RsmRationalPolynomial(3, 3, 3, 3, 3, 3, 3, 3)`) often have one for a
+    small image or a section of a multi-section RSM; MSP refuses such an
+    RSM. Use denominators of degree 1 (`RsmRationalPolynomial(3, 3, 3, 1, 1,
+    1, 3, 1)`), which the test fixtures now use for the push broom,
+    multi-section and frame camera fits. `RsmPolynomial.check_zero_crossing`
+    no longer assumes a constant term of 1 (a polynomial with a pole was
+    reported pole free depending on its scale), and the new
+    `RsmPolynomial.min_max_on_grid` gives the range of a polynomial.
+  - `Rpc.fit` can be called from python: `Blunder` is a python `set`
+    (filled in place and returned; it can be left out).
+  - `Rsm.ground_coordinate` with a planet coordinate converter and a
+    `PlanetSimpleDem` gives the point (it was a segmentation fault).
+  - A single section `RsmGrid` read from its TRE gets its image range from
+    the `RsmId` when it is set as an `Rsm`'s `rsm_base` (it had the range 0
+    to 0, so nothing was in its valid range); until then
+    `RsmGrid.have_image_range` is False. `RsmGrid.image_range` sets it.
+  - `RsmGrid` reads RSMGGA TREs with plane offsets and a different number of
+    points per plane (STDI-0002 allows both, NGA's sample `i_6130e` has
+    them); the grid is held padded with NaN and written trimmed per plane
+    with offsets. `RsmRpPlusGrid` takes a `RsmMultiSection` of `RsmGrid` as
+    its correction grid (`correction_grid` is then a `RsmBase`; `fit` is
+    only for a single `RsmGrid`); its archive format is version 1 (version
+    0 archives load). `geocal_nitf_rsm` raises a `RuntimeError` naming the
+    TRE and the reason when an RSM TRE can't be read (it was a bare
+    `AttributeError`).
+  - `RsmGrid.tre_string` refuses a value its field can't hold (with 5 or
+    more fractional digits values were written through an `int` and
+    overflowed with no error), and writes 11 digit fields right.
+  - `RsmMultiSection`: the image size is rounded, not truncated (the last
+    line was "not valid" for many sizes, and `clone` changed the section
+    size); new `number_line` and `number_sample`.
+  - `Rsm.fill_in_ground_domain_vertex`: FULLR and FULLC (`RsmId`'s
+    `full_number_line` and `full_number_sample`) are the image size (they
+    were the last line and sample), the domain check uses the points half a
+    pixel inside the corners as intended (it always fell back to the
+    bounding box), and `LocalZDem` keeps the fraction of its z.
+  - `RsmGrid` fits extrapolate the nodes the connection can't give (outside
+    of the image), so the grid is right in the cells at the image edge (up
+    to 13 pixels off before; the `extrapolate_*` calls after a fit are no
+    longer needed).
+  - The fitted height range of `RsmRationalPolynomial` and `RsmGrid` is
+    closed at both ends (decision D2): it includes `Min_height` and
+    `Max_height` exactly when z is the height, and an `RsmGrid` takes a
+    point a round off below a node at the node (points at exactly the top
+    or bottom height were refused or NaN).
+  - `RsmRationalPolynomial.fit` over a section uses only points in the
+    section in its second pass, as `Rsm.generate_data` does (sections were
+    up to 17 times less accurate).
+  - `RsmDirectCovarianceA.add_image` (and `number_image`,
+    `image_identifier_i`, `number_parameter_i`) are bound, and `tre_string`
+    refuses a covariance that isn't NPART x NPART.
+  - `RsmAdjustableParameterB`: powers 0 to 9 (a power of 6 to 9 read past a
+    table of 6), powers outside that or not 3 columns are refused, and an
+    evaluation or TRE with powers and no parameters raises (it was a
+    segmentation fault, or a TRE that couldn't be read back).
+    `RsmBUnmodeledCovariance` needs a 2 x 2 covariance (other sizes wrote a
+    TRE nobody could read), and a copy of an `RsmIndirectCovarianceB` keeps
+    its coordinate converter.
+  - Golden archives remade: `Rsm`, `RsmId`, `RsmImageGroundConnection`
+    (FULLR/FULLC), `RsmMultiSection` (the test object now has degree 1
+    denominators), `RsmRpPlusGrid` (version 1, and the fit changes above).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

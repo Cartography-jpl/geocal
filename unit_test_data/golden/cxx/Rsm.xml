@@ -419,11 +419,11 @@
 				</ground_reference_point>
 				<full_number_line class_id="20" tracking_level="0" version="1">
 					<initialized>1</initialized>
-					<value>5802</value>
+					<value>5803</value>
 				</full_number_line>
 				<full_number_sample>
 					<initialized>1</initialized>
-					<value>28001</value>
+					<value>28002</value>
 				</full_number_sample>
 				<min_line>-40</min_line>
 				<min_sample>-475</min_sample>

@@ -119,6 +119,10 @@ void init_rsm_grid(nb::module_& m)
           doc("extrapolate_y_direction"));
     c.def("extrapolate_z_direction", &RsmGrid::extrapolate_z_direction,
           doc("extrapolate_z_direction"));
+    c.def_prop_ro("have_image_range", &RsmGrid::have_image_range,
+                  doc("have_image_range"));
+    c.def("image_range", &RsmGrid::image_range, "Min_line"_a, "Max_line"_a,
+          "Min_sample"_a, "Max_sample"_a, doc("image_range"));
     c.def("tre_size", &RsmGrid::tre_size, doc("tre_size"));
     c.def("tre_string", &RsmGrid::tre_string, doc("tre_string"));
     c.def_static("read_tre_string", &RsmGrid::read_tre_string, "Tre_in"_a,

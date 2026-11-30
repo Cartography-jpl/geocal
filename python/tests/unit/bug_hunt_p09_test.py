@@ -291,9 +291,6 @@ def dem_gen(monkeypatch):
     return g, dg
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 178: height_all with a pool drops buffer_size"
-)
 def test_f178_height_all_pool_surface(dem_gen):
     g, _ = dem_gen
     pool = SimpleNamespace(map=lambda f, a: list(map(f, a)))
@@ -302,9 +299,6 @@ def test_f178_height_all_pool_surface(dem_gen):
     assert p == s
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 178: height_all with a pool restarts the stride"
-)
 def test_f178_height_all_pool_image(dem_gen):
     g, dg = dem_gen
     pool = SimpleNamespace(map=lambda f, a: list(map(f, a)))

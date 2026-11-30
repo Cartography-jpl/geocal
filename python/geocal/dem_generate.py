@@ -313,26 +313,45 @@ class DemGenerate:
                 arg = [lstart, sstart, lend, send, include_image]
         if pool is None:
             return self.surface_point(*arg)
+        # Split the same region the serial call above covers into chunks,
+        # one or so per processor, so the pool finds the same points: the
+        # surface chunks are subsets of the buffered map, and the image
+        # chunks start on the stride of the whole range.
         args: list[list[Any]] = []
-        if isinstance(self.itoim, SurfaceImageToImageMatch):
-            numy = self.aoi.number_y_pixel
-            numx = self.aoi.number_x_pixel
+        ncpu = multiprocessing.cpu_count()
+        if len(arg) == 2:
+            mi = arg[0]
+            numy = mi.number_y_pixel
+            numx = mi.number_x_pixel
             if numx > numy:
-                xstep = max(numx // multiprocessing.cpu_count(), 1)
+                xstep = max(-(-numx // ncpu), 1)
                 ystep = numy
             else:
                 xstep = numx
-                ystep = max(numy // multiprocessing.cpu_count(), 1)
+                ystep = max(-(-numy // ncpu), 1)
             for x in range(0, numx, xstep):
                 for y in range(0, numy, ystep):
-                    args.append([self.aoi.subset(x, y, xstep, ystep), include_image])
+                    args.append(
+                        [
+                            mi.subset(x, y, min(xstep, numx - x), min(ystep, numy - y)),
+                            include_image,
+                        ]
+                    )
         else:
-            if lstart > sstart:
-                lstep = max((lend - lstart) // multiprocessing.cpu_count(), 1)
-                sstep = send - sstart
+            lstart, sstart, lend, send = arg[:4]
+            stride = self.stride
+
+            def step(n: int) -> int:
+                # A multiple of the stride, so each chunk starts on it
+                nstride = -(-n // stride)
+                return max(-(-nstride // ncpu), 1) * stride
+
+            if lend - lstart > send - sstart:
+                lstep = step(lend - lstart)
+                sstep = max(send - sstart, 1)
             else:
-                lstep = lend - lstart
-                sstep = max((send - sstart) // multiprocessing.cpu_count(), 1)
+                lstep = max(lend - lstart, 1)
+                sstep = step(send - sstart)
             for ls in range(lstart, lend, lstep):
                 for ss in range(sstart, send, sstep):
                     args.append(

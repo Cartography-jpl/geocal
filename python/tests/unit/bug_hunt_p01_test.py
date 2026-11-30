@@ -183,7 +183,6 @@ def test_f117_with_parameter_pickles(cls):
 # --- 93: a python subclass of OrbitCorrection can be given its orbit ---
 
 
-@pytest.mark.xfail(strict=True, reason="finding 93: OrbitCorrection(orb) isn't bound")
 def test_f93_orbit_correction_subclass_with_orbit():
     orb = KeplerOrbit(TM - 100, TM + 100)
 

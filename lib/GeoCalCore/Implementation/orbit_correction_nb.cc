@@ -12,6 +12,17 @@ class PyOrbitCorrection : public OrbitCorrection {
 public:
   NB_TRAMPOLINE(OrbitCorrection);
   PyOrbitCorrection() : OrbitCorrection() {}
+  explicit PyOrbitCorrection(const std::shared_ptr<Orbit>& Orb_uncorr)
+    : OrbitCorrection(not_null(Orb_uncorr))
+  {
+  }
+  static const std::shared_ptr<Orbit>&
+  not_null(const std::shared_ptr<Orbit>& Orb)
+  {
+    if(!Orb)
+      throw Exception("OrbitCorrection needs an orbit, not None");
+    return Orb;
+  }
   std::string desc() const override { NB_OVERRIDE_NAME("desc", desc); }
   void add_observer(Observer<Orbit>& Obs) override
   {
@@ -172,6 +183,9 @@ void init_orbit_correction(nb::module_& m)
     nb::class_<OrbitCorrection, Orbit, PyOrbitCorrection> c(
         m, "OrbitCorrection", doc());
     cxx_python_rules_nb::abstract_init<>(c);
+    // So a python subclass can pass its orbit up (finding 93)
+    cxx_python_rules_nb::abstract_init<const std::shared_ptr<Orbit>&>(
+        c, "Orb_uncorr"_a);
     // The names the trampoline overrides (a python subclass may define
     // them); without a binding nanobind's lookup fails.
     c.def("_v_parameter_mask",

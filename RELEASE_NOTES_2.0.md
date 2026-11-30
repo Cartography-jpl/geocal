@@ -2024,6 +2024,9 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     and `B`) returns `(gc_adjusted, line_delta, sample_delta)`; they lost
     their results.
   - `WithParameterNested` and `WithParameterShare` can be pickled again.
+  - A python subclass of `OrbitCorrection` can pass its orbit to
+    `super().__init__(orbit)`, as in 1.28 (only the default constructor was
+    bound, and `orbit_uncorrected` has no setter).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

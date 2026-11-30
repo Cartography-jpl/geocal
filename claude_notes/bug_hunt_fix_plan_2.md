@@ -718,3 +718,26 @@ what needs rifle is collected for one rifle session when it can run again:
   build-mspi-shared, the ISIS and MSP tests); the MSP rechecks of P7's RSM fixes (`rsm_samples_compare.py`,
   `rsm_fit_msp_compare.py`, `rpc_msp_compare.py`); 71 and 157 on the real cubes (`0214`, `0215`); 139 with
   MSPI-Shared; MAIA and OCO-3 against the intended changes.
+
+## 17. Decision 177 (`GdalDem` height units): open, to discuss 2026-11-30
+
+`GdalDem` multiplies every height by the projection's horizontal linear unit (`linear_unit_scale()`,
+`GetLinearUnits()`, `geocal_gdal.cc:176`, used at `gdal_dem.h:92`; since 2014, so 1.28 too): 1.0 for metre and
+geographic projections, 0.3048 for a US state plane in feet. The class comment says the values are heights in
+metres (`gdal_dem.h:11`). Right for a feet projection with feet heights (common for US county lidar), wrong by
+3.28 for a feet projection with metre heights (finding 177's case: 100.0 stored, 30.48 returned). GDAL can tell
+when the file says: the band's unit type (`GetUnitType()`: "m", "ft", "US survey foot", or empty) or a vertical
+CRS in a compound CRS. Many files say neither.
+
+| Option | File states a height unit | File doesn't |
+|---|---|---|
+| A. Keep, fix the comment | ignored: horizontal unit | horizontal unit |
+| B. (§12's first recommendation) | used | metres |
+| C. **Revised recommendation** | used | horizontal unit, as today |
+
+C fixes the files that say what they hold and changes nothing for those that don't; B would silently turn every
+feet projection DEM without unit metadata (mostly US data with feet heights) from x0.3048 to x1. Metre and
+geographic DEMs (SRTM, Copernicus, the AFIDS DEMs, UTM products) are unchanged in every option. Independent of
+the choice: an optional height scale argument so a caller can override a mislabelled file. With C the comment
+says: heights in the band's stated unit, or the vertical CRS's, otherwise the horizontal unit; converted to
+metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.

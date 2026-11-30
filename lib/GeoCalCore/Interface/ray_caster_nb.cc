@@ -25,6 +25,9 @@ void init_ray_caster(nb::module_& m)
     c.def_prop_ro("start_position",
                   nb::overload_cast<>(&RayCaster::start_position, nb::const_),
                   doc("start_position"));
+    c.def_prop_ro("start_sample",
+                  nb::overload_cast<>(&RayCaster::start_sample, nb::const_),
+                  doc("start_sample"));
     c.def_prop_ro("number_position",
                   nb::overload_cast<>(&RayCaster::number_position, nb::const_),
                   doc("number_position"));

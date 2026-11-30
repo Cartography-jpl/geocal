@@ -48,6 +48,14 @@ public:
   virtual int start_position() const = 0;
 
   //-----------------------------------------------------------------------
+  /// The image sample of index 0 in the second dimension of
+  /// next_position's result (0 unless the caster covers only part of
+  /// the samples, e.g., IgcRayCaster with a Start_sample).
+  //-----------------------------------------------------------------------
+
+  virtual int start_sample() const { return 0; }
+
+  //-----------------------------------------------------------------------
   /// The number of position covered by this class.
   //-----------------------------------------------------------------------
 

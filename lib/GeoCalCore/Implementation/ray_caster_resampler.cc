@@ -151,6 +151,8 @@ void RayCasterResampler::final_rad_step(const RasterImage& Input_img,
      Scratch_count.rows() != mi_->number_y_pixel() ||
      Scratch_count.cols() != mi_->number_x_pixel())
     throw Exception("Rad_res or Scratch_count is the wrong size");
+  // Index j of Ray_cast_res is sample start_sample() + j of the image.
+  const int sstart = ray_caster_->start_sample();
   for(int i = 0; i < Ray_cast_res.extent(0); ++i)
     for(int j = 0; j < Ray_cast_res.extent(1); ++j)
       for(int k1 = 0; k1 < Ray_cast_res.extent(2); ++k1)
@@ -160,7 +162,9 @@ void RayCasterResampler::final_rad_step(const RasterImage& Input_img,
             int smp = Ray_cast_res(i, j, k1, k2, k3, 1);
             if(ln >= 0 && ln < Rad_res.rows() && smp >= 0 &&
                smp < Rad_res.cols()) {
-              Rad_res(ln, smp) += Input_img(i, j);
+              range_check(i, 0, Input_img.number_line());
+              range_check(sstart + j, 0, Input_img.number_sample());
+              Rad_res(ln, smp) += Input_img.unchecked_read(i, sstart + j);
               Scratch_count(ln, smp) += 1;
             }
           }
@@ -183,6 +187,8 @@ void RayCasterResampler::final_rad_step_double(
      Scratch_count.rows() != mi_->number_y_pixel() ||
      Scratch_count.cols() != mi_->number_x_pixel())
     throw Exception("Rad_res or Scratch_count is the wrong size");
+  // Index j of Ray_cast_res is sample start_sample() + j of the image.
+  const int sstart = ray_caster_->start_sample();
   for(int i = 0; i < Ray_cast_res.extent(0); ++i)
     for(int j = 0; j < Ray_cast_res.extent(1); ++j)
       for(int k1 = 0; k1 < Ray_cast_res.extent(2); ++k1)
@@ -193,8 +199,9 @@ void RayCasterResampler::final_rad_step_double(
             if(ln >= 0 && ln < Rad_res.rows() && smp >= 0 &&
                smp < Rad_res.cols()) {
               range_check(i, 0, Input_img.number_line());
-              range_check(j, 0, Input_img.number_sample());
-              Rad_res(ln, smp) += Input_img.unchecked_read_double(i, j);
+              range_check(sstart + j, 0, Input_img.number_sample());
+              Rad_res(ln, smp) +=
+                  Input_img.unchecked_read_double(i, sstart + j);
               Scratch_count(ln, smp) += 1;
             }
           }

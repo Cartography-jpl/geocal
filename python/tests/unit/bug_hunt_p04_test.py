@@ -347,9 +347,6 @@ def ray_caster_igc(ns=256):
     return igc
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 123: RayCasterResampler ignores Start_sample"
-)
 @pytest.mark.parametrize("which", ["final_rad_step", "final_rad_step_double"])
 def test_f123_ray_caster_resampler_start_sample(which):
     igc = ray_caster_igc()

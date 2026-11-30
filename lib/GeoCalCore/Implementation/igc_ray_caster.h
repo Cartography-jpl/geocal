@@ -123,7 +123,7 @@ public:
     return igc->thread_safety();
   }
   void print(std::ostream& Os) const override { Os << "IgcRayCaster\n"; }
-  int start_sample() const { return start_sample_; }
+  int start_sample() const override { return start_sample_; }
   int number_line_framelet() const { return number_line_framelet_; }
   int number_sample() const { return number_sample_; }
   int shape(int I) const override

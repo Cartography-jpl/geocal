@@ -409,7 +409,6 @@ def test_f102_resampler_half_pixel_matches_determine_range(nx, lon0):
 # --- 61: to_utm at longitude 180 ---
 
 
-@pytest.mark.xfail(strict=True, reason="finding 61: to_utm(180) gives zone 0")
 def test_f61_to_utm_date_line():
     assert OgrCoordinate.to_utm(Geodetic(10.0, 179.9)).utm_zone == 60
     assert OgrCoordinate.to_utm(Geodetic(10.0, -180.0)).utm_zone == 1

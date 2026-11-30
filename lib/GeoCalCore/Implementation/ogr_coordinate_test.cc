@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include "geodetic.h"
 #include "ogr_coordinate.h"
 #include "ecr.h"
 #include "planet_coordinate.h"
@@ -595,6 +596,14 @@ BOOST_AUTO_TEST_CASE(thread_exit)
   // exited) and this thread's (it hasn't).
   earth.reset();
   mars.reset();
+}
+
+BOOST_AUTO_TEST_CASE(utm_zone_date_line)
+{
+  // Phase 11 finding 61
+  BOOST_CHECK_EQUAL(OgrCoordinate::to_utm(Geodetic(10, 179.9)).utm_zone(), 60);
+  BOOST_CHECK_EQUAL(OgrCoordinate::to_utm(Geodetic(10, 180.0)).utm_zone(), 60);
+  BOOST_CHECK_EQUAL(OgrCoordinate::to_utm(Geodetic(10, -180.0)).utm_zone(), 1);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

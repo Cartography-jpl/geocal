@@ -792,6 +792,8 @@ OgrCoordinate OgrCoordinate::to_utm(const Geodetic& Gc, int zone)
 {
   if(zone == -999) {
     zone = static_cast<int>(floor((Gc.longitude() + 180.0) / 6.0 + 1.0));
+    // Longitude 180 is the east edge of zone 60, not a zone 61
+    zone = std::clamp(zone, 1, 60);
     if(Gc.latitude() < 0)
       zone = -zone;
   }

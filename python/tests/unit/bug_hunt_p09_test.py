@@ -204,9 +204,6 @@ def test_f148_band_range_two_digits(isolated_dir):
 # --- 153: vicar_update_glas(f, f) deletes the file ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 153: vicar_update_glas in place removes the file"
-)
 def test_f153_vicar_update_glas_in_place(isolated_dir):
     from geocal.mars_igc import vicar_update_glas
 

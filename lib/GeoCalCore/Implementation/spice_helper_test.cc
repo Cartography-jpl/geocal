@@ -633,4 +633,73 @@ BOOST_AUTO_TEST_CASE(threads)
     BOOST_CHECK_EQUAL(nbad[i], 0);
 }
 
+BOOST_AUTO_TEST_CASE(kernel_data_array_long)
+{
+  // Bug hunt finding 185: kernel_data_array_double stopped at 1000
+  // values with no error.
+  if(!have_spice_or_warn())
+    return;
+  std::filesystem::create_directories("test_out");
+  const int n = 1500;
+  {
+    std::ofstream out("test_out/spice_long_array.tk");
+    out << "\\begindata\nGEOCAL_LONG_ARRAY = (\n";
+    for(int i = 0; i < n; ++i)
+      out << (i + 0.5) << (i + 1 < n ? ",\n" : "\n");
+    out << ")\nGEOCAL_STRING_VALUE = 'text'\n\\begintext\n";
+  }
+  SpiceHelper::add_kernel("test_out/spice_long_array.tk");
+  blitz::Array<double, 1> v =
+      SpiceHelper::kernel_data_array_double("GEOCAL_LONG_ARRAY");
+  BOOST_REQUIRE_EQUAL(v.rows(), n);
+  BOOST_CHECK_CLOSE(v(0), 0.5, 1e-12);
+  BOOST_CHECK_CLOSE(v(n - 1), n - 0.5, 1e-12);
+  BOOST_CHECK_THROW(
+      SpiceHelper::kernel_data_array_double("GEOCAL_STRING_VALUE"), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(failed_kernel_not_reloaded_in_fork)
+{
+  // Bug hunt finding 150: a kernel that failed to load stayed in the list
+  // a forked child reloads, so the child failed on it and never loaded
+  // the kernels after it.
+  if(!have_spice_or_warn())
+    return;
+  std::filesystem::create_directories("test_out");
+  {
+    std::ofstream out("test_out/spice_after_failed.tk");
+    out << "\\begindata\nGEOCAL_AFTER_FAILED = 42.5\n\\begintext\n";
+  }
+  BOOST_CHECK_THROW(SpiceHelper::add_kernel("test_out/no_such_kernel.bsp"),
+                    Exception);
+  SpiceHelper::add_kernel("test_out/spice_after_failed.tk");
+  BOOST_CHECK_CLOSE(SpiceHelper::kernel_data_double("GEOCAL_AFTER_FAILED"),
+                    42.5, 1e-12);
+  pid_t pid = fork();
+  if(pid == 0) {
+    bool ok = false;
+    try {
+      ok = (SpiceHelper::kernel_data_double("GEOCAL_AFTER_FAILED") == 42.5 &&
+            SpiceHelper::kernel_data_double("GEOCAL_AFTER_FAILED") == 42.5);
+    } catch(...) {
+      ok = false;
+    }
+    _exit(ok ? 0 : 1);
+  }
+  BOOST_REQUIRE(pid > 0);
+  int status = 0;
+  pid_t r = 0;
+  for(int i = 0; i < 600 && r == 0; ++i) {
+    r = waitpid(pid, &status, WNOHANG);
+    if(r == 0)
+      std::this_thread::sleep_for(std::chrono::milliseconds(100));
+  }
+  if(r == 0) {
+    kill(pid, SIGKILL);
+    waitpid(pid, &status, 0);
+    BOOST_FAIL("Forked child hung using SPICE");
+  }
+  BOOST_CHECK(WIFEXITED(status) && WEXITSTATUS(status) == 0);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

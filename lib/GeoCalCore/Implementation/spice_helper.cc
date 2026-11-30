@@ -16,6 +16,7 @@
 #include <array>
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <cerrno>
 #include <cstring>
 #include <cstdlib>
@@ -694,10 +695,8 @@ void SpiceHelper::add_kernel(const std::string& Kernel, bool Skip_save)
   //std::cerr << "Adding kernel: " << Kernel << "\n";
   auto lck = spice_lock();
   std::filesystem::path p(Kernel);
-  if(!Skip_save) {
+  if(!Skip_save)
     spice_setup();
-    SpiceHelper::kernel_list.push_back(std::filesystem::absolute(p));
-  }
   std::string full_path = std::filesystem::absolute(p).string();
   // Give SPICE an absolute name, shorter if the path is too long
   // for SPICE, and a copy with absolute names for a meta-kernel
@@ -714,6 +713,10 @@ void SpiceHelper::add_kernel(const std::string& Kernel, bool Skip_save)
     std::filesystem::remove(sname.name, ec);
   }
   spice_error_check();
+  // Only a kernel that loaded goes in the list a forked child reloads
+  // (bug hunt finding 150: a failed one stopped the child's reload).
+  if(!Skip_save)
+    SpiceHelper::kernel_list.push_back(std::filesystem::absolute(p));
 #else
   throw SpiceNotAvailableException();
 #endif
@@ -771,8 +774,21 @@ void SpiceHelper::spice_setup(const std::string& Kernel,
       throw Exception(
           "Must have environment variable SPICEDATA set to use SPICE library");
     add_kernel(std::string(getenv("SPICEDATA")) + "/" + Kernel, true);
-    for(std::filesystem::path& p : kernel_list)
-      add_kernel(p.string(), true);
+    // Load every kernel of the list, even if one fails now (e.g. it was
+    // removed after the parent loaded it), then report the first
+    // failure.
+    std::string first_error;
+    for(std::filesystem::path& p : kernel_list) {
+      try {
+        add_kernel(p.string(), true);
+      } catch(const std::exception& E) {
+        if(first_error.empty())
+          first_error = "Reloading the SPICE kernel " + p.string() +
+                        " in a new process failed:\n" + E.what();
+      }
+    }
+    if(!first_error.empty())
+      throw Exception(first_error);
   }
 #else
   throw SpiceNotAvailableException();
@@ -1043,6 +1059,16 @@ void SpiceHelper::state_vector(int Body_id, const std::string& Target_name,
   spkezr_c(Target_name.c_str(), T.et(), fixed_frame_name(Body_id).c_str(),
            Abcorr.c_str(), body_name(Body_id).c_str(), state.data(), &lt);
   spice_error_check();
+  // A failed read of a binary kernel can give a state of NaN with no
+  // SPICE error (bug hunt finding 86, CSPICE's I/O library): refuse it.
+  for(double v : state)
+    if(!std::isfinite(v)) {
+      Exception e;
+      e << "SPICE returned a state that isn't finite for " << Target_name
+        << " at " << T
+        << " (spkezr_c gave no error; perhaps a kernel couldn't be read)";
+      throw e;
+    }
   for(std::size_t i = 0; i < 3; ++i) {
     Pos[i] = state[i] * 1000.0;
     Vel[i] = state[i + 3] * 1000.0;
@@ -1766,19 +1792,34 @@ SpiceHelper::kernel_data_array_double(const std::string& Dname)
 #ifdef HAVE_SPICE
   auto lck = spice_lock();
   spice_setup();
-  int n;
-  std::array<double, 1000> v{};
-  SpiceBoolean found;
-  gdpool_c(Dname.c_str(), 0, 1000, &n, v.data(), &found);
+  // Ask the size first, so a variable of any length is read whole
+  // (bug hunt finding 185: this stopped at 1000 values with no error).
+  SpiceBoolean found = SPICEFALSE;
+  SpiceInt size = 0;
+  SpiceChar type = 0;
+  dtpool_c(Dname.c_str(), &found, &size, &type);
   SpiceHelper::spice_error_check();
   if(!found) {
     Exception e;
     e << "Did not find spice kernel data " << Dname;
     throw e;
   }
-  blitz::Array<double, 1> res(n);
-  for(int i = 0; i < n; ++i)
-    res(i) = v[static_cast<std::size_t>(i)];
+  if(type != 'N') {
+    Exception e;
+    e << "Spice kernel data " << Dname << " isn't numeric";
+    throw e;
+  }
+  blitz::Array<double, 1> res(static_cast<int>(size));
+  SpiceInt n = 0;
+  if(size > 0)
+    gdpool_c(Dname.c_str(), 0, size, &n, res.data(), &found);
+  SpiceHelper::spice_error_check();
+  if(n != size) {
+    Exception e;
+    e << "Read " << n << " of the " << size << " values of spice kernel data "
+      << Dname;
+    throw e;
+  }
   return res;
 #else
   throw SpiceNotAvailableException();

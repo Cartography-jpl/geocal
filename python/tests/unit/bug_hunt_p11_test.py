@@ -85,9 +85,6 @@ def test_f82_ikonos_reflectance_missing_field(isolated_dir, unit_test_data):
 # --- 86: a read error in a SPICE binary kernel gives a NaN state ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 86: a failed read of a SPICE kernel gives NaN"
-)
 def test_f86_spice_read_error(isolated_dir, unit_test_data):
     strace = shutil.which("strace")
     if strace is None:
@@ -127,9 +124,6 @@ def test_f86_spice_read_error(isolated_dir, unit_test_data):
 # --- 150: a failed kernel breaks forked children ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 150: a kernel that failed to load is reloaded in forks"
-)
 def test_f150_failed_kernel_forked_child(isolated_dir):
     r = run_py(
         "import os, sys\n"
@@ -327,9 +321,6 @@ def test_f156_ogr_wrapper_marshall_islands():
 # --- 185: the small ones that python reaches (see also P13's tests) ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 185: kernel_data_array_double stops at 1000 values"
-)
 def test_f185_kernel_data_array_1000(isolated_dir):
     n = 1500
     with open("big.tk", "w") as f:

@@ -246,9 +246,6 @@ def test_f185_array_ad_cols_depth_rank():
     assert "R1 3 True True" in r.stdout and "R2 3 4 True" in r.stdout, r.stdout
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 185: SBA with a gcp_sigma of 0 is ZeroDivisionError"
-)
 @pytest.mark.parametrize("kw", [{"gcp_sigma": 0.0}, {"dem_sigma": 0.0}])
 def test_f185_sba_sigma_zero(kw):
     t = geocal.Time.parse_time("2015-02-03T10:00:00Z")

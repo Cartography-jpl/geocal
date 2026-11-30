@@ -7,6 +7,7 @@
 #include "image_ground_connection.h"
 #include "geocal_serialize_support.h"
 #include <algorithm>
+#include <format>
 #include <limits>
 #include <memory>
 #include <utility>
@@ -493,6 +494,11 @@ void Rpc::fit(const std::vector<std::shared_ptr<GroundCoordinate>>& Gc,
      Gc.size() != Sample_sigma.size())
     throw Exception(
         "Gc, Ic, Line_sigma, and Sample_sigma all need to be the same length");
+  for(std::size_t i = 0; i < Line_sigma.size(); ++i)
+    if(!(Line_sigma[i] > 0) || !(Sample_sigma[i] > 0))
+      throw Exception(std::format("Rpc::fit needs sigmas greater than 0, got "
+                                  "line sigma {} and sample sigma {} at {}",
+                                  Line_sigma[i], Sample_sigma[i], i));
 
   //-----------------------------------------------------------------------
   // Set up equation to solve. y = Ic - rpc calculated, the weight w are

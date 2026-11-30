@@ -216,6 +216,11 @@ void TiePointCollection::for_each_location(
       throw Exception("Tie point has more images than the IgcCollection");
     if(!Ground_location[i])
       throw Exception("Ground_location can't be null");
+    // The residuals are divided by the sigmas (a sigma <= 0, e.g. read
+    // from an old file, is an error, not a location to skip)
+    for(int j = 0; j < tp.number_image(); ++j)
+      if(tp.image_coordinate(j))
+        TiePoint::check_sigma(tp.line_sigma(j), tp.sample_sigma(j));
     start[i + 1] = start[i] + tp.number_image_location();
   }
   ThreadPool& tpool = ThreadPool::thread_pool();

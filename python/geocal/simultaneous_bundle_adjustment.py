@@ -170,6 +170,16 @@ class SimultaneousBundleAdjustment:
         in threads if igc_coll is marked thread safe (thread_safety); otherwise
         it runs serially. The results don't depend on number_task.
         """
+        # The equations are divided by the sigmas
+        for name, v in (
+            ("dem_sigma", dem_sigma),
+            ("gcp_sigma", gcp_sigma),
+            ("tp_sigma", tp_sigma),
+        ):
+            if v is not None and not v > 0:
+                raise ValueError(f"{name} must be greater than 0, got {v}")
+        if psigma is not None and not np.all(np.asarray(psigma) > 0):
+            raise ValueError("psigma must be greater than 0")
         self.igc_coll = igc_coll
         self.tpcol = tpcol
         self.dem = dem

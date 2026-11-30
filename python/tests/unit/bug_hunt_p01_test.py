@@ -199,9 +199,6 @@ def test_f93_orbit_correction_subclass_with_orbit():
 # --- 159: a tie point sigma of 0 raises, not infinite residuals ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 159: sigma 0 gives infinite residuals, no error"
-)
 def test_f159_zero_sigma_raises():
     orb = KeplerOrbit(TM - 100, TM + 100)
     dem = geocal.SimpleDem(100)

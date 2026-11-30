@@ -2027,6 +2027,13 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   - A python subclass of `OrbitCorrection` can pass its orbit to
     `super().__init__(orbit)`, as in 1.28 (only the default constructor was
     bound, and `orbit_uncorrected` has no setter).
+  - A tie point sigma of 0 or less (or NaN) raises: in
+    `TiePoint.image_coordinate(i, ic, line_sigma, sample_sigma)`, in
+    `TiePointCollection`'s residuals and jacobians (for a tie point read
+    from a file), in `Rpc.fit` (C++), and in `SimultaneousBundleAdjustment`
+    for `dem_sigma`, `gcp_sigma`, `tp_sigma` and `psigma` (`ValueError`). The
+    residuals were infinite, so the fit failed later with an unrelated
+    message.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

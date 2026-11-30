@@ -5,6 +5,7 @@
 #include "geocal_exception.h"
 #include <blitz/array.h>
 #include <algorithm>
+#include <format>
 
 namespace GeoCal {
 /****************************************************************/ /**
@@ -111,6 +112,8 @@ public:
                         double Line_sigma = 0.1, double Sample_sigma = 0.1)
   {
     range_check(Image_index, 0, number_image());
+    if(Ic)
+      check_sigma(Line_sigma, Sample_sigma);
     ic_[static_cast<std::size_t>(Image_index)] = Ic;
     line_sigma_(Image_index) = Line_sigma;
     sample_sigma_(Image_index) = Sample_sigma;
@@ -138,6 +141,19 @@ public:
 
   blitz::Array<double, 2> ic() const;
   blitz::Array<double, 2> ic_sigma() const;
+
+  //-----------------------------------------------------------------------
+  /// Throw an Exception unless both sigmas are greater than 0 (the
+  /// residuals are divided by them).
+  //-----------------------------------------------------------------------
+
+  static void check_sigma(double Line_sigma, double Sample_sigma)
+  {
+    if(!(Line_sigma > 0) || !(Sample_sigma > 0))
+      throw Exception(std::format("A tie point sigma must be greater than 0, "
+                                  "got line sigma {} and sample sigma {}",
+                                  Line_sigma, Sample_sigma));
+  }
   blitz::Array<double, 2> ic_pred(const IgcCollection& Igccol) const;
   blitz::Array<double, 2> ic_diff(const IgcCollection& Igccol) const;
 

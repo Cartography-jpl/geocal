@@ -171,9 +171,6 @@ def test_f132_air_mspi_orbit_last_interval(unit_test_data):
 # --- 146: OrbitOffsetCorrection refuses its first time point ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 146: OrbitOffsetCorrection refuses its first point"
-)
 def test_f146_orbit_offset_correction_first_point():
     t = geocal.Time.parse_time("2015-02-03T10:00:00Z")
     k = geocal.KeplerOrbit(t - 100, t + 100)

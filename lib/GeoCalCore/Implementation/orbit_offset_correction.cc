@@ -34,7 +34,7 @@ OrbitOffsetCorrection::pcorr_with_derivative(
   std::array<AutoDerivative<double>, 3> pcorr;
   if(pos_corr.empty()) {
     if(outside_is_error_)
-      throw Exception("Can interpolate because we have no time points");
+      throw Exception("Can't interpolate because we have no time points");
     else
       for(std::size_t j = 0; j < 3; ++j)
         pcorr[j] = 0;
@@ -49,7 +49,9 @@ OrbitOffsetCorrection::pcorr_with_derivative(
         pcorr = pos_corr.rbegin()->second;
       }
     } else if(i == pos_corr.begin()) {
-      if(outside_is_error_) {
+      // [first, last] both inclusive: the first time point itself is
+      // inside (bug hunt finding 146)
+      if(outside_is_error_ && Tm.value() < i->first) {
         Exception e;
         e << "Time " << Tm.value() << " is outside of range of time points";
         throw e;
@@ -89,7 +91,7 @@ OrbitOffsetCorrection::pcorr(const Time& Tm,
   std::array<double, 3> pcorr{};
   if(pos_corr.empty()) {
     if(outside_is_error_)
-      throw Exception("Can interpolate because we have no time points");
+      throw Exception("Can't interpolate because we have no time points");
     else
       for(std::size_t j = 0; j < 3; ++j)
         pcorr[j] = 0;
@@ -105,7 +107,9 @@ OrbitOffsetCorrection::pcorr(const Time& Tm,
           pcorr[j] = pos_corr.rbegin()->second[j].value();
       }
     } else if(i == pos_corr.begin()) {
-      if(outside_is_error_) {
+      // [first, last] both inclusive: the first time point itself is
+      // inside (bug hunt finding 146)
+      if(outside_is_error_ && Tm < i->first) {
         Exception e;
         e << "Time " << Tm << " is outside of range of time points";
         throw e;
@@ -149,7 +153,7 @@ OrbitOffsetCorrection::acorr_with_derivative(const TimeWithDerivative& T) const
   boost::math::quaternion<AutoDerivative<double>> res;
   if(att_corr.empty()) {
     if(outside_is_error_)
-      throw Exception("Can interpolate because we have no time points");
+      throw Exception("Can't interpolate because we have no time points");
     else
       res = boost::math::quaternion<AutoDerivative<double>>(1, 0, 0, 0);
   } else {
@@ -163,7 +167,9 @@ OrbitOffsetCorrection::acorr_with_derivative(const TimeWithDerivative& T) const
         res = att_corr.rbegin()->second;
       }
     } else if(i == att_corr.begin()) {
-      if(outside_is_error_) {
+      // [first, last] both inclusive: the first time point itself is
+      // inside (bug hunt finding 146)
+      if(outside_is_error_ && T.value() < i->first) {
         Exception e;
         e << "Time " << T << " is outside of range of time points";
         throw e;
@@ -192,7 +198,7 @@ OrbitOffsetCorrection::acorr(const Time& T) const
   boost::math::quaternion<double> res;
   if(att_corr.empty()) {
     if(outside_is_error_)
-      throw Exception("Can interpolate because we have no time points");
+      throw Exception("Can't interpolate because we have no time points");
     else
       res = boost::math::quaternion<double>(1, 0, 0, 0);
   } else {
@@ -206,7 +212,9 @@ OrbitOffsetCorrection::acorr(const Time& T) const
         res = value(att_corr.rbegin()->second);
       }
     } else if(i == att_corr.begin()) {
-      if(outside_is_error_) {
+      // [first, last] both inclusive: the first time point itself is
+      // inside (bug hunt finding 146)
+      if(outside_is_error_ && T < i->first) {
         Exception e;
         e << "Time " << T << " is outside of range of time points";
         throw e;

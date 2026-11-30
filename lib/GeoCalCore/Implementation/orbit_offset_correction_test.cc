@@ -852,4 +852,33 @@ BOOST_AUTO_TEST_CASE(wrappers_follow_inner_orbit)
   }
 }
 
+BOOST_AUTO_TEST_CASE(first_and_last_time_point)
+{
+  // Bug hunt finding 146: with outside_is_error, [first, last] is
+  // inclusive at both ends (a time exactly at the first point raised).
+  Time t0 = Time::parse_time("2015-02-03T10:00:00Z");
+  auto k = std::make_shared<KeplerOrbit>(t0 - 100, t0 + 100);
+  OrbitOffsetCorrection oc(k, true);
+  oc.insert_position_time_point(t0);
+  oc.insert_position_time_point(t0 + 10);
+  oc.insert_attitude_time_point(t0);
+  oc.insert_attitude_time_point(t0 + 10);
+  for(double dt : {0.0, 1e-6, 5.0, 10.0}) {
+    BOOST_CHECK_NO_THROW(oc.orbit_data(t0 + dt));
+    BOOST_CHECK_NO_THROW(oc.orbit_data(TimeWithDerivative(t0 + dt)));
+  }
+  // With no correction set, the corrected orbit is the uncorrected one
+  BOOST_CHECK(GeoCal::distance(*oc.position_cf(t0), *k->position_cf(t0)) <
+              1e-6);
+  BOOST_CHECK_THROW(oc.orbit_data(t0 - 1e-3), Exception);
+  BOOST_CHECK_THROW(oc.orbit_data(t0 + 10 + 1e-3), Exception);
+  BOOST_CHECK_THROW(oc.orbit_data(TimeWithDerivative(t0 - 1e-3)), Exception);
+  // A single time point is inside at its own time
+  OrbitOffsetCorrection oc1(k, true);
+  oc1.insert_position_time_point(t0);
+  oc1.insert_attitude_time_point(t0);
+  BOOST_CHECK_NO_THROW(oc1.orbit_data(t0));
+  BOOST_CHECK_THROW(oc1.orbit_data(t0 + 1e-3), Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

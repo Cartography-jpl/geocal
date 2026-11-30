@@ -90,3 +90,17 @@ When done, or when stopping, write the summary at the top of `bug_hunt_findings_
 * which items of §1 ran and which did not;
 * anything that changes frenchpeas's findings, such as a finding that doesn't hold on real data, or a
   "by reading" one that turned out wrong.
+
+## 4. Added after the brief went out (2026-11-29, from findings 162 to 186 and the final review)
+
+rifle started before these. If the session there sees this file again (after a new pull), add them to §1:
+
+* Item 1: GLAS/GFM against MSP as well as RPC and RSM.
+* Item 2: planet objects (Mars, the Moon) through `conform_drv.py` (no planet class is in the factory); finding
+  186's `Srtm90mDem` question (`AirMspiIgc` against `AirMspiIgcCollection` over ocean).
+* Item 3: K53 (LRO NAC `tspace` and `SpatialSumming`, against ISIS `campt` on a summed cube); K54 (`IgcMsp` and
+  CSM's first pixel centre, for plugins other than RPC); 173 (the ray caster's look vectors against
+  `ground_coordinate`, with `match_isis`); 177 (`GdalDem` heights in a foot projection, if rifle has such a DEM).
+* Item 4: against real control points where there are any, not only disturb and recover.
+* New: the MAIA and OCO-3 tests and mypy against 2.0 (F8.7, plan §8.4 b); which of geocal's tests that skip on
+  frenchpeas really run on rifle (F10.3).

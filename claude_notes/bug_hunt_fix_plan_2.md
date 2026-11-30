@@ -633,3 +633,13 @@ Two notes for the steps: finding 108's fix can use the trilinear interpolation o
 map transform, not from one diagonal step.
 
 The estimate of §3 doesn't change: 30 confirmed of 56 items seen in passing is the same story.
+
+## 13. The final review (plan §8.6 item 2)
+
+Done 2026-11-29 by geocal-repo-cd (Fable), which took no part: `bug_hunt_final_review.md`. It agrees with the
+order and most recommendations, and differs on D7a (leave `Geocentric` as it is: planet classes are planetocentric
+by documented convention; fix 59's callers and the comment), D13 (no silent number changes into 1.28 unless a
+user asks), the number in §3's estimate (say "more than found, no upper bound", and add severity), and adds a
+**downstream gate** per batch (ECOSTRESS, EMIT, MAIA get the list of intended number changes and a before and
+after run) and per batch reruns of the conformance, oracle and F4b tools. Its other points are in the file. The
+maintainer decides with both in hand.

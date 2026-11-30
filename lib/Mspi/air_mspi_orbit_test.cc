@@ -396,4 +396,27 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK(GeoCal::distance(*orbr->position_cf(t3), *p3) < 5);
 }
 
+BOOST_AUTO_TEST_CASE(last_interval)
+{
+  // Bug hunt finding 132: the last interval before max_time raised in
+  // orbit_data and position_cf.
+  if(!orb)
+    return;
+  Time t = orb->max_time() - 0.5 * orb->time_spacing();
+  std::shared_ptr<OrbitData> od = orb->orbit_data(t);
+  std::shared_ptr<OrbitData> odd = orb->orbit_data(TimeWithDerivative(t));
+  std::shared_ptr<CartesianFixed> p = orb->position_cf(t);
+  BOOST_CHECK(GeoCal::distance(*od->position_cf(), *p) < 1);
+  BOOST_CHECK(GeoCal::distance(*odd->position_cf(), *p) < 1);
+  // The position agrees with the nav data interpolated (a straight line
+  // over 1/64 s)
+  BOOST_CHECK(GeoCal::distance(*orb->nav_data(t).position.convert_to_cf(), *p) <
+              1);
+  // And it joins the interval before it
+  Time tb = orb->max_time() - orb->time_spacing();
+  BOOST_CHECK(GeoCal::distance(*orb->position_cf(tb - 1e-9),
+                               *orb->position_cf(tb + 1e-9)) < 1e-3);
+  BOOST_CHECK_THROW(orb->orbit_data(orb->max_time() + 1e-3), Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

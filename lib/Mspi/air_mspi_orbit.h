@@ -161,6 +161,12 @@ private:
   bool old_format{};
   std::shared_ptr<MspiGimbal> gimbal;
   void empty_cache();
+  // The row whose position gives row Index's velocity: the next one,
+  // or the one before for the last row.
+  int neighbour_index(int Index) const
+  {
+    return Index + 1 < data->number_line() ? Index + 1 : Index - 1;
+  }
   AirMspiOrbit();
   GEOCAL_SERIALIZABLE_SPLIT();
 };

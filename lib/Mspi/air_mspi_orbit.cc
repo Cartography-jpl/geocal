@@ -236,15 +236,19 @@ AirMspiNavData AirMspiOrbit::nav_data(const Time& T) const
 std::shared_ptr<QuaternionOrbitData>
 AirMspiOrbit::orbit_data_index_with_derivative(int Index) const
 {
-  range_check(Index, 0, data->number_line() - 1);
+  range_check(Index, 0, data->number_line());
   AirMspiNavData n1 = nav_data(Index);
-  AirMspiNavData n2 = nav_data(Index + 1);
+  // The velocity is the difference with the next row, or for the last
+  // row with the one before (bug hunt finding 132: the last interval
+  // of the orbit needs the last row's orbit data).
+  int index2 = neighbour_index(Index);
+  AirMspiNavData n2 = nav_data(index2);
   // This goes from station to spacecraft
   boost::math::quaternion<AutoDerivative<double>> station_to_sc =
       gimbal->station_to_sc_with_derivative(n1.gimbal_pos);
   // This goes from spacecraft to cf
   AircraftOrbitData od(min_time() + Index * time_spacing(), n1.position,
-                       min_time() + (Index + 1) * time_spacing(), n2.position,
+                       min_time() + index2 * time_spacing(), n2.position,
                        n1.ypr[2] * Constant::rad_to_deg,
                        n1.ypr[1] * Constant::rad_to_deg,
                        n1.ypr[0] * Constant::rad_to_deg, vdef_);
@@ -258,7 +262,7 @@ AirMspiOrbit::orbit_data_index_with_derivative(int Index) const
 std::shared_ptr<QuaternionOrbitData>
 AirMspiOrbit::orbit_data_index(int Index) const
 {
-  range_check(Index, 0, data->number_line() - 1);
+  range_check(Index, 0, data->number_line());
   const auto ind = static_cast<std::size_t>(Index);
   {
     std::scoped_lock lck(data_mutex);
@@ -268,13 +272,17 @@ AirMspiOrbit::orbit_data_index(int Index) const
   // Made without the lock (nav_data takes it). Two threads may both make
   // one; the first one stored is kept.
   AirMspiNavData n1 = nav_data(Index);
-  AirMspiNavData n2 = nav_data(Index + 1);
+  // The velocity is the difference with the next row, or for the last
+  // row with the one before (bug hunt finding 132: the last interval
+  // of the orbit needs the last row's orbit data).
+  int index2 = neighbour_index(Index);
+  AirMspiNavData n2 = nav_data(index2);
   // This goes from station to spacecraft
   boost::math::quaternion<double> station_to_sc =
       gimbal->station_to_sc(n1.gimbal_pos);
   // This goes from spacecraft to cf
   AircraftOrbitData od(min_time() + Index * time_spacing(), n1.position,
-                       min_time() + (Index + 1) * time_spacing(), n2.position,
+                       min_time() + index2 * time_spacing(), n2.position,
                        n1.ypr[2] * Constant::rad_to_deg,
                        n1.ypr[1] * Constant::rad_to_deg,
                        n1.ypr[0] * Constant::rad_to_deg, vdef_);
@@ -315,12 +323,19 @@ std::shared_ptr<CartesianFixed> AirMspiOrbit::position_cf(Time T) const
   double t = (T - min_time()) - i * time_spacing();
   std::array<double, 3> p1 = nav_data(i).position.convert_to_cf()->position;
   std::array<double, 3> p2 = nav_data(i + 1).position.convert_to_cf()->position;
-  std::array<double, 3> p3 = nav_data(i + 2).position.convert_to_cf()->position;
   std::array<double, 3> vel1{}, vel2{};
-  for(std::size_t k = 0; k < 3; ++k) {
+  for(std::size_t k = 0; k < 3; ++k)
     vel1[k] = (p2[k] - p1[k]) / time_spacing();
-    vel2[k] = (p3[k] - p2[k]) / time_spacing();
-  }
+  // The velocity at row i + 1 is the forward difference, as at row i,
+  // except in the last interval, where there is no row i + 2 (bug hunt
+  // finding 132) and the backward difference is used.
+  if(i + 2 < data->number_line()) {
+    std::array<double, 3> p3 =
+        nav_data(i + 2).position.convert_to_cf()->position;
+    for(std::size_t k = 0; k < 3; ++k)
+      vel2[k] = (p3[k] - p2[k]) / time_spacing();
+  } else
+    vel2 = vel1;
   std::array<double, 3> pres{}, vres{};
   interpolate(p1, vel1, p2, vel2, t, time_spacing(), pres, vres);
   return std::shared_ptr<CartesianFixed>(new Ecr(pres));

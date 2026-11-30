@@ -2622,6 +2622,32 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   - `SpiceHelper.kernel_data_array_double` returns every value of a
     variable (it stopped at 1000 with no error), and raises for a variable
     that isn't numeric.
+- Phase 11, fix plan 2, step P11: errors, leaks and the rest on valid input.
+  - **Errors name the file and what was being read**: `QuickBirdEphemeris`,
+    `QuickBirdAttitude` and `QuickBirdTimeTable` (a file that ends early, a
+    data line or TLC entry that can't be read) and `ArgusOrbit` (a line
+    that isn't 9 comma separated fields, a number that can't be read) said
+    only `basic_ios::clear: iostream error`. `ArgusOrbit` reads a last line
+    with no line break (that raised). `IkonosReflectance` raises
+    `ValueError` naming the file and the missing field (an
+    `AttributeError` for `year` came later).
+  - `QuickBirdOrbit(eph)` finds the attitude file for a name with text
+    after `.EPH` (`qb.EPH.txt` gives `qb.ATT.txt`) or a directory with
+    `.EPH` in its name: the last `.EPH` of the file name is replaced, and
+    only those 4 characters.
+  - **A SPICE state that isn't finite raises** (`SpiceHelper.state_vector`,
+    so `SpiceOrbit` and the planet coordinates): a failed read of a binary
+    kernel gave NaN positions with no SPICE error.
+  - A SPICE kernel that failed to load isn't kept in the list a forked
+    process reloads, so `multiprocessing` workers load the kernels after it
+    (they failed with "Did not find spice kernel data"). A kernel that
+    fails to reload in a child no longer stops the ones after it.
+  - `SpiceHelper.kernel_data_array_double` returns every value of a
+    variable (it stopped at 1000 with no error), and raises for a variable
+    that isn't numeric.
+  - `AirMspiOrbit` gives orbit data and `position_cf` in the last interval
+    before `max_time` (they raised; the last row's velocity is the
+    difference with the row before it).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

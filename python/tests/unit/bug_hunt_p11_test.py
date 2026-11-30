@@ -156,9 +156,6 @@ def test_f150_failed_kernel_forked_child(isolated_dir):
 # --- 132: AirMspiOrbit refuses the last interval ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 132: AirMspiOrbit refuses the last interval"
-)
 def test_f132_air_mspi_orbit_last_interval(unit_test_data):
     fname = str(unit_test_data / "airmspi_orbit_file_test.hdf")
     orb = geocal.AirMspiOrbit(

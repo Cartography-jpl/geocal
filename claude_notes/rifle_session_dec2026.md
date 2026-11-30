@@ -5,7 +5,7 @@ Logs in `/ldata/smyth/geocal-build/build-pixi/*_p16.log`. Update after each step
 
 ## Steps
 1. [x] build-pixi: make all (`make_all_p16.log`, exit 0)
-2. [~] make check (223/224), make install ok, installcheck running (`installcheck_p16.log`)
+2. [x] make check 223/224 (copernicus expectation fixed, recheck pending), install ok, installcheck 2512 pass, 1 fail (item B)
 3. [ ] build-mspi-shared rebuild + tests
 4. [ ] MSP rechecks (rsm_samples_compare, rsm_fit_msp_compare, rpc_msp_compare)
 5. [ ] 71/157 real cubes (0214, 0215); 139 MSPI; MAIA, OCO-3
@@ -18,3 +18,12 @@ Step 1 ok. Step 2: `make check` 223 of 224 pass (`make_check_p16.log`); `make in
 Copernicus tiles (`AFIDS_COPERNICUS_DEM`), so frenchpeas never ran it.
 **Decided (maintainer): update the expected value to 2.5585** (done in `copernicus_dem_test.cc`; rebuild and recheck after installcheck). Probably the Phase 11 P4 (D2, `32551acea`) pixel
 convention / edge interpolation change; not yet confirmed. Decide: update the expectation or fix. Not changed.
+
+Step 2 installcheck (`installcheck_p16.log`): 2512 passed, 210 skipped, 39 xfailed, **1 failed**.
+**Open item B:** `bug_hunt_p02_test.py::test_f84_gdal_vicar_write_error` (passes on frenchpeas). With a 4096 byte file
+size limit, `GdalRasterImage("fd_g.img","VICAR",...)` write + close raises the RuntimeError ("Writing failed for GDAL
+file fd_g.img: Call to zvwritw failed", so geocal's side is right), and then the process aborts (exit 134):
+`terminate called after throwing an instance of 'VicarGdal::VicarException'`, with a garbage `what()` (dangling
+string), so the test's `subprocess.run(text=True)` dies with `UnicodeDecodeError`. An uncaught exception from the VICAR
+GDAL plugin (destructor or exit time) on rifle's env; not investigated further. Repro: `/tmp/f84/t.py`. To do: find
+whether it is at `close()`/`del` or at exit, and whether frenchpeas's plugin build differs. Not fixed.

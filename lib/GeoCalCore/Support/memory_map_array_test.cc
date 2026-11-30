@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include <filesystem>
 #include "memory_map_array.h"
 #include <fstream>
 
@@ -84,6 +85,25 @@ BOOST_AUTO_TEST_CASE(offset)
   int v;
   in.read(reinterpret_cast<char*>(&v), 4);
   BOOST_CHECK_EQUAL(v, 9);
+}
+
+BOOST_AUTO_TEST_CASE(closes_file_on_throw)
+{
+  // Bug hunt finding 99: a constructor that throws must not leave its
+  // file open.
+  std::string fname = "test_out/memory_map_array_small.bin";
+  using mm = MemoryMapArray<int, 1>;
+  {
+    mm m(fname, blitz::shape(2), mm::CREATE);
+  }
+  auto nfd = []() {
+    return std::distance(std::filesystem::directory_iterator("/proc/self/fd"),
+                         std::filesystem::directory_iterator());
+  };
+  auto n0 = nfd();
+  for(int i = 0; i < 20; ++i)
+    BOOST_CHECK_THROW(mm(fname, blitz::shape(10), mm::READ), Exception);
+  BOOST_CHECK_EQUAL(nfd(), n0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

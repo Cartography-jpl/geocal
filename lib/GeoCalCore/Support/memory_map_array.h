@@ -61,7 +61,38 @@ public:
     fd_ = open(Fname.c_str(), flags, 0666);
     if(fd_ == -1)
       throw Exception("Open failed for file " + Fname);
+    try {
+      map_file(Fname, Extents, M, Offset, So);
+    } catch(...) {
+      // Don't leave the file open when we throw (the destructor isn't
+      // called for an object whose constructor throws).
+      close(fd_);
+      throw;
+    }
+  }
+  MemoryMapArray(const MemoryMapArray&) = delete;
+  MemoryMapArray& operator=(const MemoryMapArray&) = delete;
 
+  //-----------------------------------------------------------------------
+  /// Destructor.
+  //-----------------------------------------------------------------------
+
+  virtual ~MemoryMapArray()
+  {
+    munmap(data_void_,
+           num_elements_ * sizeof(T) + static_cast<std::size_t>(offset_));
+    close(fd_);
+  }
+
+private:
+  //-----------------------------------------------------------------------
+  /// The part of the constructor after the file is opened.
+  //-----------------------------------------------------------------------
+
+  void map_file(const std::string& Fname,
+                const blitz::TinyVector<int, rank>& Extents, Mode M,
+                offset_type Offset, const blitz::GeneralArrayStorage<rank>& So)
+  {
     //-----------------------------------------------------------------------
     // If we are creating file, then fill file.
     //-----------------------------------------------------------------------
@@ -111,20 +142,8 @@ public:
         reinterpret_cast<T*>(reinterpret_cast<char*>(data_void_) + offset_),
         Extents, blitz::neverDeleteData, So));
   }
-  MemoryMapArray(const MemoryMapArray&) = delete;
-  MemoryMapArray& operator=(const MemoryMapArray&) = delete;
 
-  //-----------------------------------------------------------------------
-  /// Destructor.
-  //-----------------------------------------------------------------------
-
-  virtual ~MemoryMapArray()
-  {
-    munmap(data_void_,
-           num_elements_ * sizeof(T) + static_cast<std::size_t>(offset_));
-    close(fd_);
-  }
-
+public:
   //-----------------------------------------------------------------------
   /// Synchronize the file with the memory map.
   //-----------------------------------------------------------------------

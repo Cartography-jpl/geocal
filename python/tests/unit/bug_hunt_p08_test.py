@@ -393,18 +393,27 @@ def test_f89_rpc_lost_without_pam(isolated_dir, unit_test_data):
 # --- 99: MemoryMapArray leaves its descriptor open when it throws ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 99: MemoryMapArray leaks its file descriptor"
-)
 def test_f99_memory_map_array_closes_on_throw(isolated_dir):
     with open("small.half", "wb") as fh:
         fh.write(b"\0" * 1000)
-    n0 = len(os.listdir("/proc/self/fd"))
+
+    def nopen():
+        # Descriptors open on the file (a count of all of them can move
+        # with other descriptors of the process)
+        n = 0
+        for fd in os.listdir("/proc/self/fd"):
+            try:
+                if os.readlink(f"/proc/self/fd/{fd}").endswith("small.half"):
+                    n += 1
+            except OSError:
+                pass
+        return n
+
     for _ in range(20):
         with pytest.raises(RuntimeError):
             geocal.DidDatum("small.half")
     gc.collect()
-    assert len(os.listdir("/proc/self/fd")) == n0
+    assert nopen() == 0
 
 
 # --- 182: VicarLiteFile takes the byte order of real data from INTFMT ---

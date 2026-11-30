@@ -2465,6 +2465,9 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   - Golden archives remade: `Rsm`, `RsmId`, `RsmImageGroundConnection`
     (FULLR/FULLC), `RsmMultiSection` (the test object now has degree 1
     denominators), `RsmRpPlusGrid` (version 1, and the fit changes above).
+- Phase 11, fix plan 2, step P8: files and readers.
+  - `MemoryMapArray` closes its file when its constructor throws (each
+    failed `DidDatum` of a file too small left a file descriptor open).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

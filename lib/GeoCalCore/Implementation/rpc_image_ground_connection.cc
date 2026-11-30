@@ -106,20 +106,23 @@ Array<double, 2> RpcImageGroundConnection::image_coordinate_jac_cf(
   secondIndex i2;
   thirdIndex i3;
   Array<double, 2> res(2, 3);
-  Geodetic g0(Gc);
+  // The RPC's latitude, longitude and height (geodetic for the earth,
+  // planetocentric for a planet)
+  double lat0, lon0, h0;
+  rpc_->rpc_lat_lon_height(Gc, lat0, lon0, h0);
   Array<double, 2> dgeod_decr(3, 3);
   std::shared_ptr<CartesianFixed> gc2 = Gc.convert_to_cf();
   const double eps = 10;
   for(int i = 0; i < 3; ++i) {
     gc2->position[static_cast<std::size_t>(i)] += eps;
-    dgeod_decr(0, i) = (gc2->latitude() - g0.latitude()) / eps;
-    dgeod_decr(1, i) = (gc2->longitude() - g0.longitude()) / eps;
-    dgeod_decr(2, i) =
-        (gc2->height_reference_surface() - g0.height_reference_surface()) / eps;
+    double lat, lon, h;
+    rpc_->rpc_lat_lon_height(*gc2, lat, lon, h);
+    dgeod_decr(0, i) = (lat - lat0) / eps;
+    dgeod_decr(1, i) = (lon - lon0) / eps;
+    dgeod_decr(2, i) = (h - h0) / eps;
     gc2->position[static_cast<std::size_t>(i)] -= eps;
   }
-  Array<double, 2> jac_geod = rpc_->image_coordinate_jac(
-      g0.latitude(), g0.longitude(), g0.height_reference_surface());
+  Array<double, 2> jac_geod = rpc_->image_coordinate_jac(lat0, lon0, h0);
   res = sum(jac_geod(i1, i3) * dgeod_decr(i3, i2), i3);
   return res;
 }
@@ -130,8 +133,9 @@ blitz::Array<double, 2> RpcImageGroundConnection::image_coordinate_jac_parm(
   Array<double, 2> res = rpc_->image_coordinate_jac_parm(Gc);
   if(fit_height_offset()) {
     res.resizeAndPreserve(res.rows(), res.cols() + 1);
-    Array<double, 2> jac_geod = rpc_->image_coordinate_jac(
-        Gc.latitude(), Gc.longitude(), Gc.height_reference_surface());
+    double lat, lon, h;
+    rpc_->rpc_lat_lon_height(Gc, lat, lon, h);
+    Array<double, 2> jac_geod = rpc_->image_coordinate_jac(lat, lon, h);
     // Negative here because increasing height_offset is like
     // decreasing the height passed to the RPC
     res(0, res.cols() - 1) = -jac_geod(0, 2);

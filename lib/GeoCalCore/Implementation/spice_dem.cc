@@ -2,6 +2,9 @@
 #include "geocal_serialize_support.h"
 #include "spice_helper.h"
 #include "planet_coordinate.h"
+#include "constant.h"
+#include <array>
+#include <cmath>
 
 using namespace GeoCal;
 
@@ -28,5 +31,13 @@ SpiceDem::surface_point(const GroundCoordinate& Gp) const
       << " but expected " << naif_code_;
     throw e;
   }
-  return SpiceHelper::latsrf(naif_code_, time_, Gp.latitude(), Gp.longitude());
+  // latsrf takes SPICE's latitudinal coordinates: the planetocentric
+  // latitude, geocentric for the earth. Gp.latitude() is that of Gp's
+  // class (geodetic for a Geodetic), so take it from the position
+  // (finding 59).
+  std::shared_ptr<CartesianFixed> cf = Gp.convert_to_cf();
+  const std::array<double, 3>& p = cf->position;
+  double lat = std::atan2(p[2], std::hypot(p[0], p[1])) * Constant::rad_to_deg;
+  double lon = std::atan2(p[1], p[0]) * Constant::rad_to_deg;
+  return SpiceHelper::latsrf(naif_code_, time_, lat, lon);
 }

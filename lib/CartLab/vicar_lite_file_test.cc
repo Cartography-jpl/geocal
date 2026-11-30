@@ -1088,9 +1088,11 @@ BOOST_FIXTURE_TEST_CASE(synthetic_rpc, RpcFixture)
     BOOST_CHECK_CLOSE(r.sample_denominator[i], rpc.sample_denominator[i],
                       1e-10);
   }
-  // So same image coordinates
-  Geodetic g(35.8399968, 45.0770183, 1017);
-  BOOST_CHECK(ic_dist(rpc.image_coordinate(g), r.image_coordinate(g)) < 1e-6);
+  // So same image coordinates. (Given as numbers: r is a Mars RPC, and
+  // an earth Geodetic point is converted to its coordinates, which
+  // raises.)
+  BOOST_CHECK(ic_dist(rpc.image_coordinate(35.8399968, 45.0770183, 1017),
+                      r.image_coordinate(35.8399968, 45.0770183, 1017)) < 1e-6);
   // Raster image picks up the rpc, and prints it.
   VicarLiteRasterImage img("test_out/synth_rpc.img");
   BOOST_CHECK(img.has_rpc());

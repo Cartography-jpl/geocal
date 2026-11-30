@@ -216,9 +216,14 @@ boost::math::quaternion<double>
 LnLookVector::enu_to_cf(const GroundCoordinate& Ref_pt)
 {
   // This matrix is available from a variety of sources. See for
-  // example the GroundMSPI L1B2 ATB.
-  return quat_rot("zx", (Ref_pt.longitude() - 270) * Constant::deg_to_rad,
-                  (90 - Ref_pt.latitude()) * Constant::deg_to_rad);
+  // example the GroundMSPI L1B2 ATB. The latitude is the geodetic one
+  // (planetocentric for a planet), so up is the ellipsoid normal:
+  // lat_lon_height converts a Geocentric point, whose latitude() is its
+  // geocentric latitude (finding 59).
+  double lat, lon, h;
+  Ref_pt.lat_lon_height(lat, lon, h);
+  return quat_rot("zx", (lon - 270) * Constant::deg_to_rad,
+                  (90 - lat) * Constant::deg_to_rad);
 }
 
 //-----------------------------------------------------------------------

@@ -48,6 +48,11 @@ public:
   /// planet. This is handled transparently and consistently by the
   /// various coordinate classes (e.g., PlanetConstant, OgrCoordinate),
   /// but you should be aware of this difference.
+  ///
+  /// This holds for every class, Geocentric included (it converts):
+  /// use this (or Geodetic(Gc) for the earth) where a geodetic latitude
+  /// and height above the ellipsoid are needed from any GroundCoordinate.
+  /// latitude() and height_reference_surface() are the class's own.
   //-----------------------------------------------------------------------
 
   inline virtual void lat_lon_height(double& Latitude, double& Longitude,
@@ -58,12 +63,14 @@ public:
   /// CartesianFixed and then to latitude, but derived classes can supply
   /// more efficient versions of these if needed. Latitude is -90 to 90.
   ///
-  /// Note that for the earth, the latitude is the standard geodetic
-  /// latitude. However, by convention other planets use Planetocentric
-  /// latitude, the equivalent of geocentric latitude for the other
-  /// planet. This is handled transparently and consistently by the
-  /// various coordinate classes (e.g., PlanetConstant, OgrCoordinate),
-  /// but you should be aware of this difference.
+  /// Each class returns the latitude of its own coordinate system: the
+  /// geodetic latitude for Geodetic and the earth's CartesianFixed
+  /// classes (Ecr), the geocentric latitude for Geocentric, and by
+  /// convention the planetocentric latitude for other planets (the
+  /// equivalent of geocentric latitude for the other planet). Code that
+  /// needs the geodetic latitude of a GroundCoordinate of any class
+  /// converts first: lat_lon_height, or Geodetic(Gc) (a Geocentric's
+  /// latitude() is up to 0.19 degree from its geodetic latitude).
   //-----------------------------------------------------------------------
 
   inline virtual double latitude() const;
@@ -81,6 +88,12 @@ public:
   /// the earth). By default we
   /// just convert to CartesianFixed and then to height, but derived
   /// classes can supply  more efficient versions of these if needed.
+  ///
+  /// As for latitude(), each class returns the height of its own
+  /// coordinate system: along the ellipsoid normal for Geodetic and Ecr,
+  /// along the radius for Geocentric (a few meters different at
+  /// satellite heights). lat_lon_height gives the height above the
+  /// ellipsoid for every class.
   //-----------------------------------------------------------------------
 
   inline virtual double height_reference_surface() const;

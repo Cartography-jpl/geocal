@@ -12,6 +12,7 @@ from geocal_cxx import (
     CartesianFixedLookVector,
     Ecr,
     GdalRasterImage,
+    Geodetic,
     GroundMaskImage,
     HdfFile,
     ImageCoordinate,
@@ -269,6 +270,10 @@ class AirMspiIgc(ImageGroundConnection):
         return d.intersect(p, lv, resolution)
 
     def image_coordinate(self, gc: GroundCoordinate) -> ImageCoordinate:
+        # The geodetic latitude, whatever class gc is (a Geocentric's own
+        # latitude is geocentric)
+        gc = Geodetic(gc)
+
         def func(x: np.ndarray, self: AirMspiIgc, gc: GroundCoordinate) -> list[float]:
             ic = ImageCoordinate(x[0], x[1])
             gc2 = self.ground_coordinate_dem(ic, SimpleDem(gc.height_reference_surface))

@@ -428,9 +428,15 @@ blitz::Array<double, 2> TiePointCollection::data_array(
     res(i, 0) = tp->id();
     res(i, 1) = (tp->is_gcp() ? 1 : 0);
     std::shared_ptr<GroundCoordinate> gc = tp->ground_location();
-    res(i, 2) = gc ? gc->longitude() : nanv;
-    res(i, 3) = gc ? gc->latitude() : nanv;
-    res(i, 4) = gc ? gc->height_reference_surface() : nanv;
+    // Geodetic latitude and height above the ellipsoid (planetocentric
+    // for a planet) whatever class gc is: lat_lon_height converts a
+    // Geocentric (finding 59's check of the latitude() callers)
+    double lat = nanv, lon = nanv, h = nanv;
+    if(gc)
+      gc->lat_lon_height(lat, lon, h);
+    res(i, 2) = lon;
+    res(i, 3) = lat;
+    res(i, 4) = h;
     int j = 5;
     if(Ref_image) {
       if(gc) {

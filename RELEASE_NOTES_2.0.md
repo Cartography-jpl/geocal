@@ -2288,6 +2288,22 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     the loop index modulo the framelet size: up to 3 pixels off for a
     framelet camera with a start line not a multiple of the framelet, and
     for `IgcRayCaster`'s one line at a time).
+  - The latitude of a `GroundCoordinate` (decision D7a): `latitude()` and
+    `height_reference_surface()` are each class's own (geocentric for
+    `Geocentric`, planetocentric for the planets, geodetic for `Geodetic`
+    and `Ecr`), as the corrected comments now say; `lat_lon_height` gives
+    the geodetic latitude and ellipsoid height for every class.
+    `Geocentric` is unchanged. The callers that need the geodetic latitude
+    convert first: `Rpc.image_coordinate` and `image_coordinate_jac_parm`
+    of a `Geocentric` point (it was 20 km off), `Rpc.fit`, `generate_rpc`,
+    `rpc_project` (new `Rpc.rpc_lat_lon_height`, C++),
+    `RpcImageGroundConnection`'s jacobians (now also right for a planet
+    RPC), `LnLookVector.enu_to_cf`, `TiePointCollection.data_array`,
+    `SpiceDem.surface_point` (SPICE's planetocentric latitude, from the
+    position), and in python `tie_point_extension`'s GCP differences, the
+    local frame of `image_ground_connection.py` and `AirMspiIgc`. A point of
+    another body given to an RPC of a planet now raises (it was read as
+    the planet's latitude and longitude).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

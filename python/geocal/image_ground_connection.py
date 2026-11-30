@@ -199,10 +199,12 @@ def _view_angle(
     gc2 = self.ground_coordinate_dem(image_coordinate, d)
     e1 = gc1.convert_to_cf()
     e2 = gc2.convert_to_cf()
-    slat = math.sin(math.radians(gc1.latitude))
-    clat = math.cos(math.radians(gc1.latitude))
-    slon = math.sin(math.radians(gc1.longitude))
-    clon = math.cos(math.radians(gc1.longitude))
+    # The CartesianFixed latitude is the geodetic one (planetocentric for a
+    # planet), whatever class gc1 is
+    slat = math.sin(math.radians(e1.latitude))
+    clat = math.cos(math.radians(e1.latitude))
+    slon = math.sin(math.radians(e1.longitude))
+    clon = math.cos(math.radians(e1.longitude))
     # Matrix used to change to local coordinates, with local up as z
     # and local north as x
     to_lc = np.array(

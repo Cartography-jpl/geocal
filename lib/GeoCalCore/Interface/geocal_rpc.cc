@@ -104,21 +104,25 @@ Rpc Rpc::generate_rpc(const ImageGroundConnection& Igc, double Min_height,
           ImageCoordinate ic(lnv, smpv);
           std::shared_ptr<GroundCoordinate> pt(
               Igc.ground_coordinate_approx_height(ic, hdem));
-          lat.push_back(pt->latitude());
-          lon.push_back(pt->longitude());
-          h.push_back(pt->height_reference_surface());
-          ln.push_back(ic.line);
-          smp.push_back(ic.sample);
           if(first) {
-            min_lat = max_lat = pt->latitude();
-            min_lon = max_lon = pt->longitude();
             rpc.naif_code(pt->convert_to_cf()->naif_code());
             first = false;
+          }
+          double ptlat, ptlon, pth;
+          rpc.rpc_lat_lon_height(*pt, ptlat, ptlon, pth);
+          lat.push_back(ptlat);
+          lon.push_back(ptlon);
+          h.push_back(pth);
+          ln.push_back(ic.line);
+          smp.push_back(ic.sample);
+          if(lat.size() == 1) {
+            min_lat = max_lat = ptlat;
+            min_lon = max_lon = ptlon;
           } else {
-            min_lat = std::min(min_lat, pt->latitude());
-            max_lat = std::max(max_lat, pt->latitude());
-            min_lon = std::min(min_lon, pt->longitude());
-            max_lon = std::max(max_lon, pt->longitude());
+            min_lat = std::min(min_lat, ptlat);
+            max_lat = std::max(max_lat, ptlat);
+            min_lon = std::min(min_lon, ptlon);
+            max_lon = std::max(max_lon, ptlon);
           }
         } catch(const ImageGroundConnectionFailed&) {
           // Ignore failures, just go to next point.
@@ -229,8 +233,8 @@ void Rpc::rpc_project(RasterImage& Res, const RasterImage& Img, const Dem& D,
     for(int j = 0; j < Res.number_sample(); ++j) {
       std::shared_ptr<GroundCoordinate> gc =
           Res.map_info().ground_coordinate(j, i);
-      lat(i, j) = gc->latitude();
-      lon(i, j) = gc->longitude();
+      double h;
+      rpc_lat_lon_height(*gc, lat(i, j), lon(i, j), h);
       height(i, j) = D.height_reference_surface(*gc);
     }
   blitz::Array<double, 3> ic = image_coordinate(lat, lon, height);
@@ -530,16 +534,11 @@ void Rpc::fit(const std::vector<std::shared_ptr<GroundCoordinate>>& Gc,
         image_coordinate(*(Gc[static_cast<std::size_t>(i / 2)]));
     y(i) = Ic[static_cast<std::size_t>(i / 2)].line - ic_calc.line;
     y(i + 1) = Ic[static_cast<std::size_t>(i / 2)].sample - ic_calc.sample;
-    double xt =
-        (Gc[static_cast<std::size_t>(i / 2)]->latitude() - latitude_offset) /
-        latitude_scale;
-    double yt =
-        (Gc[static_cast<std::size_t>(i / 2)]->longitude() - longitude_offset) /
-        longitude_scale;
-    double zt =
-        (Gc[static_cast<std::size_t>(i / 2)]->height_reference_surface() -
-         height_offset) /
-        height_scale;
+    double glat, glon, gh;
+    rpc_lat_lon_height(*Gc[static_cast<std::size_t>(i / 2)], glat, glon, gh);
+    double xt = (glat - latitude_offset) / latitude_scale;
+    double yt = (glon - longitude_offset) / longitude_scale;
+    double zt = (gh - height_offset) / height_scale;
     Array<double, 1> ljac(jac(i, rline));
     Array<double, 1> sjac(jac(i + 1, rsamp));
     jac_line(xt, yt, zt, ljac);

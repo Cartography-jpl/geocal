@@ -318,9 +318,12 @@ def _tpcol_gcp_diff(
     move_distance = []
     for i, tp in enumerate(self):
         if tp.is_gcp:
-            lat.append(tp.ground_location.latitude)
-            lon.append(tp.ground_location.longitude)
-            height.append(tp.ground_location.height_reference_surface)
+            # The CartesianFixed latitude and height are the geodetic ones
+            # (planetocentric for a planet), whatever class the location is
+            gl = tp.ground_location.convert_to_cf()
+            lat.append(gl.latitude)
+            lon.append(gl.longitude)
+            height.append(gl.height_reference_surface)
             clv = CartesianFixedLookVector(
                 tp.ground_location, tpcol_other[i].ground_location
             )

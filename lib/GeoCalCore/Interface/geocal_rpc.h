@@ -265,8 +265,26 @@ public:
 
   ImageCoordinate image_coordinate(const GroundCoordinate& Gc) const
   {
-    return image_coordinate(Gc.latitude(), Gc.longitude(),
-                            Gc.height_reference_surface());
+    double lat, lon, h;
+    rpc_lat_lon_height(Gc, lat, lon, h);
+    return image_coordinate(lat, lon, h);
+  }
+
+  //-----------------------------------------------------------------------
+  /// The latitude, longitude and height of a GroundCoordinate as the
+  /// RPC takes them: geodetic latitude and height above the ellipsoid
+  /// for the earth, planetocentric for a planet (the RPC's coordinate
+  /// converter). A GroundCoordinate's own latitude() is that of its
+  /// class (geocentric for a Geocentric), so it is converted, not read
+  /// (finding 59: a Geocentric point was put 20 km off).
+  //-----------------------------------------------------------------------
+
+  void rpc_lat_lon_height(const GroundCoordinate& Gc, double& Latitude,
+                          double& Longitude, double& Height) const
+  {
+    const std::shared_ptr<CoordinateConverter> cc = coor_conv_or_default();
+    if(!cc->native_coordinate(Gc, Longitude, Latitude, Height))
+      cc->convert_to_coordinate(Gc, Longitude, Latitude, Height);
   }
 
   //-----------------------------------------------------------------------
@@ -305,8 +323,9 @@ public:
   blitz::Array<double, 2>
   image_coordinate_jac_parm(const GroundCoordinate& Gc) const
   {
-    return image_coordinate_jac_parm(Gc.latitude(), Gc.longitude(),
-                                     Gc.height_reference_surface());
+    double lat, lon, h;
+    rpc_lat_lon_height(Gc, lat, lon, h);
+    return image_coordinate_jac_parm(lat, lon, h);
   }
 
   //-----------------------------------------------------------------------

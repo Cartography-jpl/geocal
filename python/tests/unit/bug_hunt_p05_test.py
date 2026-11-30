@@ -216,10 +216,6 @@ def test_f046_pow_zero_exponent_at_zero():
 # callers that need a geodetic latitude from any GroundCoordinate convert first.
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 59: Rpc.image_coordinate of a Geocentric point reads its geocentric latitude",
-)
 def test_f047_f059_rpc_image_coordinate_geocentric(isolated_dir, unit_test_data):
     rpc = golden_obj(unit_test_data, "golden/cxx/RpcImageGroundConnection.xml").rpc
     gd = rpc.ground_coordinate(ImageCoordinate(5, 5), 1000.0)
@@ -229,10 +225,6 @@ def test_f047_f059_rpc_image_coordinate_geocentric(isolated_dir, unit_test_data)
     assert b.sample == pytest.approx(a.sample, abs=1e-3)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 59: RpcImageGroundConnection.image_coordinate of a Geocentric point",
-)
 def test_f047_f059_rpc_igc_image_coordinate_geocentric(isolated_dir, unit_test_data):
     igc = golden_obj(unit_test_data, "golden/cxx/RpcImageGroundConnection.xml")
     gd = igc.ground_coordinate(ImageCoordinate(5, 5))
@@ -242,10 +234,6 @@ def test_f047_f059_rpc_igc_image_coordinate_geocentric(isolated_dir, unit_test_d
     assert b.sample == pytest.approx(a.sample, abs=1e-3)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 59: LnLookVector.enu_to_cf of a Geocentric point reads its geocentric latitude",
-)
 def test_f047_f059_enu_to_cf_geocentric():
     gd = Geodetic(45.0, 10.0, 700e3)
     a = geocal.LnLookVector.enu_to_cf(gd)

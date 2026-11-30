@@ -608,3 +608,28 @@ points, none of which changes a step:
    the maintainer chooses whether it does it.
 3. **Small:** whether 98 is old or new is one run of `k12` under `py128.sh` (P0); the draft's reading of
    "129/161a" (finding 129, with programs `f161` and `f162`) is what I meant.
+
+## 12. Findings 162 to 186, added after the draft (2026-11-29, the plan's session)
+
+The maintainer chose to run D12's items before deciding (§11 point 1). They gave findings 162 to 186
+(`bug_hunt_findings.md`). Where each goes; none needs a new decision, except as noted:
+
+| Step | Findings | Note |
+|---|---|---|
+| P1 (new in 2.0) | 169 (`AutoDerivativeDouble.gradient`, the `+=` case) | with 112, by D3: a read-only copy, or a copy |
+| P2 (real values, D6) | 183 (`MapReprojectedImage`, `RasterMultifile`), 184 (`QuickMosaic` NaN fill), 186's `RpcImage` copies | 183 joins cluster C1; D6's conformance test covers them |
+| P4 (edges) | 174 (`footprint_geometry`), 171 (Lagrange ends) | D2 |
+| P5 (geometry) | 162, 165, 166, 167, 172, 173, 175, 177 | 173: D7(b)'s reasoning applies (one convention for the ray and `ground_coordinate`); 177: **a decision**, recommended: take the height unit from the band's unit type when it has one, otherwise metres, not the horizontal unit |
+| P6 (stale state) | 181 (`VicarFile`'s map cache), 176 (wrappers' time, with 144) | |
+| P7 (RSM and RPC) | 162 (with 158's check), 163, 164, 168 | 168: bind `Rpc.fit` with a python set |
+| P8 (files) | 182 (VICAR lite REALFMT), 180 (`ArgusOrbit` duplicates) | |
+| P9 (python) | 178 (`dem_generate` with a pool), 166, 167 | |
+| P10 (crash on valid input) | 170 (`OrbitDes` of one record) | |
+| P11 to P13 (errors, invalid input) | 185 (the small ones), 186's `MaterialDetect` and `msp_model_list` | |
+| P15 (rifle) | K53 (LRO NAC `SpatialSumming`), K54, 186's `Srtm90mDem` question | |
+
+Two notes for the steps: finding 108's fix can use the trilinear interpolation of the cell's own nodes (0.3 to
+0.005 pixel against 31 to 3.5, from the run's side note); and 179's averaging must come from the scale of the
+map transform, not from one diagonal step.
+
+The estimate of §3 doesn't change: 30 confirmed of 56 items seen in passing is the same story.

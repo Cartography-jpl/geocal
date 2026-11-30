@@ -676,3 +676,24 @@ maintainer decides with both in hand.
   format, the name checks, lint); `installcheck` 2154 passed, 287 skipped, 266 xfailed, and one XPASS of
   `test_f110` (its section was too close to the test's factor 2: changed to the section where the difference is
   17 times; now xfails every run). Asan, clang and the typed probe baseline: at P1's end, against this.
+
+## 15. Rifle's findings (P15; merged 2026-11-29, `d3cff761f`)
+
+Rifle ran items 1 to 3 and part of 5 of `phase10_rifle_brief.md`; items 4 (F4b on a real scene), 5 (the real
+pipelines against 1.28) and 6 (F14 T5) were not run, nor the thread sanitizer on the AirMSPI classes. Its findings:
+
+| # | What | Step | Fix |
+|---|---|---|---|
+| 201 | the RSM forward solve stops at 0.1 pixel, the comment says 0.01 | P7 | tolerance 0.01 as documented (check the cost) |
+| 202 | NGA's multi-section grid RSMs with a nonzero RSMGGA offset can't be read; a bare `AttributeError` | P7 (and P11 for the message) | read the offsets (STDI-0002 allows them); `geocal_nitf_rsm.py` raises a clear error for a TRE it can't parse |
+| 204 | not a geocal bug: MSP shifts NITF 2.0 RPCs by half a pixel | P18 | a line in the documentation |
+| 205 | a degree 3 `RsmRationalPolynomial` fit has a denominator zero crossing, written with no check (MSP refuses it; F10.3 explained) | P7, with 158 and 162 | **D5 extended**: after every RSM and RPC fit, check the denominators over the domain (`check_zero_crossing`, fixed by 162) and raise; the test fixtures' degree 3 choice reviewed |
+| 206 | grid RSMs are written with RSMGGA interpolation order 1 while geocal interpolates cubically; MSP honors the field (0.16 to 0.47 m) | P7 | **a decision**, recommended: write the order geocal uses and honor the field when reading (or refuse an order geocal doesn't implement); remove the comment that says it must be 1 |
+
+Settled on real data: 104 and 105 hold (MSP is right, geocal's reader and writer are wrong), 71 and 157 hold
+(HiRISE 832 m, LRO NAC 3374 m, CTX sample subset 1105 m; `pck00009.tpc` dropped from every cube), 139 partly;
+107 and 109 have no effect in MSP; 136 is moot for AFIDS's Int16 Copernicus tiles (stands for Float32 sources);
+137 and 138 need a real MSPI configuration with an extra file. P15's tests: the rifle programs as strict xfails
+that skip without rifle's data, written when P7 starts.
+
+**Still open from Phase 10:** rifle items 4, 5 and 6, and the AirMSPI classes under the thread sanitizer.

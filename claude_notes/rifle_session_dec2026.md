@@ -6,7 +6,7 @@ Logs in `/ldata/smyth/geocal-build/build-pixi/*_p16.log`. Update after each step
 ## Steps
 1. [x] build-pixi: make all (`make_all_p16.log`, exit 0)
 2. [x] make check 223/224 (copernicus expectation fixed, recheck pending), install ok, installcheck 2512 pass, 1 fail (item B)
-3. [ ] build-mspi-shared rebuild + tests
+3. [~] build-mspi-shared rebuild + tests running (`build-mspi-shared/run_p16.sh`, logs `p16_*.log`, `p16_status.txt`)
 4. [ ] MSP rechecks (rsm_samples_compare, rsm_fit_msp_compare, rpc_msp_compare)
 5. [ ] 71/157 real cubes (0214, 0215); 139 MSPI; MAIA, OCO-3
 6. [ ] brief items 4-6, TSAN AirMSPI

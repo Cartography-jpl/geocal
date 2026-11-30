@@ -7,7 +7,7 @@ Logs in `/ldata/smyth/geocal-build/build-pixi/*_p16.log`. Update after each step
 1. [x] build-pixi: make all (`make_all_p16.log`, exit 0)
 2. [x] make check 223/224 (copernicus expectation fixed, recheck pending), install ok, installcheck 2512 pass, 1 fail (item B)
 3. [x] build-mspi-shared: all, check 224/224, install ok, pytest 2533 pass / 4 fail (explained)
-4. [ ] MSP rechecks (rsm_samples_compare, rsm_fit_msp_compare, rpc_msp_compare)
+4. [x] MSP rechecks (206 open until orders 1-3 land; see Step 4)
 5. [ ] 71/157 real cubes (0214, 0215); 139 MSPI; MAIA, OCO-3
 6. [ ] brief items 4-6, TSAN AirMSPI
 
@@ -63,3 +63,10 @@ a refused fit, since D5's pole check now raises for degree 3):
   honour on read, write 3) is not in the code at `cf253627c` (P7 hasn't done it). Recheck after it lands: expect 4 mm.
   And this settles "which window MSP uses for an order 2 grid": at 4.5 mm (order 2) vs 4.1 mm (order 3) against geocal's
   cubic, both are close; case 4/5 of NGA's samples (patched orders 2 and 3 both agreed, finding 206) don't separate them.
+
+`rpc_msp_compare.py` on the Dallas RPC (`rpc.log`): forward max 4.3 mm, inverse 3.1e-7 px, no failures (was 5 cm
+forward before the 201 fix). The other 7 files of the earlier run (WV2 strips, `rpc.ntf`) not rerun: not needed for the
+201 check. **Step 4 summary:** the P7 RSM fixes agree with MSP (201 fixed: mm; 202 clear message, and the one sample
+that doesn't read is damaged; D5 refuses degree 3 on the real image; rp, ms and rp_grid agree to mm). Still open:
+206 (grid INTORD 1 written; 0.16 m / 0.25 px against MSP) until the 206/208 orders are in the code.
+Not yet traced: "fullr number is out of range" (MSP message at the end of `samples.log`).

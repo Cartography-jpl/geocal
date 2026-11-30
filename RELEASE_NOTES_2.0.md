@@ -2229,6 +2229,12 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     apogee: it was NaN where the eccentric anomaly was exactly 0, the epoch
     of an orbit with mean anomaly 0. Elsewhere the velocity changes in the
     last bits (the golden archives holding a `KeplerOrbit`'s data remade).
+  - `IgcRollingShutter.image_coordinate` finds the ground points of the
+    first and last lines (it raised: the root was at the end of its
+    bracket), and solves the time to 1e-4 of a line time (0.01 was 0.2
+    pixel in sample for an image moving 20 pixels a line time). Its
+    `time_table` setter takes the new table's tolerance (it kept the old
+    one's: 2 lines off for a table 1e5 times finer, also after pickling).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

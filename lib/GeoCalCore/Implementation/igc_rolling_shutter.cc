@@ -57,20 +57,29 @@ void IgcRollingShutter::initialize(
   if(roll_direction_ != ROLL_LINE_DIRECTION)
     throw Exception("We currently only support roll line direction");
 
-  // Calculate the time tolerance we'll need when calculating the
-  // image coordinate. Right now, we just find the time separation
-  // between the first 2 lines and take 0.01 of that, so we calculate
-  // the line to about 0.01. We can change to something more
-  // sophisticated if needed in the future.
+  calc_time_tolerance();
+  orbit(Orb);
+}
+
+//-----------------------------------------------------------------------
+/// Calculate the time tolerance we'll need when calculating the
+/// image coordinate: 1e-4 of the time between the first 2 lines. This
+/// is 1e-4 line, and in sample 1e-4 times the image motion per line
+/// time (0.01 of a line was 0.2 pixel in sample for an image that
+/// moves 20 pixels a line time, finding 40). The root finder converges
+/// fast, so the smaller tolerance costs little.
+//-----------------------------------------------------------------------
+
+void IgcRollingShutter::calc_time_tolerance()
+{
   Time t1, t2;
   FrameCoordinate fignore;
   time_table_->time(ImageCoordinate(0, 0), t1, fignore);
   time_table_->time(ImageCoordinate(1, 0), t2, fignore);
-  time_tolerance_ = (t2 - t1) * 0.01;
+  time_tolerance_ = (t2 - t1) * 1e-4;
   // Make sure we don't get a ridiculous value due to some weirdness
   // in the time table.
-  time_tolerance_ = std::max(time_tolerance_, 1e-8);
-  orbit(Orb);
+  time_tolerance_ = std::max(time_tolerance_, 1e-10);
 }
 
 // See base class for description
@@ -272,14 +281,79 @@ void IgcRollingShutter::image_coordinate_with_status(const GroundCoordinate& Gc,
 {
   IgcRollingShutterHelper::IcEq eq(*this, time_table_, cam, Gc.convert_to_cf(),
                                    time_table_->min_time(), b);
-  if(eq(0) * eq(time_table_->max_time() - time_table_->min_time()) > 0) {
+  double t;
+  if(!solve_time(eq, t)) {
     Success = false;
     return;
   }
-  double t = root(eq, 0, time_table_->max_time() - time_table_->min_time(),
-                  time_tolerance_);
   Res = eq.image_coordinate(t);
   Success = true;
+}
+
+//-----------------------------------------------------------------------
+/// Solve for the time offset (from the time table's minimum) where the
+/// ground point is seen. The bracket is inclusive: a root at either end
+/// of the time table (the ground points of the first or last line,
+/// where round off may put the root just outside) is found by a Newton
+/// step from that end (finding 40: the bracket test failed there).
+/// Returns false if the point isn't seen in the time table's range.
+//-----------------------------------------------------------------------
+
+bool IgcRollingShutter::solve_time(const IgcRollingShutterHelper::IcEq& Eq,
+                                   double& T) const
+{
+  double tmax = time_table_->max_time() - time_table_->min_time();
+  double e0 = Eq(0);
+  double e1 = Eq(tmax);
+  if(e0 * e1 <= 0) {
+    T = root(Eq, 0, tmax, time_tolerance_);
+    return true;
+  }
+  // Eq is in lines: a root within 0.01 line of an end
+  const double end_tol = 0.01;
+  double tend;
+  double eend;
+  if(std::fabs(e0) <= end_tol && std::fabs(e0) <= std::fabs(e1)) {
+    tend = 0;
+    eend = e0;
+  } else if(std::fabs(e1) <= end_tol) {
+    tend = tmax;
+    eend = e1;
+  } else
+    return false;
+  double d = Eq.df(tend);
+  T = (d != 0 ? tend - eend / d : tend);
+  T = std::min(std::max(T, 0.0), tmax);
+  return true;
+}
+
+//-----------------------------------------------------------------------
+/// solve_time with the derivative of the time.
+//-----------------------------------------------------------------------
+
+bool IgcRollingShutter::solve_time_with_derivative(
+    const IgcRollingShutterHelper::IcEq& Eq, AutoDerivative<double>& T) const
+{
+  double tmax = time_table_->max_time() - time_table_->min_time();
+  double e0 = Eq(0);
+  double e1 = Eq(tmax);
+  if(e0 * e1 <= 0) {
+    T = root_with_derivative(Eq, 0, tmax, time_tolerance_);
+    return true;
+  }
+  double tv;
+  if(!solve_time(Eq, tv))
+    return false;
+  // A Newton step at the root gives its derivative (the implicit
+  // function: dT = -dEq / Eq').
+  AutoDerivative<double> f = Eq.f_with_derivative(tv);
+  double d = Eq.df(tv);
+  if(d == 0 || f.is_constant()) {
+    T = tv;
+    return true;
+  }
+  T = AutoDerivative<double>(tv, blitz::Array<double, 1>(-f.gradient() / d));
+  return true;
 }
 
 // See base class for description
@@ -289,11 +363,9 @@ IgcRollingShutter::image_coordinate_jac_parm(const GroundCoordinate& Gc) const
 {
   IgcRollingShutterHelper::IcEq eq(*this, time_table_, cam, Gc.convert_to_cf(),
                                    time_table_->min_time(), b);
-  if(eq(0) * eq(time_table_->max_time() - time_table_->min_time()) > 0)
+  AutoDerivative<double> t;
+  if(!solve_time_with_derivative(eq, t))
     throw ImageGroundConnectionFailed();
-  AutoDerivative<double> t = root_with_derivative(
-      eq, 0, time_table_->max_time() - time_table_->min_time(),
-      time_tolerance_);
   ImageCoordinateWithDerivative ic = eq.image_coordinate_with_derivative(t);
   Array<double, 2> jac(2, t.number_variable());
   if(t.number_variable() != 0) {

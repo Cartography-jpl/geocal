@@ -445,7 +445,7 @@
 		<res>3.00000000000000000e+01</res>
 		<b>0</b>
 		<max_h>9.00000000000000000e+03</max_h>
-		<time_tolerance>9.99987125396728577e-06</time_tolerance>
+		<time_tolerance>9.99987125396728630e-08</time_tolerance>
 	</px>
 </geocal_object>
 </boost_serialization>

@@ -151,10 +151,6 @@ def test_f039_rpc_ground_coordinate_round_trip(isolated_dir, unit_test_data):
 # --- 40: IgcRollingShutter round trip ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 40a: IgcRollingShutter.image_coordinate fails for line 0 ground points",
-)
 def test_f040a_rolling_shutter_first_line(isolated_dir, unit_test_data):
     igc = golden_obj(unit_test_data, "golden/cxx/IgcRollingShutter.xml")
     ic = igc.image_coordinate(igc.ground_coordinate(ImageCoordinate(0, 100)))
@@ -162,10 +158,6 @@ def test_f040a_rolling_shutter_first_line(isolated_dir, unit_test_data):
     assert ic.sample == pytest.approx(100, abs=0.02)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 40b: IgcRollingShutter's time tolerance is 0.01 line time, 0.2 pixel in sample",
-)
 def test_f040b_rolling_shutter_sample_tolerance(isolated_dir, unit_test_data):
     igc = golden_obj(unit_test_data, "golden/cxx/IgcRollingShutter.xml")
     for ln in (1687, 3372):
@@ -603,10 +595,6 @@ def make_rolling_shutter(tspace):
     ), t
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 172: IgcRollingShutter's time_table setter keeps the old time tolerance",
-)
 def test_f172_rolling_shutter_time_table_setter():
     igc, t = make_rolling_shutter(1.0)
     igc.time_table = geocal.RollingShutterConstantTimeTable(t, t + 1024 * 1e-5, 1e-5)

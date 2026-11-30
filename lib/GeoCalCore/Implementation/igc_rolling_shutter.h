@@ -192,6 +192,9 @@ public:
   void time_table(const std::shared_ptr<TimeTable>& Tt)
   {
     time_table_ = Tt;
+    // The tolerance comes from the time table's line spacing (finding
+    // 172: it kept the old table's)
+    calc_time_tolerance();
     notify_update(*orbit_);
   }
 
@@ -338,6 +341,10 @@ private:
   int b{};
   double max_h{};
   double time_tolerance_{};
+  void calc_time_tolerance();
+  bool solve_time(const IgcRollingShutterHelper::IcEq& Eq, double& T) const;
+  bool solve_time_with_derivative(const IgcRollingShutterHelper::IcEq& Eq,
+                                  AutoDerivative<double>& T) const;
   GEOCAL_SERIALIZABLE_SPLIT();
 };
 }

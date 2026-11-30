@@ -114,6 +114,46 @@ BOOST_AUTO_TEST_CASE(image_coordinate)
   BOOST_CHECK(igc->image_coordinate(*igc->ground_coordinate(ic)) == ic);
 }
 
+// Round trips to 0.02 pixel in line and sample, also for the first and
+// last lines (finding 40: line 0 failed, the bracket test excluded its
+// end, and the sample was 0.2 pixel off where the image moves fast)
+BOOST_AUTO_TEST_CASE(image_coordinate_round_trip_edges)
+{
+  if(!orb)
+    return;
+  int nl = cam->number_line(0);
+  for(double ln : {0.0, 1.0, nl / 2.0, nl - 2.0, nl - 1.0})
+    for(double smp : {100.0, 1800.0}) {
+      ImageCoordinate ic(ln, smp);
+      ImageCoordinate ic2 = igc->image_coordinate(*igc->ground_coordinate(ic));
+      BOOST_CHECK_MESSAGE(fabs(ic2.line - ic.line) < 0.02 &&
+                              fabs(ic2.sample - ic.sample) < 0.02,
+                          ic << " -> " << ic2);
+    }
+}
+
+// The time tolerance follows a new time table (finding 172: it kept the
+// old one's: built with a table of 100 times the spacing, the tolerance
+// is 0.01 of a line of the new table, where it should be 1e-4)
+BOOST_AUTO_TEST_CASE(time_table_setter_tolerance)
+{
+  if(!orb)
+    return;
+  double tspace2 = tspace * 100;
+  auto igc2 = std::make_shared<IgcRollingShutter>(
+      orb,
+      std::make_shared<RollingShutterConstantTimeTable>(
+          tmin, tmin + cam->number_line(0) * tspace2, tspace2),
+      cam, dem, std::shared_ptr<RasterImage>());
+  igc2->time_table(tt);
+  for(ImageCoordinate ic :
+      {ImageCoordinate(100, 200), ImageCoordinate(2000, 3000)}) {
+    ImageCoordinate ic2 = igc2->image_coordinate(*igc2->ground_coordinate(ic));
+    BOOST_CHECK(fabs(ic2.line - ic.line) < 0.002);
+    BOOST_CHECK(fabs(ic2.sample - ic.sample) < 0.002);
+  }
+}
+
 BOOST_AUTO_TEST_CASE(cf_look_vector)
 {
   // Skip test if we don't have HDF5 support

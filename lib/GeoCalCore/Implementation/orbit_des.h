@@ -149,6 +149,19 @@ public:
 private:
   friend OrbitDes;
   void convert_cf_and_ci(const OrbitDes& orb);
+
+  //-----------------------------------------------------------------------
+  /// The velocity needs two records: one record (a step longer than the
+  /// orbit, or a DES of one record) raises (finding 170; this read row
+  /// -1).
+  //-----------------------------------------------------------------------
+
+  void check_two_records() const
+  {
+    if(pos.rows() < 2)
+      throw Exception("PosCsephb has only one record, so it can't give a "
+                      "velocity: use a time step shorter than the orbit");
+  }
   std::string id_;
   Time min_time_;
   double tstep_{};

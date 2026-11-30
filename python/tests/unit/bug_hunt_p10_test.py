@@ -298,9 +298,6 @@ ORB = (
 )
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 170: PosCsephb of one record reads row -1"
-)
 @pytest.mark.parametrize(
     "itype,order",
     [

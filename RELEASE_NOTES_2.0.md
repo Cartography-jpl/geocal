@@ -2581,6 +2581,11 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     gradients of different sizes raise.
   - `TiePoint.ic_pred` and `ic_diff` raise for a tie point with no ground
     location (a null pointer).
+  - A `PosCsephb` of one record (a step longer than the orbit, or a DES of
+    one record) raises in `pos_vel`, since a velocity needs two records (it
+    read row -1: wrong velocities, or a crash for Lagrange). An
+    `AttCsattb` of one record gives that record for every interpolation
+    type.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

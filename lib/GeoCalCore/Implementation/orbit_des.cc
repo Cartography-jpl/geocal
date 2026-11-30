@@ -220,10 +220,14 @@ boost::math::quaternion<double> AttCsattb::att_q(const Time& T) const
   int i = static_cast<int>(floor((T - min_time_) / tstep_));
   if(i >= att.rows() - 1)
     --i;
+  // One record (a step longer than the orbit, or a DES of one record):
+  // the attitude is that record, whatever the interpolation (finding 170;
+  // the others read row -1).
+  InterpolationType itype = (att.rows() == 1 ? NEAREST_NEIGHBOR : itype_);
   blitz::Array<double, 1> res(4);
-  if(itype_ == NEAREST_NEIGHBOR)
+  if(itype == NEAREST_NEIGHBOR)
     res = att(nearest_index(T, min_time_, tstep_, att.rows()), ra);
-  if(itype_ == LINEAR) {
+  if(itype == LINEAR) {
     double f = (T - min_time_) / tstep_ - i;
     blitz::Array<double, 1> a1 = att(i + 1, ra).copy();
     blitz::Array<double, 1> a0 = att(i, ra).copy();
@@ -232,7 +236,7 @@ boost::math::quaternion<double> AttCsattb::att_q(const Time& T) const
       a1 *= -1;
     res = f * a1 + (1 - f) * a0;
   }
-  if(itype_ == LAGRANGE) {
+  if(itype == LAGRANGE) {
     int istart, iend;
     lagrange_window(i, att.rows(), lagrange_order_, istart, iend);
     std::vector<Time> tm;
@@ -264,6 +268,7 @@ blitz::Array<double, 1> PosCsephb::pos_vel(const Time& T) const
 {
   blitz::Range ra = blitz::Range::all();
   range_check_inclusive(T, min_time_, max_time());
+  check_two_records();
   int i = static_cast<int>(floor((T - min_time_) / tstep_));
   if(i >= pos.rows() - 1)
     --i;
@@ -314,6 +319,7 @@ PosCsephb::pos_vel(const TimeWithDerivative& T) const
 {
   blitz::Range ra = blitz::Range::all();
   range_check_inclusive(T.value(), min_time_, max_time());
+  check_two_records();
   int i = static_cast<int>(floor((T.value() - min_time_) / tstep_));
   if(i >= pos.rows() - 1)
     --i;
@@ -369,10 +375,14 @@ AttCsattb::att_q(const TimeWithDerivative& T) const
   int i = static_cast<int>(floor((T.value() - min_time_) / tstep_));
   if(i >= att.rows() - 1)
     --i;
+  // One record (a step longer than the orbit, or a DES of one record):
+  // the attitude is that record, whatever the interpolation (finding 170;
+  // the others read row -1).
+  InterpolationType itype = (att.rows() == 1 ? NEAREST_NEIGHBOR : itype_);
   blitz::Array<AutoDerivative<double>, 1> res(4);
-  if(itype_ == NEAREST_NEIGHBOR)
+  if(itype == NEAREST_NEIGHBOR)
     res = att(nearest_index(T.value(), min_time_, tstep_, att.rows()), ra);
-  if(itype_ == LINEAR) {
+  if(itype == LINEAR) {
     AutoDerivative<double> f = (T - min_time_) / tstep_ - i;
     blitz::Array<double, 1> a1 = att(i + 1, ra).copy();
     blitz::Array<double, 1> a0 = att(i, ra).copy();
@@ -381,7 +391,7 @@ AttCsattb::att_q(const TimeWithDerivative& T) const
       a1 *= -1;
     res = f * a1 + (1 - f) * a0;
   }
-  if(itype_ == LAGRANGE) {
+  if(itype == LAGRANGE) {
     int istart, iend;
     lagrange_window(i, att.rows(), lagrange_order_, istart, iend);
     std::vector<Time> tm;

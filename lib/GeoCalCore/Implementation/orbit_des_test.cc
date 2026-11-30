@@ -721,4 +721,41 @@ BOOST_AUTO_TEST_CASE(nearest_neighbor_and_lagrange_ends)
   BOOST_CHECK(err(590.0) < 0.02);
 }
 
+BOOST_AUTO_TEST_CASE(one_record)
+{
+  // Finding 170: a step longer than the orbit gives one record. The
+  // attitude is that record for every interpolation; the position needs
+  // two records for its velocity, so raises (both read row -1).
+  Time t = Time::parse_time("2015-02-03T10:00:00Z");
+  KeplerOrbit orb(t, t + 10);
+  auto od = std::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t));
+  BOOST_REQUIRE(od);
+  boost::math::quaternion<double> qexpect = od->sc_to_ci();
+  for(auto itype :
+      {AttCsattb::NEAREST_NEIGHBOR, AttCsattb::LINEAR, AttCsattb::LAGRANGE}) {
+    AttCsattb a(orb, 30.0, itype,
+                (itype == AttCsattb::LAGRANGE ? AttCsattb::LAGRANGE_5
+                                              : AttCsattb::NO_LAGRANGE));
+    BOOST_CHECK_EQUAL(a.attitude_data().rows(), 1);
+    boost::math::quaternion<double> q = a.att_q(t);
+    if(q.R_component_1() * qexpect.R_component_1() < 0)
+      q = -q;
+    BOOST_CHECK_SMALL(abs(q - qexpect), 1e-8);
+    boost::math::quaternion<AutoDerivative<double>> qd =
+        a.att_q(TimeWithDerivative(t));
+    BOOST_CHECK_SMALL(std::abs(std::abs(qd.R_component_1().value()) -
+                               std::abs(qexpect.R_component_1())),
+                      1e-8);
+  }
+  for(auto itype :
+      {PosCsephb::NEAREST_NEIGHBOR, PosCsephb::LINEAR, PosCsephb::LAGRANGE}) {
+    PosCsephb p(orb, 30.0, itype,
+                (itype == PosCsephb::LAGRANGE ? PosCsephb::LAGRANGE_5
+                                              : PosCsephb::NO_LAGRANGE));
+    BOOST_CHECK_EQUAL(p.position_data().rows(), 1);
+    BOOST_CHECK_THROW(p.pos_vel(t), Exception);
+    BOOST_CHECK_THROW(p.pos_vel(TimeWithDerivative(t)), Exception);
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()

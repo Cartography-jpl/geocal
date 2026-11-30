@@ -105,6 +105,9 @@ const CoordinateConverter& MapInfo::coordinate_converter() const
 /// Geodetic360Converter, and changes if it is a
 /// GeodeticConverter. Any other projection will cause an exception to
 /// be thrown.
+///
+/// A map that crosses longitude 0 can't be labelled 0 to 360 (it would
+/// be two pieces, one near 360 and one near 0), so this throws for one.
 //-----------------------------------------------------------------------
 
 void MapInfo::change_to_geodetic360()
@@ -117,6 +120,21 @@ void MapInfo::change_to_geodetic360()
     throw Exception(
         "Need to either have GeodeticConverter or Geodetic360Converter as the "
         "coordinate_converter to call change_to_geodetic360");
+  double xmin = param(0);
+  double xmax = param(0);
+  for(double i : {0, number_x_pixel_})
+    for(double j : {0, number_y_pixel_}) {
+      double x = param(0) + i * param(1) + j * param(2);
+      xmin = std::min(xmin, x);
+      xmax = std::max(xmax, x);
+    }
+  if(xmin < 0 && xmax > 0) {
+    Exception e;
+    e << "change_to_geodetic360 can't be used for a map that crosses "
+         "longitude 0 (this one goes from "
+      << xmin << " to " << xmax << ")";
+    throw e;
+  }
   if(param(0) < 0)
     param(0) += 360;
   conv_ = cconv;
@@ -224,19 +242,44 @@ MapInfo::ground_coordinate(double Pixel_x_index, double Pixel_y_index) const
 }
 
 //-----------------------------------------------------------------------
+/// The outer corners of Mi (its pixel coordinates -0.5 and number - 0.5,
+/// the pixel convention in the class comment) in this map's pixel
+/// coordinates shifted by 0.5, so this map's area is 0 to
+/// number_x_pixel() and 0 to number_y_pixel().
+//-----------------------------------------------------------------------
+
+void MapInfo::outer_corners_in_edge_units(const MapInfo& Mi, double& X1,
+                                          double& Y1, double& X2, double& Y2,
+                                          double& X3, double& Y3, double& X4,
+                                          double& Y4) const
+{
+  double nx = Mi.number_x_pixel() - 0.5;
+  double ny = Mi.number_y_pixel() - 0.5;
+  coordinate(*Mi.ground_coordinate(-0.5, -0.5), X1, Y1);
+  coordinate(*Mi.ground_coordinate(nx, -0.5), X2, Y2);
+  coordinate(*Mi.ground_coordinate(nx, ny), X3, Y3);
+  coordinate(*Mi.ground_coordinate(-0.5, ny), X4, Y4);
+  X1 += 0.5;
+  X2 += 0.5;
+  X3 += 0.5;
+  X4 += 0.5;
+  Y1 += 0.5;
+  Y2 += 0.5;
+  Y3 += 0.5;
+  Y4 += 0.5;
+}
+
+//-----------------------------------------------------------------------
 /// This finds a rectangle box in the map projection and pixel size of
 /// this class that contains the intersection with the second map info
-/// Mi.
+/// Mi. The two maps' areas are compared, from the outer corners of
+/// their corner pixels.
 //-----------------------------------------------------------------------
 
 MapInfo MapInfo::intersection(const MapInfo& Mi) const
 {
   double x1, y1, x2, y2, x3, y3, x4, y4;
-  coordinate(*Mi.ground_coordinate(0, 0), x1, y1);
-  coordinate(*Mi.ground_coordinate(Mi.number_x_pixel(), 0), x2, y2);
-  coordinate(*Mi.ground_coordinate(Mi.number_x_pixel(), Mi.number_y_pixel()),
-             x3, y3);
-  coordinate(*Mi.ground_coordinate(0, Mi.number_y_pixel()), x4, y4);
+  outer_corners_in_edge_units(Mi, x1, y1, x2, y2, x3, y3, x4, y4);
   double xmin = std::max(std::min({x1, x2, x3, x4}), 0.0);
   double xmax = std::min(std::max({x1, x2, x3, x4}),
                          static_cast<double>(number_x_pixel()));
@@ -254,18 +297,15 @@ MapInfo MapInfo::intersection(const MapInfo& Mi) const
 //-----------------------------------------------------------------------
 /// This finds a rectangle box in the map projection and pixel size of
 /// this class that contains the union with the second map info
-/// Mi. Note we call this "map_union" because "union" is a reserved
-/// word in C++.
+/// Mi (their areas, from the outer corners of their corner pixels).
+/// Note we call this "map_union" because "union" is a reserved word in
+/// C++.
 //-----------------------------------------------------------------------
 
 MapInfo MapInfo::map_union(const MapInfo& Mi) const
 {
   double x1, y1, x2, y2, x3, y3, x4, y4;
-  coordinate(*Mi.ground_coordinate(0, 0), x1, y1);
-  coordinate(*Mi.ground_coordinate(Mi.number_x_pixel(), 0), x2, y2);
-  coordinate(*Mi.ground_coordinate(Mi.number_x_pixel(), Mi.number_y_pixel()),
-             x3, y3);
-  coordinate(*Mi.ground_coordinate(0, Mi.number_y_pixel()), x4, y4);
+  outer_corners_in_edge_units(Mi, x1, y1, x2, y2, x3, y3, x4, y4);
   double xmin = std::min({x1, x2, x3, x4, 0.0});
   double xmax =
       std::max({x1, x2, x3, x4, static_cast<double>(number_x_pixel())});

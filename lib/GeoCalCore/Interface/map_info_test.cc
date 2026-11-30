@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include "geodetic.h"
 #include <limits>
 #include "map_info.h"
 #include <atomic>
@@ -444,6 +445,42 @@ BOOST_AUTO_TEST_CASE(threads)
   for(auto& w : workers)
     w.join();
   BOOST_CHECK_EQUAL(nbad.load(), 0);
+}
+
+BOOST_AUTO_TEST_CASE(intersection_union_other_pixel_size)
+{
+  // Phase 11 finding 58: the other map's area is from the outer corners
+  // of its corner pixels, also when its pixels are another size.
+  auto conv = std::make_shared<GeodeticConverter>();
+  MapInfo a(conv, -118.0, 35.0, -117.0, 34.0, 100, 100);
+  MapInfo b(conv, -118.0, 35.0, -117.0, 34.0, 50, 50);
+  for(const MapInfo& r : {a.intersection(b), a.map_union(b)}) {
+    BOOST_CHECK_EQUAL(r.number_x_pixel(), 100);
+    BOOST_CHECK_EQUAL(r.number_y_pixel(), 100);
+    BOOST_CHECK_CLOSE(r.ulc_x(), -118.0, 1e-8);
+    BOOST_CHECK_CLOSE(r.ulc_y(), 35.0, 1e-8);
+  }
+  // A map of half the area, at twice the pixel size
+  MapInfo c(conv, -117.5, 35.0, -117.0, 34.5, 25, 25);
+  MapInfo i = a.intersection(c);
+  BOOST_CHECK_EQUAL(i.number_x_pixel(), 50);
+  BOOST_CHECK_EQUAL(i.number_y_pixel(), 50);
+  BOOST_CHECK_CLOSE(i.ulc_x(), -117.5, 1e-8);
+}
+
+BOOST_AUTO_TEST_CASE(change_to_geodetic360_across_zero)
+{
+  // Phase 11 finding 101 (decision D7c): a map across longitude 0 can't
+  // be labelled 0 to 360.
+  auto conv = std::make_shared<GeodeticConverter>();
+  MapInfo m(conv, -10.0, 10.0, 10.0, 0.0, 20, 10);
+  BOOST_CHECK_THROW(m.change_to_geodetic360(), Exception);
+  MapInfo m2(conv, -20.0, 10.0, -10.0, 0.0, 20, 10);
+  m2.change_to_geodetic360();
+  BOOST_CHECK_CLOSE(m2.ulc_x(), 340.0, 1e-8);
+  MapInfo m3(conv, 0.0, 10.0, 10.0, 0.0, 20, 10);
+  m3.change_to_geodetic360();
+  BOOST_CHECK_SMALL(m3.ulc_x(), 1e-8);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

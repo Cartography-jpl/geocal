@@ -21,6 +21,13 @@ namespace GeoCal {
   Note that the various coordinates (e.g., lrc_x()) are for the
   bounding box, not for the center of the lrc or ulc pixel.
 
+  The pixel convention is RasterImage's (Phase 11 decision D2): pixel
+  i covers [i - 0.5, i + 0.5), with its centre at i. A point of the map
+  is valid at every pixel centre, 0 to number_x_pixel() - 1 inclusive;
+  the map's area is -0.5 to number_x_pixel() - 0.5 (the same for y),
+  so the outer half of an edge pixel is inside the map. The area is
+  what intersection and map_union compare.
+
   The parameters used in MapInfo are the affine parameters, see for
   example GeoTiff. Note though that by convention we use the middle of
   the ulc pixel is at (0,0), and the upper left corner of the pixel is
@@ -321,6 +328,9 @@ private:
   mutable std::atomic<double> resolution_x_{-1}, resolution_y_{-1};
   blitz::Array<double, 1> param; ///< Affine parameters.
   void latitude_range_correct();
+  void outer_corners_in_edge_units(const MapInfo& Mi, double& X1, double& Y1,
+                                   double& X2, double& Y2, double& X3,
+                                   double& Y3, double& X4, double& Y4) const;
   GEOCAL_SERIALIZABLE();
 };
 }

@@ -164,9 +164,6 @@ def test_f100_region_masked_at_edges():
 # --- 58: intersection and map_union with another pixel size ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 58: intersection a pixel off for a coarser map"
-)
 def test_f58_intersection_half_resolution():
     a = MapInfo(GeodeticConverter(), -118.0, 35.0, -117.0, 34.0, 100, 100)
     b = MapInfo(GeodeticConverter(), -118.0, 35.0, -117.0, 34.0, 50, 50)
@@ -176,9 +173,6 @@ def test_f58_intersection_half_resolution():
     assert i.ulc_y == pytest.approx(35.0)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 58: map_union a pixel off for a coarser map"
-)
 def test_f58_map_union_half_resolution():
     a = MapInfo(GeodeticConverter(), -118.0, 35.0, -117.0, 34.0, 100, 100)
     b = MapInfo(GeodeticConverter(), -118.0, 35.0, -117.0, 34.0, 50, 50)
@@ -495,10 +489,6 @@ def test_f63_att_csattb_nearest_neighbor():
 # --- 101: change_to_geodetic360 across 0 raises (D7c) ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 101: change_to_geodetic360 moves half of a map across 0",
-)
 def test_f101_change_to_geodetic360_across_zero():
     mi = MapInfo(GeodeticConverter(), -10.0, 10.0, 10.0, 0.0, 20, 10)
     with pytest.raises((RuntimeError, ValueError)):

@@ -721,7 +721,9 @@ what needs rifle is collected for one rifle session when it can run again:
   MSPI-Shared; MAIA and OCO-3 against the intended changes. From P2: ECOSTRESS `l1b_proj.py`'s land/water mask
   (`MapReprojectedImage(lwm_norot).read_all_double() > 0.5`) on real granules, 2.0 before and after P2. From P4: ECOSTRESS L1B products (edge pixels of
   `GeometricModelImage` and `MapReprojectedImage`, `CcorrMatcher` tie points) and EMIT's obs and camera model
-  matching, before and after P4.
+  matching, before and after P4. From P5: build-mspi-shared (154's new virtual `parameter_mask` setter, which the
+  MSPI headers override); `SpiceDem::surface_point` on the Ceres data (47/59); EMIT's `SubCamera` camera fit
+  (`l1b_correct.py:72-86`, `fit_*` on the wrapper or `full_camera`) on a real scene.
 
 **208 changes 206's fix (to confirm with the maintainer):** geocal's grid interpolation is a 3 point quadratic,
 not cubic. "Write the order geocal uses" would write 2, and NGA's samples use 3 (rifle's patched order 2 and 3
@@ -845,3 +847,48 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   `set_rpc`/`set_map_info` on an overview would write the full resolution metadata; `LsmMatcher`'s edge check
   (`lsm_matcher.cc:245`) has `CcorrMatcher`'s off by one; `Ipi` accepts lines by `[min_time, max_time)`, not the
   line area; `region_masked` says "outside" for a region partly outside.
+
+* **P5 done (2026-11-30, an Opus sub-agent; `d45d4afd6` to `759ef98df`, 24 commits).** Fixed: 34 (and 185's
+  `ArrayAd` part), 36, 37, 38 (D7b: the RPC look vector from `height_offset + scale` down through the range, the
+  RSM one from max to min z), 39, 40 with 172, 41 (1 m central difference, one sided at the image edge), 43 (D8;
+  new `Orbit::orbit_data_time_derivative_from_velocity`), 44 (D7d, comments only), 46, 47 and 59 (D7a as in §14:
+  comments; new `Rpc::rpc_lat_lon_height`; `enu_to_cf`, `TiePointCollection::data_array`, `SpiceDem::surface_point`
+  and three python callers convert; the other `latitude()` calls checked and fine), 49, 50 (new
+  `IgcArray::image_coordinate_jac_parm`), 57, 62, 141, 144 (Averaged's time is 176, P6), 145, 149, 154 (D9; new
+  virtual `WithParameter::parameter_mask(M)` that raises by default; the MSPI headers `override` it and are built
+  only on rifle), 165, 166, 167, 173 (new `OrbitData::cf_look_vector_corrected`; refraction through the height 0
+  point), 175 (observer forwarding when the full camera changes is P6). Not touched: 162 (P7), 177 (decision),
+  137 (rifle). `test_f158` (P7) passes now that the fit data are right (0.002 px, was 31/165 px); its mark is off,
+  but P7's pole check is still owed (the denominator z terms are -2.03 and -1.55). **39 probably closes 201**
+  (rifle's 0.1 tolerance): P7 to confirm.
+  Tests changed: `test_f050` (its 1e-3 finite difference was outside the linear range; now checks the column
+  placement against each image's own jacobian), `igc_collection_test`, the RSM look vector test ("up"),
+  `vicar_lite synthetic_rpc` (a Mars RPC given an Earth point now raises), `ray_intersect` (0.04 m, D7b), RPC
+  `resolution_meter` (5e-6 relative, 39). Golden archives remade: RSM classes (39), `KeplerOrbit` data (145),
+  `IgcRollingShutter` (40).
+  **Intended number changes:** `CameraRadialDistortion` derivatives (about 2% at the detector edge); Argus
+  `frame_coordinate` with a moved principal point; RPC/RSM `cf_look_vector` (two ray intersections about 0.04 m);
+  RPC/RSM `ground_coordinate` round trips up to 0.03 px; `IgcRollingShutter` round trip (was 0.2 px for fast
+  images; line 0 works); default `jac_cf` 1 to 33%; jacobians through the six orbits (had none); `pow` NaN gone;
+  anything given a `Geocentric` point (was 20 km off; a planet RPC given an Earth point raises); `IgcArray`
+  `image_coordinate_jac_parm` shape; `height_range` with a geoid datum; Ipi `cf_look_vector_arr` framelet lines
+  up to 3 px, Ipi and OrbitData look vectors with aberration (0.2 to 21 m) or refraction (2.8 m); wrapper sizes;
+  `KeplerOrbit` at perigee; `parse_time` of "JD" and "mm.f" strings; `WithParameterShare` mask; RSM jacobian with
+  an adjustment 3 to 20%; `rotated_map` resolution 6 to 22% away from latitude 15; TLE years before 2000;
+  `SubCamera` fits its camera's parameters.
+  Checks: `check_all.sh` all ok, installcheck 2282 passed, 287 skipped, 140 xfailed (P5's 41 marks, 185's and
+  158's), mypy clean. Finders' programs rerun by the plan's session (`f220`, `f223`, `f224`, `f250`, `f255`,
+  `k36`, `k38`, `k46`, `k47`, `k49`) right; `f220`'s 0.007 px at one line is `arccos` round off; `k46` gives
+  0.0118 line in every case, the `Time` precision floor; `k39`'s "expected 1998-09-20" is the program's error
+  (day 264.5 of 1998 is 09-21).
+  Downstream (by reading; ECOSTRESS archive check 9 ok): **EMIT: if its `camera.xml` is a `SubCamera` of
+  `GlasGfmCamera`, `sba`/`fit_camera` now fit the camera's parameters (before, nothing), and `l1b_correct.py:72-86`
+  sets `fit_*` on what may be the wrapper (probably needs `cam.full_camera`): check on a real scene.** Tie point
+  `RayIntersect3` covariances move slightly (both repos, through `jac_cf`); ECOSTRESS's `L1bRadSimulate` Ipi only
+  off a framelet multiple (simulation). Both repos keep their own copies of the old `rotated_map` algorithm
+  (`emit_glt.py:94`, `aviris_ng_loc.py:112`, `ecostress/misc.py:802`), so they don't get 166. MAIA and OCO-3 not
+  run (rifle).
+  Seen, not fixed (P16's list): `Time::unix_time()` casts pgs to `int` (overflows after 2061); rolling shutters
+  with 1e-5 s lines are limited to about 0.012 line by `Time`'s double precision;
+  `IgcArray::image_coordinate_jac_parm_fd` restores parameters without their gradients; Offset's subset
+  constructor with no image loses `Number_line`/`Number_sample`; the downstream `rotated_map` copies.

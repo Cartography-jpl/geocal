@@ -220,15 +220,30 @@ CartLabMultifile::CartLabMultifile(const std::string& Dir,
   }
 }
 
+//-----------------------------------------------------------------------
+/// Change to longitude 0 to 360 (for working near the date line). The
+/// files are placed again, so the old lookup and the open files are
+/// dropped (finding 128: they were kept, so a pixel read the file of
+/// its old place).
+//-----------------------------------------------------------------------
+
 void CartLabMultifile::change_to_geodetic360()
 {
   mi_ref.change_to_geodetic360();
+  loc_to_file = LocationToFile();
+  reset_file_cache();
   init_loc_to_file_360();
 }
+
+//-----------------------------------------------------------------------
+/// Change back to longitude -180 to 180.
+//-----------------------------------------------------------------------
 
 void CartLabMultifile::change_to_geodetic()
 {
   mi_ref.change_to_geodetic();
+  loc_to_file = LocationToFile();
+  reset_file_cache();
   init_loc_to_file();
 }
 

@@ -307,6 +307,22 @@ public:
 
 protected:
   //-----------------------------------------------------------------------
+  /// Close the open files and forget the cached lookups, so the next
+  /// read opens the file get_file gives then. For a derived class that
+  /// changes which file covers a pixel (CartLabMultifile's
+  /// change_to_geodetic360). Not thread safe.
+  //-----------------------------------------------------------------------
+
+  void reset_file_cache()
+  {
+    store_ = std::make_unique<Store>();
+    fronts_ = std::make_unique<ThreadFronts<Front>>(
+        [N = static_cast<std::size_t>(number_tile_)] {
+          return std::make_unique<Front>(N);
+        });
+  }
+
+  //-----------------------------------------------------------------------
   /// Default constructor. Make sure to update map_info_ yourself if you
   /// use this.
   //-----------------------------------------------------------------------

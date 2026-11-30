@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <memory>
 #include <array>
+#include <tuple>
 
 using namespace GeoCal;
 
@@ -201,6 +202,45 @@ BOOST_AUTO_TEST_CASE(geodetic_360)
   BOOST_CHECK(!mf.is_geodetic_360());
   BOOST_CHECK_EQUAL(mf.unchecked_read(6, 7), tile_value(6, 7));
   BOOST_CHECK_EQUAL(mf.unchecked_read(5, 12), tile_value(5, 12));
+}
+
+// change_to_geodetic360 and back place the files again: the old lookup
+// and the open files are dropped (finding 128: a pixel read the file of
+// its old place, or had no coverage)
+BOOST_AUTO_TEST_CASE(geodetic_360_and_back_across_date_line)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  std::string dir = "test_out/clm_dateline";
+  std::filesystem::remove_all(dir);
+  std::filesystem::create_directories(dir);
+  for(auto [name, lon, val] : {std::tuple{"n20e179", 179.0, 1179},
+                               std::tuple{"n20w180", -180.0, 2180}}) {
+    VicarRasterImage d(dir + "/" + name + "_t.img", tile_map_info(lon, 20),
+                       "HALF");
+    for(int i = 0; i < 6; ++i)
+      for(int j = 0; j < 8; ++j)
+        d.write(i, j, val);
+    d.close();
+  }
+  TestMultifile mf(dir, true);
+  auto read = [&](const GroundCoordinate& Gc) {
+    ImageCoordinate ic = mf.coordinate(Gc);
+    return mf.read(static_cast<int>(std::round(ic.line)),
+                   static_cast<int>(std::round(ic.sample)));
+  };
+  BOOST_CHECK_EQUAL(read(Geodetic(19.9, -179.9)), 2180);
+  BOOST_CHECK_EQUAL(read(Geodetic(19.9, 179.1)), 1179);
+  mf.change_to_geodetic360();
+  BOOST_CHECK_EQUAL(read(Geodetic360(19.9, 179.1)), 1179);
+  BOOST_CHECK_EQUAL(read(Geodetic360(19.9, 180.1)), 2180);
+  // No file at longitude 100
+  BOOST_CHECK_THROW(read(Geodetic360(19.9, 100.1)), Exception);
+  mf.change_to_geodetic();
+  BOOST_CHECK_EQUAL(read(Geodetic(19.9, -179.9)), 2180);
+  BOOST_CHECK_EQUAL(read(Geodetic(19.9, 179.1)), 1179);
+  // No file at longitude -100
+  BOOST_CHECK_THROW(read(Geodetic(19.9, -100.9)), Exception);
 }
 
 BOOST_AUTO_TEST_CASE(setup_class)

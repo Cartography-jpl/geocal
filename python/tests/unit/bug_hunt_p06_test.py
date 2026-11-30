@@ -304,10 +304,6 @@ def write_tile(d, name, lat, lon, value):
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 128: a covered pixel has no coverage after change_to_geodetic360 and back",
-)
 def test_f128_multifile_covered_after_360_and_back(isolated_dir):
     d = os.getcwd()
     write_tile(d, "n0e179", 0, 179, 1179)
@@ -324,10 +320,6 @@ def test_f128_multifile_covered_after_360_and_back(isolated_dir):
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 128: CartLabMultifile keeps the old tile lookup after change_to_geodetic360 and back",
-)
 def test_f128_multifile_old_lookup_after_360_and_back(isolated_dir):
     d = os.getcwd()
     write_tile(d, "n0e179", 0, 179, 1179)

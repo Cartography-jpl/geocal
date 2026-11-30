@@ -1,0 +1,610 @@
+# Phase 10 F13: putting it together, and the fix plan for findings 31 to 161 (fix plan 2)
+
+Written 2026-11-29 by a sub-agent of the plan's session (Opus), at tree `d51026802`, from `bug_finding_plan.md`
+(§3, §4 F13, §6, §7, §8) and `bug_hunt_findings.md` (findings 1 to 161, the candidates, the step records).
+**Status: draft, for the plan's session to review and the maintainer to decide.** It is the plan for Phase 11
+(`cpp_modernization_and_library_plan.md`, "Phase 11"). Rifle's findings (F12, F14 T5; numbered from 201 in
+`bug_hunt_findings_rifle.md`) come later and are added as their own steps (P15).
+
+Nothing here changes code. The form is fix plan 1's (`bug_hunt_fix_plan_1.md`).
+
+Contents: 1 what is done and what this plan covers; 2 duplicates, clusters and the sibling searches; 3 the
+estimate of what is left; 4 decisions for the maintainer; 5 intended behavior changes; 6 the steps, with the
+findings of each; 7 final table of checks; 8 the backport batch for `maintain_1.28`; 9 the phase's tools; 10
+what is still open outside this plan.
+
+## 1. What is done, and what this plan covers
+
+**Fixed already (no step here):**
+
+| Findings | Fixed in | Note |
+|---|---|---|
+| 1 to 18, 20 | fix batch 1 (`bug_hunt_fix_plan_1.md`, `503b34b2` to `80768ea5`), backport batch 6 | 20's ISIS `min_height`/`max_height`: no change needed (plan 1 §8) |
+| 21, 22, 23 | fix batch 2 (`9c3372dbb`) | |
+| 24, 25 | `b549df2e3`, `8179815a6` (the other session) | |
+| 26, 27, 28 | fix batch 2b (`98c9012f4`) | |
+| 29, 30 | fix batch 2c (`5b797856f`, `7b3dbe6c4`); 21 to 30's old-code fixes are backport batch 7 | **30 is not all done:** a `///` block followed by `namespace {` is still lost in five RSM files (P1) |
+
+**Carried, by earlier decision:** 19 (leak of a half loaded object; plan 1 D7: left, recorded); 11b (the VICAR
+GDAL plugin's `atof`, another repository) and 11c (`test_synthetic_hdf4` under a decimal comma locale, not located).
+
+**This plan covers** 19, the rest of 30, and 31 to 161: **132 findings**. By the columns of the findings list:
+
+| | Valid input | Invalid input | Environment | Build |
+|---|---|---|---|---|
+| W wrong result | 75 | 3 | 2 | |
+| C crash or hang | 7 | 10 | 2 | |
+| E wrong or missing error | 16 | 3 | 1 | 2 |
+| L leak or lost data | 4 | 1 | 3 | |
+| A API | 3 | | | |
+
+Ten are new in 2.0: 87, 88, 93, 94, 112, 113, 114, 117, 159, and the rest of 30 (98 is "old or new not checked").
+Everything else is old (in 1.28 too, or 1.28 not run).
+
+## 2. Duplicates, clusters and the sibling searches (F13 items 1 and rule 6)
+
+### 2.1 Clusters: findings one fix closes together
+
+| Cluster | Findings | One fix |
+|---|---|---|
+| C1 Real values read as integers | 52, 53, 118, 136, 152 (and 51, the same root: `read` is `int`) + new siblings 1 to 3 of §2.3 | D6: one "real valued" flag that `read_double`, `copy` and the in-memory copies consult |
+| C2 Output arguments bound directly | 113, 114 (+ sibling 7) | a lambda returning the results, as `index_to_coordinate` does |
+| C3 `const&` getters alias the member | 112 (+ `InterestPoint.image_coordinate`, the two `*WithDerivative.line`, old) | D3 |
+| C4 The VICAR readers disagree | 129, 130, 134, 135 (+ 77; 66's `VicarFile` map cache; F11's "cached map not reset by `label_set`") | One step (P8) over `vicar_lite_file.cc`, `vicar_ogr.cc`, `vicar_file.cc`, with a test that reads each file by the three routes (`f161`, `f162`). I read the brief's "129/161a" as 129 with its programs `f161`/`f162`, which also show 130 |
+| C5 The last element taken for outside (`i + 1 >= n`) | 95, 100 (+ `region_masked`'s `ceil(max) >= number_line`), and 60 (`interpolate` excludes the last centre) | D2, one convention |
+| C6 Half pixel conventions | 58, 119, 122, 129 (pixel-is-point), 156 (`Ipi.image_coordinate`), 102 (K4, K7), 100's outer half pixel | D2 |
+| C7 `Rpc::generate_rpc` | 68, 72, 158 (+ sibling 8) | one rework of the fit grid, then D5's pole check |
+| C8 `IpiImageGroundConnection` | 141, 142, 143; **142 is a duplicate of 66's `Ipi` part** (66 had it by reading, 142 confirmed it) | one step |
+| C9 Caches and observers | 31, 64, 65, 66, 98, 124, 126, 128, 131, 142 | P6 |
+| C10 The RSM TRE path loses data | 104, 105, 107, 111 | P7, with the rifle MSP check |
+| C11 RSM valid ranges | 106, 108, 109, 110 | P7 |
+| C12 SPICE helper | 86, 87, 150 | P1 (87) and P11 |
+| C13 Geodetic against geocentric latitude | 47, 59 (+ `LnLookVector::enu_to_cf`, `SpiceDem::surface_point`, by reading in 59) | D7a |
+| C14 ISIS subsets | 71, 157 | after rifle |
+| C15 Geoid edges | 48, 133 (+ `DidDatum::undulation` at -90 and 180, in 56) | P4 |
+| C16 `AutoDerivative` gradients of different sizes | 46, 151, 156 (mixed sizes) | P5 and P10 |
+| C17 A VICAR file whose write or close failed | 74, 75, 83 | mark the state after a failure, so the destructor doesn't repeat it |
+| C18 The ends of a time range | 132, 146, 147 (and 42) | P11 |
+| C19 Archives (trusted input) | 76, 78, 81, 19 | D10 |
+| C20 Lifetime | 32 (the kind of 1 and 2) | P10 |
+| C21 Wrapper connections that don't forward | 144 + new sibling 6 | P5 |
+| C22 `int` size products | 127, 56's `Lstart + Number_line`, `misc_array_function.cc:153` | P10 |
+| C23 A NaN no data value | 125 + new sibling 4 | P8 |
+| C24 MSPI | 137, 138, 139 | after rifle (P15) |
+| C25 `ArrayAd` extents | 34 + new sibling 5 | P5 |
+| C26 Division by a sigma of 0 | 159 + sibling 9 | P1 |
+| C27 Options accepted and ignored | 67 (the kind of 20) | P9 |
+| C28 Build and distribution | 88, 94, 30 | P1 |
+
+### 2.2 Rule 6 per finding
+
+Every finding's sibling search is in the step tables of §6, column "Siblings". The values:
+
+* **done (step)**: the step that found it searched for the pattern (the findings list or record says so);
+* **done now**: a grep done for this plan; "none" or what it found;
+* **NEW**: a new instance found by reading for this plan; listed in §2.3, not run, not added to the findings
+  list;
+* **not done**: with the reason.
+
+### 2.3 New instances found by reading for this plan (not run)
+
+| # | Sibling of | Where | What |
+|---|---|---|---|
+| 1 | 152 | `map_reprojected_image.h` (no `copy_needs_double`) | **new, by reading.** `GeoCal::copy` of a `MapReprojectedImage` of a float image goes through the `int` buffer (`raster_image.cc:283`), so the fractions are lost, as 53 is for `read_double` |
+| 2 | 136, 152 | `raster_multifile.h` (no `copy_needs_double`) | **new, by reading.** The same for a multifile of real valued tiles |
+| 3 | 118 | `rpc_image.cc:45`, `:163` | **new, by reading.** `RpcImage` with averaging copies `RasterAveraged` into an integer `MemoryRasterImage` (averages truncated; a float image becomes integers); `RpcImage::fit`'s reference image is an integer copy of a `SubRasterImage` (C++ only) |
+| 4 | 125 | `quick_mosaic.cc:75` | **new, by reading.** `Res(i, j) == fill_value_` is never true for a NaN fill value, so with a NaN fill no image is copied and the mosaic is all fill. (It also takes the overlap from `MapInfo::intersection`, finding 58) |
+| 5 | 34 | `array_ad_nb.cc:107`, `:209` | **new, by reading.** `depth` is bound for the rank 1 and rank 2 `ArrayAd` too (and `cols` for rank 1, `:104`, which is 34): the extent read is past the array's rank |
+| 6 | 144 | `raster_averaged.h`, `magnify_bilinear.h` | **new, by reading.** `AveragedImageGroundConnection` and `MagnifyBilinearImageGroundConnection` don't override `has_time` and `pixel_time` (only `ImageGroundConnectionCopy` forwards them, `image_ground_connection.h:818`): over a time based connection both say `has_time` False. A forward needs the line scaled to the raw image |
+| 7 | 114 | `rsm_adjustable_parameter_a_nb.cc:29`, `rsm_adjustable_parameter_b_nb.cc:175` | **to check in P0.** `adjustment_with_derivative` is bound directly with `ArrayAd&` and `AutoDerivative&` outputs. These are bound classes, so the C++ may write into the caller's objects (unlike 114's `double&` and `shared_ptr&`); if so it works, with an awkward API |
+| 8 | 68 | `rpc_image.cc:445` to `:448` | **new, by reading, minor.** `ceil(number_line() / fgs)` of two `int`s (the `ceil` does nothing) and `sqrt(npoint / max_point)` with an integer quotient: the coarse fit's point limit of 100 can be passed by up to about 2 times |
+| 9 | 159 | `geocal_rpc.cc:519` (C++ only), `simultaneous_bundle_adjustment.py:374` | **new, by reading, old.** `Rpc::fit` weights by `1.0 / Line_sigma`; the bundle adjustment's GCP term divides by its sigma. A sigma of 0 gives an infinite weight (or `ZeroDivisionError` for a python float) |
+
+Sweeps done for this plan that found nothing new: `numeric_limits<double>::min()` (only 62); "Right now don't
+handle derivatives" (exactly 43's six); `root(..., 0.1)` (only 39's two); `add_observer` inside a `serialize`
+(only 98; `Ipi`'s is already load only); `zldel` (14 calls; only 134's four have the swapped arguments);
+`lower_bound(...) == begin()` (146's four; `orbit_quaternion_list.cc:67` is right); `== no_data` (only 125, and
+sibling 4); `FlushCache` and `GDALClose` (84's three); `SetGeogCS` (only 121); `make_iterator` (only 116);
+`% nline_framelet` (only 141); `*ground_location()` unchecked (only 155); the blitz copy of a `transform()` (119's
+two); the greedy `(.*)(\d+)` (148's two); python number patterns without a sign (97's function only); `os.remove`
+before a copy (153 only); `32768` (70 only); the UTM zone formula (61 only); `Resolution / d` (35 only);
+`ground_coordinate(i, j)` with swapped indexes (57 only; `dem_match.cc:76` is right); raw `open` (99's
+`memory_map_array.h:61`; `DirChange` closes on error); the classes exported for serialization with no pickle in
+their binding (beyond 117: `SubCamera` inherits `Camera`'s; `MemoryMultiBand` was not pickled in 1.28 either).
+
+**The two binding sweeps the F11 record asked for, as scripts** (draft scripts, the form for §9's tool):
+
+* `const&` getters of a value type bound with nanobind's default policy: 149 properties; 72 are strings, vectors
+  and optionals (copied by their casters: fine); **20 return a bound value class** (`Time` 7, `AutoDerivative` 3,
+  `MapInfo` 3, `RsmPolynomial` 4, `SpiceKernelList` 2, `Geodetic` 1: `KeplerOrbit.epoch`, `TleOrbit.epoch`,
+  `PosExportOrbit.file_epoch`, `PosCsephb.min_time`, `AttCsattb.min_time`, `SpiceDem.time`,
+  `GlasGfmCamera.focal_length_time`, the `focal_length_with_derivative` and `line_pitch_with_derivative` of
+  `QuaternionCamera` and `GlasGfmCamera`, `RasterImage.map_info`, `DemMapInfo.map_info`, `Resampler.map_info`,
+  the four `RsmRationalPolynomial` polynomials, `SpiceDem.kernel_list`, `SpicePlanetOrbit.kernel_list`,
+  `AircraftOrbitData.position_geodetic`); **about 50 return a `const blitz::Array&`** (`MemoryRasterImageFloat.data`,
+  `RsmGrid.line_grid`, the MSPI transform matrices, ...). The script sees only getters declared in the class's
+  own header, so virtual getters declared in a base (most cameras) are not in these counts; 112's "about 55" is
+  the reader's list. All are 112.
+* Functions with a non-const reference argument bound directly: 113, 114, sibling 7, `Rpc.fit`'s `std::set<int>&`
+  (F11 "seen", as in 1.28); the rest take a bound object by reference on purpose (`VicarOgr.to_vicar(VicarFile&)`,
+  `Rpc.rpc_project(RasterImage&)`, `add_observer`). Nothing else.
+
+## 3. The estimate of what is left (plan §6)
+
+**Findings per step** (session hours as the records give them; machine time apart where stated):
+
+| Step | Findings | Hours | Per hour | Kind |
+|---|---|---|---|---|
+| F0 | 6 | ~4 | 1.5 | probe with a real factory |
+| F1 | 11 | not recorded (~2 days planned) | — | tests under harder conditions |
+| F2 | 1 | not recorded | — | static tools: used up for C++ |
+| F6 | 2 (and 93, passed over) | not recorded | — | API script |
+| F10.1 | 0 | not recorded | — | expected values changed |
+| Fix batch reviews, the other session | 10 (21 to 30) | incidental | — | |
+| F5 | 5 | 5 (+6 lost) | 1.0 (0.45 with the loss) | oracles, no expected value |
+| F4 | 17 | 7 | 2.4 | conformance |
+| F3 | 15 | 4 | 3.8 | pattern sweeps, reading |
+| F8 | 5 | 3 | 1.7 | programs, python |
+| F10 | 1 | 5 (3.5 machine) | 0.2 | do the tests check |
+| F7 | 12 | 9 (6 machine) | 1.3 | damaged input, fuzzing |
+| F9 | 8 | 6 (4 machine) | 1.3 | system errors, builds |
+| F14 T0 to T3 | 0 | ~3 | 0 | third party (it found the VRT case, not a numbered finding) |
+| F4b | 1 | 4 | 0.25 | algorithms against truth |
+| §8.4 binding probes | 1 | 1 | 1 | trampolines |
+| Candidates (two run downs) | 12 | ~1.5 | 8 | items read earlier, run |
+| Reruns | 0 | ~1 | 0 | |
+| F11 part 1 | 38 | ~2.3 (4 readers ~20 min each, then running again and recording) | ~16 | aimed reading, a program per suspicion |
+| F11 part 2 | 17 | ~1 | ~17 | the same, over files F3, F4 and F5 had covered |
+
+**The trend does not fall.** The last steps had the highest yield of the phase. F11's readers found about 55 in
+about 3.5 hours, and 17 of those in the files at the top of the risk map, which F3 read and F4 and F5 had covered
+by behaviour; part 1's 38 were in files F3 hadn't reached, but whose classes F4 and F5 had run (RSM, raster, GDAL,
+CartLab). The machine methods that know the answer (F4, F4b) found what their checks asked; the readers found
+what no check asked (a second band, a nonzero start, the last cell, a setter, a default meant for another class).
+
+**Overlap between independent methods (capture and recapture).** The plan meant to have two independent readers
+per file in F11; that wasn't done (one reader per set, and part 2's readers had part 1's findings first), so the
+best overlap measure is missing. What there is:
+
+* Truth checks (F4, F4b, the F5 oracles, the trap run: about 19 findings of the W/V kind) against reading (F3,
+  F11, F8.3, the candidates read and then run: about 60 of the W/V kind). Found by both, independently: **2**
+  (60: F3 and F4b; 90: F3's K1 and F4b). Chapman's estimate, (19+1)(60+1)/(2+1) - 1, is **about 400** of this
+  kind in all, so about 320 not found.
+* F11 part 2 against what was known in its files: it confirmed one earlier finding without being pointed at it
+  (66's `Ipi` cache, as 142) while finding 17 new. One recapture in 17 says the same thing: most of what is there
+  hasn't been seen.
+* 93 was in F6's report and found again by the §8.4 probe (1 in 2): that kind (constructors lost) looks covered.
+
+**How rough.** Very. An overlap of 2 gives a 95% range from about 150 to over 1,000. The two methods don't look
+at the same population (the truth checks see interface methods of classes with a factory object; the readers
+see the files they were given), which pushes the estimate up; bugs that are easy for every method push it down.
+What the numbers support:
+
+* **The W/V kind is far from exhausted: at least as many again as were found, more likely a few hundred**, and
+  of the same sort: old, in boundaries and second cases, most of them small in effect, a few large (118, 143, 84
+  were found in the last two days). The phase did not reach the point where new methods stop finding things.
+* **New-in-2.0 problems are few and in the binding layer**: 10 of 132, found by sweeps over the bindings. The
+  scripted sweeps of §9 can close each such pattern, so this kind is the one most nearly done once those run as
+  checks.
+* The 2.0 against 1.28 comparisons (about 11,000 numbers) found no numeric regression; that part of the
+  question ("did the modernization break results") has a good answer. The rest is the old code.
+* Reading pays most per hour, aimed by pattern and with a program per suspicion. If more is wanted after Phase
+  11, the cheapest next step is more F11-style readers over the files not yet read in full (the 223 binding
+  files line by line, the rest of `Mspi/` and `CartLab/`, the python not read), two per file this time, so the
+  overlap can be measured.
+
+## 4. Decisions for the maintainer
+
+| # | Decision | Recommendation |
+|---|---|---|
+| D1 | **Which findings to fix in 2.0 and which to leave recorded** | **Fix every V and ENV finding, all ten new ones, and the I findings whose input comes from outside** (TRE and DES strings, VICAR labels: 77, 79, 91, 92, the TRE parts of 56) or that are already found and are one check each (33, 35, 42, 45, the six confirmed parts of 56, 140, 156's mixed sizes, 160's sizes; plan 1 D6's reasoning). **Leave recorded:** 19 (plan 1 D7), 78 and 81 (archives are trusted input), 73 and 80 (inside the VICAR library: reported, D11), the "by reading" parts of 56 that no one reaches. Decision 5 stands: no more searching for C with I |
+| D2 | **One edge convention** (60, 95, 100, 58, 109, 156, 102's K4 and K7, and 122) | **Pixel i covers [i - 0.5, i + 0.5).** A point read or interpolation is valid at every centre, 0 to n - 1 inclusive (60's `interpolate`, 95's last row and column, 100's last centres); an area covers -0.5 to n - 0.5, so the outer half of an edge pixel is inside (100's open half; `MapInfo.intersection` and `map_union` use the outer corners, 58; `Ipi.image_coordinate` and `QuickBirdTimeTable` accept -0.5 to 0, 156, 102). For 95's height between the last centre and the edge: the same handling as before the first centre (one sided), so the two edges agree. 109: a fitted z range is closed at both ends. Written once in `RasterImage`'s and `MapInfo`'s class comments, which the code then follows |
+| D2b | 122: NITF corners, written at the outer corners and read as centres | **Write and read them at the centres of the corner pixels**, as GDAL reads `NITF_CORNERLAT`/`LON`; the reading side is right. To check against MIL-STD-2500C's IGEOLO wording before the fix (I am not sure which the standard says); either way both sides use the same one |
+| D3 | **Binding policy for `const&` getters** (112) | **Copy for value types**: every getter returning `const T&` of a bound value class (`Time`, `AutoDerivative`, `MapInfo`, the coordinates, `RsmPolynomial`, `SpiceKernelList`) is bound with `nb::rv_policy::copy`, including the three old coordinate cases. **Arrays** returned by `const&` stay views (the release notes promise views, and some are large) but **read only** (numpy `writeable=False`), so `f *= 2` can no longer write past a setter; a view that changes after a later set is then documented. Best done once in the rules library (a default for `const T&` of a registered value class) rather than in 20 to 55 bindings, with §9's sweep as the check |
+| D4 | **Fortran order** (115), in `cxx_python_rules` (upstream) | **Fix in cxx-python-skeleton first** (`to_blitz` builds the blitz storage order from the numpy strides, or `to_c_order_const` and `row_major` test the strides themselves, not `isStorageContiguous()`), with its test there, then copy back as in `f05fe07ca`, with a §11.2 row and a §12 push reminder. The geocal test writes `a.T` and `np.asfortranarray(a)` through `RasterImageMultiBand.write` and pickles a camera built from one |
+| D5 | **158: an RPC with a pole inside the image** | **Rework the fit grid first (68, 72), then check**: after `fit_all`, evaluate both denominators over the image and height range on a grid finer than the fit's; if either changes sign (or comes within a tolerance of 0), raise with a message that says so. Optionally (the maintainer's call) refit with the denominator limited to first order before raising, which is what RSM practice does for small chips. Not a silent fallback. rifle: compare with MSP's RPC generation if MSP has one (F12 item 1) |
+| D6 | **Real valued images** (C1: 52, 53, 118, 136, 152, new siblings 1 to 3, and 51) | **One virtual, "this image holds real values"** (rename `copy_needs_double` or keep it), true in every class whose values aren't integers (the 12 classes of F3's sweep, the memory float images, the multifiles of real tiles, `MapReprojectedImage`, the wrappers forwarding their input's). The base `read_double` then reads through `unchecked_read_double` for those, `copy` copies in double, and the in-memory copies in `IgcMapProjected`, `IgcSimulated`, `RasterAveraged` and `RpcImage` are `MemoryRasterImageFloat` when the source is real (twice the memory of `int` for those: a release note). A C++ conformance test over every `RasterImage` class with a Float32 source checks `read_double` against `interpolate` at whole pixels and `copy` keeps fractions, so a new class can't miss it. **51** (`read` of `UInt32` above 2^31): document that `read` is `int` and `read_double` is for other ranges; don't change `read` |
+| D7 | **Contracts that change results.** (a) 47: `Geocentric.latitude` and `height_reference_surface` are geocentric where the interface says geodetic. (b) 38: RPC and RSM `cf_look_vector` points up. (c) 101: `change_to_geodetic360` on a map across 0. (d) 44: `Time.time_unix` and `unix_time` change by the leap seconds | (a) **Make `Geocentric` keep the interface** (geodetic latitude, height above the ellipsoid), with `geocentric_latitude()` and the radius for the old values, and fix 59's callers anyway; 2.0 prefers the correct design. (b) **Point down from the top of the RPC's or RSM's height range**, as every other connection; `Dem.intersect` and `IgcRayCaster` then work. (c) **Raise** for a map that crosses 0 (it can't be one contiguous range in 0 to 360), rather than move half of it. (d) **Fix** (leap second aware), with the size of the change in the release note |
+| D8 | **43: six orbits drop derivatives** | **The two wrappers (`OrbitTimeShift`, `OrbitScCoorOffset`) pass the derivatives of the orbit they wrap through; the four SPICE and TLE orbits get the time derivative from their velocity** (position gradient = velocity × the time's gradient), which is exact to first order and is what a jacobian needs. Raising instead, as `SpotOrbit` does, would break bundle adjustments that use them |
+| D9 | **Other ambiguous contracts**: 154 (`WithParameterShare`'s mask), 137 (`GroundMspiOrbit`'s angles), 100's outer half pixel and 95's last centre (in D2), 122 (D2b) | 154: **read the objects' masks live, as `WithParameterNested` does**, and let the shared object's mask setter set the objects'. 137: **after rifle** (real MSPI configurations say which reading they were written for); until then document the code's zenith angle |
+| D10 | **Outside input and archives** | Fix 77, 79, 91, 92 and the TRE parts of 56 (P12). Archives: 78 and 81 recorded; **take 76** (a lost closing tag ends the process: check the end of the stream before constructing the archive, cheap, and a cut copy can produce it) |
+| D11 | **Third party and test code** | 73 and 80: **report to the VICAR RTL's maintainers**; geocal doesn't work around them. 86: **geocal refuses a NaN state from `spkezr`** (a check, cheap). 11b: the plugin's `atof` in the plugin's repository. The 1.x conda recipe gets `vicar-gdalplugin >= 1.14` (findings §4). 161: fix the test code (a `try` in each test thread body, no kernel reload in a destructor) |
+| D12 | **Items seen and not chased**: about 45 in the F11 records ("Seen, not chased"), F5's three questions (`RsmGrid.clone()`, `rpc` on a read only `GdalRasterImage`, an `IbisFile` pickled before a flush), F10.3's "RasterGM" MSP refusal, candidates K15, K17, K27 | **Put the F11 items in the candidates table as K30 onward and run them in P0** (about a day, as the first run down took), so each lands in its group's step as a finding or closed. F5's questions: the maintainer answers (my suggestion: `RsmGrid.clone()` copies like `RsmRationalPolynomial`; `rpc` on a read only image raises; an unflushed `IbisFile` flushes before it pickles). K15, K17, the RasterGM question: rifle |
+| D13 | **Backport batch 8 to `maintain_1.28`** | **The fixes of old findings that are C++ or python logic** (§8), not the binding fixes (1.28 is SWIG), not the 2.0 regressions, and not the contract changes of D7 (a), (b), (c) and D2b in 1.28 (fix their callers there: 59). D7 (d) (`time_unix`) and D6's in-memory copies change numbers silently: recommend them for 1.28 too, as wrong results, with a line in 1.28's notes; the maintainer's call |
+| D14 | **How Phase 11 is batched** | **One batch per step (P1 to P14)**, each reviewed by the finder before the next, as fix plan 1 was; P0 first and alone. Rifle's findings (P15) are a batch of their own when they come |
+
+## 5. Intended behavior changes (for `RELEASE_NOTES_2.0.md`)
+
+Under "Phase 10's second fix batch" (or one entry per step), as plan 1 did:
+
+* **Bindings (P1):** properties returning a value object (`Time`, `MapInfo`, `AutoDerivative`, coordinates,
+  RSM polynomials) return a copy; array properties returned by `const` reference are read only views (D3).
+  `MapInfo.coordinate_to_index(x, y)` with arrays returns the two index arrays; `RsmBase.initial_guess` and
+  `RsmAdjustableParameter*.adjustment` return their results. `WithParameterNested` and `WithParameterShare` pickle.
+  A python subclass of `OrbitCorrection` can pass its orbit to `super().__init__`. A tie point sigma of 0 or less
+  raises. A child process made by `fork` keeps working with a long `SPICEDATA`. Fortran order and transposed numpy
+  arrays are read in the right order (D4).
+* **Real values (P2, D6):** `read_double` and `copy` of every real valued image keep the fractions (through
+  `read_all_bands`, `RasterSubSample`, `MapReprojectedImage`, the memory images, the multifile DEMs);
+  `IgcMapProjected`, `IgcSimulated`, `AveragedImageGroundConnection(..., True)` and `RpcImage` keep a real image
+  in double (more memory) and no longer truncate averages.
+* **Edges (P4, D2):** the convention of D2, and with it: `interpolate` accepts the last pixel centre; the map
+  projection classes fill the edge pixels; `DemMapInfo` slope and aspect are right at the last row and column and
+  the aspect goes through north; `GroundMaskImage` masks the border; `MapInfo.intersection` and `map_union` are
+  right for maps of another pixel size; NITF corners (D2b). `MagnifyBilinear` and `MagnifyReplicate` no longer
+  change the map of their input, and `MagnifyReplicate`'s map moves by (m-1)/(2m²) of a raw pixel.
+  `to_utm` at longitude 180 is zone 60; nearest neighbour `PosCsephb`/`AttCsattb` take the nearest sample;
+  `change_to_geodetic360` raises for a map across 0 (D7c); `DatumGeoid96` is continuous at the date line and
+  answers at the poles; `GdalRasterImage.overview(n)` has the overview's map and RPC; `mars_fix_projection`
+  works south of the equator.
+* **Geometry (P5):** the jacobians of `CameraRadialDistortion` include the distortion (about 2% change at the
+  detector edge); `ArgusCamera.frame_coordinate` uses the principal point; RPC and RSM `cf_look_vector` point down
+  (D7b); `Rpc` and `Rsm` `ground_coordinate` round trip to 0.01 pixel; the default `image_coordinate_jac_cf` is a
+  central difference; the six orbits of 43 give derivatives (D8); `Time.time_unix` and `unix_time` count leap
+  seconds (results change by 10 to 37 s, D7d); `Geocentric.latitude` is geodetic as the interface says (D7a);
+  `IgcArray.image_coordinate_jac_parm` has a column per parameter of the collection; `DemMapInfo.height_range` is
+  right; `IpiImageGroundConnection`'s fast look vectors, and its collinearity residual includes refraction and
+  aberration (bundle adjustments with refraction change by up to a pixel); wrapper connections report the size
+  and time of what they wrap; `KeplerOrbit` at its epoch; `SpiceHelper::parse_time` fractions; `WithParameterShare`
+  masks (D9).
+* **State (P6):** setters notify (`KeplerOrbit`, `OrbitOffsetCorrection`, `SensrbCamera`, ...); wrapping orbits
+  and cameras follow the inner object; caches (`OrbitListCache`, `CalcRaster`, `Ipi`) follow changes; a DEM set on
+  an averaged or magnified connection survives pickling; saving no longer slows later updates.
+* **RSM and RPC (P7):** `generate_rpc` samples the whole image and height range and raises for an RPC with a pole
+  in it (D5); a single section `RsmGrid` read from a TRE is usable; `RsmGrid.tre_string` refuses a value its field
+  can't hold (or widens the digits); FULLR/FULLC and the ground domain; grid fits are right at the image edge; z
+  ranges are closed; section fits use only the section; `RsmDirectCovarianceA.add_image` is in python.
+* **Files (P8):** a planetocentric map is written to GDAL files; a NaN no data value is recognized; VICAR lite reads
+  pixel-is-point maps and RPC error terms; VICAR map labels round trip; an RSM label of the other kind is deleted;
+  `VicarLiteFile` refuses files it can't read, so the library fallback is taken; MSPI configuration read errors
+  raise; **a write error through GDAL raises** (84; programs that ended with status 0 and a damaged file now
+  fail); an RPC that a driver can't keep raises.
+* **Python and programs (P9):** the GLAS/GFM ids survive pickling; `shelve_image --multi-band` with a GDAL file;
+  the options of 67; `GaussianStretch` maximum; `VicarImageGroundConnection` band ranges; `vicar_update_glas` in
+  place.
+* **Crashes and errors (P10 to P13):** each crash listed in those steps raises a python exception instead, and the
+  errors of P11 name the file or the cause.
+
+## 6. The steps
+
+Order: P0; then P1 (the regressions); then the W/V steps (P2 to P9); then C/V (P10); then the rest (P11 to P14);
+rifle's (P15); the end (P16 to P18). Within a step, a finding's test from P0 is turned from `xfail` to pass in the
+same commit as its fix.
+
+Columns: **Class** effect/input; **Siblings** rule 6 (§2.2); **1.28** whether the fix goes to backport batch 8
+(§8).
+
+### P0. Baseline
+
+1. **Each finding's program becomes a strict `xfail` test**: `python/tests/unit/bug_hunt_fix2_test.py` (and C++
+   test cases beside the class's tests for 161 and the C++ only parts), each checked to fail for its own reason,
+   from `script/bug_hunt/findings/` and `script/bug_hunt/candidates/`. Crashes (C) run in a subprocess, so the
+   `xfail` doesn't take pytest down (the `review_pass2` tests' form). The environment findings: 84 and 83 with a
+   file size limit (`resource.setrlimit`, `full_disk.py`'s method), 85 and 86 with `strace -e inject` (skipped
+   without `strace`), 87 and 150 with `fork`. Rifle only (71, 139, 157) skip without their data.
+2. **Sibling 7 of §2.3 run** (does `adjustment_with_derivative` write into the caller's objects?).
+3. **D12's candidates K30 onward run** by the finder; each confirmed one joins its group's step.
+4. A known-good baseline: `check_all.sh --clean`, `installcheck` in pixi, asan and clang, `compare_pytest`'s
+   reference, the typed probe in the sanitizer build, `api_dump.py`.
+
+### P1. New in 2.0 (early, own batch)
+
+| # | What | Class | Siblings | Fix | 1.28 |
+|---|---|---|---|---|---|
+| 112 | `const&` getters alias the member | W/V | done now, by script (§2.3) | D3 | no (binding) |
+| 113 | `coordinate_to_index` with arrays returns `None` | W/V | done now, by script: 113, 114, sibling 7 only | lambda returning the arrays; refuse a wrong size | no |
+| 114 | `initial_guess`, `adjustment` lose their results | A/V | as 113 | lambdas returning tuples | no |
+| 117 | `WithParameterNested`/`Share` don't pickle | A/V | done (F11 factory sweep; and now exported against pickled: nothing more) | `pickle_serialization` | no |
+| 93 | `OrbitCorrection(orb)` not bound | A/V | done (F6 read again: the only one) | bind the constructor for the trampoline | no |
+| 159 | sigma 0 gives inf | E/I | done now: sibling 9 (old) | raise for sigma <= 0 in `TiePoint` and its residual; the siblings likewise | the siblings: yes |
+| 87 | forked child and the long `SPICEDATA` link | E/ENV | done (F9 read `spice_helper.cc`) | a child whose creator's link is gone makes its own | no |
+| 88 | tests don't compile without HDF5 | build | done (each `--without` build) | include `calc_raster.h` | no |
+| 94 | `make dist` can't be built | build | done (the 168 files listed) | the `.am` lists; a dist build in `check_all.sh --clean` (§9) | no |
+| 30 (rest) | docstrings lost after `namespace {` in five RSM files | A | done (batch 2c reruns) | move the anonymous namespace below the documented function, or doxygen's input | no |
+
+### P2. Real values read as integers (W/V, D6)
+
+| # | What | Class | Siblings | Fix | 1.28 |
+|---|---|---|---|---|---|
+| 52 | `read_all_bands` float bands: `read_double` truncated | W/V | done F3 (12 classes) | D6 | yes |
+| 53 | `RasterSubSample`, `MapReprojectedImage` `read_double` | W/V | done F3 | D6 | yes |
+| 118 | `IgcMapProjected`, `IgcSimulated`, `RasterAveraged`: integer in-memory copy | W/V | done now: **NEW** sibling 3 (`RpcImage`) | D6 | yes |
+| 136 | multifile DEMs read integers | W/V | F11 (`RasterMultifile::read_double`); now **NEW** sibling 2 | `read_double`; D6 | yes |
+| 152 | `MemoryRasterImageFloat` copy truncates | W/V | done now: **NEW** siblings 1, 2; `MemoryRasterImageRef` in the finding | D6 | yes |
+| 51 | `UInt32` `read` wraps | W/V | done F4 (every driver) | D6: document | yes (doc) |
+
+### P3. Fortran order (W/V, D4, upstream)
+
+| # | What | Class | Siblings | Fix | 1.28 |
+|---|---|---|---|---|---|
+| 115 | Fortran order arrays taken for C order | W,L/V | done F11 (10 functions) | D4 | no (SWIG typemaps differ; recorded for 1.28) |
+
+### P4. Edges and pixel conventions (W/V, D2)
+
+| # | What | Class | Siblings | Fix | 1.28 |
+|---|---|---|---|---|---|
+| 60 | `interpolate` refuses the last centre; resamplers drop edges | W/V | done (5 resamplers in the finding) | D2 | yes |
+| 95 | `DemMapInfo` gradient at the last row and column | W/V | done (candidates record: 5 places) | D2 | yes |
+| 100 | `GroundMaskImage` border | W/V | done (+ `region_masked`, F11) | D2 | yes |
+| 96 | `slope_and_aspect` aspect through south | W/V | not done (other angle interpolations; cheap: `atan2` results averaged) | interpolate the vector, not the angle | yes |
+| 58 | `intersection`, `map_union` half pixel | W/V | done now: `map_info.cc:235`, `:264` only; `QuickMosaic` is a caller | outer corners | yes |
+| 119 | `Magnify*` change the input's map; `MagnifyReplicate` corner | W/V | done now: the two | `transform().copy()`; the corner | yes (1.28's `MagnifyBilinear` offset differs: port with care) |
+| 156 | `Ipi.image_coordinate` half pixel | W/V | done (the extended form is right) | D2 | yes |
+| 122 | NITF corners written at outer corners, read as centres | W/V (small) | not needed (one writer, one reader) | D2b | no (convention) |
+| 90 | `CcorrMatcher` searches one pixel short; truncates the reference location | W/V | done F4b (every matcher against truth) | the last offset; match at the fractional location (or report its offset) | yes |
+| 123 | `RayCasterResampler` with `Start_sample` not 0 reads the wrong samples | W/V | by reading in F11: the `int` `final_rad_step` also lacks the range check of the double one | add the start sample; the range check | yes |
+| 102 | K4 (`QuickBirdTimeTable` edges), K7 (resampler at an exact half pixel) | E,W/V | done (candidates) | D2 | yes |
+| 61 | `to_utm(180)` zone 0 | W/V | done now: one formula | clamp to 60 | yes |
+| 63 | nearest neighbour takes the sample before | W/V | done now: `orbit_des.cc:188`, `:236` only | round | yes |
+| 101 | `change_to_geodetic360` across 0 | W/V | not done (cheap: `change_to_geodetic` the other way; K25 found the other boundaries right) | D7c | yes |
+| 48, 133 | `DatumGeoid96`: step at the date line; raises at the poles | W,E/V | done (56's `DidDatum` by reading) | wrap the sample, clamp the line; `DidDatum` likewise | yes |
+| 120 | `overview(n)` has the full resolution map and RPC | W/V | not done (other objects made from a dataset with a band's size: `GdalMultiBand` to check) | scale map and RPC | yes |
+
+### P5. Geometry and derivatives (W/V)
+
+| # | What | Class | Siblings | Fix | 1.28 |
+|---|---|---|---|---|---|
+| 36 | `CameraRadialDistortion` derivatives drop the distortion | W/V | done F4 (13 cameras) | carry `dr_over_r`'s gradient | yes |
+| 37 | `ArgusCamera.frame_coordinate` ignores the principal point | W/V | done F4 | use it | yes |
+| 38 | RPC/RSM look vector points up | E/V | done F4 (12 connections) | D7b | no (direction change) |
+| 39 | `root(..., 0.1)` where 0.01 is stated | W/V | done now: the two | 0.01 | yes |
+| 40 | rolling shutter: bracket at the end; 0.2 pixel | E,W/V | done F4 | inclusive bracket; tolerance in pixels | yes |
+| 41 | default `jac_cf`: one sided 0.1 m | W/V | done F4 (users listed); RSM's own 10 m one sided step (F11 "seen") | central difference, larger step | yes |
+| 43 | six orbits drop derivatives | W/V | done now: exactly six | D8 | yes |
+| 44 | `time_unix`, `unix_time` leap seconds | W/V | done F4 | D7d | D13 |
+| 46 | `pow(x, 0)` gradient NaN at 0 | W/V | partial (F4 checked operators with full gradients; 151 found later) | special case | yes |
+| 47, 59 | `Geocentric.latitude` geocentric | W/V | done F3 (callers; `enu_to_cf`, `SpiceDem` by reading) | D7a | callers only |
+| 49 | `OffsetImageGroundConnection.parameter_with_derivative` size | E/V | done F4 (75 classes) | size from its own gradient | yes |
+| 50 | `IgcArray.image_coordinate_jac_parm` columns | W/V | done F4 | place the columns | yes |
+| 57 | `height_range` swaps x and y | W/V | done now: none other | swap | yes |
+| 62 | `numeric_limits::min()` as lowest | W/V | done now: one | `lowest()` | yes |
+| 141 | `cf_look_vector_arr` framelet line | W/V | done now: one `% nline_framelet` | use the frame coordinate | yes |
+| 143 | Ipi collinearity residual without refraction | W/V | by reading: `IgcRollingShutter` stores `refraction_` and doesn't use it | apply as `image_coordinate` does | yes |
+| 144 | wrappers don't forward sizes and time | W,A/V | done now: **NEW** sibling 6 | forward (scaled for averaging) | yes |
+| 145 | `KeplerOrbit` 0/0 at the epoch | W/V | not done (cheap: other `/ sin(` in `orbit.cc`) | the singularity free form | yes |
+| 149 | `parse_time` takes the first ".ddd" | W/V | not done (other hand parsers of time strings) | fraction only after the seconds field | yes |
+| 154 | `WithParameterShare` mask copied once | W/V | n/a | D9 | yes, after D9 |
+| 34 | `ArrayAd_double_1.cols` garbage | W/V | done now: **NEW** sibling 5 | bind only the extents of the rank | no (binding) |
+
+### P6. Stale state (W/V)
+
+| # | What | Class | Siblings | Fix | 1.28 |
+|---|---|---|---|---|---|
+| 31 | DEM set on averaged/magnified connection lost by pickling | W/V | done F5 (the only two) | save `dem_` | yes |
+| 64 | `OrbitListCache` never observes | W/V | done F3 | `add_observer`, pass the change on | yes |
+| 65 | `KeplerOrbit` setters don't notify (+ others by reading) | W/V | done F3 | `notify_update` in each | yes |
+| 66 | wrapping orbits and `SubCamera` don't observe (the `Ipi` part is 142) | W/V | done F3 | observe; re-observe on replacement | yes |
+| 142 | `Ipi` camera replaced: cache and observer stale | W/V | duplicate of 66's `Ipi` part | re-observe in the `Ipi` setters; key the cache on band | yes |
+| 98 | an observer added on every save | L/V | done now: none other (`Ipi`'s is load only) | on load only | yes |
+| 124 | `CalcRaster` pixel reads stale | W/V | done F11 | observe, or drop the tile cache when an input changes | yes |
+| 126 | `GdalMultiBand.set_map_info`/`set_rpc` don't reach the bands | W/V | not done (cheap) | push to the bands | yes |
+| 128 | `CartLabMultifile` keeps the old lookup | W/V | not done (`VicarCartLabMultifile` is a subclass) | empty and reset | yes |
+| 131 | `IbisFile.set_column_type` | E,L/V | — | update `col_type`; the flush keeps `U_FORMAT` | yes |
+
+### P7. RSM and RPC (W/V, and 103 C/V)
+
+| # | What | Class | Siblings | Fix | 1.28 |
+|---|---|---|---|---|---|
+| 68, 72, 158 | `generate_rpc` grid; pole inside the image | W/V | done now: **NEW** sibling 8 (minor) | the grid; D5 | yes |
+| 103 | `Rsm` planet `SimpleDem` segfault | C/V | done now: the only such cast | `pdem` | yes |
+| 104 | single section `RsmGrid` from TRE: range 0 | W,E/V | read by F11 (RP, multi section right) | set from the TRE's domain | yes |
+| 105 | `RsmGrid.tre_string` `int` overflow | W/V | read by F11 (the RSM files in full) | refuse, or widen | yes |
+| 106 | multi section truncates the section size | W/V | F11 | real arithmetic | yes |
+| 107 | `fill_in_ground_domain_vertex` slips | W/V | F11 | the three lines | yes |
+| 108 | grid fit wrong at the image edge | W/V | F11 | call the grid's `extrapolate_*` in `fit` | yes |
+| 109 | z range ends refused | E,W/V | F11 | D2 (closed range) | yes |
+| 110 | section fit keeps outside points | W/V | F11 | the range test of `generate_data` | yes |
+| 111 | `RsmDirectCovarianceA`: `add_image` unbound; TRE ignores NPART | L,A/V | F11 | bind; write what NPART says | the C++ part |
+| 140 (second half) | `RsmAdjustableParameterB` powers, no parameters | C/I | 56 | size checks | yes |
+
+rifle (F12 item 1) checks 104, 105, 107, 109, 110 and 158 against MSP; its results may change these rows.
+
+### P8. Files and readers (W/V, E/V, and the environment ones)
+
+| # | What | Class | Siblings | Fix | 1.28 |
+|---|---|---|---|---|---|
+| 129 | `VicarLiteFile`: pixel-is-point; RPC error terms | W/V | done F11 (`f161`, three readers) | honour `GTRASTERTYPEGEOKEY`; read the terms | yes |
+| 130 | VICAR map labels past 180; old tags kept | W,E/V | not done (other `MapInfo::subset` callers that need `latitude_range_correct`) | apply it in `subset`; delete the other kind's tags | yes |
+| 134 | `zldel` arguments swapped | W/V | done now: 14 calls, the four named | swap | yes |
+| 135 | lite opens files it can't read | E/V | — | refuse in the constructor | yes |
+| 121 | planetocentric map lost (flattening for inverse) | L/V | done now: one call | `inverse_flattening` | yes |
+| 125 | NaN no data never recognized | W,E/V | done now: **NEW** sibling 4 (`QuickMosaic`) | `isnan` when the no data value is NaN | yes |
+| 84 | GDAL write errors silent | L/ENV | done now: the three calls | check `FlushCache`, `GDALClose`, `CPLGetLastErrorType` after writes; raise | yes |
+| 85 | MSPI configuration read error gives zeros | W/ENV | partial (82 names the readers with bare stream errors) | check `bad()`; require the keys | yes |
+| 89 | RPC lost with PAM off | L/ENV | the read only case is D12's question | raise when the driver can't keep it | yes |
+| 99 | `MemoryMapArray` leaks its descriptor | L/I | done now: the only raw `open` | close on throw | yes |
+
+### P9. Python and programs (W/V, E/V)
+
+| # | What | Class | Siblings | Fix | 1.28 |
+|---|---|---|---|---|---|
+| 54 | GLAS/GFM ids as python attributes | E/V | done F3 (40 places) | pass the ids explicitly, or a C++ member | yes |
+| 55 | `shelve_image --multi-band` with GDAL | E/V | done (the `pickle=False` list) | serialize `GdalMultiBand` | yes |
+| 67 | options accepted and ignored | W,E/V | done F8 (42 programs) | each | yes |
+| 70 | `GaussianStretch` 32768 | W/V | done now: one | 32767 | yes |
+| 97 | `mars_fix_projection` south | W/V | done now: the one function | `-?` in the patterns | yes |
+| 148 | greedy band range pattern | W,E/V | done now: the two | non greedy | yes |
+| 153 | `vicar_update_glas(f, f)` deletes the file | L/V | done now: one | skip the copy when the names are the same | yes |
+| 69 | `IbisFile` column out of range | C/I (valid python) | done now: `IbisFile.__getitem__` (`ibis_file_extension.py:77`) to check with it | `IndexError` | yes |
+
+### P10. Crashes on valid input (C/V)
+
+| # | What | Class | Siblings | Fix | 1.28 |
+|---|---|---|---|---|---|
+| 32 | `MemoryMultiBand` band after the parent is gone | W,C/V | done (fix batch 1's reference member sweep; the `drop_root` probe) | the bands share the buffer, as `read_all_bands` does | yes |
+| 74, 75, 83 | VICAR: a refused write rewritten in the destructor; lite write on a read only map; close repeated | C/V, C/ENV | done now: `~VicarTiledFile` flushes (`vicar_tiled_file.h:43`, 74's path), `~IbisFile` (83); `GdalRasterImage` catches | clear the dirty mark on failure; check access; mark closed after a failed close | yes |
+| 116 | `TiePointCollection` appended while iterated | C/V | done now: the only `make_iterator` | `extend` iterates a snapshot; the iterator checks the size | the python part |
+| 127 | `int` products for buffer sizes | C/V | done F3/F5: `misc_array_function.cc:153`, 56's sums | `size_t` before the product | yes |
+| 151 | `atan2` with one constant operand | C/V | partial (C16) | handle a size 0 gradient | yes |
+| 155 | `TiePoint.ic_pred` with no ground location | C/V | done now: the one unchecked use | raise | yes |
+
+### P11. Errors, leaks and the rest on valid input (E, L, A)
+
+| # | What | Class | Siblings | Fix | 1.28 |
+|---|---|---|---|---|---|
+| 82 | bare `iostream error` from four readers; `IkonosReflectance` | E/I | done F7 | name the file and the field | yes |
+| 86 | SPICE read error gives NaN | W/ENV | — | D11: refuse a NaN state | yes |
+| 150 | a failed kernel breaks forked children | E/V | — | add to the list only after `furnsh_c` succeeds | yes |
+| 132 | `AirMspiOrbit` last interval | E/V | done now: only this class | allow it | yes |
+| 146 | `OrbitOffsetCorrection` first and last point | E/V | done now: its four sites | `[first, last]` both inclusive as documented | yes |
+| 147 | `OrbitDes.convert_to_cf` with attitude past the positions | E/V | — | evaluate within the orbit's range | yes |
+| 160 | `k_distort` sizes; `Ipi.image_coordinate_extended` unbound | E,A/V,I | — | check in the constructor (1 and 2 padded); bind | the C++ part |
+| 102 | K8 (`OrbitQuaternionList` of one point), K10, K11 (`RpcImage::fit` writes into the current directory) | E,L | done (candidates) | check; temporary directory | yes |
+| 156 | `OgrWrapper` takes any "mars" GEOGCS for Mars | A/V | — | match the datum, not the name | yes |
+| 133 | (in P4) | | | | |
+
+### P12. Invalid input from outside (D10)
+
+| # | What | Class | Siblings | Fix | 1.28 |
+|---|---|---|---|---|---|
+| 91 | DES interpolation type unchecked | W/I | done F7 (fuzzed every TRE and DES reader) | check; rerun the DES fuzz targets after (F7 couldn't get past it) | yes |
+| 92 | RSM TRE numbers to `int` | C/I | done F7 (siblings of 23, 26, 29) | check | yes |
+| 79 | VICAR `RECSIZE` against `NS` | C/I | — | compare on open | yes |
+| 77 | GeoTIFF tags in a VICAR label parsed unchecked | W/I | done now: the other `istringstream`s in `vicar_lite_file.cc` (`:439` to `:533`) are the same function family: check each | `parse_double` as `VicarFile` does | yes |
+| 56 (TRE parts) | `rsm_adjustable_parameter_b.cc:126`, `:133`, `:148`; `rsm_indirect_covariance_b.cc:367` | C/I | in 56 | check | yes |
+| 76 | XML archive without its closing tag | C/I | archives | D10: check the stream end first | yes |
+
+### P13. Invalid input, the cheap checks (D1)
+
+| # | What | Class | Siblings | Fix | 1.28 |
+|---|---|---|---|---|---|
+| 33 | `area_any_masked` with no lines | C/I | done F5 | check | yes |
+| 35 | `Dem.intersect` resolution 0 hangs | C/I | done now: one | require > 0 | yes |
+| 42 | `SpiceKeplerOrbit` range unchecked | E/I | done F4 | check | yes |
+| 45 | `SubRasterImage`, `VicarLiteRasterImage` reads unchecked | W/I | done F4 (36 classes) | check | yes |
+| 56 | the six confirmed sizes and shapes | C,W/I | it is a sweep | check | yes |
+| 140 (first half) | percentile 100 | E/V | — | accept 100 | yes |
+| 156 | `AutoDerivative` of mixed sizes; `ArrayAd_double_1(3, 4, 2)` | W/I | C16 | check sizes; bind the rank's constructor | C++ part |
+
+Recorded, no step: 19, 78, 81 (and the "by reading" parts of 56 nobody reaches).
+
+### P14. Third party and test code (D11)
+
+161 (test code: `try` in thread bodies, no reload in `struct Reset` destructors); 86's guard is in P11; 73 and 80
+reported to the VICAR RTL; 11b to the plugin; the 1.x recipe's plugin pin. 161 is 2.0 test code: no backport.
+
+### P15. After rifle
+
+137, 138, 139 (MSPI), 71 and 157 (ISIS subsets and kernels), K15, K17, and rifle's own findings (201 onward),
+with the rows above that rifle's MSP comparison changes. Planned when `bug_hunt_findings_rifle.md` comes back.
+
+### P16. End checks
+
+As plan 1's C7: `check_all.sh --clean` over the six builds; `installcheck` in pixi, asan and clang;
+`compare_pytest` against P0's reference (every change named in §5); `make mypy`. The finder reruns every finding
+program (each gives the right answer or a python error), the typed probe in the sanitizer build (plain and with
+`BH_DROP_ROOT=1`), `cxx_suites.sh fptrap` (suites that stop trapping are named: 145's `KeplerOrbit`, 46), the
+conformance and oracle runs (`conform_drv.py`, `oracle_drv.py`, and the 1.28 comparison, whose differences must
+all be §5's), `api_dump.py`/`api_compare.py` (only P1's and P5's binding changes), §9's new sweeps (empty or every
+line accepted), `expected_changes.py` over the batches, the DES fuzz targets after 91, `fault.py` on the GDAL and
+VICAR suites after 83 and 84, and a rifle run.
+
+### P17. Backport batch 8 (D13, §8)
+
+With the tests, built with gcc 15.2 and gcc 11.2 as before.
+
+### P18. Records
+
+`RELEASE_NOTES_2.0.md` (§5); §11.2 and §12 rows for D3 and D4 (upstream); the log; the plan's status; §9's tools
+added where decided.
+
+## 7. Final table of checks
+
+| Findings | Check after the fix |
+|---|---|
+| 112 | `t0 = orb.epoch; orb.epoch = t0 + 10; orb.epoch - t0 == 10`; `f = cam.focal_length_with_derivative; cam.focal_length = 200` leaves `f`; `f *= 2` raises or doesn't touch the camera; §9's getter sweep reports no value class with the default policy |
+| 113, 114 | the results come back; a wrong sized output raises; §9's reference argument sweep is empty |
+| 117, 93 | pickle round trip; a python `OrbitCorrection` subclass corrects its orbit |
+| 159 | sigma 0 raises `ValueError`/`RuntimeError` naming the tie point |
+| 87, 150 | a forked child after the parent exits loads the kernels; a failed kernel in the parent doesn't stop the child |
+| 88, 94 | `without_builds.sh nohdf5` and `dist` build and pass `make check` |
+| 52, 53, 118, 136, 152, siblings 1 to 3 | a Float32 image through every route (`read_double`, `copy`, `save`, the in-memory copies, the multifile DEMs) keeps 1.75, -2.5, 0.25; the new C++ conformance test over every `RasterImage` class |
+| 115 | `a.T` and `np.asfortranarray(a)` write and pickle as `a`; the skeleton's test passes |
+| 60, 95, 100, 58, 156, 102, 109 | the D2 convention test per class: last centre accepted, outer half pixel inside, the two edges symmetric; `MapReprojectedImage(m, m.map_info)` returns `m` with no zero column |
+| 90, 123 | `match_truth.py`: a move of 14 pixels after the guess is found, a reference location of 100.7 gives the right match; `ray_caster_project` against `RayCasterResampler` with a start sample of 100 |
+| 119, 122, 129, 130 | the input map unchanged; NITF corners round trip; the three VICAR readers agree on `f161`/`f162`'s files |
+| 36, 37, 41, 43, 46, 50, 141, 143 | F4's derivative and round trip checks pass for every class (`conform_drv.py`; `conform_accepted.tsv` loses those rows) |
+| 38, 39, 40 | `Dem.intersect` and `IgcRayCaster` work on RPC and RSM connections; round trips to 0.01 pixel |
+| 44, 47, 59 | `time_unix(1709251200)` is 2024-03-01T00:00:00Z; `Geocentric(...).latitude` equals the `Geodetic`'s; `Rpc.image_coordinate` of a `Geocentric` point equals the `Geodetic`'s |
+| 31, 64, 65, 66, 98, 124, 126, 128, 131, 142 | F5's set oracle: the object set later, its pickled copy and a fresh object agree; one update after 1,000 saves takes as long as before |
+| 68, 72, 158 | the generated RPC's grid reaches the last line and the top height; the pole cases raise (or refit, D5) |
+| 103 to 111 | each program gives the right number; rifle's MSP comparison agrees |
+| 84, 83, 85, 86 | `fault.py` on the GDAL and VICAR suites: an exception for every injected write error, no crash; `full_disk.py`: every writer raises |
+| 125, sibling 4 | a NaN no data DEM and a NaN fill mosaic |
+| 54, 55, 67, 70, 97, 148, 153 | each program's case right |
+| 32, 74, 75, 116, 127, 151, 155, 69 | each raises or works, in the sanitizer build too |
+| 91, 92, 79, 77, 76 | each raises; the DES fuzz targets run past the old check with no new report |
+| 33, 35, 42, 45, 56, 140, 156, 160 | each raises a python exception (the sanitizer build too) |
+| 161 | `cxx_suites.sh` fault runs: no `terminate` |
+| All | P16's list; mypy clean; `compare_pytest` changes all in §5; rifle |
+
+## 8. The backport batch for `maintain_1.28` (batch 8)
+
+**Goes to 1.28** (old findings, C++ or python logic; built with gcc 15.2 and 11.2): P2 (D6's flag, done the 1.28
+way; 51's note), P4 (60, 95, 96, 100, 58, 119 with care, 156, 90, 123, 102, 61, 63, 101 only if D7c's raise is wanted
+there, 48, 133, 120), P5 (36, 37, 39, 40, 41, 43, 46, 49, 50, 57, 62, 141, 143, 144, 145, 149, 154 after D9; 59's
+callers), P6 (all), P7 (all but 111's binding), P8 (all), P9 (all), P10 (32, 74, 75, 83, 127, 151, 155; 116's
+python `extend`), P11 (all but 160's binding), P12 (all), P13 (C++ parts), and 159's two old siblings. 44 and D6's
+in-memory copies by D13.
+
+**Doesn't go:**
+
+| Findings | Why |
+|---|---|
+| 87, 88, 93, 94, 112, 113, 114, 117, 159, 30 | new in 2.0 |
+| 34, 111 (binding), 115, 116 (iterator), 156 (`ArrayAd` constructor), 160 (binding), 112's three old coordinate cases | binding fixes: 1.28 is SWIG; 115's SWIG typemaps would need a fix of their own (recorded for 1.28) |
+| 38, 47 (the class change), 122 (D2b) | contract changes (D7, D2b); 1.28 gets 59's callers fixed |
+| 161 | 2.0 test code |
+| 19, 73, 78, 80, 81 | recorded, or another library's |
+
+## 9. The phase's tools: keep as regular checks, or one time (F13 item 5)
+
+Adding them is fix work (P18), the maintainer deciding which.
+
+| Tool | Keep? | Where |
+|---|---|---|
+| **New: binding sweeps** (the two scripts of §2.3, made one `script/check_binding_sweeps.py`): `const&` getters of a bound value class with the default policy; bindings with a non-const reference argument of a cast type; classes exported for serialization with no pickle in their binding or a python base; `RasterImage` classes that are real valued without the D6 flag | **keep** | `check_all.sh` beside `check_binding_names.py`, with a file of accepted lines |
+| `check_binding_names.py` (a name bound twice) | keep | `check_all.sh` (copied from the skeleton) |
+| `api_dump.py`, `api_compare.py` | keep, with a file of accepted lines so a rerun shows only what is new | `check_all.sh` report, and after every binding change |
+| `typed_drv.py` (typed probe), plain and sanitizer, `BH_DROP_ROOT=1` | keep | at milestones (an hour) |
+| `conform_drv.py` / `conform_one.py` (F4) and `conform_files.py` | keep: move the checks into the test suite (a pytest per interface over the factory), `conform_accepted.tsv` with them | `installcheck` (1.5 minutes with 11 processes) |
+| `oracle_drv.py` (F5: copy, set, twice, another process, 1.28) | keep the copy and set oracles as tests; the 1.28 comparison at milestones while 1.28 is maintained | test suite / milestone |
+| `match_truth.py`, `resample_truth.py`, `sba_truth.py`, `feature_truth.py` (F4b) | keep, small versions as tests (they are the first tests of these classes that know the answer) | test suite |
+| `trampoline_probe.py` | keep as a test | test suite |
+| `serialize_members.py` | keep (cheap) | `check_all.sh` report |
+| `expected_changes.py` | keep | each fix batch's review |
+| `tier_a.py`, `env_char.py`, `env_compare.sh` (F14) | keep: `third_party_testing_plan.md` T7's procedure; tier A small in `make check`, large in its own target | env updates |
+| `bin_usage.py`, `bin_help.py` | keep as tests (usage text against code; `--help` of every program) | test suite |
+| `without_builds.sh` (each `--without`, `make dist`) | keep | `check_all.sh --clean` (catches 88 and 94's kind) |
+| fuzz harness (`fuzz_*`) for TRE, DES, VICAR labels, time strings | keep for outside input; the archive targets were one time | after changes to those parsers |
+| `cxx_suites.sh` (traps, valgrind, random order) | traps at milestones; valgrind at releases (hours) | milestones |
+| `fault.py`, `full_disk.py` | keep the script; run at releases and after I/O changes | releases |
+| `tests_check.py`, `mutate.py`, `pymutate.py` | occasional reports (before a review) | — |
+| `damage.py` | one time for archives (trusted); keep for outside formats | — |
+| `known_bugs.tsv`, `risk_map.py` | one time; rerun the risk map before the next review | — |
+| `large_file.py`, `runout.py`, `env_probe.py`, `extra_warnings.py`, `asan.sh` probes of F2 | one time | — |
+
+## 10. Still open outside this plan
+
+* Rifle's F12 and F14 T5 (`phase10_rifle_brief.md`): findings 201 onward, and the rows rifle settles (P15).
+* D12: the ~45 "seen, not chased" items, F5's three questions, F10.3's RasterGM question, K15, K17, K27.
+* The final review of plan §8.6 item 2 (a session that took no part reads everything and says what wasn't
+  looked at), after this plan and before the maintainer decides.
+* Not findings, kept for later: the GDAL 3.11 against 3.13 `gdalwarp` difference (F14 T3); one lock in the VICAR
+  RTL shared by geocal and the plugin (findings §4); the dead code under `#ifndef HAVE_SPICE` (K24); the
+  `PhaseCorrelationMatcher` acceptance test that doesn't exist (F4b).
+
+## 11. The plan's session's review (2026-11-29, geocal-repo-8a, Opus)
+
+Read in full against the findings and the step records. The groups, the clusters, the step order (P1 first, then
+W/V) and the recommendations are as I would have written them; the estimate says plainly how rough it is. Three
+points, none of which changes a step:
+
+1. **D12, the ~45 items seen and not chased.** I'd run them as candidates K30 onward **at the end of Phase 10**,
+   as the first candidates were (plan §8.6 item 1), not in P0: then Phase 10 ends with every suspicion run or
+   closed, and the fix plan gets their findings before the maintainer decides. About a day of a sub-agent's time.
+2. **The final review (plan §8.6 item 2) is still to do**, by a session that took part in none of this: after
+   this plan, before the decisions. The session geocal-repo-cd (Fable) is waiting and has seen none of the work;
+   the maintainer chooses whether it does it.
+3. **Small:** whether 98 is old or new is one run of `k12` under `py128.sh` (P0); the draft's reading of
+   "129/161a" (finding 129, with programs `f161` and `f162`) is what I meant.

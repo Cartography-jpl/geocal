@@ -605,9 +605,6 @@ def test_f166_rotated_map_keeps_resolution():
 # --- 167: TLE years before 2000 ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 167: orbit_from_tle reads every TLE year as 20yy"
-)
 def test_f167_tle_year_1998():
     line2 = "2 25544  51.6416 247.4627 0006703 130.5360 325.0288 15.72125391563537"
     line1 = "1 25544U 98067A   98264.51782528 -.00002182  00000-0 -11606-4 0  2927"

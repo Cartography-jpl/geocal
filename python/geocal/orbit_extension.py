@@ -40,10 +40,12 @@ def _kepler_orbit_from_tle(cls: type[KeplerOrbit], tle: str) -> KeplerOrbit:
     depends on the SPICE toolkit"""
     tle_arr = tle.split()
     t = tle_arr[3]
-    # Note we assume year is for 20xx. We'd need to add handling for
-    # older TLEs for 19xx.
+    # The TLE convention for the two digit year: 57 to 99 are 1957 to
+    # 1999, 00 to 56 are 2000 to 2056 (this read every year as 20yy).
+    yy = int(t[0:2])
+    year = 1900 + yy if yy >= 57 else 2000 + yy
     epoch = (
-        Time.parse_time(f"20{t[0:2]}-01-01T00:00:00Z")
+        Time.parse_time(f"{year}-01-01T00:00:00Z")
         + (float(t[2:]) - 1) * 24 * 60 * 60
     )
     # Look for mu at http://www.orbiterwiki.org/wiki/Orbital_elements

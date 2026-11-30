@@ -2194,6 +2194,9 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   - `ArrayAd_double_1` has no `cols` or `depth`, and `ArrayAd_double_2` no
     `depth`: they read past the array's extents (garbage, or a crash). Only
     the extents of the rank are bound.
+  - `KeplerOrbit.orbit_from_tle` reads the two digit year as TLEs define
+    it, 57 to 99 as 1957 to 1999 (it read every year as 20yy: a 1998 TLE
+    gave an orbit in 2098).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

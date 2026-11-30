@@ -266,6 +266,12 @@ BOOST_AUTO_TEST_CASE(ic_pred_and_diff)
   diff.reference(tp.ic_diff(*igccol));
   BOOST_CHECK_SMALL(diff(0, 1), 1e-8);
   BOOST_CHECK_SMALL(diff(1, 1), 1e-8);
+  // With no ground location these raise (finding 155: a null pointer
+  // dereference)
+  TiePoint tp2(2);
+  tp2.image_coordinate(0, std::make_shared<ImageCoordinate>(0.5, 701.0));
+  BOOST_CHECK_THROW(tp2.ic_pred(*igccol), Exception);
+  BOOST_CHECK_THROW(tp2.ic_diff(*igccol), Exception);
 }
 
 namespace {

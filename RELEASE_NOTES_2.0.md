@@ -2579,6 +2579,8 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     segmentation fault), so `LnLookVectorWithDerivative.view_azimuth` and
     `QuaternionCamera.euler_with_derivative` work with constant components;
     gradients of different sizes raise.
+  - `TiePoint.ic_pred` and `ic_diff` raise for a tie point with no ground
+    location (a null pointer).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

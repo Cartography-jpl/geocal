@@ -267,10 +267,6 @@ def test_f151_euler_with_derivative_constant_component():
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 155: ic_pred without a ground location ends the process",
-)
 @pytest.mark.parametrize("call", ["ic_pred", "ic_diff"])
 def test_f155_ic_pred_no_ground_location(stereo_unit_test_data, call):
     d = str(stereo_unit_test_data)

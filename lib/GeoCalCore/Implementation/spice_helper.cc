@@ -865,21 +865,27 @@ Time SpiceHelper::parse_time(const std::string& Time_string)
   //-----------------------------------------------------------------------
   // Change CCSDS ASCII format to one that str2et_c can parse. This
   // changes something like "1996-07-03T04:13:57.987654Z" to
-  // "1996-07-03 04:13:57 UTC"
-  // We strip off the fractional part, and treat it separately. This is
-  // to avoid minor roundoff problems that occur since we generate the
-  // data as et, but store internally as pgs.
+  // "1996-07-03 04:13:57.987654 UTC"
+  // We strip off the fractional part of the seconds, and treat it
+  // separately. This is to avoid minor roundoff problems that occur
+  // since we generate the data as et, but store internally as pgs.
+  // Only a fraction that follows a seconds field (hh:mm:ss.ddd) is
+  // taken: any other (a Julian date, "JD 2457056.5", or minutes,
+  // "10:30.5") is left for str2et_c. (This took the first ".ddd" in the
+  // string, whatever field it was in.)
   //-----------------------------------------------------------------------
 
   std::string t = std::regex_replace(
       Time_string,
-      std::regex("(\\d{4}-\\d{2}-\\d{2})T(\\d{2}:\\d{2}:\\d{2})(\\.\\d+)?Z"),
+      std::regex("(\\d{4}-\\d{2}-\\d{2})T(\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?)Z"),
       "$1 $2 UTC");
-  t = std::regex_replace(t, std::regex("\\.\\d+"), "");
   double frac = 0.0;
   std::smatch mt;
-  if(std::regex_search(Time_string, mt, std::regex("(\\.\\d+)")))
-    frac = string_to<double>(mt[1].str());
+  if(std::regex_search(t, mt,
+                       std::regex("(\\d{1,2}:\\d{1,2}:\\d{1,2})(\\.\\d+)"))) {
+    frac = string_to<double>(mt[2].str());
+    t = mt.prefix().str() + mt[1].str() + mt.suffix().str();
+  }
   str2et_c(t.c_str(), &et);
   spice_error_check();
   return Time::time_et(et) + frac;

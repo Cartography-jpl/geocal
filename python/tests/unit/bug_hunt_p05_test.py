@@ -415,10 +415,6 @@ def test_f145_kepler_orbit_epoch_velocity(ecc):
 # --- 149: parse_time fractions ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 149: parse_time takes the first .ddd as a fraction of a second",
-)
 @pytest.mark.parametrize(
     "s,ref,add",
     [

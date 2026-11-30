@@ -2235,6 +2235,9 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     pixel in sample for an image moving 20 pixels a line time). Its
     `time_table` setter takes the new table's tolerance (it kept the old
     one's: 2 lines off for a table 1e5 times finer, also after pickling).
+  - `Time.parse_time` (SPICE) takes a fraction of a second only after a
+    seconds field: it took the first ".ddd" anywhere, so "JD 2457056.5" was
+    12 hours off and "2015-02-03 10:30.5 UTC" 29.5 s off.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

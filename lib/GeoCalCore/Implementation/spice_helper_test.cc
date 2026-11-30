@@ -213,6 +213,19 @@ BOOST_AUTO_TEST_CASE(time_conversion)
   SpiceToolkitTimeInterface tk;
   BOOST_CHECK_EQUAL(tk.to_string(tk.parse_time("2010-03-04T05:06:07.250000Z")),
                     "2010-03-04T05:06:07.250000Z");
+  // A fraction is only taken apart after a seconds field; a Julian date
+  // or fractional minutes go to str2et_c whole (finding 149: the first
+  // ".ddd" anywhere was taken as seconds)
+  Time ref = SpiceHelper::parse_time("2015-02-03T00:00:00Z");
+  BOOST_CHECK_SMALL(SpiceHelper::parse_time("JD 2457056.5") - ref, 1e-3);
+  BOOST_CHECK_SMALL(SpiceHelper::parse_time("JD 2457056.75") - ref - 6 * 3600.0,
+                    1e-3);
+  BOOST_CHECK_SMALL(SpiceHelper::parse_time("2015-02-03 10:30.5 UTC") - ref -
+                        (10 * 3600.0 + 30 * 60 + 30),
+                    1e-3);
+  BOOST_CHECK_SMALL(SpiceHelper::parse_time("2015-02-03 10:30:20.25 UTC") -
+                        ref - (10 * 3600.0 + 30 * 60 + 20.25),
+                    1e-6);
 }
 
 BOOST_AUTO_TEST_CASE(conversion_between_frames)

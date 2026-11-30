@@ -1,8 +1,88 @@
 #include "gdal_multi_band.h"
 #include <memory>
 #include "gdal_raster_image.h"
+#include "geocal_serialize_support.h"
 
 using namespace GeoCal;
+
+#ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
+
+template<class Archive>
+void GdalMultiBand::serialize([[maybe_unused]] Archive& ar,
+                              [[maybe_unused]] const unsigned int version)
+{
+  // The bands are made again from the file by the constructor
+  // (load_construct_data), so they share one dataset as when opened.
+  GEOCAL_GENERIC_BASE(RasterImageMultiBand);
+  GEOCAL_BASE(RasterImageMultiBandVariable, RasterImageMultiBand);
+  GEOCAL_BASE(GdalMultiBand, RasterImageMultiBandVariable);
+}
+
+GEOCAL_IMPLEMENT(GdalMultiBand);
+
+template<class Archive>
+void boost::serialization::save_construct_data(
+    Archive& ar, const GdalMultiBand* d,
+    [[maybe_unused]] const unsigned int version)
+{
+  // Local primitive types, which aren't tracked (as GdalRasterImage).
+  std::shared_ptr<GdalRasterImage> g = d->gdal_raster_image(0);
+  if(!g || g->gdal_data_base().archive_paths().empty())
+    throw GeoCal::Exception(
+        "Can't serialize a GdalMultiBand that wasn't opened from a file");
+  std::string file_name = g->gdal_data_base().archive_paths()[0].save_name();
+  bool update = g->update();
+  int number_tile = g->number_tile();
+  int number_tile_line = g->number_tile_line();
+  int number_tile_sample = g->number_tile_sample();
+  ar << GEOCAL_NVP(file_name) << GEOCAL_NVP(number_tile) << GEOCAL_NVP(update)
+     << GEOCAL_NVP(number_tile_line) << GEOCAL_NVP(number_tile_sample);
+}
+
+template<class Archive>
+void boost::serialization::load_construct_data(
+    Archive& ar, GdalMultiBand* d, [[maybe_unused]] const unsigned int version)
+{
+  std::string file_name;
+  int number_tile, number_tile_line, number_tile_sample;
+  bool update;
+  ar >> GEOCAL_NVP(file_name) >> GEOCAL_NVP(number_tile) >>
+      GEOCAL_NVP(update) >> GEOCAL_NVP(number_tile_line) >>
+      GEOCAL_NVP(number_tile_sample);
+  // Relative to the archive's directory, not the current one.
+  ::new(d) GdalMultiBand(GeoCal::ArchivePath(file_name), number_tile, update,
+                         number_tile_line, number_tile_sample);
+}
+
+template void boost::serialization::save_construct_data(
+    boost::archive::polymorphic_oarchive& ar, const GdalMultiBand* d,
+    const unsigned int version);
+
+template void boost::serialization::load_construct_data(
+    boost::archive::polymorphic_iarchive& ar, GdalMultiBand* d,
+    const unsigned int version);
+
+#endif
+
+//-----------------------------------------------------------------------
+/// Open a file, with its name as an ArchivePath (relative names are
+/// resolved against the directory of an archive being read). Used to
+/// read a GdalMultiBand from an archive.
+//-----------------------------------------------------------------------
+
+GdalMultiBand::GdalMultiBand(const ArchivePath& Fname, int Number_tile,
+                             bool Update, int Tile_number_line,
+                             int Tile_number_sample)
+{
+  std::shared_ptr<GdalRasterImage> g = std::make_shared<GdalRasterImage>(
+      Fname, 1, Number_tile, Update, Tile_number_line, Tile_number_sample);
+  raster_image_.emplace_back(g);
+  gd = g->data_set();
+  // b is 1 based.
+  for(int b = 2; b <= gd->GetRasterCount(); ++b)
+    raster_image_.emplace_back(std::make_shared<GdalRasterImage>(
+        gd, b, Number_tile, Tile_number_line, Tile_number_sample));
+}
 
 //-----------------------------------------------------------------------
 /// Constructor.
@@ -11,7 +91,9 @@ using namespace GeoCal;
 GdalMultiBand::GdalMultiBand(const std::string& Fname, int Number_tile,
                              int Tile_number_line, int Tile_number_sample)
 {
-  std::shared_ptr<GdalRasterImage> g = std::make_shared<GdalRasterImage>(Fname);
+  // The first band takes the tiling too (it took the defaults)
+  std::shared_ptr<GdalRasterImage> g = std::make_shared<GdalRasterImage>(
+      Fname, 1, Number_tile, false, Tile_number_line, Tile_number_sample);
   raster_image_.emplace_back(g);
   gd = g->data_set();
   // b is 1 based.
@@ -32,7 +114,8 @@ GdalMultiBand::GdalMultiBand(const std::string& Fname, int Number_tile,
                              int Tile_number_line, int Tile_number_sample)
 {
   std::shared_ptr<GdalRasterImage> g = std::make_shared<GdalRasterImage>(
-      Fname, 1, Allowed_drivers, Open_options, Sibling_files);
+      Fname, 1, Allowed_drivers, Open_options, Sibling_files, Number_tile,
+      false, Tile_number_line, Tile_number_sample);
   raster_image_.emplace_back(g);
   gd = g->data_set();
   // b is 1 based.

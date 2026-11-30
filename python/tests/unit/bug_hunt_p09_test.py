@@ -57,9 +57,6 @@ def test_f54_platform_id_survives(isolated_dir, unit_test_data):
 
 
 @require_serialize
-@pytest.mark.xfail(
-    strict=True, reason="finding 55: GdalMultiBand can't be written to a shelve"
-)
 def test_f55_shelve_image_multi_band_gdal(isolated_dir):
     f = geocal.GdalRasterImage(
         "mul.tif", "GTiff", 10, 12, 2, geocal.GdalRasterImage.Byte
@@ -75,8 +72,10 @@ def test_f55_shelve_image_multi_band_gdal(isolated_dir):
     assert r.returncode == 0, r.stderr[-500:]
     mb = geocal.read_shelve("mb.xml")
     assert mb.number_band == 2
-    assert mb.number_line == 10
-    assert mb.number_sample == 12
+    # A multiband image has no number_line: its bands do
+    assert mb.raster_image(0).number_line == 10
+    assert mb.raster_image(1).number_sample == 12
+    assert mb.raster_image(0).read(0, 0, 1, 1)[0, 0] == 7
 
 
 # --- 67: options accepted and ignored (the part that runs) ---

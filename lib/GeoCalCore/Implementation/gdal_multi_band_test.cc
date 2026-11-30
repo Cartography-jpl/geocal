@@ -160,4 +160,37 @@ BOOST_AUTO_TEST_CASE(copy_constructors_and_drivers)
                     Exception);
 }
 
+BOOST_AUTO_TEST_CASE(serialization)
+{
+  // Finding 55: a GdalMultiBand can be written to an archive (shelve_image
+  // --multi-band of a GDAL file), and its bands share one dataset again.
+  if(!have_serialize_supported())
+    return;
+  {
+    GdalMultiBand m("test_out/gdal_mb_ser.tif", "GTiff", 8, 10, 3,
+                    GdalRasterImage::Int16);
+    for(int k = 0; k < 3; ++k)
+      m.raster_image(k).write(5, 7, 100 * k + 3);
+  }
+  std::shared_ptr<RasterImageMultiBand> m =
+      std::make_shared<GdalMultiBand>("test_out/gdal_mb_ser.tif", 2);
+  std::string d = serialize_write_string(m);
+  std::shared_ptr<RasterImageMultiBand> r =
+      serialize_read_string<RasterImageMultiBand>(d);
+  std::shared_ptr<GdalMultiBand> g =
+      std::dynamic_pointer_cast<GdalMultiBand>(r);
+  BOOST_REQUIRE(g);
+  BOOST_CHECK_EQUAL(g->number_band(), 3);
+  BOOST_CHECK_EQUAL(g->raster_image(0).number_line(), 8);
+  BOOST_CHECK_EQUAL(g->raster_image(0).number_sample(), 10);
+  for(int k = 0; k < 3; ++k)
+    BOOST_CHECK_EQUAL(g->raster_image(k)(5, 7), 100 * k + 3);
+  BOOST_CHECK_EQUAL(g->gdal_raster_image(0)->number_tile(), 2);
+  BOOST_CHECK(g->gdal_raster_image(2)->data_set() == g->data_set());
+  // A file made in memory can't be written
+  std::shared_ptr<RasterImageMultiBand> mem = std::make_shared<GdalMultiBand>(
+      "", "MEM", 2, 2, 2, GdalRasterImage::Byte);
+  BOOST_CHECK_THROW(serialize_write_string(mem), Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

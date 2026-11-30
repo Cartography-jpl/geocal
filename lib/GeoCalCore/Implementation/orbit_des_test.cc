@@ -706,8 +706,8 @@ BOOST_AUTO_TEST_CASE(nearest_neighbor_and_lagrange_ends)
   PosCsephb pl(*orb, 10.0, PosCsephb::LAGRANGE, PosCsephb::LAGRANGE_3);
   auto err = [&](double T0) {
     double e = 0;
-    for(double f = 0.05; f < 1; f += 0.1) {
-      Time tm = t + T0 + f * 10.0;
+    for(int k = 0; k < 10; ++k) {
+      Time tm = t + T0 + (0.05 + 0.1 * k) * 10.0;
       blitz::Array<double, 1> pv = pl.pos_vel(tm);
       std::shared_ptr<CartesianInertial> pc = orb->position_ci(tm);
       for(int i = 0; i < 3; ++i)

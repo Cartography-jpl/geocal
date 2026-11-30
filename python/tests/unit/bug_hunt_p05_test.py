@@ -661,12 +661,22 @@ def gdal_dem_file(fn, epsg, gt, unit):
     return GdalDem(fn, SimpleDatum(0))
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 177: GdalDem scales heights by the projection's horizontal unit",
-)
-@pytest.mark.parametrize("unit", ["m", ""])
-def test_f177_gdal_dem_height_unit(isolated_dir, unit):
-    # US foot state plane: a height of 100 with unit "m" (or none: metres) is 100 m
+@pytest.mark.parametrize("unit,height", [("m", 100.0), ("", 30.48006096)])
+def test_f177_gdal_dem_height_unit(isolated_dir, unit, height):
+    # Decision 177 (option C): in a US foot state plane, a height of 100 with
+    # band unit "m" is 100 m; with no unit the projection's unit (US survey
+    # foot) is used, as before: 30.48 m.
     d = gdal_dem_file("ft.tif", 2229, (6400000.0, 100.0, 0, 1900000.0, 0, -100.0), unit)
-    assert d.elevation(5, 5) == pytest.approx(100.0)
+    assert d.elevation(5, 5) == pytest.approx(height)
+    assert d.height_scale == pytest.approx(height / 100.0)
+    assert d.height_scale_argument is None
+
+
+def test_f177_gdal_dem_height_scale_argument(isolated_dir):
+    # The Height_scale argument overrides the file's unit
+    gdal_dem_file("ft.tif", 2229, (6400000.0, 100.0, 0, 1900000.0, 0, -100.0), "m")
+    d = GdalDem("ft.tif", SimpleDatum(0), Height_scale=0.3048)
+    assert d.elevation(5, 5) == pytest.approx(30.48)
+    assert d.height_scale_argument == 0.3048
+    d2 = pickle.loads(pickle.dumps(d))
+    assert d2.height_scale == 0.3048

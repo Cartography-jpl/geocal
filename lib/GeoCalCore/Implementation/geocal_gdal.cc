@@ -3,6 +3,7 @@
 #include <memory>
 #include <array>
 #include <charconv>
+#include <cctype>
 #include "ogr_coordinate.h"
 #include "planet_coordinate.h"
 #include "simple_dem.h"
@@ -181,6 +182,74 @@ double GdalBase::linear_unit_scale() const
         "Attempt to read map_info() data from a GDAL file without map_info()");
   OGRSpatialReference ogr(data_set_->GetProjectionRef());
   return ogr.GetLinearUnits();
+}
+
+//-----------------------------------------------------------------------
+/// The factor from the linear unit of the vertical CRS to meters, when
+/// the spatial reference has one (a compound CRS, or a VERT_CS), or
+/// nothing otherwise. A unit gdal_length_unit_scale knows gets its
+/// exact factor (the WKT may round it), any other the one in the WKT.
+//-----------------------------------------------------------------------
+
+std::optional<double> GdalBase::vertical_linear_unit_scale() const
+{
+  const auto lk = lock();
+  check_open();
+  const char* wkt = data_set_->GetProjectionRef();
+  if(!wkt || !*wkt)
+    return std::nullopt;
+  OGRSpatialReference ogr(wkt);
+  if(!ogr.IsVertical())
+    return std::nullopt;
+  const char* nm = nullptr;
+  double v = ogr.GetTargetLinearUnits("VERT_CS", &nm);
+  if(nm)
+    if(auto s = gdal_length_unit_scale(nm))
+      return s;
+  return v;
+}
+
+//-----------------------------------------------------------------------
+/// The factor from a length unit, as GDAL and PROJ spell it (a band's
+/// unit type, or a CRS's unit name), to meters: meter (e.g. "m",
+/// "metre", "meters"), international foot ("ft", "foot", "feet",
+/// "Foot (International)", 0.3048) and US survey foot ("US survey foot",
+/// "ftUS", "us-ft", "Foot_US", 1200 / 3937). Case and spaces around the
+/// name are ignored. Nothing for anything else (including an empty
+/// string).
+//-----------------------------------------------------------------------
+
+std::optional<double> GeoCal::gdal_length_unit_scale(const std::string& Unit)
+{
+  std::string u;
+  for(char c : Unit)
+    u += static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+  const auto b = u.find_first_not_of(" \t");
+  if(b == std::string::npos)
+    return std::nullopt;
+  u = u.substr(b, u.find_last_not_of(" \t") - b + 1);
+  static const std::array<std::string_view, 5> metre = {"m", "metre", "metres",
+                                                        "meter", "meters"};
+  static const std::array<std::string_view, 9> foot = {"ft",
+                                                       "foot",
+                                                       "feet",
+                                                       "international foot",
+                                                       "international feet",
+                                                       "foot (international)",
+                                                       "foot_international",
+                                                       "intl foot",
+                                                       "ft (international)"};
+  static const std::array<std::string_view, 13> us_foot = {
+      "us survey foot", "us survey feet", "ftus",          "us-ft",   "us_ft",
+      "us ft",          "foot_us",        "foot us",       "us foot", "us feet",
+      "survey foot",    "foot_survey_us", "us_survey_foot"};
+  if(std::ranges::find(metre, u) != metre.end())
+    return 1.0;
+  if(std::ranges::find(foot, u) != foot.end())
+    return 0.3048;
+  if(std::ranges::find(us_foot, u) != us_foot.end())
+    return 1200.0 / 3937.0;
+  return std::nullopt;
 }
 
 //-----------------------------------------------------------------------

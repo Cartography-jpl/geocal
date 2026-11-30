@@ -8,6 +8,8 @@
 #include <array>
 #include <cmath>
 #include <limits>
+#include <vector>
+#include <utility>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(gdal_dem, GlobalFixture)
@@ -214,6 +216,211 @@ BOOST_AUTO_TEST_CASE(nan_no_data)
   GdalDem derr("test_out/gdal_dem_plane_nan.tif", std::make_shared<NoDatum>(),
                1, true);
   BOOST_CHECK_THROW(derr.elevation(25, 25), Exception);
+}
+
+// Bug hunt finding 177 (decision 177): the height scale comes from the
+// Height_scale argument, else the band's unit type, else the vertical
+// CRS, else the projection's linear unit.
+namespace {
+// A 10 x 10 GTiff holding 100.0 everywhere, in the given CRS (anything
+// OGRSpatialReference::SetFromUserInput takes), with the band unit type
+// Unit (none if empty).
+void make_unit_dem(const std::string& Fname, const std::string& Crs,
+                   const std::string& Unit)
+{
+  GDALDriver* drv = GetGDALDriverManager()->GetDriverByName("GTiff");
+  auto ds = gdal_dataset_ptr(
+      drv->Create(Fname.c_str(), 10, 10, 1, GDT_Float32, nullptr));
+  OGRSpatialReference srs;
+  BOOST_REQUIRE(srs.SetFromUserInput(Crs.c_str()) == OGRERR_NONE);
+  ds->SetSpatialRef(&srs);
+  if(srs.IsGeographic()) {
+    std::array<double, 6> gt = {{-117.0, 0.001, 0, 34.0, 0, -0.001}};
+    ds->SetGeoTransform(gt.data());
+  } else {
+    std::array<double, 6> gt = {{6400000.0, 100.0, 0, 1900000.0, 0, -100.0}};
+    if(srs.GetLinearUnits() == 1.0) {
+      gt[0] = 400000.0;
+      gt[3] = 3800000.0;
+    }
+    ds->SetGeoTransform(gt.data());
+  }
+  GDALRasterBand* b = ds->GetRasterBand(1);
+  std::vector<float> v(100, 100.0f);
+  BOOST_REQUIRE(b->RasterIO(GF_Write, 0, 0, 10, 10, v.data(), 10, 10,
+                            GDT_Float32, 0, 0) == CE_None);
+  if(!Unit.empty())
+    b->SetUnitType(Unit.c_str());
+  gdal_close_dataset(ds);
+}
+} // namespace
+
+BOOST_AUTO_TEST_CASE(height_scale_sources)
+{
+  const double us_ft = 1200.0 / 3937.0;
+  struct Case {
+    std::string crs;
+    std::string unit;
+    double scale;
+  };
+  // EPSG:2229 is a California state plane in US survey feet, 32611 UTM
+  // zone 11N, 4326 geographic.
+  auto cases = std::to_array<Case>({
+      {.crs = "EPSG:2229", .unit = "m", .scale = 1.0},
+      {.crs = "EPSG:2229", .unit = "metre", .scale = 1.0},
+      {.crs = "EPSG:2229", .unit = "Meters", .scale = 1.0},
+      {.crs = "EPSG:2229", .unit = "ft", .scale = 0.3048},
+      {.crs = "EPSG:32611", .unit = "foot", .scale = 0.3048},
+      {.crs = "EPSG:32611", .unit = "US survey foot", .scale = us_ft},
+      {.crs = "EPSG:32611", .unit = "ftUS", .scale = us_ft},
+      {.crs = "EPSG:4326", .unit = "ft", .scale = 0.3048},
+      // No unit: the projection's linear unit, as before
+      {.crs = "EPSG:2229", .unit = "", .scale = us_ft},
+      {.crs = "EPSG:32611", .unit = "", .scale = 1.0},
+      {.crs = "EPSG:4326", .unit = "", .scale = 1.0},
+  });
+  int i = 0;
+  for(const auto& c : cases) {
+    std::string fname = "test_out/gdal_dem_unit" + std::to_string(i++) + ".tif";
+    make_unit_dem(fname, c.crs, c.unit);
+    GdalDem d(fname, std::make_shared<NoDatum>());
+    BOOST_TEST_CONTEXT(c.crs << " unit \"" << c.unit << "\"")
+    {
+      BOOST_CHECK_CLOSE(d.height_scale(), c.scale, 1e-12);
+      BOOST_CHECK_CLOSE(d.elevation(5, 5), 100.0 * c.scale, 1e-12);
+      BOOST_CHECK(!d.height_scale_argument());
+    }
+  }
+}
+
+BOOST_AUTO_TEST_CASE(height_scale_vertical_crs)
+{
+  // A compound CRS: California state plane (US survey feet) with
+  // NAVD88 heights in metres (5703), UTM with NAVD88 heights in US
+  // survey feet (6360). GTiff gives the band the vertical CRS's unit;
+  // a VRT of it with the band unit cleared keeps the CRS and no band
+  // unit, so the vertical CRS is used on its own. (Not ENVI: GDAL 3.13
+  // reads its "units=Feet" map info as international feet for both
+  // units.)
+  const double us_ft = 1200.0 / 3937.0;
+  int i = 0;
+  for(const auto& [crs, scale] :
+      {std::pair<std::string, double>{"EPSG:2229+5703", 1.0},
+       std::pair<std::string, double>{"EPSG:32611+6360", us_ft}}) {
+    std::string tif = "test_out/gdal_dem_vert" + std::to_string(i) + ".tif";
+    std::string vrt = "test_out/gdal_dem_vert" + std::to_string(i++) + ".vrt";
+    make_unit_dem(tif, crs, "");
+    {
+      auto src = gdal_dataset_ptr(
+          static_cast<GDALDataset*>(GDALOpen(tif.c_str(), GA_ReadOnly)));
+      GDALDriver* drv = GetGDALDriverManager()->GetDriverByName("VRT");
+      auto ds = gdal_dataset_ptr(drv->CreateCopy(vrt.c_str(), src.get(), FALSE,
+                                                 nullptr, nullptr, nullptr));
+      BOOST_REQUIRE(ds);
+      ds->GetRasterBand(1)->SetUnitType("");
+      gdal_close_dataset(ds);
+    }
+    for(const std::string& fname : {tif, vrt}) {
+      GdalRasterImage img(fname);
+      BOOST_TEST_CONTEXT(crs << " " << fname)
+      {
+        if(fname == vrt)
+          BOOST_CHECK_EQUAL(img.gdal_data_base().unit_type(), "");
+        BOOST_REQUIRE(img.gdal_data_base().vertical_linear_unit_scale());
+        BOOST_CHECK_CLOSE(
+            img.gdal_data_base().vertical_linear_unit_scale().value_or(-1),
+            scale, 1e-12);
+        GdalDem d(fname, std::make_shared<NoDatum>());
+        BOOST_CHECK_CLOSE(d.height_scale(), scale, 1e-12);
+        BOOST_CHECK_CLOSE(d.elevation(5, 5), 100.0 * scale, 1e-12);
+      }
+    }
+  }
+  // No vertical CRS
+  make_unit_dem("test_out/gdal_dem_novert.tif", "EPSG:2229", "");
+  GdalRasterImage img("test_out/gdal_dem_novert.tif");
+  BOOST_CHECK(!img.gdal_data_base().vertical_linear_unit_scale());
+}
+
+BOOST_AUTO_TEST_CASE(height_scale_argument_and_errors)
+{
+  // The argument wins over the band unit (a mislabelled file)
+  make_unit_dem("test_out/gdal_dem_arg.tif", "EPSG:2229", "m");
+  GdalDem d("test_out/gdal_dem_arg.tif", std::make_shared<NoDatum>(), 1, false,
+            4, -1, -1, 0.3048);
+  BOOST_CHECK_CLOSE(d.height_scale(), 0.3048, 1e-12);
+  BOOST_CHECK_CLOSE(d.elevation(5, 5), 30.48, 1e-12);
+  BOOST_REQUIRE(d.height_scale_argument());
+  BOOST_CHECK_EQUAL(d.height_scale_argument().value_or(-1), 0.3048);
+  BOOST_CHECK(d.print_to_string().contains("(Height_scale argument)"));
+  // A unit that isn't a length we know is an error, unless the argument
+  // is given
+  make_unit_dem("test_out/gdal_dem_badunit.tif", "EPSG:32611", "furlong");
+  try {
+    GdalDem dbad("test_out/gdal_dem_badunit.tif");
+    BOOST_FAIL("Should have thrown");
+  } catch(const Exception& e) {
+    std::string msg = e.what();
+    BOOST_CHECK(msg.contains("furlong"));
+    BOOST_CHECK(msg.contains("gdal_dem_badunit.tif"));
+    BOOST_CHECK(msg.contains("Height_scale"));
+  }
+  GdalDem dok("test_out/gdal_dem_badunit.tif", std::make_shared<NoDatum>(), 1,
+              false, 4, -1, -1, 201.168);
+  BOOST_CHECK_CLOSE(dok.elevation(5, 5), 20116.8, 1e-12);
+}
+
+BOOST_AUTO_TEST_CASE(length_unit_names)
+{
+  BOOST_CHECK_EQUAL(gdal_length_unit_scale("m").value_or(-1), 1.0);
+  BOOST_CHECK_EQUAL(gdal_length_unit_scale(" METRE ").value_or(-1), 1.0);
+  BOOST_CHECK_EQUAL(gdal_length_unit_scale("Foot (International)").value_or(-1),
+                    0.3048);
+  BOOST_CHECK_EQUAL(gdal_length_unit_scale("Foot_US").value_or(-1),
+                    1200.0 / 3937.0);
+  BOOST_CHECK_EQUAL(gdal_length_unit_scale("us-ft").value_or(-1),
+                    1200.0 / 3937.0);
+  BOOST_CHECK(!gdal_length_unit_scale(""));
+  BOOST_CHECK(!gdal_length_unit_scale("km"));
+  BOOST_CHECK(!gdal_length_unit_scale("degree"));
+}
+
+BOOST_AUTO_TEST_CASE(height_scale_serialization)
+{
+  if(!have_serialize_supported())
+    return;
+  make_unit_dem("test_out/gdal_dem_ser.tif", "EPSG:2229", "m");
+  std::shared_ptr<Dem> darg = std::make_shared<GdalDem>(
+      "test_out/gdal_dem_ser.tif", std::make_shared<NoDatum>(), 1, false, 4, -1,
+      -1, 0.5);
+  auto dr = serialize_read_string<GdalDem>(serialize_write_string(darg));
+  BOOST_CHECK_EQUAL(dr->height_scale(), 0.5);
+  BOOST_REQUIRE(dr->height_scale_argument());
+  BOOST_CHECK_EQUAL(dr->height_scale_argument().value_or(-1), 0.5);
+  std::shared_ptr<Dem> dnone = std::make_shared<GdalDem>(
+      "test_out/gdal_dem_ser.tif", std::make_shared<NoDatum>());
+  std::string s = serialize_write_string(dnone);
+  dr = serialize_read_string<GdalDem>(s);
+  BOOST_CHECK_EQUAL(dr->height_scale(), 1.0);
+  BOOST_CHECK(!dr->height_scale_argument());
+  // A version 0 archive (before the Height_scale argument) loads as "not
+  // given": the scale comes from the file.
+  std::string sarg = serialize_write_string(darg);
+  const std::string v1 =
+      "class_name=\"GeoCal::GdalDem\" tracking_level=\"1\" version=\"1\"";
+  size_t p = sarg.find(v1);
+  BOOST_REQUIRE(p != std::string::npos);
+  sarg.replace(
+      p, v1.size(),
+      "class_name=\"GeoCal::GdalDem\" tracking_level=\"1\" version=\"0\"");
+  size_t p1 = sarg.find("<height_scale_argument");
+  size_t p2 = sarg.find("</height_scale_argument>");
+  BOOST_REQUIRE(p1 != std::string::npos && p2 != std::string::npos);
+  sarg.erase(p1, p2 + std::string("</height_scale_argument>").size() - p1);
+  auto d0 = serialize_read_string<GdalDem>(sarg);
+  BOOST_CHECK(!d0->height_scale_argument());
+  BOOST_CHECK_EQUAL(d0->height_scale(), 1.0);
+  BOOST_CHECK_CLOSE(d0->elevation(5, 5), 100.0, 1e-12);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

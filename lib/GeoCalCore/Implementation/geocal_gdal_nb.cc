@@ -2,6 +2,7 @@
 // cxx_python_rules/nanobind/i_to_nanobind.py).
 #include "geocal_nb_opaque.h"
 #include "geocal_gdal.h"
+#include <nanobind/stl/optional.h>
 #include "ecr.h"
 #include "image_ground_connection.h"
 
@@ -32,6 +33,10 @@ void init_geocal_gdal(nb::module_& m)
     c.def_prop_ro("linear_unit_scale",
                   nb::overload_cast<>(&GdalBase::linear_unit_scale, nb::const_),
                   doc("linear_unit_scale"));
+    c.def_prop_ro("vertical_linear_unit_scale",
+                  &GdalBase::vertical_linear_unit_scale,
+                  doc("vertical_linear_unit_scale"));
+    c.def_prop_ro("unit_type", &GdalBase::unit_type, doc("unit_type"));
     c.def_prop_ro("is_closed",
                   nb::overload_cast<>(&GdalBase::is_closed, nb::const_),
                   doc("is_closed"));

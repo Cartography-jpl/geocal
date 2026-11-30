@@ -11,6 +11,8 @@
 #include <atomic>
 #include <mutex>
 #include <typeinfo>
+#include <optional>
+#include <string>
 
 namespace GeoCal {
 namespace GdalRegister {
@@ -150,6 +152,7 @@ gdal_openex(const std::string& Fname, bool Update = false,
 GDALDataType gdal_band_type(const std::string& Fname, int Band_id = 1);
 std::string gdal_driver_name(const std::string& Fname);
 bool gdal_has_map_info(const std::string& Fname);
+std::optional<double> gdal_length_unit_scale(const std::string& Unit);
 bool gdal_has_rpc(const GDALDataset& D);
 Rpc gdal_rpc(const std::string& Fname);
 Rpc gdal_rpc(const GDALDataset& D);
@@ -300,6 +303,18 @@ public:
   virtual void map_info(const MapInfo& M) { gdal_map_info(*data_set(), M); }
   std::string linear_unit_name() const;
   double linear_unit_scale() const;
+  std::optional<double> vertical_linear_unit_scale() const;
+  //-----------------------------------------------------------------------
+  /// The unit type of the band (GDALRasterBand::GetUnitType()), e.g.
+  /// "m" or "ft", or an empty string if the file doesn't give one.
+  //-----------------------------------------------------------------------
+  std::string unit_type() const
+  {
+    const auto lk = lock();
+    check_open();
+    const char* u = raster_band_->GetUnitType();
+    return u ? u : "";
+  }
   double no_data_value() const
   {
     const auto lk = lock();

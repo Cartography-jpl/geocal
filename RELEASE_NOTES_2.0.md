@@ -2639,6 +2639,26 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   - An MSPI configuration file can have a `#` in a quoted value
     (`"band #1" : name`): `IfstreamCs` doesn't take a comment character
     inside double quotes on a line for a comment.
+- Phase 11, fix plan 2: decision 177 (`GdalDem` height units).
+  - **`GdalDem` uses the height unit the file states** (decision 177). The
+    file's values are multiplied by a height scale, from (in this order) the
+    new optional last constructor argument `Height_scale` (for a file that
+    states the wrong unit, or none); the band's unit type when it names a
+    length (metre: "m", "metre", "meters", ...; international foot: "ft",
+    "foot", ..., 0.3048; US survey foot: "US survey foot", "ftUS", ...,
+    1200/3937); the linear unit of a vertical CRS (a compound CRS); and
+    otherwise the projection's linear unit, as before. A band unit type that
+    isn't a length geocal knows raises (give `Height_scale`). Before, only
+    the projection's unit was used: a US foot state plane DEM holding metre
+    heights with unit "m" gave heights 0.3048 times too small. Files that
+    state no height unit (SRTM, the AFIDS DEMs, `dem_foot.tif`) and metre or
+    geographic DEMs are unchanged. `GdalDem.height_scale` gives the scale
+    used, `height_scale_argument` the argument; the python constructor also
+    takes `Tile_number_line` and `Tile_number_sample`. The argument is saved
+    (`GdalDem` archive version 1; version 0 still loads, as "not given").
+    New in C++ and python: `GdalBase.unit_type` and
+    `GdalBase.vertical_linear_unit_scale`, and `gdal_length_unit_scale` in
+    C++.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

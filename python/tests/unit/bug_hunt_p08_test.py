@@ -280,9 +280,6 @@ def test_f121_planetocentric_map_gdal(isolated_dir):
 # --- 125: a NaN no data value is never recognized ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 125: DemTiledFile tests t == NaN, never true"
-)
 def test_f125_dem_nan_no_data(isolated_dir):
     from osgeo import gdal
 

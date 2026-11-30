@@ -1,5 +1,6 @@
 #include "dem_tiled_file.h"
 #include "geocal_serialize_support.h"
+#include <cmath>
 
 using namespace GeoCal;
 
@@ -30,8 +31,9 @@ double DemTiledFile::elevation(int Y_index, int X_index) const
   double t = data_->get_double(i);
   // I'm pretty sure we really do want == here. This is a specific
   // flag value, and is the bit pattern that will be in the value
-  // for no data value.
-  if(t == no_data_value_) {
+  // for no data value. A NaN no data value (common for Float32 DEMs)
+  // never compares equal, so test it with isnan (bug hunt finding 125).
+  if(t == no_data_value_ || (std::isnan(no_data_value_) && std::isnan(t))) {
     if(outside_is_error()) {
       Exception e;
       e << "Height requested has NoDataValue in Dem data "

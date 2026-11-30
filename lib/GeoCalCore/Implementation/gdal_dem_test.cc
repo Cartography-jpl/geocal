@@ -6,6 +6,8 @@
 #include <filesystem>
 #include <memory>
 #include <array>
+#include <cmath>
+#include <limits>
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(gdal_dem, GlobalFixture)
@@ -191,6 +193,27 @@ BOOST_AUTO_TEST_CASE(intersect_over_no_data)
   BOOST_CHECK_NO_THROW(reshole = dhole.intersect(start, lv, 1.0, 2000));
   if(reshole)
     BOOST_CHECK(distance(*res, *reshole) < 1e-6);
+}
+
+BOOST_AUTO_TEST_CASE(nan_no_data)
+{
+  // Bug hunt finding 125: a NaN no data value (the usual one of a
+  // Float32 DEM) is recognized: 0 m, or an error with Outside_dem_is_error.
+  {
+    make_plane_dem("test_out/gdal_dem_plane_nan.tif", GdalRasterImage::Float32,
+                   true);
+    GdalRasterImage img("test_out/gdal_dem_plane_nan.tif", 1, 4, true);
+    img.set_fill_value(std::numeric_limits<double>::quiet_NaN());
+    img.write(25, 25, std::numeric_limits<double>::quiet_NaN());
+  }
+  GdalDem d("test_out/gdal_dem_plane_nan.tif", std::make_shared<NoDatum>());
+  BOOST_CHECK_EQUAL(d.elevation(25, 25), 0.0);
+  BOOST_CHECK_SMALL(d.elevation(25, 24) - plane(35.5 - 25.5 * 0.01, 44.245),
+                    1e-3);
+  BOOST_CHECK(!std::isnan(d.height_datum(Geodetic(35.245, 44.25, 0))));
+  GdalDem derr("test_out/gdal_dem_plane_nan.tif", std::make_shared<NoDatum>(),
+               1, true);
+  BOOST_CHECK_THROW(derr.elevation(25, 25), Exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -2471,6 +2471,10 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     inverse flattening, PROJ refused it, and the file had no projection
     (and read back with no map), with no error. A coordinate system that
     can't be written as WKT now raises.
+  - `GdalDem` (any `DemTiledFile`) recognizes a NaN no data value, the
+    usual one of a Float32 DEM: the pixel is 0 m above the datum, or an
+    error with `Outside_dem_is_error`, as for other no data values (heights
+    were NaN).
   - `VicarLiteFile` (so `VicarLiteRasterImage`, `VicarLiteDem` and
     `vicar_open`): a pixel is point map written as a transformation matrix
     is read at the pixel centres (it was half a pixel off, unlike the VICAR

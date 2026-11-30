@@ -85,6 +85,35 @@ BOOST_AUTO_TEST_CASE(basic)
   }
 }
 
+// The look vector points down from the top of the RPC's height range
+// (decision D7b, finding 38: it pointed up from the height offset), so
+// a walk along it meets the DEM at the ground point
+BOOST_AUTO_TEST_CASE(look_vector)
+{
+  std::shared_ptr<Dem> dem(new SimpleDem(1017));
+  RpcImageGroundConnection ig(rpc, dem,
+                              std::make_shared<MemoryRasterImage>(100, 300));
+  for(ImageCoordinate ic : {ImageCoordinate(1000, 1000), ImageCoordinate(5, 5),
+                            ImageCoordinate(3000, 200)}) {
+    CartesianFixedLookVector lv;
+    std::shared_ptr<CartesianFixed> p;
+    ig.cf_look_vector(ic, lv, p);
+    BOOST_CHECK_CLOSE(p->height_reference_surface(),
+                      rpc.height_offset + rpc.height_scale, 1e-3);
+    std::shared_ptr<GroundCoordinate> g = ig.ground_coordinate(ic);
+    std::shared_ptr<CartesianFixed> gcf = g->convert_to_cf();
+    std::array<double, 3> up = gcf->position;
+    double dot = 0, nup = 0;
+    for(std::size_t i = 0; i < 3; ++i) {
+      dot += up[i] * lv.direction()[i];
+      nup += up[i] * up[i];
+    }
+    BOOST_CHECK(dot / std::sqrt(nup) < -0.5);
+    std::shared_ptr<CartesianFixed> s = dem->intersect(*p, lv, 1.0);
+    BOOST_CHECK(distance(*s, *g) < 5.0);
+  }
+}
+
 BOOST_AUTO_TEST_CASE(serialize)
 {
   if(!have_serialize_supported())

@@ -24,8 +24,12 @@ def test_ray_intersect(stereo_unit_test_data):
     ic1 = ImageCoordinate(550, 550)
     ic2 = ImageCoordinate(553.659, 553.99)
     p, dist = ri.two_ray_intersect(ic1, ic2)
-    assert dist == pytest.approx(0.359094, abs=1e-4)
-    assert distance(p, Geodetic(36.7754303197, -116.118981291, 1290.64)) < 0.01
+    # The RPC look vectors point down from the top of the height range
+    # (decision D7b, finding 38); with them 10 m up from the height offset
+    # this was 0.359094 and (36.7754303197, -116.118981291, 1290.64), 0.04 m
+    # away
+    assert dist == pytest.approx(0.360599, abs=1e-4)
+    assert distance(p, Geodetic(36.7754305228, -116.118981267, 1290.676)) < 0.01
 
 
 def test_tp(stereo_unit_test_data):

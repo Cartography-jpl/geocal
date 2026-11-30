@@ -103,8 +103,9 @@ BOOST_AUTO_TEST_CASE(look_vector)
   ig.cf_look_vector(ic, lv, p);
   BOOST_CHECK(lv.length() > 0);
   // Points along the look vector from the start point are all in the same
-  // place in the image, to a small fraction of a pixel
-  for(double t : {-5.0, 1.0, 3.0}) {
+  // place in the image, to a small fraction of a pixel. The vector spans
+  // the RSM's z range, from its top to its bottom.
+  for(double t : {0.1, 0.25, 0.5, 0.9}) {
     Ecr q(p->position[0] + t * lv.look_vector[0],
           p->position[1] + t * lv.look_vector[1],
           p->position[2] + t * lv.look_vector[2]);
@@ -112,10 +113,16 @@ BOOST_AUTO_TEST_CASE(look_vector)
     BOOST_CHECK_SMALL(icq.line - ic.line, 0.2);
     BOOST_CHECK_SMALL(icq.sample - ic.sample, 0.2);
   }
-  // The look vector goes the way of increasing z (up)
+  // The look vector points down, from the top of the z range, as every
+  // other connection's does (decision D7b, finding 38: it pointed up)
   Ecr q(p->position[0] + lv.look_vector[0], p->position[1] + lv.look_vector[1],
         p->position[2] + lv.look_vector[2]);
-  BOOST_CHECK(q.height_reference_surface() > p->height_reference_surface());
+  BOOST_CHECK(q.height_reference_surface() < p->height_reference_surface());
+  BOOST_CHECK_CLOSE(p->height_reference_surface(),
+                    this->rsm->rsm_base()->max_z(), 1e-3);
+  // So a walk along it from the position meets the DEM at the ground point
+  std::shared_ptr<CartesianFixed> s = ig.dem().intersect(*p, lv, 1.0);
+  BOOST_CHECK(distance(*s, g) < 5.0);
 }
 
 BOOST_AUTO_TEST_CASE(print_and_accessors)

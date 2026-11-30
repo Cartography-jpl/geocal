@@ -120,9 +120,6 @@ def test_f037_argus_frame_coordinate_principal_point():
 # --- 38: the RPC look vector (D7b: it points from the sensor to the ground) ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 38: RpcImageGroundConnection's look vector points up"
-)
 def test_f038_rpc_look_vector_points_down(isolated_dir, unit_test_data):
     igc = golden_obj(unit_test_data, "golden/cxx/RpcImageGroundConnection.xml")
     ic = ImageCoordinate(5, 5)

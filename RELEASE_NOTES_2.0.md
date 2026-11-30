@@ -2268,6 +2268,12 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     setter sets every object's mask (it set a copy the objects didn't
     see). `WithParameter` has a virtual mask setter, which raises for a
     class whose mask can't be set; `QuaternionCamera` has one.
+  - `RpcImageGroundConnection` and `RsmImageGroundConnection`
+    `cf_look_vector` point down, from the top of the RPC's height range
+    (the RSM's z range) to its bottom (decision D7b): it was a point at the
+    height offset and a 10 m vector up, so `Dem.intersect` and
+    `IgcRayCaster` walked away from the ground and failed. The interface's
+    comment says so for every connection.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

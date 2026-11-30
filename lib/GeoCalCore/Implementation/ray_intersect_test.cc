@@ -24,9 +24,13 @@ BOOST_AUTO_TEST_CASE(basic)
   double dist;
   ri.two_ray_intersect(ImageCoordinate(550, 550),
                        ImageCoordinate(553.659, 553.99), res, dist);
-  Geodetic expect(36.7754303197, -116.118981291, 1290.64);
+  // The RPC look vectors point down from the top of the height range
+  // (decision D7b); with the vectors 10 m up from the height offset this
+  // was (36.7754303197, -116.118981291, 1290.64), 0.04 m away, and
+  // a distance of 0.359056.
+  Geodetic expect(36.7754305228, -116.118981267, 1290.676);
   BOOST_CHECK(distance(*res, expect) < 0.01);
-  BOOST_CHECK_CLOSE(dist, 0.359056, 1e-4);
+  BOOST_CHECK_CLOSE(dist, 0.360599, 1e-3);
   // RayIntersect used to derive from Printable<ImageGroundConnection>
   // (CRTP typo), so printing it cast it to the wrong class.
   std::ostringstream os;

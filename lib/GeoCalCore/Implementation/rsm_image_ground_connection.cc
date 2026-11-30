@@ -2,6 +2,7 @@
 #include "geocal_serialize_support.h"
 #include "ostream_pad.h"
 #include <cmath>
+#include <utility>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -38,11 +39,22 @@ void RsmImageGroundConnection::cf_look_vector(
     const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
     std::shared_ptr<CartesianFixed>& P) const
 {
-  double z = rsm_->rsm_base()->initial_guess_z(Ic.line, Ic.sample);
-  std::shared_ptr<GroundCoordinate> gc1 = rsm_->ground_coordinate_z(Ic, z);
-  double delta_h = 10;
+  // From the top of the RSM's z range, down to its bottom (an RSM has
+  // no sensor position): as every other connection, the vector points
+  // toward the ground, so Dem::intersect and the ray casters walk to it
+  // (finding 38: this was a point at the initial guess z and the vector
+  // 10 up). For a coordinate system whose z isn't up (a local
+  // rectangular one), "top" is the end of the z range farther from the
+  // earth's centre.
+  double ztop = rsm_->rsm_base()->max_z();
+  double zbottom = rsm_->rsm_base()->min_z();
+  if(ztop - zbottom < 10)
+    zbottom = ztop - 10;
+  std::shared_ptr<GroundCoordinate> gc1 = rsm_->ground_coordinate_z(Ic, ztop);
   std::shared_ptr<GroundCoordinate> gc2 =
-      rsm_->ground_coordinate_z(Ic, z + delta_h);
+      rsm_->ground_coordinate_z(Ic, zbottom);
+  if(gc1->height_reference_surface() < gc2->height_reference_surface())
+    std::swap(gc1, gc2);
   P = gc1->convert_to_cf();
   std::shared_ptr<CartesianFixed> ec2 = gc2->convert_to_cf();
   Lv.look_vector[0] = ec2->position[0] - P->position[0];

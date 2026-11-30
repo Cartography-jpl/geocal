@@ -1,6 +1,7 @@
 #include "rpc_image_ground_connection.h"
 #include "simple_dem.h"
 #include "geocal_serialize_support.h"
+#include <cmath>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -60,11 +61,18 @@ void RpcImageGroundConnection::cf_look_vector(
     const ImageCoordinate& Ic, CartesianFixedLookVector& Lv,
     std::shared_ptr<CartesianFixed>& P) const
 {
-  double h = rpc_->height_offset;
-  std::shared_ptr<GroundCoordinate> gc1 = rpc_->ground_coordinate(Ic, h);
-  double delta_h = 10;
-  std::shared_ptr<GroundCoordinate> gc2 =
-      rpc_->ground_coordinate(Ic, h + delta_h);
+  // From the top of the RPC's height range, down to its bottom (an RPC
+  // has no sensor position): as every other connection, the vector
+  // points toward the ground, so Dem::intersect and the ray casters walk
+  // to it (finding 38: this was a point at the height offset and the
+  // vector 10 m up). The chord through the whole range follows the
+  // RPC's line of sight best over the heights where the ground is.
+  double htop = rpc_->height_offset + std::fabs(rpc_->height_scale);
+  double hbottom = rpc_->height_offset - std::fabs(rpc_->height_scale);
+  if(htop - hbottom < 10)
+    hbottom = htop - 10;
+  std::shared_ptr<GroundCoordinate> gc1 = rpc_->ground_coordinate(Ic, htop);
+  std::shared_ptr<GroundCoordinate> gc2 = rpc_->ground_coordinate(Ic, hbottom);
   P = gc1->convert_to_cf();
   std::shared_ptr<CartesianFixed> ec2 = gc2->convert_to_cf();
   Lv.look_vector[0] = ec2->position[0] - P->position[0];

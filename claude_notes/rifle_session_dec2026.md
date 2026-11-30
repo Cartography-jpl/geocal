@@ -27,3 +27,9 @@ file fd_g.img: Call to zvwritw failed", so geocal's side is right), and then the
 string), so the test's `subprocess.run(text=True)` dies with `UnicodeDecodeError`. An uncaught exception from the VICAR
 GDAL plugin (destructor or exit time) on rifle's env; not investigated further. Repro: `/tmp/f84/t.py`. To do: find
 whether it is at `close()`/`del` or at exit, and whether frenchpeas's plugin build differs. Not fixed.
+
+Item B, plugin check (2026-11-30): build-pixi has `vicar-gdalplugin 1.14 hac6b8dd_0` and `vicar 1.14 hb0f4dca_2`; the
+local channel (`/home/smyth/Local/afids-conda-package/afids-conda-channel`) has newer builds (`vicar-gdalplugin`
+`_1`, `_2`, `_3` incl. `h7796b38_3`; `vicar` `_3`, `_4`). The plugin loads from the env's `gdalplugins`, links the env's
+GDAL 3.13.3. Possibly stale; to try later: the newer plugin (an env update: gotchas 9 and 11 apply, so on a copy or
+with the procedure). Not changed.

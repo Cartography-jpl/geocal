@@ -1,7 +1,7 @@
 # Fix plan 2 (claude_notes/bug_hunt_fix_plan_2.md), step P11: errors, leaks and
 # the rest on valid input (findings 82, 86, 150, 132, 146, 147, 160, 102, 156,
-# and 185's small ones that python reaches). Each test is a strict xfail until
-# its fix removes the mark; the assertion is the right answer. Calls that can
+# and 185's small ones that python reaches). Each test was a strict xfail until
+# its fix removed the mark; the assertion is the right answer. Calls that can
 # crash, or that need a forked child or a failing system call, run in a
 # subprocess.
 import os
@@ -310,9 +310,6 @@ def test_f185_kernel_data_array_1000(isolated_dir):
     assert v[-1] == n - 1 + 0.5
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 185: TiePointCollection.data_array drops images"
-)
 def test_f185_tie_point_collection_data_array_images():
     tp1 = geocal.TiePoint(2)
     tp1.image_coordinate(0, geocal.ImageCoordinate(10, 20))
@@ -337,9 +334,6 @@ def test_f185_quickbird_orbit_att_name(isolated_dir, unit_test_data):
     assert orb.min_time < orb.max_time
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 185: IfstreamCs strips # inside quoted values"
-)
 def test_f185_ifstream_cs_hash_in_quotes(isolated_dir):
     with open("c.cfg", "w") as f:
         f.write('# a comment\n"band #1" : name\n5 : count\n')

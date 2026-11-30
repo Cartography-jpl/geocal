@@ -3,6 +3,8 @@
 #include <iostream>
 #include <fstream>
 #include <vector>
+#include <iterator>
+#include <string>
 #include <filesystem>
 
 using namespace GeoCal;
@@ -57,6 +59,23 @@ BOOST_AUTO_TEST_CASE(comment_char_and_read_all)
   in2 >> w;
   in2 >> w;
   BOOST_CHECK_EQUAL(w, ";");
+}
+
+BOOST_AUTO_TEST_CASE(comment_char_in_quotes)
+{
+  // Bug hunt finding 185: '#' inside a quoted part is text. A line end
+  // closes an unclosed quote, so the next line's comment is still one.
+  std::filesystem::create_directories("test_out");
+  {
+    std::ofstream out("test_out/ifstream_cs_quote.txt");
+    out << "\"band #1\" : name # comment\n"
+        << "\"open #2\n"
+        << "x # gone\n";
+  }
+  IfstreamCs in("test_out/ifstream_cs_quote.txt");
+  std::string all((std::istreambuf_iterator<char>(in)),
+                  std::istreambuf_iterator<char>());
+  BOOST_CHECK_EQUAL(all, "\"band #1\" : name \n\"open #2\nx \n");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

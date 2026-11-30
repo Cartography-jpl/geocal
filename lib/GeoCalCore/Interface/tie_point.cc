@@ -416,7 +416,8 @@ void TiePointCollection::add_ibis_file(
 /// "Height (m)". If Ref_image is not null, then returns
 /// "Reference Line", "Reference Sample". Then we return "Line Image %d"
 /// "Sample Image %d" "Line Sigma Image %d" "Sample Sigma Image %d"
-/// for each image in the tiepoints. An empty collection gives an array
+/// for each image in the tiepoints (as many as the tie point with the
+/// most images has; NaN past a tie point's own). An empty collection gives an array
 /// with no rows (and no image columns), and a tie point without a
 /// ground location has NaN for it (and the reference image location).
 //-----------------------------------------------------------------------
@@ -425,7 +426,12 @@ blitz::Array<double, 2> TiePointCollection::data_array(
     const std::shared_ptr<RasterImage>& Ref_image) const
 {
   double nanv = nan("");
-  int numimg = empty() ? 0 : (*this)[0]->number_image();
+  // The largest image count of the tie points, so none is dropped (bug
+  // hunt finding 185: it came from the first tie point); a tie point
+  // with fewer images has NaN for the rest.
+  int numimg = 0;
+  for(const std::shared_ptr<TiePoint>& tp : *this)
+    numimg = std::max(numimg, tp->number_image());
   int numcol = 5 + numimg * 4;
   if(Ref_image)
     numcol += 2;
@@ -457,7 +463,9 @@ blitz::Array<double, 2> TiePointCollection::data_array(
       j += 2;
     }
     for(int ii = 0; ii < numimg; ++ii) {
-      std::shared_ptr<ImageCoordinate> ic = tp->image_coordinate(ii);
+      std::shared_ptr<ImageCoordinate> ic;
+      if(ii < tp->number_image())
+        ic = tp->image_coordinate(ii);
       if(ic) {
         res(i, j) = ic->line;
         res(i, j + 1) = ic->sample;

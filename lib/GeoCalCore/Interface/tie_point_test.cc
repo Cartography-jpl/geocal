@@ -522,6 +522,28 @@ BOOST_AUTO_TEST_CASE(data_array)
       BOOST_CHECK_EQUAL(d2(i, k), d(i, k));
 }
 
+BOOST_AUTO_TEST_CASE(data_array_image_counts)
+{
+  // Bug hunt finding 185: the image count came from the first tie point,
+  // so a later tie point's extra images were dropped.
+  TiePointCollection col;
+  auto tp1 = std::make_shared<TiePoint>(2);
+  tp1->image_coordinate(0, std::make_shared<ImageCoordinate>(10, 20));
+  auto tp2 = std::make_shared<TiePoint>(3);
+  tp2->image_coordinate(0, std::make_shared<ImageCoordinate>(11, 21));
+  tp2->image_coordinate(2, std::make_shared<ImageCoordinate>(12, 22));
+  col.push_back(tp1);
+  col.push_back(tp2);
+  blitz::Array<double, 2> d = col.data_array(std::shared_ptr<RasterImage>());
+  BOOST_REQUIRE_EQUAL(d.cols(), 5 + 3 * 4);
+  BOOST_CHECK_EQUAL(d(1, 5 + 2 * 4), 12.0);
+  BOOST_CHECK_EQUAL(d(1, 5 + 2 * 4 + 1), 22.0);
+  // The first tie point has no third image
+  for(int k = 5 + 2 * 4; k < 5 + 3 * 4; ++k)
+    BOOST_CHECK(std::isnan(d(0, k)));
+  BOOST_CHECK_EQUAL(d(0, 5), 10.0);
+}
+
 BOOST_AUTO_TEST_CASE(ibis_file)
 {
   if(!VicarFile::vicar_available())

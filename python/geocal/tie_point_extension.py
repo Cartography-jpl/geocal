@@ -483,7 +483,8 @@ def _tpcol_data_frame2(
     header = ["ID", "Is_GCP", "Longitude (deg)", "Latitude (deg)", "Height (m)"]
     if ref_image is not None:
         header.extend(["Reference Line", "Reference Sample"])
-    for i in range(self[0].number_image):
+    # The largest image count, as data_array uses (finding 185)
+    for i in range(max((tp.number_image for tp in self), default=0)):
         header.extend(
             [
                 f"Line Image {i + 1:d}",

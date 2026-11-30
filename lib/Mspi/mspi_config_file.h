@@ -19,7 +19,8 @@ namespace GeoCal {
   MSPI uses ASCII configuration files.
 
   The files can contain comments, which start with a "#" and go to
-  the end of the line.
+  the end of the line. A "#" inside a double quoted part of a line
+  ("band #1" : name) is part of the value, not a comment.
 
   Everything else should be in a form like:
   value_1 value_2 ... : keyword_name

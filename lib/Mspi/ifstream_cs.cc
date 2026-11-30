@@ -14,6 +14,11 @@ namespace GeoCal::IfstreamCsDetail {
 /// except that Comment_start is now plain text rather than a regular
 /// expression (geocal only uses "#" and ";"). We don't use Boost.Regex:
 /// see RELEASE_NOTES_2.0.md.
+///
+/// Comment_start inside a double quoted part of a line ("band #1") is
+/// text, not a comment (bug hunt finding 185: the value lost everything
+/// from the '#'). A quote is closed by the next '"' on the same line;
+/// a line end closes an unclosed quote.
 //-----------------------------------------------------------------------
 
 class CommentFilter : public boost::iostreams::aggregate_filter<char> {
@@ -26,20 +31,24 @@ private:
   void do_filter(const vector_type& Src, vector_type& Dest) override
   {
     std::string s(Src.begin(), Src.end());
+    bool in_quote = false;
     std::size_t p = 0;
     while(p < s.size()) {
-      std::size_t c =
-          comment_start.empty() ? std::string::npos : s.find(comment_start, p);
-      if(c == std::string::npos) {
-        Dest.insert(Dest.end(), s.begin() + static_cast<std::ptrdiff_t>(p),
-                    s.end());
-        break;
+      char c = s[p];
+      if(c == '\n' || c == '\r' || c == '\f')
+        in_quote = false;
+      else if(c == '"')
+        in_quote = !in_quote;
+      else if(!in_quote && !comment_start.empty() &&
+              s.compare(p, comment_start.size(), comment_start) == 0) {
+        // Skip to the end of the line, keeping the line break
+        p = s.find_first_of("\n\r\f", p);
+        if(p == std::string::npos)
+          break;
+        continue;
       }
-      Dest.insert(Dest.end(), s.begin() + static_cast<std::ptrdiff_t>(p),
-                  s.begin() + static_cast<std::ptrdiff_t>(c));
-      p = s.find_first_of("\n\r\f", c);
-      if(p == std::string::npos)
-        break;
+      Dest.push_back(c);
+      ++p;
     }
   }
   std::string comment_start;

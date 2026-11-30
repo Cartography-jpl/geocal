@@ -195,9 +195,6 @@ def raw_image():
     return raw, mi
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 119: MagnifyReplicate changes its input's map"
-)
 def test_f119_magnify_replicate_keeps_input_map():
     raw, mi = raw_image()
     t0 = np.array(mi.transform, copy=True)
@@ -205,9 +202,6 @@ def test_f119_magnify_replicate_keeps_input_map():
     assert np.array_equal(raw.map_info.transform, t0)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 119: MagnifyBilinear changes its input's map"
-)
 def test_f119_magnify_bilinear_keeps_input_map():
     raw, mi = raw_image()
     t0 = np.array(mi.transform, copy=True)
@@ -215,9 +209,6 @@ def test_f119_magnify_bilinear_keeps_input_map():
     assert np.array_equal(raw.map_info.transform, t0)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 119: MagnifyReplicate's own map is off by a part"
-)
 @pytest.mark.parametrize("m", [2, 4])
 def test_f119_magnify_replicate_own_map(m):
     raw, _ = raw_image()

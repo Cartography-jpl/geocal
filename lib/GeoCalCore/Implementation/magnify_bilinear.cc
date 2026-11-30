@@ -19,8 +19,10 @@ MagnifyBilinear::MagnifyBilinear(const std::shared_ptr<RasterImage>& Data,
   range_min_check(Magfactor, 1);
   if(Data->has_map_info()) {
     // Same upper left corner, pixel size divided by Magfactor. This
-    // centers magnified pixel k at raw (k + 0.5) / Magfactor - 0.5.
-    Array<double, 1> parm = Data->map_info().transform();
+    // centers magnified pixel k at raw (k + 0.5) / Magfactor - 0.5. A
+    // copy, so the input's map isn't changed (transform() shares its
+    // storage).
+    Array<double, 1> parm = Data->map_info().transform().copy();
     parm(1) /= Magfactor;
     parm(2) /= Magfactor;
     parm(4) /= Magfactor;

@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include "geodetic.h"
 #include <sstream>
 #include "magnify_replicate.h"
 #include "memory_raster_image.h"
@@ -64,6 +65,24 @@ BOOST_AUTO_TEST_CASE(accessors_and_print)
   std::ostringstream os;
   os << m;
   BOOST_CHECK(os.str().contains("magfactor: 3"));
+}
+
+BOOST_AUTO_TEST_CASE(map_info)
+{
+  // Phase 11 finding 119: the input's map isn't changed, and pixel k is
+  // centred at raw (k + 0.5) / m - 0.5.
+  MapInfo mi(std::make_shared<GeodeticConverter>(), 10.0, 20.0, 10.013, 19.989,
+             13, 11);
+  auto raw = std::make_shared<MemoryRasterImage>(mi);
+  blitz::Array<double, 1> t0 = mi.transform().copy();
+  for(int m : {2, 4}) {
+    MagnifyReplicate img(raw, m);
+    BOOST_CHECK(blitz::all(raw->map_info().transform() == t0));
+    double x, y;
+    mi.coordinate(*img.map_info().ground_coordinate(0, 0), x, y);
+    BOOST_CHECK_CLOSE(x, 0.5 / m - 0.5, 1e-6);
+    BOOST_CHECK_CLOSE(y, 0.5 / m - 0.5, 1e-6);
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -231,4 +231,15 @@ BOOST_AUTO_TEST_CASE(igc_consistent_with_image)
       m.read_double(11, 301, 1, 1)(0, 0) - (10 * ic2.line + ic2.sample), 1e-4);
 }
 
+BOOST_AUTO_TEST_CASE(input_map_unchanged)
+{
+  // Phase 11 finding 119
+  MapInfo mi(std::make_shared<GeodeticConverter>(), 10.0, 20.0, 10.013, 19.989,
+             13, 11);
+  auto raw = std::make_shared<MemoryRasterImage>(mi);
+  blitz::Array<double, 1> t0 = mi.transform().copy();
+  MagnifyBilinear img(raw, 2);
+  BOOST_CHECK(blitz::all(raw->map_info().transform() == t0));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

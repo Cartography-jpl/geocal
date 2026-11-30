@@ -30,13 +30,15 @@ MagnifyReplicate::MagnifyReplicate(const std::shared_ptr<RasterImage>& Data,
 {
   range_min_check(Magfactor, 1);
   if(Data->has_map_info()) {
-    Array<double, 1> parm = Data->map_info().transform();
+    // Same upper left corner, pixel size divided by Magfactor: pixel k
+    // copies raw pixel k / Magfactor, and covers the part of it centred
+    // at raw (k + 0.5) / Magfactor - 0.5. A copy, so the input's map
+    // isn't changed (transform() shares its storage).
+    Array<double, 1> parm = Data->map_info().transform().copy();
     parm(1) /= Magfactor;
     parm(2) /= Magfactor;
     parm(4) /= Magfactor;
     parm(5) /= Magfactor;
-    Data->map_info().index_to_coordinate(-0.5 / magfactor_, -0.5 / magfactor_,
-                                         parm(0), parm(3));
     map_info_ =
         std::make_shared<MapInfo>(Data->map_info().coordinate_converter_ptr(),
                                   parm, number_sample(), number_line());

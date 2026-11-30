@@ -735,7 +735,9 @@ what needs rifle is collected for one rifle session when it can run again:
   (`rpc_and_nitf_corner_pixel_convention.md`): use MSP, if it can, as another vote on both questions: where MSP puts
   RPC line/sample (0, 0) (pixel centre, as geocal and GDAL 3.13, or corner, as afids' `rpcfwd`), and which point of
   the corner pixels it takes IGEOLO to be (outer corners, as afids and geocal after 122, or centres, as GDAL); mind
-  CSM's own image coordinate convention and what `IgcMsp` converts.
+  CSM's own image coordinate convention and what `IgcMsp` converts. From P11: `AirMspiOrbit` (132) against real AirMSPI data in
+  build-mspi-shared; 186's `msp_model_list` null check on `findPlugin` (MSP). From 206/208: which window MSP uses
+  for an RSMGGA order 2 grid (geocal's nodes i-1, i, i+1 or the 3 centred on the nearest node).
 
 **208 changes 206's fix (to confirm with the maintainer):** geocal's grid interpolation is a 3 point quadratic,
 not cubic. "Write the order geocal uses" would write 2, and NGA's samples use 3 (rifle's patched order 2 and 3
@@ -1086,3 +1088,33 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   Seen, not fixed (P16's list): the other `AutoDerivative` operators (`+=`, `*=`, ...) don't check gradient sizes
   (C16); a failed IBIS column write during `close` leaks the handle; after a failed close, `zvread` on unit -1
   raises an RTL "Undefined unit" error (not a crash).
+
+* **P11 done (2026-11-30, an Opus sub-agent; `0c038feb9` to `e2cddd2f2`, 10 commits; the release note section was
+  repeated in the intermediate commits `4efb79ef6` to `2c2fcabe8` and put back to one copy in `ce30a67fb`).** Fixed:
+  82 (`QuickBirdEphemeris`/`Attitude`/`TimeTable` and `ArgusOrbit` name the file and what was read; `ArgusOrbit`
+  reads a last line with no newline; `IkonosReflectance` raises `ValueError` naming the field), 86 (a state that
+  isn't finite is refused), 150 (a kernel joins the fork reload list only after `furnsh_c` succeeds), 132
+  (`AirMspiOrbit`: it compiles here; the last interval works, velocity by backward difference), 146 (`[first,
+  last]` inclusive in all four sites), 147 (`OrbitDes` converts a sample outside the orbit's range with the orbit
+  data at the nearest end), 160 (`k_distort` of 1 or 2 coefficients as the 3 term model, size 0 refused;
+  `Ipi.image_coordinate_extended` bound), 102 (K8: one point `OrbitQuaternionList` gives its point; K10; K11:
+  `RpcImage::fit` takes `Diagnostic_dir`, default none, instead of a temporary directory: **a design choice for the
+  maintainer to see**), 156 (a planet name counts only if the semi-major axis is within 2%; EPSG:4732 is Earth),
+  185 (`kernel_data_array_double` sized by `dtpool_c`; `TiePointCollection.data_array` uses the largest image
+  count; the QuickBird `.ATT` name; `IfstreamCs` and quoted `#`). Left: 185's `ImageCoordinate ==` tolerance and
+  186's `MaterialDetect` (P13's tests), 186's `msp_model_list` (MSP, rifle). Test changed:
+  `camera_radial_distortion/failure_paths` asserted the old size 2 bug.
+  **Intended number changes:** none for input that worked; where it raised or was wrong: `AirMspiOrbit`'s last
+  interval, `OrbitDes` outside the other DES's range, 1 or 2 coefficient radial distortion, one point
+  `OrbitQuaternionList`, `kernel_data_array_double` past 1000 values, `data_array` NaN padded columns, EPSG:4732,
+  MSPI values with a quoted `#`, `OrbitOffsetCorrection` at its first point.
+  Checks: `check_all.sh` all ok, installcheck 2439 passed, 287 skipped, 36 xfailed (21 marks off), mypy and ruff
+  clean. Finders' programs right (k08 and f164 rerun by the plan's session).
+  Downstream: `OrbitOffsetCorrection` (EMIT, ECOSTRESS) with the default `outside_is_error=false`, unchanged;
+  `OrbitQuaternionList` multi-point in both; `OgrWrapper` Earth systems only; ECOSTRESS builds, archive check 9 ok.
+  MAIA and OCO-3 not run (rifle).
+  For the maintainer: `spice_setup` with `SPICEDATA` unset sets the pid before throwing, so later calls run
+  without `geocal.ker` (150's "not run" variant; left, code may rely on the second call).
+  Seen, not fixed (P16's list): `OrbitQuaternionList::sc_look_vector(Time, const CartesianFixed&)` is ambiguous with
+  `Orbit`'s defaulted overload; `QuickBirdOrbit` with no `.EPH` in the name uses the ephemeris file as attitude;
+  doxygen warnings on `\\r`, `\\f` in `ifstream_cs.cc`'s comment.

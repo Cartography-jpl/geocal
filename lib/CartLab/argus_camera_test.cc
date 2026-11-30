@@ -80,6 +80,26 @@ BOOST_AUTO_TEST_CASE(pinhole_geometry_and_print)
   BOOST_CHECK(os.str().contains("Yaw:             10 deg"));
 }
 
+// frame_coordinate uses the principal point, as sc_look_vector does: it is
+// a fitted parameter (finding 37: it used the image centre, so after the
+// principal point moved by 10 pixels the round trip was 10 pixels off).
+BOOST_AUTO_TEST_CASE(principal_point_round_trip)
+{
+  ArgusCamera cam(10, 20, 30, 400.0);
+  FrameCoordinate p = cam.principal_point(0);
+  cam.principal_point(0, FrameCoordinate(p.line + 10, p.sample - 7));
+  FrameCoordinate f1(100, 200);
+  FrameCoordinate f2 = cam.frame_coordinate(cam.sc_look_vector(f1, 0), 0);
+  BOOST_CHECK(fabs(f2.line - f1.line) < 1e-6);
+  BOOST_CHECK(fabs(f2.sample - f1.sample) < 1e-6);
+  // And the same as the derivative form, which QuaternionCamera provides
+  FrameCoordinateWithDerivative f3 = cam.frame_coordinate_with_derivative(
+      cam.sc_look_vector_with_derivative(FrameCoordinateWithDerivative(f1), 0),
+      0);
+  BOOST_CHECK(fabs(f3.line.value() - f1.line) < 1e-6);
+  BOOST_CHECK(fabs(f3.sample.value() - f1.sample) < 1e-6);
+}
+
 // The fit flags are the QuaternionCamera ones. The parameter mask used to be
 // left empty, so these read past the end (a segfault from python).
 BOOST_AUTO_TEST_CASE(fit_flags)

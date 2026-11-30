@@ -75,10 +75,12 @@ FrameCoordinate ArgusCamera::frame_coordinate(const ScLookVector& Sl,
   boost::math::quaternion<double> fv =
       conj(frame_to_sc()) * Sl.look_quaternion() * frame_to_sc();
   FrameCoordinate fc;
+  // The principal point, as QuaternionCamera::sc_look_vector uses it (it
+  // is a fitted parameter; this used the image centre, its default)
   fc.line =
-      number_line(0) / 2.0 -
+      principal_point(0).line -
       focal_length() * (fv.R_component_2() / fv.R_component_4()) / line_pitch();
-  fc.sample = number_sample(0) / 2.0 +
+  fc.sample = principal_point(0).sample +
               focal_length() * (fv.R_component_3() / fv.R_component_4()) /
                   sample_pitch();
   return fc;

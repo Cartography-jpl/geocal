@@ -107,10 +107,6 @@ def test_f036_radial_distortion_derivative(isolated_dir, unit_test_data):
     assert an[1] == pytest.approx(fd[1], rel=1e-4)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 37: ArgusCamera.frame_coordinate ignores the principal point",
-)
 def test_f037_argus_frame_coordinate_principal_point():
     c = ArgusCamera()
     fc = FrameCoordinate(100, 200)

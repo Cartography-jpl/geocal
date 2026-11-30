@@ -2208,6 +2208,9 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     dependence on the position: `sc_look_vector_with_derivative`,
     `frame_coordinate_with_derivative` and every jacobian built on them
     held it constant, about 2% off at the detector edge. Values unchanged.
+  - `ArgusCamera.frame_coordinate` uses the principal point (it used the
+    image centre, the principal point's default): with the principal point
+    moved, as a fit does, the round trip was off by the move.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

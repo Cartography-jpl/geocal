@@ -247,7 +247,7 @@ def test_f156_ipi_image_coordinate_sample_edges():
         assert not ok(s), f"sample {s} is outside"
 
 
-# --- 122: NITF corners written and read at the same place (D2b) ---
+# --- 122: NITF corners written and read at the outer corners of the image ---
 
 
 def test_f122_nitf_corner_round_trip():
@@ -281,6 +281,21 @@ def test_f122_nitf_corner_round_trip():
             abs(m.longitude - g.longitude) / 0.001,
         )
     assert worst < 0.01, f"largest difference {worst:.3f} pixel"
+    # The corners written are the outer corners of the image, as afids has
+    # them
+    for i, (ln, sm) in enumerate(
+        ((-0.5, -0.5), (-0.5, ns - 0.5), (nl - 0.5, ns - 0.5), (nl - 0.5, -0.5))
+    ):
+        g = rpc.ground_coordinate(ImageCoordinate(ln, sm), dem)
+        assert float(f.metadata(f"NITF_CORNERLAT{i + 1}")) == pytest.approx(
+            g.latitude, abs=1e-12
+        )
+        assert float(f.metadata(f"NITF_CORNERLON{i + 1}")) == pytest.approx(
+            g.longitude, abs=1e-12
+        )
+    g = rpc.ground_coordinate(ImageCoordinate(-0.5, -0.5), dem)
+    assert mi.ulc_x == pytest.approx(g.longitude, abs=1e-9)
+    assert mi.ulc_y == pytest.approx(g.latitude, abs=1e-9)
 
 
 # --- 90: CcorrMatcher's search range and fractional reference location ---

@@ -109,13 +109,15 @@ with NamedTemporaryFile() as tmp:
             rpc_is_valid = False
     if((rpc_is_valid or rsm) and args.dem):
         dem = geocal.GdalDem(args.dem)
-        for i,ic in enumerate([geocal.ImageCoordinate(0.5,0.5),
-                               geocal.ImageCoordinate(0.5,
+        # The NITF corners are the outer corners of the image (bug hunt
+        # finding 122), as map_info_from_nitf_corner reads them.
+        for i,ic in enumerate([geocal.ImageCoordinate(-0.5,-0.5),
+                               geocal.ImageCoordinate(-0.5,
                                                       fin.number_sample - 0.5),
                                geocal.ImageCoordinate(fin.number_line - 0.5,
                                                fin.number_sample - 0.5),
                                geocal.ImageCoordinate(fin.number_line - 0.5,
-                                                      0.5)]):
+                                                      -0.5)]):
             if(rsm):
                 pt = rsm.ground_coordinate(ic, dem)
             else:

@@ -479,8 +479,13 @@ blitz::Array<double, 2> GdalRasterImage::gcps() const
 /// the application, it can be useful to treat this as an approximate
 /// MapInfo.
 ///
-/// The corners are at the centres of the corner pixels (as GDAL reads
-/// and writes the NITF IGEOLO corners, and as gdal_rpc writes them).
+/// The corners are taken to be the outer corners of the image (image
+/// coordinates -0.5 and size - 0.5), as afids writes and reads them,
+/// and as gdal_rpc and VicarFile write them (bug hunt finding 122).
+/// GDAL places the GCPs of the same NITF IGEOLO corners at the corner
+/// pixel centres, half a pixel inside, so for a NITF whose corners GDAL
+/// wrote from a geotransform this is half a pixel off at each corner.
+/// See claude_notes/rpc_and_nitf_corner_pixel_convention.md.
 ///
 /// This return a null pointer if we don't have the NITF corner metadata.
 //-----------------------------------------------------------------------
@@ -496,14 +501,16 @@ GdalRasterImage::map_info_from_nitf_corner(bool Approx_ok) const
   // Only the coordinates are used, so the GCPs don't need the id and
   // info strings GDALInitGCPs would allocate.
   std::array<GDAL_GCP, 4> gcps{};
-  gcps[0].dfGCPPixel = 0.5;
-  gcps[0].dfGCPLine = 0.5;
-  gcps[1].dfGCPPixel = number_sample() - 0.5;
-  gcps[1].dfGCPLine = 0.5;
-  gcps[2].dfGCPPixel = number_sample() - 0.5;
-  gcps[2].dfGCPLine = number_line() - 0.5;
-  gcps[3].dfGCPPixel = 0.5;
-  gcps[3].dfGCPLine = number_line() - 0.5;
+  // GDAL pixel coordinates: the outer corners of the image are at 0
+  // and the size.
+  gcps[0].dfGCPPixel = 0;
+  gcps[0].dfGCPLine = 0;
+  gcps[1].dfGCPPixel = number_sample();
+  gcps[1].dfGCPLine = 0;
+  gcps[2].dfGCPPixel = number_sample();
+  gcps[2].dfGCPLine = number_line();
+  gcps[3].dfGCPPixel = 0;
+  gcps[3].dfGCPLine = number_line();
   gcps[0].dfGCPX =
       parse_double(metadata<std::string>("NITF_CORNERLON1").c_str());
   gcps[0].dfGCPY =

@@ -6,6 +6,8 @@
 #include "ibis_file.h"
 #include "vicar_lite_file.h"
 #include "rpc_fixture.h"
+#include "geocal_gdal.h"
+#include "simple_dem.h"
 #include <filesystem>
 #include <iostream>
 #include <memory>
@@ -469,6 +471,47 @@ BOOST_AUTO_TEST_CASE(rpc_round_trip)
   }
   VicarFile in3(f);
   BOOST_CHECK_THROW(in3.rpc(), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(rpc_nitf_corners)
+{
+  // Bug hunt finding 122: VicarFile writes the NITF corners at the outer
+  // corners of the image, as gdal_rpc does and as afids has them.
+  if(!VicarFile::vicar_available())
+    return;
+  std::filesystem::create_directories("test_out");
+  RpcFixture fix;
+  const int nl = 20, ns = 10;
+  std::string f = "test_out/vicar_rpc_corner.img";
+  {
+    VicarFile out(f, nl, ns, "BYTE");
+    out.rpc(fix.rpc);
+  }
+  VicarFile in(f);
+  BOOST_REQUIRE_EQUAL(in.number_line(), nl);
+  BOOST_REQUIRE_EQUAL(in.number_sample(), ns);
+  GDALDriver* mem = GetGDALDriverManager()->GetDriverByName("MEM");
+  auto ds = gdal_dataset_ptr(mem->Create("", ns, nl, 1, GDT_Byte, nullptr));
+  gdal_rpc(*ds, fix.rpc);
+  SimpleDem d(fix.rpc.height_offset);
+  auto corners = std::to_array<ImageCoordinate>(
+      {ImageCoordinate(-0.5, -0.5), ImageCoordinate(-0.5, ns - 0.5),
+       ImageCoordinate(nl - 0.5, ns - 0.5), ImageCoordinate(nl - 0.5, -0.5)});
+  for(int i = 0; i < 4; ++i) {
+    std::shared_ptr<GroundCoordinate> g =
+        fix.rpc.ground_coordinate(corners[static_cast<std::size_t>(i)], d);
+    std::string n = std::to_string(i + 1);
+    double lat =
+        std::stod(in.label<std::string>("NITF_CORNERLAT" + n, "GEOTIFF"));
+    double lon =
+        std::stod(in.label<std::string>("NITF_CORNERLON" + n, "GEOTIFF"));
+    BOOST_CHECK_SMALL(lat - g->latitude(), 1e-12);
+    BOOST_CHECK_SMALL(lon - g->longitude(), 1e-12);
+    BOOST_CHECK_SMALL(
+        lat - gdal_metadata<double>(*ds, "NITF_CORNERLAT" + n, ""), 1e-12);
+    BOOST_CHECK_SMALL(
+        lon - gdal_metadata<double>(*ds, "NITF_CORNERLON" + n, ""), 1e-12);
+  }
 }
 
 BOOST_AUTO_TEST_CASE(compression_and_errors)

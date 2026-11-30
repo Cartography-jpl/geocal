@@ -915,17 +915,26 @@ void VicarFile::rpc(const Rpc& V)
               "GEOTIFF");
   }
 
-  // VICAR expects NITF corners when it finds an RPC. We estimiate this
-  // by finding the corners at the height offset of the RPC.
+  // VICAR expects NITF corners when it finds an RPC. We estimate them
+  // by finding the corners at the height offset of the RPC. The NITF
+  // corners are at the outer corners of the image (image coordinates
+  // -0.5 and size - 0.5), as afids writes and reads them, as gdal_rpc
+  // writes them and GdalRasterImage::map_info_from_nitf_corner reads
+  // them (bug hunt finding 122; until then this wrote the corner pixel
+  // centres). GDAL places the GCPs of the same IGEOLO corners at the
+  // corner pixel centres, half a pixel inside. See
+  // claude_notes/rpc_and_nitf_corner_pixel_convention.md.
   SimpleDem d(V.height_offset);
+  const double nl = number_line() - 0.5;
+  const double ns = number_sample() - 0.5;
   std::shared_ptr<GroundCoordinate> g1 =
-      V.ground_coordinate(ImageCoordinate(0, 0), d);
+      V.ground_coordinate(ImageCoordinate(-0.5, -0.5), d);
   std::shared_ptr<GroundCoordinate> g2 =
-      V.ground_coordinate(ImageCoordinate(0, number_sample() - 1), d);
-  std::shared_ptr<GroundCoordinate> g3 = V.ground_coordinate(
-      ImageCoordinate(number_line() - 1, number_sample() - 1), d);
+      V.ground_coordinate(ImageCoordinate(-0.5, ns), d);
+  std::shared_ptr<GroundCoordinate> g3 =
+      V.ground_coordinate(ImageCoordinate(nl, ns), d);
   std::shared_ptr<GroundCoordinate> g4 =
-      V.ground_coordinate(ImageCoordinate(number_line() - 1, 0), d);
+      V.ground_coordinate(ImageCoordinate(nl, -0.5), d);
   label_set("NITF_CORNERLAT1", to_s2(g1->latitude()), "GEOTIFF");
   label_set("NITF_CORNERLON1", to_s2(g1->longitude()), "GEOTIFF");
   label_set("NITF_CORNERLAT2", to_s2(g2->latitude()), "GEOTIFF");

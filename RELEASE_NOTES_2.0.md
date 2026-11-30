@@ -2148,11 +2148,18 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     `MagnifyBilinear` have it.
   - `Ipi.image_coordinate` (and its `_with_derivative` forms) accept camera
     samples -0.5 to number_sample - 0.5 (they took 0 to number_sample).
-  - NITF corners (decision D2b): `GdalRasterImage.set_rpc` (`gdal_rpc`)
-    writes `NITF_CORNERLAT`/`LON` at the centres of the corner pixels, as
-    GDAL writes and reads the NITF IGEOLO corners and as
-    `map_info_from_nitf_corner` reads them; it wrote the outer corners, so a
-    round trip was half a pixel off at each corner.
+  - NITF corners (finding 122, maintainer's decision): the corners
+    `NITF_CORNERLAT`/`LON` are the **outer corners of the image**, as afids
+    writes and reads them. `GdalRasterImage.set_rpc` (`gdal_rpc`) writes them
+    there, as before; `VicarFile`'s RPC setter (so `VicarRasterImage.rpc`)
+    now does too (it wrote the corner pixel centres, half a pixel inside);
+    and `GdalRasterImage.map_info_from_nitf_corner` reads them as the outer
+    corners (it took them for the corner pixel centres, so a round trip was
+    half a pixel off at each corner and the pixel size 3 to 5 percent off on
+    a small image). GDAL places the GCPs of the NITF IGEOLO corners at the
+    corner pixel centres, so a NITF whose corners GDAL wrote from a
+    geotransform gives a map half a pixel larger on each side. See
+    `claude_notes/rpc_and_nitf_corner_pixel_convention.md`.
   - `CcorrMatcher` tries the last offset of its search (the search was one
     pixel short on one side of each direction), accepts a template or target
     that ends on the last line or sample, and matches at a fractional

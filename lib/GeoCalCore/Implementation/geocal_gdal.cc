@@ -1119,23 +1119,25 @@ void GeoCal::gdal_rpc(GDALDataset& D, const Rpc& R)
   D.SetMetadataItem("SAMP_NUM_COEFF", sample_num.c_str(), "RPC");
   D.SetMetadataItem("SAMP_DEN_COEFF", sample_den.c_str(), "RPC");
 
-  // VICAR expects NITF corners when it finds an RPC. We estimiate this
+  // VICAR expects NITF corners when it finds an RPC. We estimate them
   // by finding the corners at the height offset of the RPC. The NITF
-  // corners (IGEOLO) are at the centres of the corner pixels, as GDAL
-  // writes and reads them (NITFDataset::CreateCopy, the GCPs at 0.5
-  // and size - 0.5 when opening) and as map_info_from_nitf_corner reads
-  // them (Phase 11 decision D2b).
+  // corners (IGEOLO) are at the outer corners of the image (image
+  // coordinates -0.5 and size - 0.5), as afids writes and reads them,
+  // and as map_info_from_nitf_corner reads them (bug hunt finding 122,
+  // maintainer's decision). GDAL places the GCPs of the same IGEOLO
+  // corners at the corner pixel centres, half a pixel inside. See
+  // claude_notes/rpc_and_nitf_corner_pixel_convention.md.
   SimpleDem d(R.height_offset);
-  double nl = D.GetRasterYSize() - 1.0;
-  double ns = D.GetRasterXSize() - 1.0;
+  double nl = D.GetRasterYSize() - 0.5;
+  double ns = D.GetRasterXSize() - 0.5;
   std::shared_ptr<GroundCoordinate> g1 =
-      R.ground_coordinate(ImageCoordinate(0, 0), d);
+      R.ground_coordinate(ImageCoordinate(-0.5, -0.5), d);
   std::shared_ptr<GroundCoordinate> g2 =
-      R.ground_coordinate(ImageCoordinate(0, ns), d);
+      R.ground_coordinate(ImageCoordinate(-0.5, ns), d);
   std::shared_ptr<GroundCoordinate> g3 =
       R.ground_coordinate(ImageCoordinate(nl, ns), d);
   std::shared_ptr<GroundCoordinate> g4 =
-      R.ground_coordinate(ImageCoordinate(nl, 0), d);
+      R.ground_coordinate(ImageCoordinate(nl, -0.5), d);
   D.SetMetadataItem("NITF_CORNERLAT1", to_s2(g1->latitude()).c_str());
   D.SetMetadataItem("NITF_CORNERLON1", to_s2(g1->longitude()).c_str());
   D.SetMetadataItem("NITF_CORNERLAT2", to_s2(g2->latitude()).c_str());

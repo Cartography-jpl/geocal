@@ -146,13 +146,15 @@ BOOST_AUTO_TEST_CASE(nitf_corner)
                   g2.metadata<double>("NITF_CORNERLON3"));
   Geodetic gc_llc(g2.metadata<double>("NITF_CORNERLAT4"),
                   g2.metadata<double>("NITF_CORNERLON4"));
-  std::shared_ptr<GroundCoordinate> gc = m2->ground_coordinate(0.5, 0.5);
+  // The corners are the outer corners of the image (bug hunt finding
+  // 122), MapInfo's -0.5 and size - 0.5.
+  std::shared_ptr<GroundCoordinate> gc = m2->ground_coordinate(-0.5, -0.5);
   BOOST_CHECK(distance(gc_ulc, *gc) < 0.5);
-  gc = m2->ground_coordinate(g2.number_sample() - 0.5, 0.5);
+  gc = m2->ground_coordinate(g2.number_sample() - 0.5, -0.5);
   BOOST_CHECK(distance(gc_urc, *gc) < 0.5);
   gc = m2->ground_coordinate(g2.number_sample() - 0.5, g2.number_line() - 0.5);
   BOOST_CHECK(distance(gc_lrc, *gc) < 0.5);
-  gc = m2->ground_coordinate(0.5, g2.number_line() - 0.5);
+  gc = m2->ground_coordinate(-0.5, g2.number_line() - 0.5);
   BOOST_CHECK(distance(gc_llc, *gc) < 0.5);
 }
 
@@ -488,9 +490,10 @@ BOOST_FIXTURE_TEST_CASE(rpc_round_trip, RpcFixture)
   // The corners are where the RPC puts them (at height offset)
   std::shared_ptr<GroundCoordinate> g1 =
       rpc.ground_coordinate(ImageCoordinate(-0.5, -0.5), rpc.height_offset);
-  // Horizontal position of the corner agrees with the RPC to a pixel or so
-  // (heights differ, so compare latitude and longitude)
-  std::shared_ptr<GroundCoordinate> gm = mc->ground_coordinate(0.0, 0.0);
+  // The outer corner (bug hunt finding 122) agrees with the RPC's, to
+  // the approximate (least squares) fit of the four corners (heights
+  // differ, so compare latitude and longitude)
+  std::shared_ptr<GroundCoordinate> gm = mc->ground_coordinate(-0.5, -0.5);
   BOOST_CHECK_SMALL(g1->latitude() - gm->latitude(), 3e-5);
   BOOST_CHECK_SMALL(g1->longitude() - gm->longitude(), 3e-5);
 }
@@ -693,26 +696,26 @@ BOOST_AUTO_TEST_CASE(gcps_test)
 BOOST_AUTO_TEST_CASE(nitf_corner_synthetic)
 {
   // map_info_from_nitf_corner, using metadata that we set ourselves, so
-  // we don't need the VICAR plugin. Corners are for the pixel centers
-  // (0.5, 0.5) etc. in GDAL's convention.
+  // we don't need the VICAR plugin. Corners are the outer corners of
+  // the image, (0, 0) etc. in GDAL's convention (bug hunt finding 122).
   GdalRasterImage img("test_out/gdal_corner.tif", "GTiff", 40, 50, 1,
                       GdalRasterImage::Byte);
   BOOST_CHECK(!img.map_info_from_nitf_corner());
   // Upper left (lat, lon) and an axis aligned box 50 x 40 pixels of
-  // 0.001 degree each; corners are 0.5 pixel in.
+  // 0.001 degree each; the corners are the outer corners.
   double ulx = 10.0, uly = 20.0, res = 0.001;
   auto lat = [&](double l) { return uly - l * res; };
   auto lon = [&](double s) { return ulx + s * res; };
-  img.set_metadata("NITF_CORNERLAT1", std::to_string(lat(0.5)));
-  img.set_metadata("NITF_CORNERLON1", std::to_string(lon(0.5)));
-  img.set_metadata("NITF_CORNERLAT2", std::to_string(lat(0.5)));
-  img.set_metadata("NITF_CORNERLON2", std::to_string(lon(49.5)));
-  img.set_metadata("NITF_CORNERLAT3", std::to_string(lat(39.5)));
-  img.set_metadata("NITF_CORNERLON3", std::to_string(lon(49.5)));
+  img.set_metadata("NITF_CORNERLAT1", std::to_string(lat(0)));
+  img.set_metadata("NITF_CORNERLON1", std::to_string(lon(0)));
+  img.set_metadata("NITF_CORNERLAT2", std::to_string(lat(0)));
+  img.set_metadata("NITF_CORNERLON2", std::to_string(lon(50)));
+  img.set_metadata("NITF_CORNERLAT3", std::to_string(lat(40)));
+  img.set_metadata("NITF_CORNERLON3", std::to_string(lon(50)));
   // Missing one corner
   BOOST_CHECK(!img.map_info_from_nitf_corner());
-  img.set_metadata("NITF_CORNERLAT4", std::to_string(lat(39.5)));
-  img.set_metadata("NITF_CORNERLON4", std::to_string(lon(0.5)));
+  img.set_metadata("NITF_CORNERLAT4", std::to_string(lat(40)));
+  img.set_metadata("NITF_CORNERLON4", std::to_string(lon(0)));
   std::shared_ptr<MapInfo> mi = img.map_info_from_nitf_corner();
   BOOST_REQUIRE(mi);
   BOOST_CHECK_CLOSE(mi->ulc_x(), ulx, 1e-4);
@@ -722,7 +725,7 @@ BOOST_AUTO_TEST_CASE(nitf_corner_synthetic)
   BOOST_CHECK_EQUAL(mi->number_x_pixel(), 50);
   BOOST_CHECK_EQUAL(mi->number_y_pixel(), 40);
   // A skewed (non affine) set of corners fails unless approximate is ok
-  img.set_metadata("NITF_CORNERLAT4", std::to_string(lat(39.5) - 0.01));
+  img.set_metadata("NITF_CORNERLAT4", std::to_string(lat(40) - 0.01));
   BOOST_CHECK_THROW(img.map_info_from_nitf_corner(), Exception);
   BOOST_CHECK(img.map_info_from_nitf_corner(true));
 }

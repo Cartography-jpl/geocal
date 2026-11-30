@@ -739,7 +739,11 @@ what needs rifle is collected for one rifle session when it can run again:
   build-mspi-shared; 186's `msp_model_list` null check on `findPlugin` (MSP). From 206/208: which window MSP uses
   for an RSMGGA order 2 grid (geocal's nodes i-1, i, i+1 or the 3 centred on the nearest node).
 
-**208 changes 206's fix (to confirm with the maintainer):** geocal's grid interpolation is a 3 point quadratic,
+**206/208 decided 2026-11-30 (maintainer): implement RSMGGA interpolation orders 1 to 3, honour the field on read,
+write 3 by default.** Measured first (plan's session, `scratchpad/regfit/gridorder.py`): for grids geocal fits, order
+3 against 2 matters only on a coarse grid over a curved mapping (the real RPC at 15 x 15 x 6: max 0.015 to 0.0097
+px, rms 3 times better); elsewhere they agree to 1e-4 px, and on `igc_staring2` (kinked attitude) higher order is
+slightly worse; order 1 is the big loss (1.45 px on the real RPC at 15 x 15). Was: **208 changes 206's fix (to confirm with the maintainer):** geocal's grid interpolation is a 3 point quadratic,
 not cubic. "Write the order geocal uses" would write 2, and NGA's samples use 3 (rifle's patched order 2 and 3
 both agreed with MSP to the 201 tolerance). Recommended: implement the orders the field allows (at least 1, 2
 and 3, with the 4 point Lagrange for 3) and honor the field on read, writing 3 by default; NGA's case 4 then

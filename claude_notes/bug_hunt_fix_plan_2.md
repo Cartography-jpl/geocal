@@ -728,7 +728,8 @@ what needs rifle is collected for one rifle session when it can run again:
   and after P6. From P7: MSP against geocal written RSMs (FULLR, the real ground domain, RSMGGA
   with offsets and trimmed planes, degree 1 fits); MSP on `i_6130e` read through geocal; `rpc_msp_compare.py` with
   the new grid and the pole check; `rsm_samples_compare.py`; whether real RPCs and RSMs (MSP's own fits, NGA's
-  samples) pass D5's check.
+  samples) pass D5's check. From P8: `AirMspiIgc` and `AirMspiIgcCollection` load with real AirMSPI
+  camera models in build-mspi-shared (85's required gimbal keys).
 
 **208 changes 206's fix (to confirm with the maintainer):** geocal's grid interpolation is a 3 point quadratic,
 not cubic. "Write the order geocal uses" would write 2, and NGA's samples use 3 (rifle's patched order 2 and 3
@@ -981,3 +982,38 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   the bounding box for rotated footprints; `RsmGrid::fit` with `have_z_range_` uses `z_start + number_z * z_delta`
   (should be `number_z - 1`); `RsmGrid::clone()` drops the section numbers; `RsmMultiSection` boundaries truncate
   `nline_sec * i`; D5's tolerance is not in the user facing doc comments.
+
+* **P8 done (2026-11-30, an Opus sub-agent; `9dc80bab1` to `f83f5f85f`), with a P7 follow-up by the plan's session
+  (`d24f58615`).** Fixed: 99 (`MemoryMapArray` closes on throw), 129 (lite honours pixel-is-point on the
+  MODELTRANSFORMATIONTAG path; RPC `error_bias`/`error_random` read), 182 and 135's rest (real data take their byte
+  order from REALFMT; byte swapped REAL and DOUB read and written; REALFMT=VAX refused so `vicar_open` falls back
+  to the RTL; lite still opens compressed files, which its tests and `DatumGeoid96` use for labels; big endian
+  reals are swapped, not refused, since `test_f182` asks lite to read them), 130 (not in `MapInfo::subset`, which
+  the tile code uses to extend one pixel past 180: `VicarOgr::from_vicar` builds the map with the `MapInfo`
+  constructor; `to_vicar` deletes every geokey and the tie point, scale and matrix labels before writing, keeping
+  RPC, NAIF and RSM labels), 134 (`label_delete`), 121 (inverse flattening; an empty WKT raises), 89 (`gdal_rpc`
+  raises with `GDAL_PAM_ENABLED=NO` for drivers other than GTiff, MEM, VRT: **a judgement call for the maintainer**),
+  125 (`DemTiledFile`), 85 (`MspiConfigFile` raises on a read error; `MspiGimbal` requires its three keys), 180
+  (`ArgusOrbit` keeps the second duplicate, as its warning says). 84 for GeoTIFF left (open decision).
+  Tests changed: `test_f180` (used a nonexistent `Quaternion.quaternion`), `test_f99` (counted every descriptor of
+  the process; now those on its file), the C++ tests that expected swapped reals to raise, the two that pinned
+  `MspiGimbal`'s zeros, the C++ test that accepted the lost planetocentric map.
+  **P7 regression, fixed by the plan's session:** `Rsm.fill_in_ground_domain_vertex(igc, ...)` of an exactly north
+  up image stopped its lower left corner search at the upper left corner (ties), so the RSMIDA writer refused the
+  vertex order; P7's domain check fix had removed the bounding cube fallback that hid it. The search is now strict;
+  new `test_p7_north_up_ground_domain_vertex`; P8's `test_f134` workaround removed; `f167` runs through.
+  **Intended number changes:** lite pixel-is-point transformation matrix maps move half a pixel up and left,
+  `is_point` True; lite RPCs carry their error terms; lite reals whose REALFMT differs from INTFMT, and byte
+  swapped reals, read right; `VicarFile`/`VicarRasterImage` maps across 180 are Geodetic360 (they raised); a file
+  whose map changed between north up and rotated reads the new map; NaN no data DEM pixels are 0 m or raise, not
+  NaN; planetocentric GDAL files carry their map; Argus `nav` returns the second duplicate.
+  Checks (after `d24f58615`): `check_all.sh` all ok, installcheck 2343 passed, 287 skipped, 83 xfailed, mypy clean.
+  Finders' programs rerun by the plan's session (`f133`, `f161`, `f167`, `k13`, `k73`) right. In the same I/O run
+  83 still crashes (139) and 86 returns NaN: other steps.
+  Downstream: ECOSTRESS builds, archive check 9 ok; it and EMIT read VICAR lite (tie point references, HALF files),
+  write VICAR, use `DatumGeoid96` and `SrtmDem`, all with geocal written north up or RTL written x86 files, so no
+  change expected; neither uses `GdalDem` NaN no data, planetocentric GDAL, `set_rpc`, `MspiGimbal`, `ArgusOrbit`
+  or VICAR RSM labels. MAIA and OCO-3 not run (rifle).
+  Seen, not fixed (P16's list): other `MapInfo::subset` callers (`SubRasterImage`) could leave a Geodetic map past
+  180; `MspiConfigFile::value_string`'s "keyword is not found" doesn't name the keyword; lite still takes VAX reals
+  when there is no REALFMT label.

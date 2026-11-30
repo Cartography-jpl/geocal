@@ -2190,6 +2190,10 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     `ImageGroundConnection.footprint_geometry` use the outer corners of the
     corner pixels (they were half a pixel off), and the connection's size,
     so one with no image works.
+- Phase 11, fix plan 2, step P5: geometry and derivatives.
+  - `ArrayAd_double_1` has no `cols` or `depth`, and `ArrayAd_double_2` no
+    `depth`: they read past the array's extents (garbage, or a crash). Only
+    the extents of the rank are bound.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

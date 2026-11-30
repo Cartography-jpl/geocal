@@ -225,9 +225,6 @@ def test_f156_mixed_variable_counts(case):
 # --- 185: the small ones python reaches (see also P11's tests) ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 185: ArrayAd cols and depth of a rank without them"
-)
 def test_f185_array_ad_cols_depth_rank():
     r = run_py(
         "a1 = ArrayAd_double_1(3, 2)\n"

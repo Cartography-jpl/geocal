@@ -98,15 +98,11 @@ void init_array_ad(nb::module_& m)
         "jacobian",
         nb::overload_cast<>(&ArrayAd<double, 1>::jacobian, nb::const_),
         doc("jacobian"));
+    // Only the extents of the rank are bound: cols and depth of a lower rank
+    // read past the array's extents.
     c.def_prop_ro("rows",
                   nb::overload_cast<>(&ArrayAd<double, 1>::rows, nb::const_),
                   doc("rows"));
-    c.def_prop_ro("cols",
-                  nb::overload_cast<>(&ArrayAd<double, 1>::cols, nb::const_),
-                  doc("cols"));
-    c.def_prop_ro("depth",
-                  nb::overload_cast<>(&ArrayAd<double, 1>::depth, nb::const_),
-                  doc("depth"));
     c.def_prop_ro(
         "is_constant",
         nb::overload_cast<>(&ArrayAd<double, 1>::is_constant, nb::const_),
@@ -200,15 +196,14 @@ void init_array_ad(nb::module_& m)
         "jacobian",
         nb::overload_cast<>(&ArrayAd<double, 2>::jacobian, nb::const_),
         doc("jacobian"));
+    // Only the extents of the rank are bound: cols and depth of a lower rank
+    // read past the array's extents.
     c.def_prop_ro("rows",
                   nb::overload_cast<>(&ArrayAd<double, 2>::rows, nb::const_),
                   doc("rows"));
     c.def_prop_ro("cols",
                   nb::overload_cast<>(&ArrayAd<double, 2>::cols, nb::const_),
                   doc("cols"));
-    c.def_prop_ro("depth",
-                  nb::overload_cast<>(&ArrayAd<double, 2>::depth, nb::const_),
-                  doc("depth"));
     c.def_prop_ro(
         "is_constant",
         nb::overload_cast<>(&ArrayAd<double, 2>::is_constant, nb::const_),

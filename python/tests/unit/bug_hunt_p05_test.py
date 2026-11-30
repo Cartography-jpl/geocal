@@ -81,10 +81,6 @@ def line_time_igc():
 # --- 34: ArrayAd_double_1.cols reads the second extent of a rank 1 array ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 34: ArrayAd_double_1.cols returns garbage for a rank 1 array",
-)
 def test_f034_array_ad_1_has_no_cols():
     a = ArrayAd_double_1(np.array([1.0, 2.0]), np.zeros((2, 3)))
     assert a.rows == 2

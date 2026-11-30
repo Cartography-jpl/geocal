@@ -6,7 +6,7 @@ Logs in `/ldata/smyth/geocal-build/build-pixi/*_p16.log`. Update after each step
 ## Steps
 1. [x] build-pixi: make all (`make_all_p16.log`, exit 0)
 2. [x] make check 223/224 (copernicus expectation fixed, recheck pending), install ok, installcheck 2512 pass, 1 fail (item B)
-3. [~] build-mspi-shared rebuild + tests running (`build-mspi-shared/run_p16.sh`, logs `p16_*.log`, `p16_status.txt`)
+3. [x] build-mspi-shared: all, check 224/224, install ok, pytest 2533 pass / 4 fail (explained)
 4. [ ] MSP rechecks (rsm_samples_compare, rsm_fit_msp_compare, rpc_msp_compare)
 5. [ ] 71/157 real cubes (0214, 0215); 139 MSPI; MAIA, OCO-3
 6. [ ] brief items 4-6, TSAN AirMSPI
@@ -33,3 +33,9 @@ local channel (`/home/smyth/Local/afids-conda-package/afids-conda-channel`) has 
 `_1`, `_2`, `_3` incl. `h7796b38_3`; `vicar` `_3`, `_4`). The plugin loads from the env's `gdalplugins`, links the env's
 GDAL 3.13.3. Possibly stale; to try later: the newer plugin (an env update: gotchas 9 and 11 apply, so on a copy or
 with the procedure). Not changed.
+
+Step 3 (`build-mspi-shared`, logs `p16_*.log`, scripts `run_p16.sh`, `run_p16_py.sh`): make all, check (224 of 224),
+install ok. pytest with the preload: 2533 passed, 186 skipped, 39 xfailed, 4 failed: `test_f84_gdal_vicar_write_error`
+(item B again) and `misc_test::test_run_tee_file_and_multiline`, `test_run_tee_failure`,
+`job_database_check_and_run_test` (the `libtinfo` message from child `/bin/sh` under `LD_PRELOAD`: expected here, they
+run in build-pixi, where they passed). The AirMSPI classes' tests ran and passed.

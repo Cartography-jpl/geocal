@@ -175,8 +175,16 @@ Last updated 2026-11-29, Sonnet, after item 2. If this session stops, the next o
   inputs chosen and run (hours of run time); a real 1.28 comparison needs `maintain_1.28` built here
   (`git branch maintain_1.28` exists; build with its own env).
 
-### F12 item 6 (F14 T5): not started
-* `script/bug_hunt/env_compare.sh OLD NEW` needs two build directories that each have their own pixi env, with
-  geocal installed at the same commit; rifle has only `build-pixi` (plus `build-newest`, `build-newpkgs`: check
-  whether either is an env at the previous version). The previous env's lock is in git history of `env/`.
-  Needs the test data variable name and paths the plan leaves to T5 (`third_party_testing_plan.md` section 5).
+### F12 item 6 (F14 T5): the data paths settled; the rest not started (2026-11-29)
+* **Test data on rifle** (neither `EMIT_TEST_DATA` nor `ECOSTRESS_TEST_DATA` is set in the environment):
+  * EMIT: `/ldata/smyth/emit-test-data/latest` (43 MB shown by `du`; `README`, `ang20220224t195402_*` raw, gps, pps and
+    `rdn` files) -- the path `dir_fixture.py` already knows. `/beegfs/store/shared/emit-test-data/latest` doesn't
+    exist here. `/home/smyth/Local/emit-test-data` is a link to `/arcdata/smyth/emit-test-data`.
+  * ECOSTRESS: `/ldata/smyth/ecostress-test-data/latest` (L1A, L1B RAD and GEO `.h5` files, the RunConfig `.xml`
+    files); `/home/smyth/Local/ecostress-test-data` is a link to `/arcdata/smyth/ecostress-test-data`, the same
+    files. So tier C can look for `ECOSTRESS_TEST_DATA`, then `/ldata/smyth/ecostress-test-data/latest`, then
+    `/home/smyth/Local/ecostress-test-data/latest`, then skip.
+* `env_compare.sh OLD NEW` needs two build directories with their own pixi env and geocal installed at the same
+  commit. Rifle has `build-pixi`, `build-newest` and `build-newpkgs`, each with a `pixi.toml` and `pixi.lock`; which
+  of them is the previous env (the lock before the last update, in git history of `env/`) was not checked. Not run:
+  the tier C windows, the ECOSTRESS and EMIT command lines on real inputs, the two env comparison.

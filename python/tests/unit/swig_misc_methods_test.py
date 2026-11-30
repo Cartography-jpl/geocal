@@ -181,9 +181,11 @@ def test_ibis_columns(tmp_path):
     f.flush()
     f.mark_updated()
     f.mark_updated(1)
-    # Format is already fixed, so this doesn't change anything
+    # The file's format stays FULL, but the column is read and written as
+    # HALF, and column_data_type says so (finding 131: it said FULL)
     f.set_column_type(0, geocal.IbisFile.VICAR_HALF)
-    assert f.column_data_type(0) == geocal.IbisFile.VICAR_FULL
+    assert f.column_data_type(0) == geocal.IbisFile.VICAR_HALF
+    assert f.column_half(0).column_index == 0
 
 
 # ---------------------------------------------------------------------

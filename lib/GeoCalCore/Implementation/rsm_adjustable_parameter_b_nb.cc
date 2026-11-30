@@ -231,8 +231,7 @@ void init_rsm_adjustable_parameter_b(nb::module_& m)
           self.col_power(v);
         },
         doc("col_power"));
-    // Two Printable bases (RsmAdjustableParameter's and RsmBParameterDesc's).
-    cxx_python_rules_nb::printable_via<RsmAdjustableParameter>(c);
+    cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<RsmAdjustableParameterB>();
   }

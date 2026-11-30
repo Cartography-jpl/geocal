@@ -132,6 +132,19 @@ public:
   static std::shared_ptr<RsmIndirectCovarianceB>
   read_tre_string(const std::string& Tre_in);
   void print(std::ostream& Os) const override;
+
+  // RsmIndirectCovarianceB has two Printable bases (RsmIndirectCovariance's and RsmBParameterDesc's), which
+  // made <<, print_to_string and std::format ambiguous. Use RsmIndirectCovariance's;
+  // both call the same virtual print.
+  using RsmIndirectCovariance::desc;
+  using RsmIndirectCovariance::print_to_string;
+  using RsmIndirectCovariance::print_wrapper;
+  friend std::ostream& operator<<(std::ostream& Os,
+                                  const RsmIndirectCovarianceB& V)
+  {
+    V.print_wrapper(Os);
+    return Os;
+  }
   const std::string& covariance_version_date() const { return cvdate; }
   void covariance_version_date(const std::string& V) { cvdate = V; }
   bool has_indirect_error_covariance() const { return !subgroup_.empty(); }

@@ -1,5 +1,8 @@
 #include "unit_test_support.h"
 #include "rsm_adjustable_parameter_b.h"
+#include "rsm_indirect_covariance_b.h"
+#include "igc_map_projected.h"
+#include <format>
 #include "rsm.h"
 #include "rsm_image_ground_connection.h"
 #include "rsm_fixture.h"
@@ -264,9 +267,16 @@ BOOST_AUTO_TEST_CASE(misc)
   BOOST_CHECK_EQUAL(adj->naif_code(), 499);
   adj->naif_code(CoordinateConverter::EARTH_NAIF_CODE);
   std::ostringstream os;
-  adj->print(os);
+  os << *adj;
   BOOST_CHECK(os.str().contains("Normalization scale"));
   BOOST_CHECK(os.str().contains("Tri_B"));
+  // Two Printable bases: <<, print_to_string and std::format agree
+  BOOST_CHECK_EQUAL(adj->print_to_string(), os.str());
+  BOOST_CHECK_EQUAL(std::format("{}", *adj), os.str());
+  static_assert(PrintableObject<RsmAdjustableParameterB>);
+  static_assert(PrintableObject<RsmIndirectCovarianceB>);
+  static_assert(PrintableObject<IgcMapProjected>);
+  static_assert(PrintableObject<IgcMapProjectedMultiBand>);
 }
 
 BOOST_AUTO_TEST_CASE(serialize)

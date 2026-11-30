@@ -303,8 +303,7 @@ void init_rsm_indirect_covariance_b(nb::module_& m)
                   nb::overload_cast<>(&RsmIndirectCovarianceB::parameter_mask,
                                       nb::const_),
                   doc("parameter_mask"));
-    // Two Printable bases (RsmIndirectCovariance's and RsmBParameterDesc's).
-    cxx_python_rules_nb::printable_via<RsmIndirectCovariance>(c);
+    cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<RsmIndirectCovarianceB>();
   }

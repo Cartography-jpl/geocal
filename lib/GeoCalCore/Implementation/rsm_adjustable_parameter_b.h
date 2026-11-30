@@ -150,6 +150,19 @@ public:
   static std::shared_ptr<RsmAdjustableParameterB>
   read_tre_string(const std::string& Tre_in);
   void print(std::ostream& Os) const override;
+
+  // RsmAdjustableParameterB has two Printable bases (RsmAdjustableParameter's and RsmBParameterDesc's), which
+  // made <<, print_to_string and std::format ambiguous. Use RsmAdjustableParameter's;
+  // both call the same virtual print.
+  using RsmAdjustableParameter::desc;
+  using RsmAdjustableParameter::print_to_string;
+  using RsmAdjustableParameter::print_wrapper;
+  friend std::ostream& operator<<(std::ostream& Os,
+                                  const RsmAdjustableParameterB& V)
+  {
+    V.print_wrapper(Os);
+    return Os;
+  }
   bool has_ground_coordinate_parameter() const override
   {
     return RsmBParameterDesc::has_ground_coordinate_parameter();

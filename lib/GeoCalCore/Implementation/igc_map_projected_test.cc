@@ -294,7 +294,7 @@ BOOST_AUTO_TEST_CASE(matches_igc_image_coordinate)
   BOOST_CHECK(ninterior > 100);
   BOOST_CHECK(noutside > 100);
   std::ostringstream os;
-  mp.print(os);
+  os << mp;
   BOOST_CHECK(os.str().contains("IgcMapProjected"));
 }
 
@@ -395,7 +395,7 @@ BOOST_AUTO_TEST_CASE(multi_band)
     }
   BOOST_CHECK(n > 100);
   std::ostringstream os;
-  mpm.print(os);
+  os << mpm;
   BOOST_CHECK(os.str().contains("IgcMapProjectedMultiBand"));
   // Grid version
   IgcMapProjectedMultiBand mpm_grid(*mi, igc_mb, 7, 1, true, -1, -1, -5.0);

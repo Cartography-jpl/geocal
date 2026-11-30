@@ -49,8 +49,7 @@ void init_igc_map_projected(nb::module_& m)
         "read_into_memory",
         nb::overload_cast<>(&IgcMapProjected::read_into_memory, nb::const_),
         doc("read_into_memory"));
-    // Two Printable bases (CalcRaster's and IgcMapProjectedBase's).
-    cxx_python_rules_nb::printable_via<IgcMapProjectedBase>(c);
+    cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<IgcMapProjected>();
   }
@@ -91,8 +90,7 @@ void init_igc_map_projected(nb::module_& m)
                   nb::overload_cast<>(
                       &IgcMapProjectedMultiBand::read_into_memory, nb::const_),
                   doc("read_into_memory"));
-    // Two Printable bases (CalcRaster's and IgcMapProjectedBase's).
-    cxx_python_rules_nb::printable_via<IgcMapProjectedBase>(c);
+    cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<IgcMapProjectedMultiBand>();
   }

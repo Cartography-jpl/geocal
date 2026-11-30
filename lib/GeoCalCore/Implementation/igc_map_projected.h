@@ -110,6 +110,18 @@ public:
                                                int Number_sample,
                                                int Number_task = -1) const;
   void print(std::ostream& Os) const override;
+
+  // IgcMapProjected has two Printable bases (IgcMapProjectedBase's and CalcRaster's), which
+  // made <<, print_to_string and std::format ambiguous. Use IgcMapProjectedBase's;
+  // both call the same virtual print.
+  using IgcMapProjectedBase::desc;
+  using IgcMapProjectedBase::print_to_string;
+  using IgcMapProjectedBase::print_wrapper;
+  friend std::ostream& operator<<(std::ostream& Os, const IgcMapProjected& V)
+  {
+    V.print_wrapper(Os);
+    return Os;
+  }
 protected:
   void calc(int Lstart, int Sstart,
             blitz::Array<double, 2>& Res) const override;
@@ -162,6 +174,19 @@ public:
                            int Number_tile_sample = -1,
                            double Fill_value = 0.0);
   void print(std::ostream& Os) const override;
+
+  // IgcMapProjectedMultiBand has two Printable bases (IgcMapProjectedBase's and CalcRasterMultiBand's), which
+  // made <<, print_to_string and std::format ambiguous. Use IgcMapProjectedBase's;
+  // both call the same virtual print.
+  using IgcMapProjectedBase::desc;
+  using IgcMapProjectedBase::print_to_string;
+  using IgcMapProjectedBase::print_wrapper;
+  friend std::ostream& operator<<(std::ostream& Os,
+                                  const IgcMapProjectedMultiBand& V)
+  {
+    V.print_wrapper(Os);
+    return Os;
+  }
 protected:
   void calc(int Lstart, int Sstart,
             blitz::Array<double, 3>& Res) const override;

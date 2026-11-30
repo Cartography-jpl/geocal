@@ -162,7 +162,7 @@ BOOST_AUTO_TEST_CASE(optional_pieces)
   BOOST_CHECK(!only_u.has_indirect_error_covariance());
   BOOST_CHECK(only_u.has_unmodeled_error_covariance());
   std::ostringstream os;
-  only_u.print(os);
+  os << only_u;
   BOOST_CHECK(os.str().contains("Subgroups: None"));
   RsmIndirectCovarianceB none(*igc, -100, 100, *r0.rsm_id(), "t");
   std::ostringstream os2;

@@ -72,8 +72,8 @@ void add_serialize_instances_rsm(SerializeInstanceTable& T);
 // Test data directory (unit_test_data/), with trailing slash
 std::string serialize_test_data_dir();
 
-// Print with operator<<. A few classes have more than one Printable base,
-// which makes operator<< ambiguous, for those call print() directly. A few
+// Print with operator<<, or print() for a class with print but no
+// operator<< of its own. A few
 // (e.g., AirMspiL1b1File, a TiledFile) can't be printed at all, for those
 // we print a placeholder and rely on the Compare function.
 template<class T>

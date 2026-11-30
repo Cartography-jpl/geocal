@@ -2044,6 +2044,14 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     install and tests use were missing: the python package, the nanobind
     rules headers, pocketfft, test data). A new file under `python/` or
     `unit_test_data/` has to be listed in its `.am` file to be in it.
+- Phase 11, fix plan 2, steps P2 and P3: real values, write errors, the
+  collinearity residual, Fortran order.
+  - A Fortran order or transposed numpy array (`np.asfortranarray(a)`,
+    `a.T`) is read in the right order where the library hands the data to
+    C: `RasterImageMultiBand.write` (and a tiled file's write) wrote it
+    transposed, and an object that kept such an array (the `kappa_inverse`
+    of `CameraRationalPolyomial`) pickled it transposed. The test is now on
+    the strides (`is_c_contiguous`, in the rules library).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

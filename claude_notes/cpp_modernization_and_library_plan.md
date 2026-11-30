@@ -4128,6 +4128,17 @@ other repositories.
   `cxx_python_rules/nanobind/nanobind.am` distributes `py.typed` (`dist_pkgpythoncxx_DATA`) and the six nanobind
   headers (`EXTRA_DIST`), so a `make dist` tarball builds; `cxx_python_rules.am`'s `install-python-2` names the
   renamed target.
+* **Phase 11 (fix plan 2, step P3, finding 115) changed the rules library** (2026-11-29, not pushed):
+  `cxx_python_rules/lib/blitz_mdspan.h` has `is_c_contiguous(blitz::Array)` (the strides say C order, contiguous,
+  ascending), and `to_blitz`'s comment says its result keeps blitz's default (C) storage order whatever the strides,
+  so `ordering()` and `isStorageContiguous()` don't say whether `data()` is in C order (true for a Fortran order
+  or transposed numpy array). `lib/blitz_array_serialize_support.cc.sample`'s `row_major` tests `is_c_contiguous`
+  (an archive of a member that kept a Fortran order numpy view was transposed). D4's other option, `to_blitz`
+  setting the storage order from the strides, was not taken: `copy()` keeps the storage order, so every copy of
+  a Fortran array would then be Fortran order, and code handing `copy().data()` to C would break. Copy to the
+  skeleton with its test there (a Fortran order and a transposed array through a C++ function that uses `data()`
+  and through a pickle), §11.2 row, then cxx-python-rules. geocal's own `to_c_order_const` (`blitz_c_order.h`)
+  uses it too.
 * **Backport batch 6** is on `maintain_1.28` (`b3e5c188`, 2026-11-20, frenchpeas, not pushed), after batches 4 and
   5 (`10e2f0de`, `4a3ba257`). Rifle can pull it with `develop_2_0`.
 * **The env has `hypothesis` and `pytest-randomly`** (2026-11-19, `5654708e`; rifle updated it in its third

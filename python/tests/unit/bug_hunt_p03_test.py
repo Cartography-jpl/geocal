@@ -23,26 +23,17 @@ def multiband_write(v):
 DATA = np.round(np.random.default_rng(5).uniform(1, 100, (2, 3, 4)))
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 115: RasterImageMultiBand.write of a Fortran array"
-)
 def test_f115_multiband_write_fortran_float64():
     assert np.array_equal(multiband_write(DATA), DATA)  # C order is right
     assert np.array_equal(multiband_write(np.asfortranarray(DATA)), DATA)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 115: RasterImageMultiBand.write of a Fortran int32"
-)
 def test_f115_multiband_write_fortran_int32():
     d = DATA.astype(np.int32)
     assert np.array_equal(multiband_write(d), d)
     assert np.array_equal(multiband_write(np.asfortranarray(d)), d)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 115: RasterImageMultiBand.write of a transposed view"
-)
 def test_f115_multiband_write_transposed_view():
     # A C order array of shape (2, 4, 3), seen through .T (shape (3, 4, 2)),
     # and so on: the layout is not C order. Write the (2, 3, 4) data as the
@@ -64,10 +55,6 @@ def camera(kinv):
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 115: a camera built from a Fortran array pickles transposed",
-)
 def test_f115_camera_rational_polynomial_pickle_fortran():
     rng = np.random.default_rng(6)
     kinv = rng.uniform(-1e-4, 1e-4, (3, 6))

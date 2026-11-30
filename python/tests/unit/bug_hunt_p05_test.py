@@ -191,10 +191,6 @@ def test_f041_jac_cf_against_central_difference(isolated_dir, unit_test_data):
 # --- 43: six orbits drop the derivatives of orbit_data(TimeWithDerivative) ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 43: orbit_data(TimeWithDerivative) of six orbit classes has no gradient",
-)
 @pytest.mark.parametrize(
     "name", ["OrbitTimeShift", "OrbitScCoorOffset", "SpiceKeplerOrbit", "TleOrbit"]
 )

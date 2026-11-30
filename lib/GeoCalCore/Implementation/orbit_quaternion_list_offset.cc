@@ -126,3 +126,33 @@ std::shared_ptr<OrbitData> OrbitScCoorOffset::orbit_data(Time T) const
   return std::make_shared<QuaternionOrbitData>(
       *od, pos_off, boost::math::quaternion<double>(1, 0, 0, 0));
 }
+
+//-----------------------------------------------------------------------
+/// The derivative form passes the derivatives of the orbit we wrap
+/// through: with time, and with that orbit's parameters.
+//-----------------------------------------------------------------------
+
+std::shared_ptr<OrbitData>
+OrbitScCoorOffset::orbit_data(const TimeWithDerivative& T) const
+{
+  std::shared_ptr<QuaternionOrbitData> od =
+      std::dynamic_pointer_cast<QuaternionOrbitData>(
+          orbit_underlying()->orbit_data(T));
+  if(!od)
+    throw Exception("OrbitScCoorOffset only works with orbits that return a "
+                    "QuaternionOrbitData");
+  ScLookVectorWithDerivative slv(AutoDerivative<double>(pos_off_(0)),
+                                 AutoDerivative<double>(pos_off_(1)),
+                                 AutoDerivative<double>(pos_off_(2)));
+  std::array<AutoDerivative<double>, 3> pos_off;
+  if(od->from_cf()) {
+    CartesianFixedLookVectorWithDerivative lv = od->cf_look_vector(slv);
+    pos_off = lv.look_vector;
+  } else {
+    CartesianInertialLookVectorWithDerivative lv = od->ci_look_vector(slv);
+    pos_off = lv.look_vector;
+  }
+  return std::make_shared<QuaternionOrbitData>(
+      *od, pos_off,
+      boost::math::quaternion<AutoDerivative<double>>(1, 0, 0, 0));
+}

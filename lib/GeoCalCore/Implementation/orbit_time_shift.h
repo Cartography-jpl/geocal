@@ -22,12 +22,7 @@ public:
                  double Time_shift);
   std::shared_ptr<OrbitData> orbit_data(Time T) const override;
   std::shared_ptr<OrbitData>
-  orbit_data(const TimeWithDerivative& T) const override
-  {
-    // Right now don't handle derivatives. We can revisit this if
-    // this becomes an issue.
-    return orbit_data(T.value());
-  }
+  orbit_data(const TimeWithDerivative& T) const override;
   void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------

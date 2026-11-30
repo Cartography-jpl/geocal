@@ -937,6 +937,8 @@ public:
     return res;
   }
 protected:
+  std::shared_ptr<OrbitData>
+  orbit_data_time_derivative_from_velocity(const TimeWithDerivative& T) const;
   Time min_tm; ///< Minimum time that we have
   ///OrbitData for.
   Time max_tm; ///< Maximum time that we have

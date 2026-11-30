@@ -2238,6 +2238,14 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   - `Time.parse_time` (SPICE) takes a fraction of a second only after a
     seconds field: it took the first ".ddd" anywhere, so "JD 2457056.5" was
     12 hours off and "2015-02-03 10:30.5 UTC" 29.5 s off.
+  - `orbit_data(TimeWithDerivative)` of six orbits gives derivatives
+    (decision D8; they returned none, so a jacobian through them was zero
+    or partial with no error): `OrbitTimeShift` and `OrbitScCoorOffset`
+    pass through the derivatives of the orbit they wrap (with time and
+    with its parameters, so a fit behind them moves the orbit);
+    `SpiceOrbit`, `SpiceKeplerOrbit`, `SpicePlanetOrbit` and `TleOrbit` give
+    the position's derivative with time from their velocity (velocity and
+    attitude held constant).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

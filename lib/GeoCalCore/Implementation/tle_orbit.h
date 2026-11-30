@@ -32,9 +32,9 @@ public:
   std::shared_ptr<OrbitData>
   orbit_data(const TimeWithDerivative& T) const override
   {
-    // Right now don't handle derivatives. We can revisit this if
-    // this becomes an issue.
-    return orbit_data(T.value());
+    // The time derivative of the position from the velocity (we
+    // have no derivatives of our own)
+    return orbit_data_time_derivative_from_velocity(T);
   }
   void print(std::ostream& Os) const override;
 

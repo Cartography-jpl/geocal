@@ -221,6 +221,60 @@ OrbitData::reference_surface_intersect_approximate(
 }
 
 //-----------------------------------------------------------------------
+/// For an orbit that has no derivatives of its own (SPICE, TLE): the
+/// OrbitData at T.value(), with the derivative of the position with
+/// respect to whatever T depends on taken from the velocity (position
+/// gradient = velocity x the time's gradient). That is exact to first
+/// order, which is what a jacobian needs. The velocity and attitude are
+/// held constant. Requires orbit_data(Time) to return a
+/// QuaternionOrbitData.
+//-----------------------------------------------------------------------
+
+std::shared_ptr<OrbitData> Orbit::orbit_data_time_derivative_from_velocity(
+    const TimeWithDerivative& T) const
+{
+  std::shared_ptr<QuaternionOrbitData> od =
+      std::dynamic_pointer_cast<QuaternionOrbitData>(orbit_data(T.value()));
+  if(!od)
+    throw Exception("orbit_data_time_derivative_from_velocity needs an "
+                    "orbit that returns a QuaternionOrbitData");
+  AutoDerivative<double> dt = T.pgs();
+  auto with_time = [&](const std::array<double, 3>& P,
+                       const std::array<double, 3>& V) {
+    std::array<AutoDerivative<double>, 3> res;
+    for(std::size_t i = 0; i < 3; ++i) {
+      if(dt.is_constant())
+        res[i] = P[i];
+      else
+        res[i] = AutoDerivative<double>(
+            P[i], blitz::Array<double, 1>(V[i] * dt.gradient()));
+    }
+    return res;
+  };
+  auto constant = [](const std::array<double, 3>& V) {
+    std::array<AutoDerivative<double>, 3> res;
+    for(std::size_t i = 0; i < 3; ++i)
+      res[i] = V[i];
+    return res;
+  };
+  auto qconst = [](const boost::math::quaternion<double>& Q) {
+    return boost::math::quaternion<AutoDerivative<double>>(
+        Q.R_component_1(), Q.R_component_2(), Q.R_component_3(),
+        Q.R_component_4());
+  };
+  if(od->from_cf()) {
+    std::shared_ptr<CartesianFixed> p = od->position_cf();
+    std::array<double, 3> v = od->velocity_cf();
+    return std::make_shared<QuaternionOrbitData>(
+        T, p, with_time(p->position, v), constant(v), qconst(od->sc_to_cf()));
+  }
+  std::shared_ptr<CartesianInertial> p = od->position_ci();
+  std::array<double, 3> v = od->velocity_ci();
+  return std::make_shared<QuaternionOrbitData>(
+      T, p, with_time(p->position, v), constant(v), qconst(od->sc_to_ci()));
+}
+
+//-----------------------------------------------------------------------
 /// Create a Kepler orbit with the given elements, valid over the
 /// given time range. Distances are in meters and angles are in
 /// degrees. The Epoch gives the Time that the rest of the data is

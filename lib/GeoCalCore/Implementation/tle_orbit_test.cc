@@ -13,6 +13,28 @@ const std::string test_tle =
     "1 25544U 98067A   15299.90708094  .00011146  00000-0  17215-3 0  9995\n"
     "2 25544  51.6444 146.6664 0006740  82.5539   7.0440 15.54629204968532\n";
 
+// d position / d time of the derivative form against a central difference
+// of the positions (finding 43: the derivative form had no gradient)
+static void check_time_derivative(const Orbit& Orb, const Time& T, bool Use_cf)
+{
+  TimeWithDerivative td =
+      TimeWithDerivative::time_pgs(AutoDerivative<double>(T.pgs(), 0, 1));
+  std::shared_ptr<OrbitData> od = Orb.orbit_data(td);
+  std::array<AutoDerivative<double>, 3> p =
+      Use_cf ? od->position_cf_with_derivative()
+             : od->position_ci_with_derivative();
+  double h = 0.1;
+  std::array<double, 3> pp = Use_cf ? Orb.position_cf(T + h)->position
+                                    : Orb.position_ci(T + h)->position;
+  std::array<double, 3> pm = Use_cf ? Orb.position_cf(T - h)->position
+                                    : Orb.position_ci(T - h)->position;
+  for(std::size_t i = 0; i < 3; ++i) {
+    BOOST_CHECK(!p[i].is_constant());
+    if(!p[i].is_constant())
+      BOOST_CHECK(fabs(p[i].gradient()(0) - (pp[i] - pm[i]) / (2 * h)) < 0.1);
+  }
+}
+
 BOOST_FIXTURE_TEST_SUITE(tle_orbit, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(basic)
@@ -119,6 +141,17 @@ BOOST_AUTO_TEST_CASE(threads)
     th.join();
   for(std::size_t i = 0; i < nthread; ++i)
     BOOST_CHECK_EQUAL(nbad[i], 0);
+}
+
+BOOST_AUTO_TEST_CASE(time_derivative)
+{
+  if(!SpiceHelper::spice_available()) {
+    BOOST_WARN_MESSAGE(
+        false, "Not configured to use SPICE library, so skipping Spice tests.");
+    return;
+  }
+  TleOrbit orb(test_tle);
+  check_time_derivative(orb, Time::parse_time("2015-10-27T00:05:10Z"), false);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

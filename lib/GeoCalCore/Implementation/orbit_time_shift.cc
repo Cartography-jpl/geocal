@@ -45,6 +45,27 @@ std::shared_ptr<OrbitData> OrbitTimeShift::orbit_data(Time T) const
       T, od->position_cf(), od->velocity_cf(), od->sc_to_cf());
 }
 
+//-----------------------------------------------------------------------
+/// The derivative form passes the derivatives of the orbit we wrap
+/// through: with time, and with that orbit's parameters.
+//-----------------------------------------------------------------------
+
+std::shared_ptr<OrbitData>
+OrbitTimeShift::orbit_data(const TimeWithDerivative& T) const
+{
+  TimeWithDerivative t2 = T;
+  t2 -= AutoDerivative<double>(time_shift_);
+  std::shared_ptr<QuaternionOrbitData> od =
+      std::dynamic_pointer_cast<QuaternionOrbitData>(
+          orbit_original_->orbit_data(t2));
+  if(!od)
+    throw Exception("OrbitTimeShift only works with orbits that return a "
+                    "QuaternionOrbitData");
+  return std::make_shared<QuaternionOrbitData>(
+      T, od->position_cf(), od->position_cf_with_derivative(),
+      od->velocity_cf_with_derivative(), od->sc_to_cf_with_derivative());
+}
+
 // Print to stream
 void OrbitTimeShift::print(std::ostream& Os) const
 {

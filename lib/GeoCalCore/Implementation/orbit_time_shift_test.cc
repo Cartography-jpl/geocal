@@ -6,6 +6,7 @@
 #endif
 #include "eci_tod.h"
 #include "orbit_time_shift.h"
+#include "orbit.h"
 #include "orbit_quaternion_list.h"
 using namespace GeoCal;
 using namespace blitz;
@@ -29,6 +30,28 @@ public:
   double tshift;
   Time t;
 };
+
+// d position / d time of the derivative form against a central difference
+// of the positions (finding 43: the derivative form had no gradient)
+static void check_time_derivative(const Orbit& Orb, const Time& T, bool Use_cf)
+{
+  TimeWithDerivative td =
+      TimeWithDerivative::time_pgs(AutoDerivative<double>(T.pgs(), 0, 1));
+  std::shared_ptr<OrbitData> od = Orb.orbit_data(td);
+  std::array<AutoDerivative<double>, 3> p =
+      Use_cf ? od->position_cf_with_derivative()
+             : od->position_ci_with_derivative();
+  double h = 0.1;
+  std::array<double, 3> pp = Use_cf ? Orb.position_cf(T + h)->position
+                                    : Orb.position_ci(T + h)->position;
+  std::array<double, 3> pm = Use_cf ? Orb.position_cf(T - h)->position
+                                    : Orb.position_ci(T - h)->position;
+  for(std::size_t i = 0; i < 3; ++i) {
+    BOOST_CHECK(!p[i].is_constant());
+    if(!p[i].is_constant())
+      BOOST_CHECK(fabs(p[i].gradient()(0) - (pp[i] - pm[i]) / (2 * h)) < 0.1);
+  }
+}
 
 BOOST_FIXTURE_TEST_SUITE(orbit_time_shift, OrbitTimeShiftFixture)
 
@@ -153,6 +176,14 @@ BOOST_AUTO_TEST_CASE(print_and_serialization_kepler)
   BOOST_CHECK_SMALL(osr->max_time() - os->max_time(), 1e-6);
   BOOST_CHECK_SMALL(
       distance(*osr->position_cf(tk + 100), *os->position_cf(tk + 100)), 1e-6);
+}
+
+BOOST_AUTO_TEST_CASE(time_derivative)
+{
+  Time t0 = Time::parse_time("2015-02-03T10:00:00Z");
+  auto korb = std::make_shared<KeplerOrbit>(t0 - 1000, t0 + 1000, t0);
+  OrbitTimeShift o(korb, 100.0);
+  check_time_derivative(o, t0 + 200, true);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

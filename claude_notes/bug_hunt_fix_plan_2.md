@@ -643,3 +643,18 @@ user asks), the number in §3's estimate (say "more than found, no upper bound",
 **downstream gate** per batch (ECOSTRESS, EMIT, MAIA get the list of intended number changes and a before and
 after run) and per batch reruns of the conformance, oracle and F4b tools. Its other points are in the file. The
 maintainer decides with both in hand.
+
+## 14. Decided (2026-11-29, the maintainer)
+
+* **Fix plan 2 accepted; Phase 11 starts now** (rifle's findings join as P15 when they come).
+* **D7a: the error is in the comment, not in `Geocentric`.** `ground_coordinate.h:61`'s statement that the
+  Earth's latitude is geodetic is wrong as a contract: each class returns its own latitude (geocentric for
+  `Geocentric`, planetocentric for the planet classes, geodetic for `Geodetic`). The fix: correct that comment
+  (and `:80`'s height), leave `Geocentric` as it is, and fix the callers that need a geodetic latitude from any
+  `GroundCoordinate` (finding 59: `Rpc::image_coordinate`, `rpc_image_ground_connection.cc:126`,
+  `LnLookVector::enu_to_cf`, `SpiceDem::surface_point`) to convert first; check every other `latitude()` call
+  in `lib/` and `python/` (54 in `lib/`) for the same assumption. Finding 47 becomes a documentation fix plus 59.
+* **The review's additions taken in:** the downstream gate per batch, per batch reruns of the conformance, oracle
+  and F4b tools, 84 and 143 beside P2, and §3's estimate read as "more than found, no upper bound", with the
+  severity list of the review.
+* **D13 (1.28 and silent number changes):** to be answered.

@@ -44,9 +44,10 @@ run in build-pixi, where they passed). The AirMSPI classes' tests ran and passed
 `rsm_samples_compare.py`, all cases (`samples.log`), geocal at `cf253627c`:
 * Cases 1 to 3, 5 to 7 read; geocal against MSP: forward max 0.0017 to 0.0055 m (was 2.9 cm before the 201 fix),
   inverse max 7e-7 pixel (case 5: 6.7e-4 pixel). Both differ from the spreadsheets as before (known errors).
-* **Open item C: case 4 (`i_6130d`, the multi-section grid, nonzero offsets) fails to read:** `RuntimeError: Can't read
-  the RSM of this image segment: its RSMGGA TRE can't be read. RsmGrid says: 'utf-8' codec can't decode byte 0x80 in
-  position 15855`. So the 202 fix gives a clear message but the file still doesn't read; the TRE has a binary byte where
-  the reader expects text (INTORD / cubic RSMGGA fields?). Case 4 is the one the fix plan says checks the cubic against
-  MSP. To investigate.
+* **Item C (closed, not a geocal bug): case 4 (`i_6130d`) can't be read because the file is damaged.** The first
+  RSMGGA TRE (file offset 94378246, TRE offset 15855) has four `0x80` bytes inside a run of digits
+  (`...938970838\x80\x80\x80\x80264250`). geocal's 202 fix reports it, with a message that says the TRE can't be read
+  (the reason text is the utf-8 decode error). MSP refuses the same file too (finding 202's note: "Model needs to be a
+  RasterGM model"). So case 4 gives no cubic-grid check; `i_6130e` (case 5) does, and agrees with MSP to 5.5 mm and
+  6.7e-4 pixel (case 5 above). Could tell NGA. The reason text could name the byte offset: a small nicety, not done.
 * Message "fullr number is out of range" at the end of the log: not yet traced (MSP, case 4 or 7?).

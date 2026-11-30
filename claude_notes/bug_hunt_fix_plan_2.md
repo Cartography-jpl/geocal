@@ -719,7 +719,9 @@ what needs rifle is collected for one rifle session when it can run again:
   build-mspi-shared, the ISIS and MSP tests); the MSP rechecks of P7's RSM fixes (`rsm_samples_compare.py`,
   `rsm_fit_msp_compare.py`, `rpc_msp_compare.py`); 71 and 157 on the real cubes (`0214`, `0215`); 139 with
   MSPI-Shared; MAIA and OCO-3 against the intended changes. From P2: ECOSTRESS `l1b_proj.py`'s land/water mask
-  (`MapReprojectedImage(lwm_norot).read_all_double() > 0.5`) on real granules, 2.0 before and after P2.
+  (`MapReprojectedImage(lwm_norot).read_all_double() > 0.5`) on real granules, 2.0 before and after P2. From P4: ECOSTRESS L1B products (edge pixels of
+  `GeometricModelImage` and `MapReprojectedImage`, `CcorrMatcher` tie points) and EMIT's obs and camera model
+  matching, before and after P4.
 
 **208 changes 206's fix (to confirm with the maintainer):** geocal's grid interpolation is a 3 point quadratic,
 not cubic. "Write the order geocal uses" would write 2, and NGA's samples use 3 (rifle's patched order 2 and 3
@@ -797,3 +799,49 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   rifle (added to §16). MAIA and OCO-3 not run (rifle).
   Seen, not fixed: `MemoryMultiBand` (multi-band in memory copies) is still `int`;
   `IpiImageGroundConnection::cf_look_vector` leaves out refraction. Both go to P16's candidate list.
+
+* **P4 done (2026-11-30, an Opus sub-agent; `32551acea` to `c69f5c251`).** Every P4 finding fixed: 60, 95, 96,
+  100, 174 (the D2 convention, written in `RasterImage`'s and `MapInfo`'s class comments; helpers
+  `pixel_area_contains` and `clamp_to_centres` in `bilinear_interpolate.h`, which no longer reads a neighbour of
+  weight 0), 58, 101 (D7c raise), 119, 156, 120 (`GdalBase::map_info` and `rpc` scale to a band of another size;
+  `GdalMultiBand` unaffected), 122 (D2b, corners written at the corner pixel centres), 90, 123 (new virtual
+  `RayCaster::start_sample()`), 102 (K4, K7: `floor(x + 0.5)`), 61, 63 with 171 (Lagrange window shifted at the
+  ends), 48, 133 and 56's `DidDatum` part. 170's `AttCsattb` test passes through 63 (mark removed; `PosCsephb`'s
+  row -1 velocity stays for P10). Tests changed: two P4 tolerances that were under one ulp of the value (1e-9 to
+  1e-7); `dem_map_info`, `igc_map_projected`, `datum_geoid96`, `ground_mask_image` expectations moved to D2;
+  `surface_image_to_image_match_test` by 90 (sample 1022.133 to 1022.150, line 1032.539 to 1032.432);
+  `tie_point_collect_test::test_tie_point_grid_no_aoi` bound 1.0 to 1.5 (90 finds a 15th point with a 1.42 pixel
+  residual; the raw images are misregistered by about a pixel, checked with a build without 90).
+  **For the maintainer:** 122's evidence is GDAL's `NITFDataset::CreateCopy` (it writes IGEOLO at
+  `origin + 0.5 * pixel` and `+ pixel * (n - 1)`, the centres); MIL-STD-2500C's wording was not found. 96
+  interpolates the gradient vector (not unit aspect vectors): the aspect moves by up to 0.06 degrees off the
+  angle interpolation, and across north it is now right (was 180 for 0).
+  **Intended number changes:** the resamplers of 60 (`MapReprojectedImage`, `GeometricModelImage`,
+  `IgcMapProjected` and its multiband form, `IgcSimulated`, `RpcImage`, `Rpc::rpc_project`,
+  `RayCaster::next_radiance`) fill the last row and column and the outer half pixel with the edge value, not 0 or
+  fill; DEM heights within half a pixel outside the edge centres give the edge value (they raised or gave the
+  datum); gradient, slope and aspect: full at the second to last row and column, half slope at the edges;
+  `GroundMaskImage` masks the one pixel frame; `intersection` and `map_union` move one pixel when pixel sizes
+  differ; `MagnifyReplicate`'s map by (m-1)/(2m²) raw pixel; NITF corners written half a pixel inward;
+  `CcorrMatcher` by the reference location's fraction (up to 0.5 pixel; LSM results with it; tie point counts can
+  change); `RayCasterResampler` with a start sample takes the right samples; `Resampler` at an exact half pixel
+  goes to the next pixel; nearest neighbour `PosCsephb`/`AttCsattb` the nearest sample; Lagrange 3 at the first and
+  last interval 0.54 m to mm; `DatumGeoid96` within one cell of the date line (up to 8 cm) and at the poles;
+  `overview(n)` map and RPC; `footprint_geometry` half a pixel outward.
+  Checks: `check_all.sh` all ok, installcheck 2239 passed, 287 skipped, 183 xfailed (P4's 42 plus 170's), mypy
+  clean. The finders' programs rerun by the plan's session (`f131`, `f134`, `f136`, `f166`, `f228`, `k02`, `k04`,
+  `k06`, `k07`, `k20`, `k25`, `k44`, `k48`) give the right answer; `k25` now catches 101's raise. `f132`'s RPC
+  line still prints WRONG by 0.25: its synthetic RPC is half a pixel off its own map (against the file's own RPC
+  the overview's is exact); the program needs fixing, not the code.
+  Downstream: ECOSTRESS builds, archive check 9 ok. EMIT: `slope_and_aspect` (`emit_obs_calc.cc`,
+  `aviris_ng_obs.py`) changes slightly and at DEM edges; its `CcorrMatcher`/`CcorrLsmMatcher` matches move
+  slightly; `IgcRayCaster`, `SrtmDem`, `DatumGeoid96` only near DEM edges or the date line;
+  `change_to_geodetic360` only for date line maps; `emit_resampler.cc` magnifies data arrays only. ECOSTRESS:
+  `GeometricModelImage` (band to band, rad apply) and `MapReprojectedImage` (`l1b_proj.py`, `l2ct_generate.py`)
+  now fill edge pixels; `MapInfo.intersection` in `l1b_proj.py` one pixel if sizes differ;
+  `CcorrMatcher(15, 15, 9, 9, ...)` in `ecostress_igc_extension.py` matches move slightly; its own resampler and
+  its `Magnify*` uses (data only) unaffected. Real granule checks added to §16. MAIA and OCO-3 not run (rifle).
+  Seen, not fixed (P16's candidate list): `ImageGroundConnection::cover` uses corner centres, not outer corners;
+  `set_rpc`/`set_map_info` on an overview would write the full resolution metadata; `LsmMatcher`'s edge check
+  (`lsm_matcher.cc:245`) has `CcorrMatcher`'s off by one; `Ipi` accepts lines by `[min_time, max_time)`, not the
+  line area; `region_masked` says "outside" for a region partly outside.

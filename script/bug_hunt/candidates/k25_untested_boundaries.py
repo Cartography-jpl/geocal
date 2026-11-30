@@ -41,7 +41,12 @@ for ulc, lrc, lon in (
     mi = geocal.MapInfo(geocal.GeodeticConverter(), ulc, 10.0, lrc, 0.0, 20, 10)
     gc = geocal.Geodetic(5.0, lon)
     x0 = mi.coordinate(gc)[0]
-    mi.change_to_geodetic360()
+    try:
+        mi.change_to_geodetic360()
+    except RuntimeError as e:
+        # Since fix plan 2 P4 (finding 101, D7c) a map across 0 raises.
+        print(f"   map {ulc:+6.0f}..{lrc:+6.0f}: raises ({str(e).splitlines()[0]})")
+        continue
     x1 = mi.coordinate(gc)[0]
     print(
         f"   map {ulc:+6.0f}..{lrc:+6.0f}, longitude {lon:+6.0f}: x index {x0:8.2f} -> {x1:8.2f}"

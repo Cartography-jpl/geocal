@@ -2476,6 +2476,18 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     raised "Unrecognized type", and `vicar_open` chose the lite reader
     anyway); a file with `REALFMT=VAX` is refused when opened, so
     `vicar_open` falls back to the VICAR library.
+  - VICAR map labels: a geodetic map crossing 180 written by geocal reads
+    back through `VicarRasterImage` and `VicarFile` as a `Geodetic360` map,
+    as GDAL and `VicarLiteFile` read it (it raised east of 180), and
+    `set_map_info` deletes the map labels already in the file (a north up
+    map replaced by a rotated one, or the other way, kept the old labels,
+    and the readers returned the old map). The other GEOTIFF labels (the
+    RPC, the RSM and GLAS/GFM file names) are kept.
+  - Writing an RSM or a GLAS/GFM model to a VICAR file (`VicarFile.rsm`,
+    `rsm_save_xml`, `igc_glas_gfm`, `igc_glas_gfm_save_xml`, and the
+    `VicarRasterImage` setters) deletes the label of the other kind (NITF
+    against XML): the delete had its arguments swapped, so a model written
+    in the other format left the old label, which the readers took first.
   - `MemoryMapArray` closes its file when its constructor throws (each
     failed `DidDatum` of a file too small left a file descriptor open).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are

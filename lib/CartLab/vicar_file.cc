@@ -1000,28 +1000,14 @@ void VicarFile::rsm(const std::shared_ptr<Rsm>& V, rsm_file_type File_type)
   std::string ext = ".xml";
   if(File_type == RSM_NITF_FILE) {
     ext = ".ntf";
-#ifdef HAVE_VICAR_RTL
-    int status = zldel(unit(), const_cast<char*>("PROPERTY"),
-                       const_cast<char*>("GEOTIFF"),
-                       const_cast<char*>("PROPERTY"), "RSM_XML_FILE", NULL);
-    if(status != 1 && status != CANNOT_FIND_KEY && status != NO_SUCH_PROPERTY)
-      throw VicarException(status, "Call to zldel failed");
-    note_label_delete("RSM_XML_FILE", "GEOTIFF");
-#else
-    throw VicarNotAvailableException();
-#endif
+    // Delete the label of the other kind (bug hunt finding 134: the
+    // key and property were swapped, so nothing was deleted).
+    label_delete("RSM_XML_FILE", "GEOTIFF");
   } else {
     ext = ".xml";
-#ifdef HAVE_VICAR_RTL
-    int status = zldel(unit(), const_cast<char*>("PROPERTY"),
-                       const_cast<char*>("GEOTIFF"),
-                       const_cast<char*>("PROPERTY"), "RSM_NITF_FILE", NULL);
-    if(status != 1 && status != CANNOT_FIND_KEY && status != NO_SUCH_PROPERTY)
-      throw VicarException(status, "Call to zldel failed");
-    note_label_delete("RSM_NITF_FILE", "GEOTIFF");
-#else
-    throw VicarNotAvailableException();
-#endif
+    // Delete the label of the other kind (bug hunt finding 134: the
+    // key and property were swapped, so nothing was deleted).
+    label_delete("RSM_NITF_FILE", "GEOTIFF");
   }
   std::filesystem::path p(fname_.resolved());
   // Don't think VICAR file will every end with ".xml", but handle this
@@ -1056,28 +1042,14 @@ void VicarFile::igc_glas_gfm(const std::shared_ptr<ImageGroundConnection>& Igc,
   std::string ext = ".xml";
   if(File_type == GLAS_GFM_NITF_FILE) {
     ext = ".ntf";
-#ifdef HAVE_VICAR_RTL
-    int status = zldel(
-        unit(), const_cast<char*>("PROPERTY"), const_cast<char*>("GEOTIFF"),
-        const_cast<char*>("PROPERTY"), "GLAS_GFM_XML_FILE", NULL);
-    if(status != 1 && status != CANNOT_FIND_KEY && status != NO_SUCH_PROPERTY)
-      throw VicarException(status, "Call to zldel failed");
-    note_label_delete("GLAS_GFM_XML_FILE", "GEOTIFF");
-#else
-    throw VicarNotAvailableException();
-#endif
+    // Delete the label of the other kind (bug hunt finding 134: the
+    // key and property were swapped, so nothing was deleted).
+    label_delete("GLAS_GFM_XML_FILE", "GEOTIFF");
   } else {
     ext = ".xml";
-#ifdef HAVE_VICAR_RTL
-    int status = zldel(
-        unit(), const_cast<char*>("PROPERTY"), const_cast<char*>("GEOTIFF"),
-        const_cast<char*>("PROPERTY"), "GLAS_GFM_NITF_FILE", NULL);
-    if(status != 1 && status != CANNOT_FIND_KEY && status != NO_SUCH_PROPERTY)
-      throw VicarException(status, "Call to zldel failed");
-    note_label_delete("GLAS_GFM_NITF_FILE", "GEOTIFF");
-#else
-    throw VicarNotAvailableException();
-#endif
+    // Delete the label of the other kind (bug hunt finding 134: the
+    // key and property were swapped, so nothing was deleted).
+    label_delete("GLAS_GFM_NITF_FILE", "GEOTIFF");
   }
   std::filesystem::path p(fname_.resolved());
   // Don't think VICAR file will every end with ".xml", but handle this

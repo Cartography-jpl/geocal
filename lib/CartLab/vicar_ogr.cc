@@ -175,9 +175,18 @@ template<class T> MapInfo VicarOgr::from_vicar_template(const T& F)
   // The MapInfo returned by gd is correct except that the size is
   // wrong, since we shrunk the data down to 1x1. Create the full size
   // MapInfo and return it.
+  //
+  // The full size map is built with the MapInfo constructor, not
+  // returned from subset: the constructor applies our longitude
+  // convention (latitude_range_correct), so a geodetic map that
+  // crosses 180 becomes a Geodetic360 map, as GDAL and VicarLiteFile
+  // give (bug hunt finding 130). The 1x1 map read from the temporary
+  // file never crosses it.
   //----------------------------------------------------------------
 
-  return m.subset(0, 0, F.number_sample(), F.number_line());
+  MapInfo full = m.subset(0, 0, F.number_sample(), F.number_line());
+  return MapInfo(full.coordinate_converter_ptr(), full.transform(),
+                 full.number_x_pixel(), full.number_y_pixel(), full.is_point());
 }
 
 //-----------------------------------------------------------------------
@@ -253,6 +262,25 @@ void VicarOgr::to_vicar(const MapInfo& Mi, VicarFile& F)
   // VICAR.
 
   GeotiffFile g(ft.temp_fname(), "r");
+
+  //----------------------------------------------------------------
+  // Delete the map labels already in the file, so none of an old
+  // map is left: a north up map is written as MODELTIEPOINTTAG and
+  // MODELPIXELSCALETAG, a rotated one as MODELTRANSFORMATIONTAG, and
+  // a projection has its own geokeys (bug hunt finding 130: the old
+  // ones were kept, and the readers took the old map). The other
+  // labels of the GEOTIFF property (the RPC, NAIF_CODE, the RSM file)
+  // are kept.
+  //----------------------------------------------------------------
+
+  for(const auto& [t, name] : tag_to_vicar_name)
+    if(F.has_label("GEOTIFF " + name))
+      F.label_delete(name, "GEOTIFF");
+  for(const char* name :
+      {"MODELPIXELSCALETAG", "MODELTIEPOINTTAG", "MODELTRANSFORMATIONTAG"})
+    if(F.has_label(std::string("GEOTIFF ") + name))
+      F.label_delete(name, "GEOTIFF");
+
   // The numbers are written with std::format rather than snprintf,
   // which follows the process's locale (a decimal comma).
   for(GeotiffFile::geokey_t t : GeotiffFile::geotiff_tag_short()) {

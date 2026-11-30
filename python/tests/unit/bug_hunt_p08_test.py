@@ -128,10 +128,6 @@ def corners(img_or_map, ncol=8, nrow=6):
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 130: VicarRasterImage can't read a map east of 180 it wrote",
-)
 def test_f130_map_across_date_line(isolated_dir):
     m = geocal.MapInfo(geocal.GeodeticConverter(), 179, 20, 181, 18.5, 8, 6)
     f = geocal.VicarRasterImage("d.img", m, "BYTE")
@@ -147,9 +143,6 @@ def test_f130_map_across_date_line(isolated_dir):
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True, reason="finding 130: set_map_info keeps the old map's tags"
-)
 def test_f130_set_map_info_deletes_old_tags(isolated_dir):
     gc_ = geocal.GeodeticConverter()
     north_up = geocal.MapInfo(gc_, 10, 20, 14, 18.5, 8, 6)
@@ -192,14 +185,15 @@ def make_rsm(line_offset):
     conv = geocal.GeodeticRadianConverter()
     rp.fit(igc, conv, -400, 600, 0, 100, 0, 100)
     rsm = geocal.Rsm(rp, conv)
-    rsm.fill_in_ground_domain_vertex(igc, -400, 600)
+    # The bounding cube: since P7, fill_in_ground_domain_vertex(igc, ...)
+    # of this exactly north up image gives vertices in an order the NITF
+    # writer refuses (V1X == V2X; the lower left corner search ties), which
+    # isn't what this test is about.
+    rsm.fill_in_ground_domain_vertex()
     return rsm, igc
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True, reason="finding 134: zldel arguments swapped, old RSM label stays"
-)
 def test_f134_rsm_other_kind_deleted(isolated_dir):
     rsm1, igc = make_rsm(50)
     rsm2, _ = make_rsm(60)

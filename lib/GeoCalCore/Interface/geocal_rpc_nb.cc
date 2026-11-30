@@ -3,6 +3,9 @@
 #include "geocal_nb_opaque.h"
 #include "geocal_rpc.h"
 #include "image_ground_connection.h"
+#include <nanobind/stl/optional.h>
+#include <optional>
+#include <set>
 
 namespace nb = nanobind;
 using namespace nb::literals;
@@ -24,15 +27,31 @@ void init_geocal_rpc(nb::module_& m)
           "V"_a);
     c.def("resolution_meter", &Rpc::resolution_meter, "D"_a,
           doc("resolution_meter"));
-    c.def("fit",
-          nb::overload_cast<
-              const std::vector<std::shared_ptr<GroundCoordinate>>&,
-              const std::vector<ImageCoordinate>&, const std::vector<double>&,
-              const std::vector<double>&, std::set<int>&, double, double, bool>(
-              &Rpc::fit),
-          "Gc"_a, "Ic"_a, "Line_sigma"_a, "Sample_sigma"_a, "Blunder"_a,
-          "Blunder_threshold"_a = 3, "Chisq_threshold"_a = 0.8,
-          "Blunder_detect"_a = true, doc("fit"));
+    // Blunder is an output (the indexes of the points found to be
+    // blunders). A std::set<int>& has no caster, so we take a python
+    // set, fill it in place (as the C++ does), and return it too (so
+    // it can be left out).
+    c.def(
+        "fit",
+        [](Rpc& Self, const std::vector<std::shared_ptr<GroundCoordinate>>& Gc,
+           const std::vector<ImageCoordinate>& Ic,
+           const std::vector<double>& Line_sigma,
+           const std::vector<double>& Sample_sigma,
+           std::optional<nb::set> Blunder, double Blunder_threshold,
+           double Chisq_threshold, bool Blunder_detect) -> nb::set {
+          std::set<int> b;
+          Self.fit(Gc, Ic, Line_sigma, Sample_sigma, b, Blunder_threshold,
+                   Chisq_threshold, Blunder_detect);
+          nb::set res = (Blunder ? *Blunder : nb::set());
+          res.clear();
+          for(int i : b)
+            res.add(i);
+          return res;
+        },
+        "Gc"_a, "Ic"_a, "Line_sigma"_a, "Sample_sigma"_a,
+        "Blunder"_a = nb::none(), "Blunder_threshold"_a = 3,
+        "Chisq_threshold"_a = 0.8, "Blunder_detect"_a = true, doc("fit"));
+    c.def_ro_static("denominator_tolerance", &Rpc::denominator_tolerance);
     c.def("fit_all", &Rpc::fit_all, "Line"_a, "Sample"_a, "Latitude"_a,
           "Longitude"_a, "Height"_a, doc("fit_all"));
     c.def_static(

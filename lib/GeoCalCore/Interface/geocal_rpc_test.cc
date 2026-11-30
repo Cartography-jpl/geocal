@@ -13,6 +13,8 @@
 #include "image_mask_image.h"
 #include "planet_coordinate.h"
 #include "geodetic.h"
+#include "rpc_image_ground_connection.h"
+#include "constant_raster_image.h"
 #include <memory>
 #include <array>
 using namespace GeoCal;
@@ -795,6 +797,84 @@ BOOST_AUTO_TEST_CASE(generate_rpc_masked)
   ImageCoordinate icr = r2.image_coordinate(*g);
   BOOST_CHECK_SMALL(icr.line - ic.line, 0.1);
   BOOST_CHECK_SMALL(icr.sample - ic.sample, 0.1);
+}
+
+// Records the points generate_rpc asks for (findings 68 and 72)
+class RecordingIgc : public RpcImageGroundConnection {
+public:
+  // ImageGroundConnection is a virtual base, so we initialize it here
+  // (an inherited constructor would leave it default constructed)
+  RecordingIgc(const Rpc& R, const std::shared_ptr<Dem>& D,
+               const std::shared_ptr<RasterImage>& Img)
+    : ImageGroundConnection(D, Img, std::shared_ptr<RasterImageMultiBand>(),
+                            "Image"),
+      RpcImageGroundConnection(R, D, Img)
+  {
+  }
+  std::shared_ptr<GroundCoordinate>
+  ground_coordinate_approx_height(const ImageCoordinate& Ic,
+                                  double H) const override
+  {
+    line.push_back(Ic.line);
+    height.push_back(H);
+    return RpcImageGroundConnection::ground_coordinate_approx_height(Ic, H);
+  }
+  mutable std::vector<double> line, height;
+};
+
+BOOST_AUTO_TEST_CASE(generate_rpc_grid)
+{
+  for(int nl : {39, 19, 1019}) {
+    std::shared_ptr<RasterImage> img =
+        std::make_shared<ConstantRasterImage>(nl, 1000, 0);
+    RecordingIgc igc(rpc, std::make_shared<SimpleDem>(), img);
+    BOOST_REQUIRE_EQUAL(igc.number_line(), nl);
+    try {
+      Rpc::generate_rpc(igc, 500, 1500);
+    } catch(const Exception&) {
+      // A pole is possible for these small images, we only look at the grid
+    }
+    std::vector<double> ln = igc.line;
+    std::ranges::sort(ln);
+    auto [first, last] = std::ranges::unique(ln);
+    ln.erase(first, last);
+    BOOST_CHECK_CLOSE(ln.back(), nl - 1, 1e-10);
+    BOOST_CHECK_SMALL(ln.front(), 1e-10);
+    for(std::size_t i = 1; i < ln.size(); ++i)
+      BOOST_CHECK(ln[i] - ln[i - 1] <= (nl - 1) / 20.0 + 1e-9);
+    BOOST_CHECK_CLOSE(*std::ranges::min_element(igc.height), 500, 1e-10);
+    BOOST_CHECK_CLOSE(*std::ranges::max_element(igc.height), 1500, 1e-10);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(generate_rpc_pole)
+{
+  // Finding 158, decision D5: a 1001 x 1001 corner of the fixture RPC
+  // with heights 500 to 1500 gives an RPC whose denominators change sign
+  // in the image: generate_rpc refuses it.
+  RpcImageGroundConnection igc(
+      rpc, std::make_shared<SimpleDem>(),
+      std::make_shared<ConstantRasterImage>(1001, 1001, 0));
+  try {
+    Rpc::generate_rpc(igc, 500, 1500);
+    BOOST_FAIL("Should have thrown");
+  } catch(const Exception& e) {
+    BOOST_CHECK(std::string(e.what()).contains("pole"));
+  }
+  // The full image of the RPC fits, and reproduces it
+  RpcImageGroundConnection igc2(
+      rpc, std::make_shared<SimpleDem>(),
+      std::make_shared<ConstantRasterImage>(5762, 27526, 0));
+  Rpc r = Rpc::generate_rpc(igc2, 500, 1500);
+  for(double h : {500.0, 1000.0, 1500.0})
+    for(double ln : {0.0, 2000.0, 5761.0})
+      for(double smp : {0.0, 13000.0, 27525.0}) {
+        ImageCoordinate ic(ln, smp);
+        ImageCoordinate ic2 =
+            r.image_coordinate(*igc2.ground_coordinate_approx_height(ic, h));
+        BOOST_CHECK_SMALL(ic2.line - ln, 0.1);
+        BOOST_CHECK_SMALL(ic2.sample - smp, 0.1);
+      }
 }
 
 BOOST_AUTO_TEST_CASE(serialize)

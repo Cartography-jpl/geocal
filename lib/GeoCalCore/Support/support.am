@@ -57,6 +57,7 @@ geocalinc_HEADERS+= @srcsupport@/geocal_quaternion.h
 libgeocal_la_SOURCES+= @srcsupport@/geocal_quaternion.cc
 geocalinc_HEADERS+= @srcsupport@/geocal_autoderivative_quaternion.h
 geocalinc_HEADERS+= @srcsupport@/geocal_linear_algebra.h
+geocalinc_HEADERS+= @srcsupport@/denominator_check.h
 libgeocal_la_SOURCES+= @srcsupport@/geocal_linear_algebra.cc
 # Not installed: Eigen stays out of the public headers.
 libgeocal_la_SOURCES+= @srcsupport@/geocal_eigen.h

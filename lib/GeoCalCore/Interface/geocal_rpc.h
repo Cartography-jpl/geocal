@@ -224,6 +224,14 @@ public:
   static std::shared_ptr<CoordinateConverter> default_coordinate_converter;
 
   //-----------------------------------------------------------------------
+  /// generate_rpc refuses an RPC whose line or sample denominator
+  /// comes closer to 0, over the image and height range, than this
+  /// times its largest absolute value there (or changes sign).
+  //-----------------------------------------------------------------------
+
+  static const double denominator_tolerance;
+
+  //-----------------------------------------------------------------------
   /// Return NAIF code for planet RPC is for.
   //-----------------------------------------------------------------------
 
@@ -419,6 +427,10 @@ public:
   Rpc rpc_type_a() const;
   Rpc rpc_type_b() const;
 private:
+  void check_denominator_on_grid(const blitz::Array<int, 3>& Node_index,
+                                 const std::vector<double>& Latitude,
+                                 const std::vector<double>& Longitude,
+                                 const std::vector<double>& Height) const;
   //-----------------------------------------------------------------------
   /// Return coordinate_converter or default
   //-----------------------------------------------------------------------

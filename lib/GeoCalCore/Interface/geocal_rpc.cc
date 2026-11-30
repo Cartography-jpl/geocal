@@ -6,7 +6,10 @@
 #include "simple_dem.h"
 #include "image_ground_connection.h"
 #include "geocal_serialize_support.h"
+#include "denominator_check.h"
 #include <algorithm>
+#include <array>
+#include <cmath>
 #include <format>
 #include <limits>
 #include <memory>
@@ -41,6 +44,8 @@ GEOCAL_IMPLEMENT(Rpc);
 std::shared_ptr<CoordinateConverter>
     Rpc::default_coordinate_converter(new GeodeticConverter);
 
+const double Rpc::denominator_tolerance = 0.05;
+
 //-----------------------------------------------------------------------
 /// Generate a RPC that approximates the calculation done by a
 /// ImageGroundConnection.  We determine that latitude and longitude
@@ -58,6 +63,18 @@ std::shared_ptr<CoordinateConverter>
 /// We normally look at all image points when generating the RPC. You
 /// can optionally specify Skip_masked_point to skip all image points
 /// that are masked.
+///
+/// The fit grid has Nln + 1 lines from the first to the last line of
+/// the image, Nsmp + 1 samples from the first to the last sample, and
+/// Nheight heights from Min_height to Max_height (both included).
+///
+/// After the fit, the line and sample denominators are checked over
+/// the image and height range on a grid finer than the fit's. If
+/// either changes sign, or comes close to 0 (see
+/// denominator_tolerance), the RPC has a pole inside the image and we
+/// throw an exception rather than return it. This happens most for a
+/// small image (a chip) with a large height range, where the
+/// denominator is poorly determined.
 //-----------------------------------------------------------------------
 
 Rpc Rpc::generate_rpc(const ImageGroundConnection& Igc, double Min_height,
@@ -82,25 +99,31 @@ Rpc Rpc::generate_rpc(const ImageGroundConnection& Igc, double Min_height,
   rpc.sample_scale = floor(Igc.number_sample() / 2.0 + 0.5);
 
   std::vector<double> ln, smp, lat, lon, h;
+  // The fit grid, kept to check the denominators after the fit. Index
+  // (ih, i, j) of the node, or -1 where the point is missing.
+  Array<int, 3> node_index(Nheight, Nln + 1, Nsmp + 1);
+  node_index = -1;
 
   // Make sure to nail down the edges of the image, since RPC
-  // polynomial extrapolates poorly
+  // polynomial extrapolates poorly. The grid goes from the first to the
+  // last line and sample, and from Min_height to Max_height, both
+  // included.
   double min_lat = -999, max_lat = -999, min_lon = -999, max_lon = -999;
   bool first = true;
   for(int ih = 0; ih < Nheight; ++ih)
     for(int i = 0; i < Nln + 1; ++i)
       for(int j = 0; j < Nsmp + 1; ++j) {
         try {
-          double lnv =
-              std::min((Igc.number_line() / Nln) * i, Igc.number_line() - 1);
-          double smpv = std::min((Igc.number_sample() / Nsmp) * j,
-                                 Igc.number_sample() - 1);
+          double lnv = (Igc.number_line() - 1) * static_cast<double>(i) / Nln;
+          double smpv =
+              (Igc.number_sample() - 1) * static_cast<double>(j) / Nsmp;
           if(Skip_masked_point &&
-             Igc.image_mask()->mask(static_cast<int>(lnv),
-                                    static_cast<int>(smpv)))
+             Igc.image_mask()->mask(static_cast<int>(floor(lnv + 0.5)),
+                                    static_cast<int>(floor(smpv + 0.5))))
             continue;
-          double hdem =
-              rpc.height_offset + rpc.height_scale * (ih * 2.0 / Nheight - 1);
+          double hdem = (Nheight == 1 ? (Min_height + Max_height) / 2.0
+                                      : Min_height + (Max_height - Min_height) *
+                                                         ih / (Nheight - 1.0));
           ImageCoordinate ic(lnv, smpv);
           std::shared_ptr<GroundCoordinate> pt(
               Igc.ground_coordinate_approx_height(ic, hdem));
@@ -110,6 +133,7 @@ Rpc Rpc::generate_rpc(const ImageGroundConnection& Igc, double Min_height,
           }
           double ptlat, ptlon, pth;
           rpc.rpc_lat_lon_height(*pt, ptlat, ptlon, pth);
+          node_index(ih, i, j) = static_cast<int>(lat.size());
           lat.push_back(ptlat);
           lon.push_back(ptlon);
           h.push_back(pth);
@@ -145,7 +169,45 @@ Rpc Rpc::generate_rpc(const ImageGroundConnection& Igc, double Min_height,
   rpc.longitude_offset = floor(rpc.longitude_offset * 10000.0 + 0.5) / 10000.0;
   rpc.longitude_scale = floor(rpc.longitude_scale * 10000.0 + 0.5) / 10000.0;
   rpc.fit_all(ln, smp, lat, lon, h);
+  rpc.check_denominator_on_grid(node_index, lat, lon, h);
   return rpc;
+}
+
+//-----------------------------------------------------------------------
+/// Check the line and sample denominators of a fitted RPC over the
+/// fit grid of generate_rpc, on a grid 4 times finer than the fit's
+/// (the ground points between the nodes interpolated trilinearly from
+/// the nodes', so no more ground points are computed). If either
+/// denominator changes sign, or comes closer to 0 than
+/// denominator_tolerance times its largest absolute value, the RPC has
+/// a pole (or nearly one) inside the image and height range, and we
+/// throw an exception that says so (finding 158, decision D5).
+///
+/// Node_index gives the index into Latitude, Longitude and Height of
+/// the point at each node (height, line, sample), or -1 for a node
+/// with no point.
+//-----------------------------------------------------------------------
+
+void Rpc::check_denominator_on_grid(const blitz::Array<int, 3>& Node_index,
+                                    const std::vector<double>& Latitude,
+                                    const std::vector<double>& Longitude,
+                                    const std::vector<double>& Height) const
+{
+  DenominatorRange lden, sden;
+  for_each_refined_grid_point(
+      Node_index, Latitude, Longitude, Height, 4,
+      [&](double Lat, double Lon, double H) {
+        double x = (Lat - latitude_offset) / latitude_scale;
+        double y = (Lon - longitude_offset) / longitude_scale;
+        double z = (H - height_offset) / height_scale;
+        lden.add(evaluate_polynomial(line_denominator, x, y, z));
+        sden.add(evaluate_polynomial(sample_denominator, x, y, z));
+      });
+  const std::string advice =
+      "An RPC can't represent this image ground connection well over this "
+      "image and height range: try a smaller height range or a larger image";
+  lden.check("Rpc::generate_rpc", "line", denominator_tolerance, advice);
+  sden.check("Rpc::generate_rpc", "sample", denominator_tolerance, advice);
 }
 
 //-----------------------------------------------------------------------
@@ -487,6 +549,10 @@ void Rpc::fit_all(const std::vector<double>& Line,
 /// differences), it might be preferable to toss out all large
 /// outliers. So, if Chisq_threshold is >= 1 we just toss out all
 /// points outside of the Blunder_threshold.
+///
+/// Blunder is an output: the indexes of the points found to be
+/// blunders. In python it is a set, filled in place and also returned
+/// (so it can be left out).
 //-----------------------------------------------------------------------
 
 void Rpc::fit(const std::vector<std::shared_ptr<GroundCoordinate>>& Gc,

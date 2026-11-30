@@ -449,10 +449,10 @@ double RpcImage::fit_coarse(const RasterImage& Ref_img,
   // need large number of points like we do for the fine_fit.
 
   const int max_point = 100;
-  int npoint = static_cast<int>(ceil(ref_img_avg.number_line() / fgs) *
-                                ceil(ref_img_avg.number_sample() / fgs));
+  double npoint = ceil(ref_img_avg.number_line() / static_cast<double>(fgs)) *
+                  ceil(ref_img_avg.number_sample() / static_cast<double>(fgs));
   if(npoint > max_point)
-    fgs = static_cast<int>(floor(fgs * sqrt(npoint / max_point)));
+    fgs = static_cast<int>(ceil(fgs * sqrt(npoint / max_point)));
 
   set_ref_img(ref_img_avg, new_img);
   interest_point(Fd, M, fgs);

@@ -2612,7 +2612,8 @@ am__geocalinc_HEADERS_DIST =  \
 	@srcsupport@/tiled_file.h @srcsupport@/memory_map_array.h \
 	@srcsupport@/geocal_matrix.h @srcsupport@/geocal_quaternion.h \
 	@srcsupport@/geocal_autoderivative_quaternion.h \
-	@srcsupport@/geocal_linear_algebra.h @srcsupport@/functor.h \
+	@srcsupport@/geocal_linear_algebra.h \
+	@srcsupport@/denominator_check.h @srcsupport@/functor.h \
 	@srcsupport@/vfunctor_with_derivative.h \
 	@srcsupport@/dfunctor_with_derivative.h \
 	@srcsupport@/geocal_root.h @srcsupport@/geocal_time.h \
@@ -4614,7 +4615,8 @@ geocalinc_HEADERS = @cxxpythonrules@/lib/serialize_function.h \
 	@srcsupport@/tiled_file.h @srcsupport@/memory_map_array.h \
 	@srcsupport@/geocal_matrix.h @srcsupport@/geocal_quaternion.h \
 	@srcsupport@/geocal_autoderivative_quaternion.h \
-	@srcsupport@/geocal_linear_algebra.h @srcsupport@/functor.h \
+	@srcsupport@/geocal_linear_algebra.h \
+	@srcsupport@/denominator_check.h @srcsupport@/functor.h \
 	@srcsupport@/vfunctor_with_derivative.h \
 	@srcsupport@/dfunctor_with_derivative.h \
 	@srcsupport@/geocal_root.h @srcsupport@/geocal_time.h \

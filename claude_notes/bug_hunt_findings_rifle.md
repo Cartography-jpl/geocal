@@ -55,6 +55,7 @@ Last updated 2026-11-29, Sonnet, after item 2. If this session stops, the next o
 | 136 | **Mostly moot for AFIDS's data.** The Copernicus tiles are `Int16` in all 24 sampled of 26,476 (`/bigdata/tllogan30/copernicusDEM/copdem_v1_L2_tif/*_cop_v1_L2.tif`, 3601 x 3601; the sibling `fab3601` tiles are Int16 too), so the integer read truncates nothing for them. The finding stands for a Float32 source (the Copernicus original) and for `RasterMultifile`'s missing `read_double` override |
 | 137, 138 | Not settled: no real MSPI configuration file with `extra_initial_camera_model` found on rifle (searched `/data/smyth/MSPI-Ground`, `MSPI-Shared`, `unit_test_data/mspi`); frenchpeas's numbers (`f170`, `f171`, from the test configuration) stand. Needs a real AirMSPI config set from the MSPI team |
 | 71 | **Confirmed on real cubes** (`0214_071_subset.py`, `/bigdata/smyth/IsisTestCubes`): `isis_to_igc(cube, subset=[3000, 0, 200, ncol])`, pixel (i, j) against the full image's (3000 + i, j): HiRISE (`hirise.cub`, 60000 x 2048) **0.26 s and 832 m** off; LRO NAC (`lnac.cub`, 51200 x 2532) **2.07 s and 3374 m** off. A sample subset: HiRISE raises ("The image has 400 samples, but the context camera has 2048"), LRO NAC runs silently and is 3382 m off, i.e. the samples are ignored as 71 says. So the HiRISE sample subset is refused with a message, the NAC one is silently wrong |
+| 157 | **Two parts confirmed on real cubes.** (a) CTX (`ctx.cub`, 52224 x 5000, `0214_071_subset.py`): a line subset is exact (1e-4 m) but a sample subset `[3000, 200, 200, 400]` is **1105 m** off with no error, the sample sibling of 71. (b) `read_kernel_from_isis` (`0215_157_kernels.py`): on every saved cube (LRO NAC, WAC and the rest) `TargetAttitudeShape` is a list whose first entry is a real kernel (`$base/kernels/pck/pck00009.tpc`), not "Table", and the code drops it (`t[1:]`, `isis_support.py:52`); the other list keys (`TargetPosition`, `InstrumentPointing`, `InstrumentPosition`) do start with "Table", so the intent works for them. So the planetary constants kernel is missing from the kernel list of every such cube. Not run: `find_isis_kernel_file` with a failed download (`curl -sL` without `-f`; by reading) |
 | F10.3 (MSP refuses a multi-section RSM geocal writes) | **Not geocal's TRE format.** NGA's own multi-section rational polynomial samples (`i_6130c`, `i_6130g`), read by geocal and written back with geocal, are read by MSP and agree with the originals to 5e-9 m (`0203`). The refusal comes from the fitted model having a denominator zero crossing (finding 205), which MSP checks and geocal doesn't. (MSP refuses NGA's own `i_6130d` with the same message; not traced.) |
 
 ## Step records
@@ -126,3 +127,11 @@ Last updated 2026-11-29, Sonnet, after item 2. If this session stops, the next o
   pi/2, gimbal lock; look vector changes by 9e-16, `0211_mspicamera_ypr.py`): not a bug.
 * Finding 139 partly confirmed (table above). Not yet run: 137, 138 (MSPI configurations), 136 (AFIDS Copernicus
   tile type), and the thread sanitizer on the AirMSPI classes.
+
+### F12 item 3: ISIS (2026-11-29)
+* Saved cubes in `/bigdata/smyth/IsisTestCubes` (ctx, hirise, lnac, rnac, lnac2, wac) work; `isis_to_igc` of the
+  full cubes takes about 2 s each.
+* Finding 71 confirmed (HiRISE 0.26 s / 832 m, LRO NAC 2.07 s / 3374 m with a 3000 line start). Finding 157 (a) and
+  (b) confirmed (table above). New tool: `findings_rifle/0214_071_subset.py`, `0215_157_kernels.py`.
+* Not done: candidates K15 (`TiePointCollectPicmtch`, image 2's map), K17 (`LroPdsToIsis`, `spiceinit web=true` and
+  the dangling symlinks), `find_isis_kernel_file` with a failed download, the other F8.3 questions.

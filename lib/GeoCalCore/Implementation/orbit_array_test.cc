@@ -174,12 +174,13 @@ BOOST_AUTO_TEST_CASE(no_points)
 {
   // Bug hunt finding 56: no points was a segmentation fault (begin() of
   // an empty map).
-  Array<double, 1> t0(0);
+  Array<double, 1> t_empty(0);
   Array<double, 2> p0(0, 3), q0(0, 4);
-  BOOST_CHECK_THROW(OrbitArray_Eci_TimePgs(t0, p0, p0, att_time, att_quat),
+  BOOST_CHECK_THROW(OrbitArray_Eci_TimePgs(t_empty, p0, p0, att_time, att_quat),
                     Exception);
-  BOOST_CHECK_THROW(OrbitArray_Eci_TimePgs(eph_time, eph_pos, eph_vel, t0, q0),
-                    Exception);
+  BOOST_CHECK_THROW(
+      OrbitArray_Eci_TimePgs(eph_time, eph_pos, eph_vel, t_empty, q0),
+      Exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

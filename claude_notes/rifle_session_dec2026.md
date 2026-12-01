@@ -169,3 +169,16 @@ run `env_compare.sh` as above. Backups of the pre-change pixi.toml/lock: `*.befo
 `bug_hunt_p02_test.py`: 20 passed, 2 xfailed, so `test_f84_gdal_vicar_write_error` passes. Open item 2 above is done.
 Not done: the full installcheck and the build-mspi-shared env are not rerun; env_compare (item 3) still compares
 against build-newest, whose rebuild was in progress.
+
+## Step 7 result: env_compare, like for like (2026-11-30)
+`build-newest` rebuilt at the current commit (all 0, install 0) with eigen, nanobind 3.1 and mdspan added, then
+`env_compare.sh build-newest build-pixi` (out: `build-pixi/p16_envcmp2/`, log `p16_envcmp2.log`; the script's final compare
+steps need build-pixi's python, `compare_rest.txt` is that rerun). build-pixi has the new VICAR plugin (hb0f4dca_3),
+build-newest the old one.
+* CSPICE numbers: SAME. Program runs: 24 commands, 0 differ. File checks (632, 20 failed): SAME (same failures in both).
+* Characterization suite: **the only differences are VICAR**: in build-newest (old plugin) `zvreadw` fails reading
+  `vt0.img`, the VICAR `translate`/vrt tiles produce no stats, and `gdalinfo` of VICAR files lacks the corner
+  coordinates, RPC metadata (LINE_NUM_COEFF etc.), block info and has differently ordered GCP/projection text (old plugin).
+  All of it is the plugin version, not GDAL/PROJ/numpy: the proj, NITF corner and numpy differences of the invalid first run are
+  gone (they came from different geocal commits). Nothing else differs, so the env update is explained.
+Not run: build-newest's own test suite (not needed for the comparison).

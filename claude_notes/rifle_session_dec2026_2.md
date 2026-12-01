@@ -6,7 +6,7 @@ Started 2026-12-01 at `d3080e15a` (branch `rifle_dec2`), Opus with Sonnet subage
 ## WHERE TO RESUME
 Env updated from the lock (below). Steps 0 to 5 done (Sonnet subagents ran 2 to 5 in parallel). New findings 207 to 211 in `bug_hunt_findings_rifle.md`,
 186 confirmed as a segfault. For frenchpeas: the `-Wshadow` warning in `orbit_array_test.cc:177` (step 4) makes
-`check_all.sh` fail. Open: step 6 (optional items), and the decisions below.
+`check_all.sh` fail. Nothing left to run; the decisions below remain.
 Decisions for the maintainer: 207 (should old-format AirMSPI camera configs load?), 208 (MSP's order 2 y window: document
 or match?), 209 (write RSMGGA planes in ascending order), 210, 211.
 
@@ -17,7 +17,7 @@ or match?), 209 (write RSMGGA planes in ascending order), 210, 211.
 3. [x] ISIS (all as expected)
 4. [x] build-mspi-shared (all pass; 1 new warning, finding 207)
 5. [x] Real-scene checks (as far as geocal classes allow; no findings)
-6. [ ] If time is left
+6. [x] If time is left: nothing to run (all three done in the first session, see below)
 
 ## Env (step 0)
 The pull was already done (HEAD `d3080e15a`, after `bbd8ee480`). The plugin (`hb0f4dca_3`) and expat (2.11.0) matched,
@@ -142,3 +142,9 @@ the real camera configs (`/bigdata/smyth/raid26/MSPI/ANC/AirMSPI/camera/ops/`).
   own RSMIDA warnings (finding 107).
 * The env's `geocal` module was intermittently missing during the run (the concurrent `make installcheck`, editable
   install); runs were retried; all numbers are from complete runs.
+
+## Step 6
+The brief's three items were finished late in the first session (`rifle_session_dec2026.md`): item 3 `env_compare.sh`
+like for like ("Step 7 result", only VICAR plugin differences), item 4 1.28 against 2.0 pipelines ("Brief item 5 result"
+and the pipeline section), item 5 AirMSPI under TSan ("Item 5 result", clean). Not rerun. Still open from there: the
+`tp_collect` 96/98 tie point and `dem_generate` 3 cm differences between 1.28 and 2.0 (not traced).

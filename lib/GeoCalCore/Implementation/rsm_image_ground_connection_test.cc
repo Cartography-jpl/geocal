@@ -7,7 +7,7 @@
 #include "rsm_fixture.h"
 #include "rsm_adjustable_parameter_a.h"
 #include "raster_image_multi_band_variable.h"
-#include "ecr.h"
+#include "geocal_rpc.h"
 using namespace GeoCal;
 
 BOOST_FIXTURE_TEST_SUITE(rsm_image_ground_connection, RsmFixture)
@@ -215,6 +215,46 @@ BOOST_AUTO_TEST_CASE(serialize)
   BOOST_CHECK_EQUAL(igr->image_coordinate(g), ic_expect);
   BOOST_CHECK_CLOSE(igr->resolution_meter(ic_expect), 0.79234757774130682,
                     1e-4);
+}
+
+BOOST_AUTO_TEST_CASE(size_without_image)
+{
+  // Finding 210: without an image the size comes from the Rsm (it was
+  // 0 x 0, and Rpc::generate_rpc failed with a NaN message).
+  auto dem = std::make_shared<SimpleDem>(1017);
+  RsmImageGroundConnection ig(rsm, dem, std::shared_ptr<RasterImage>());
+  // FULLR and FULLC of the RsmId
+  BOOST_CHECK(rsm->rsm_id()->full_number_line().has_value());
+  BOOST_CHECK_EQUAL(ig.number_line(), *rsm->rsm_id()->full_number_line());
+  BOOST_CHECK_EQUAL(ig.number_sample(), *rsm->rsm_id()->full_number_sample());
+  rsm->rsm_id()->full_number_line(1234);
+  rsm->rsm_id()->full_number_sample(2345);
+  BOOST_CHECK_EQUAL(ig.number_line(), 1234);
+  BOOST_CHECK_EQUAL(ig.number_sample(), 2345);
+  rsm->rsm_id()->full_number_line(rp_from_rpc->max_line() + 1);
+  rsm->rsm_id()->full_number_sample(rp_from_rpc->max_sample() + 1);
+  // An image's size comes first
+  RsmImageGroundConnection ig_img(
+      rsm, dem, std::make_shared<MemoryRasterImage>(100, 300, 0));
+  BOOST_CHECK_EQUAL(ig_img.number_line(), 100);
+  BOOST_CHECK_EQUAL(ig_img.number_sample(), 300);
+  // Without FULLR and FULLC, the RsmBase's image range
+  auto rsm2 = std::make_shared<Rsm>(rp_from_rpc, cconv);
+  rsm2->rsm_id()->full_number_line(std::nullopt);
+  rsm2->rsm_id()->full_number_sample(std::nullopt);
+  RsmImageGroundConnection ig2(rsm2, dem, std::shared_ptr<RasterImage>());
+  BOOST_CHECK_EQUAL(ig2.number_line(), rp_from_rpc->max_line() + 1);
+  BOOST_CHECK_EQUAL(ig2.number_sample(), rp_from_rpc->max_sample() + 1);
+  BOOST_CHECK(ig2.number_line() > 1 && ig2.number_sample() > 1);
+  // So an RPC can be generated from it
+  Rpc r = Rpc::generate_rpc(ig, rpc.height_offset - rpc.height_scale,
+                            rpc.height_offset + rpc.height_scale);
+  BOOST_CHECK_EQUAL(r.line_offset, std::floor(ig.number_line() / 2.0 + 0.5));
+  ImageCoordinate ic(ig.number_line() / 3.0, ig.number_sample() / 4.0);
+  std::shared_ptr<GroundCoordinate> g = ig.ground_coordinate(ic);
+  ImageCoordinate ic2 = r.image_coordinate(*g);
+  BOOST_CHECK_SMALL(ic2.line - ic.line, 0.1);
+  BOOST_CHECK_SMALL(ic2.sample - ic.sample, 0.1);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

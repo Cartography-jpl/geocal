@@ -2984,6 +2984,14 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     `row_numbers`, `X0` and `Y0` (such as the operations area's
     `AIRMSPI_CONFIG_CAMERA_MODEL_0005` and `_0006`) don't load, and the
     error now says the file may be in that old format.
+  - **`RsmImageGroundConnection` without an image takes its size from the
+    Rsm**: `number_line` and `number_sample` are the RsmId's full image
+    size (RSMIDA's FULLR and FULLC) if it has one, otherwise one past the
+    last line and sample of the RSM's image range (they were 0, so
+    `Rpc.generate_rpc` from it failed). With an image, they are the
+    image's, as before. `Rpc.generate_rpc` refuses an image of no lines or
+    samples with a clear error (it was "linear_least_squares was given a
+    NaN or infinite value").
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

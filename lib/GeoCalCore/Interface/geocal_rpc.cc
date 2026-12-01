@@ -114,6 +114,17 @@ Rpc Rpc::generate_rpc(const ImageGroundConnection& Igc, double Min_height,
   range_min_check(Nln, 1);
   range_min_check(Nsmp, 1);
   range_min_check(Nheight, 1);
+  // The fit grid covers the image, so an empty image leaves nothing to
+  // fit (finding 210: this gave "linear_least_squares was given a NaN
+  // or infinite value")
+  if(Igc.number_line() < 1 || Igc.number_sample() < 1) {
+    Exception e;
+    e << "Rpc::generate_rpc: the ImageGroundConnection's image is "
+      << Igc.number_line() << " x " << Igc.number_sample()
+      << " (number_line x number_sample), so there is nothing to fit. "
+      << "Give the ImageGroundConnection an image (or a size).";
+    throw e;
+  }
   Rpc rpc;
   rpc.error_bias = 0;
   rpc.error_random = 0;

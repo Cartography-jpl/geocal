@@ -10,6 +10,12 @@ namespace GeoCal {
   A parameter change notifies the observers (see
   ImageGroundConnection). A change of the Rsm in place, through rsm(),
   isn't seen: call notify_change() after it.
+
+  number_line() and number_sample() are the image's. Without an image
+  they come from the Rsm: the full image size of its RsmId (FULLR and
+  FULLC in RSMIDA) if it has one, otherwise one past the last line and
+  sample of its RsmBase's image range (as Rsm::fill_in_ground_domain_vertex
+  sets FULLR and FULLC).
 *******************************************************************/
 
 class RsmImageGroundConnection : virtual public ImageGroundConnection,
@@ -92,6 +98,8 @@ public:
   void print(std::ostream& Os) const override;
   blitz::Array<double, 2>
   image_coordinate_jac_cf(const CartesianFixed& Gc) const override;
+  int number_line() const override;
+  int number_sample() const override;
 
   //-----------------------------------------------------------------------
   /// RSM that we are using

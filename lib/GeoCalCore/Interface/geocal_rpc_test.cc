@@ -775,6 +775,21 @@ BOOST_AUTO_TEST_CASE(planet_rpc)
   BOOST_CHECK(rpc.print_to_string().contains("Planet:           EARTH"));
 }
 
+BOOST_AUTO_TEST_CASE(generate_rpc_empty_image)
+{
+  // Finding 210: an ImageGroundConnection without an image (size 0 x 0)
+  // gave "linear_least_squares was given a NaN or infinite value"
+  RpcImageGroundConnection igc(rpc, std::make_shared<SimpleDem>(),
+                               std::shared_ptr<RasterImage>());
+  BOOST_CHECK_EQUAL(igc.number_line(), 0);
+  try {
+    Rpc::generate_rpc(igc, -100, 100);
+    BOOST_FAIL("Should have thrown");
+  } catch(const Exception& e) {
+    BOOST_CHECK(std::string(e.what()).contains("nothing to fit"));
+  }
+}
+
 BOOST_AUTO_TEST_CASE(generate_rpc_masked)
 {
   std::shared_ptr<Camera> c(new ArgusCamera(0, 10, 0));

@@ -1,6 +1,7 @@
 #include "rsm_image_ground_connection.h"
 #include "geocal_serialize_support.h"
 #include "ostream_pad.h"
+#include <algorithm>
 #include <cmath>
 #include <utility>
 using namespace GeoCal;
@@ -141,6 +142,39 @@ RsmImageGroundConnection::ground_coordinate_approx_height(
   } catch(const ConvergenceFailure& E_original) {
     throw ImageGroundConnectionFailed();
   }
+}
+
+//-----------------------------------------------------------------------
+/// Number of lines of the image. Without an image, the full number of
+/// lines of the Rsm's RsmId (FULLR) if it has one, otherwise one past
+/// the last line of its RsmBase (finding 210: this was 0, so
+/// Rpc::generate_rpc had nothing to fit).
+//-----------------------------------------------------------------------
+
+int RsmImageGroundConnection::number_line() const
+{
+  if(image() || image_multi_band() || !rsm_)
+    return ImageGroundConnection::number_line();
+  if(rsm_->rsm_id() && rsm_->rsm_id()->full_number_line() &&
+     *rsm_->rsm_id()->full_number_line() > 0)
+    return *rsm_->rsm_id()->full_number_line();
+  return rsm_->rsm_base() ? std::max(rsm_->rsm_base()->max_line() + 1, 0) : 0;
+}
+
+//-----------------------------------------------------------------------
+/// Number of samples of the image. Without an image, the full number
+/// of samples of the Rsm's RsmId (FULLC) if it has one, otherwise one
+/// past the last sample of its RsmBase.
+//-----------------------------------------------------------------------
+
+int RsmImageGroundConnection::number_sample() const
+{
+  if(image() || image_multi_band() || !rsm_)
+    return ImageGroundConnection::number_sample();
+  if(rsm_->rsm_id() && rsm_->rsm_id()->full_number_sample() &&
+     *rsm_->rsm_id()->full_number_sample() > 0)
+    return *rsm_->rsm_id()->full_number_sample();
+  return rsm_->rsm_base() ? std::max(rsm_->rsm_base()->max_sample() + 1, 0) : 0;
 }
 
 void RsmImageGroundConnection::print(std::ostream& Os) const

@@ -50,6 +50,7 @@ from geocal import (
     PosCsephb,
     Quaternion_double,
     QuaternionCamera,
+    Rpc,
     Rsm,
     RsmAdjustableParameterB,
     RsmBSubgroup,
@@ -59,6 +60,7 @@ from geocal import (
     RsmIndirectCovarianceB,
     RsmMultiSection,
     RsmRationalPolynomial,
+    RsmImageGroundConnection,
     RsmRpPlusGrid,
     SimpleDem,
     Time,
@@ -1874,3 +1876,56 @@ def test_tre_str_to_rsm(isolated_dir, rsm, igc_rpc):
     rsm2 = tre_str_to_rsm(txt)
     assert rsm2 is not None
     _check_same_rsm(rsm, rsm2, igc_rpc)
+
+
+@require_pynitf
+def test_rsm_igc_size_without_image(isolated_dir, rsm, igc_rpc):
+    """Finding 210: a RsmImageGroundConnection with no image takes its size
+    from the Rsm (FULLR and FULLC, or else the image range), so
+    Rpc.generate_rpc works from it. The Rsm goes through a NITF file, as an
+    RSM read from a file with no raster attached."""
+    rsm.rsm_id.full_number_line = 100
+    rsm.rsm_id.full_number_sample = 200
+    f = pynitf.NitfFile()
+    create_image_seg(f)
+    f.image_segment[0].rsm = rsm
+    f.write("nitf_rsm.ntf")
+    rsm2 = pynitf.NitfFile("nitf_rsm.ntf").image_segment[0].rsm
+    rigc = RsmImageGroundConnection(rsm2, SimpleDem(), None)
+    assert (rigc.number_line, rigc.number_sample) == (100, 200)
+    # No FULLR and FULLC: one past the RSM's last line and sample
+    rsm2.rsm_id.full_number_line = None
+    rsm2.rsm_id.full_number_sample = None
+    rigc = RsmImageGroundConnection(rsm2, SimpleDem(), None)
+    assert rigc.number_line == rsm2.rsm_base.max_line + 1
+    assert rigc.number_sample == rsm2.rsm_base.max_sample + 1
+    assert rigc.number_line == pytest.approx(igc_rpc.number_line, abs=1)
+    assert rigc.number_sample == pytest.approx(igc_rpc.number_sample, abs=1)
+    r = Rpc.generate_rpc(rigc, 500, 1500)
+    for ln, smp in ((10.5, 20.5), (rigc.number_line / 2, rigc.number_sample / 3)):
+        ic = ImageCoordinate(ln, smp)
+        ic2 = r.image_coordinate(rigc.ground_coordinate_approx_height(ic, 1000))
+        assert ic2.line == pytest.approx(ic.line, abs=0.1)
+        assert ic2.sample == pytest.approx(ic.sample, abs=0.1)
+
+
+def test_generate_rpc_empty_image(rpc):
+    """Finding 210: an ImageGroundConnection of size 0 x 0 gave
+    "linear_least_squares was given a NaN or infinite value"."""
+    from geocal import RpcImageGroundConnection
+
+    igc = RpcImageGroundConnection(rpc, SimpleDem(), None)
+    with pytest.raises(RuntimeError, match="nothing to fit"):
+        Rpc.generate_rpc(igc, 500, 1500)
+
+
+def test_rsm_igc_size_nga(rsm_sample_data):
+    """Finding 210 on NGA's i_6130a (no FULLR and FULLC): the size is the
+    RSM's image range, and an RPC can be generated from it."""
+    f = pynitf.NitfFile(str(rsm_sample_data / "i_6130a.ntf"))
+    r = f.image_segment[0].rsm
+    rigc = RsmImageGroundConnection(r, SimpleDem(), None)
+    assert rigc.number_line == r.rsm_base.max_line + 1
+    assert rigc.number_sample == r.rsm_base.max_sample + 1
+    Rpc.generate_rpc(rigc, r.rsm_base.min_z, r.rsm_base.max_z)
+

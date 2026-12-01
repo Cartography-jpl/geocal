@@ -59,7 +59,10 @@ double next_lambda(double Lambda)
 }
 } // namespace
 
-double RationalFit::Result::max_abs_error() const { return max_abs(error); }
+double RationalFit::Result::max_abs_error() const
+{
+  return max_abs(error);
+}
 
 double RationalFit::Result::rms_error() const
 {
@@ -87,11 +90,12 @@ double RationalFit::Result::mean_error() const
 /// ordinary least squares fit.
 //-----------------------------------------------------------------------
 
-RationalFit::Result
-RationalFit::fit(const blitz::Array<double, 2>& Jac,
-                 const blitz::Array<double, 1>& Lhs, int Number_denominator,
-                 double Lambda_start, const PoleCheck& Has_pole,
-                 const ValidationError& Validation_error)
+RationalFit::Result RationalFit::fit(const blitz::Array<double, 2>& Jac,
+                                     const blitz::Array<double, 1>& Lhs,
+                                     int Number_denominator,
+                                     double Lambda_start,
+                                     const PoleCheck& Has_pole,
+                                     const ValidationError& Validation_error)
 {
   Result res;
   if(Number_denominator == 0) {
@@ -106,8 +110,7 @@ RationalFit::fit(const blitz::Array<double, 2>& Jac,
   double first_pole_free = -1;
   double lam = std::min(Lambda_start, max_lambda);
   while(true) {
-    Array<double, 1> c =
-        ridge_least_squares(Jac, Lhs, Number_denominator, lam);
+    Array<double, 1> c = ridge_least_squares(Jac, Lhs, Number_denominator, lam);
     if(!Has_pole(c)) {
       Result r;
       r.coefficient.reference(c);
@@ -182,8 +185,9 @@ RationalFit::fit_hold_out(const blitz::Array<double, 2>& Jac,
     jt(k, Range::all()) = Jac(i, Range::all());
     lt(k) = Lhs(i);
   }
-  Result rt = fit(jt, lt, Number_denominator, Lambda_start, Has_pole,
-                  [&](const Array<double, 1>& C) { return row_errors(C, hold); });
+  Result rt =
+      fit(jt, lt, Number_denominator, Lambda_start, Has_pole,
+          [&](const Array<double, 1>& C) { return row_errors(C, hold); });
   Result res;
   res.error.reference(rt.error);
   double lam = rt.lambda;

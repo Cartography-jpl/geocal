@@ -13,14 +13,14 @@ void init_rational_fit(nb::module_& m)
     nb::class_<FitConditioning> c(m, "FitConditioning", doc(),
                                   nb::dynamic_attr(),
                                   nb::is_weak_referenceable());
-    c.def(nb::new_([](const blitz::Array<double, 2>& Jac,
-                      int Number_denominator, double Image_scale,
-                      double Lambda, double Tolerance_pixel) {
-            return std::make_shared<FitConditioning>(
-                Jac, Number_denominator, Image_scale, Lambda, Tolerance_pixel);
-          }),
-          "Jac"_a, "Number_denominator"_a, "Image_scale"_a, "Lambda"_a = 0.0,
-          "Tolerance_pixel"_a = RationalFit::tolerance_pixel);
+    c.def(
+        nb::new_([](const blitz::Array<double, 2>& Jac, int Number_denominator,
+                    double Image_scale, double Lambda, double Tolerance_pixel) {
+          return std::make_shared<FitConditioning>(
+              Jac, Number_denominator, Image_scale, Lambda, Tolerance_pixel);
+        }),
+        "Jac"_a, "Number_denominator"_a, "Image_scale"_a, "Lambda"_a = 0.0,
+        "Tolerance_pixel"_a = RationalFit::tolerance_pixel);
     c.def_prop_ro("singular_value_pixel",
                   &FitConditioning::singular_value_pixel,
                   doc("singular_value_pixel"));

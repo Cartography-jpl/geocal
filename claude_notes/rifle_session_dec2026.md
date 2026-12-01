@@ -260,3 +260,8 @@ never reaches Max_height), while 2.0 spans first to last line and sample and Min
 checks the denominators for poles. So the fitted RPC's longitude/latitude scales (extent of the grid) differ: 0.4034/0.8076 (1.28)
 against 0.405/0.8119 (2.0), 2.0 covering the full image and height range. Not compared: the RPC's error against the igc on a
 fine grid (would show 2.0 is at least as good); not done.
+
+**`build-mspi-shared` pytest rerun with the new plugin (2026-11-30):** 2534 passed, 186 skipped, 39 xfailed, 3 failed
+(`p16b_pytest.log`): `misc_test::test_run_tee_failure`, `test_run_tee_file_and_multiline` and
+`job_database_check_and_run_test`, the three explained in Step 3 (child `/bin/sh` prints the `libtinfo` message under
+`LD_PRELOAD`; they pass in build-pixi). `test_f84_gdal_vicar_write_error` passes, so item B is fixed in both builds.

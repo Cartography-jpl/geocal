@@ -127,3 +127,6 @@ perl = "<5.44"
 # patchelf renames the bundled libstdc++ (script/repair_wheel.py).
 auditwheel = ">=6.8.2,<7"
 patchelf = ">=0.19.3,<0.20"
+# gdal.pc lists -lexpat (Libs.private), and builds that link with it (rifle with MSP) need the
+# libexpat.so link and headers; only libexpat.so.1 comes in otherwise (since vicar-gdalplugin _3).
+expat = ">=2.11.0,<3"

@@ -604,6 +604,10 @@ Adding them is fix work (P18), the maintainer deciding which.
   abort), and `expat >=2.11.0,<3` added (the old plugin was the only thing pulling it in; `gdal.pc` links `-lexpat`).
   Put both in `env/linux/pixi.toml` and the committed lock, following the env update procedure (gotchas 9 and 11:
   keep the old env, release notes, compare; rifle's like for like `env_compare` showed only the plugin differs).
+  **Done 2026-12-01 (plan's session):** the plugin `hb0f4dca_3` was already in the committed lock (`9452018f9`,
+  2026-11-29; rifle's env predated it). `expat` added to `env/linux/pixi.toml` and the lock: no other package
+  moved (`libexpat` stays 2.11.0; it adds `libexpat.so`, `expat.h` and `xmlwf`), so no comparison was needed.
+  frenchpeas build-pixi: check 225/225 after it. Rifle: rebuild its env from the lock (`make update-env`).
 * **P16 candidates from rifle's 1.28 against 2.0 pipeline run (maintainer, 2026-11-30: trace at P16):**
   `tp_collect` finds 96 tie points in 1.28 and 98 in 2.0 (perhaps P4's `CcorrMatcher` change), and `dem_generate`
   heights are 3 cm higher in 2.0, systematic (min, max and mean). `script/bug_hunt/pipeline_compare.py`.

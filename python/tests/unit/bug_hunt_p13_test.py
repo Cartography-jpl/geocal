@@ -83,9 +83,6 @@ def test_f35_dem_intersect_resolution(res):
 # --- 42: SpiceKeplerOrbit range unchecked ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 42: SpiceKeplerOrbit.orbit_data doesn't check range"
-)
 def test_f42_spice_kepler_orbit_range(isolated_dir, unit_test_data):
     src = unit_test_data / "golden" / "cxx" / "SpiceKeplerOrbit.xml"
     with open("a.xml", "w") as fh:

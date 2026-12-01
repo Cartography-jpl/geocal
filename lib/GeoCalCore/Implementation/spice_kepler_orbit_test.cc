@@ -196,4 +196,17 @@ BOOST_AUTO_TEST_CASE(print_and_serialization)
                       1e-6);
 }
 
+BOOST_AUTO_TEST_CASE(time_range)
+{
+  // Bug hunt finding 42: orbit_data didn't check the time against
+  // min_time and max_time (KeplerOrbit does).
+  if(!SpiceHelper::spice_available())
+    return;
+  std::shared_ptr<SpiceKeplerOrbit> orb = orbit();
+  BOOST_CHECK_NO_THROW(orb->orbit_data(orb->min_time()));
+  BOOST_CHECK_NO_THROW(orb->orbit_data(orb->max_time()));
+  BOOST_CHECK_THROW(orb->orbit_data(orb->min_time() - 10), Exception);
+  BOOST_CHECK_THROW(orb->orbit_data(orb->max_time() + 10), Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

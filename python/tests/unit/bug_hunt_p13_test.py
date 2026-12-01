@@ -48,9 +48,6 @@ def raises_code(call: str, setup: str = "") -> str:
 # --- 33: area_any_masked with no lines ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 33: area_any_masked of an area with no lines"
-)
 def test_f33_area_any_masked_no_lines():
     r = run_py(
         "m = MemoryRasterImage(10, 10)\n"

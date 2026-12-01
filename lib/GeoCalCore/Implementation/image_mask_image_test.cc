@@ -147,4 +147,17 @@ BOOST_AUTO_TEST_CASE(print)
   BOOST_CHECK(os.str().contains("Mask value: 0"));
 }
 
+BOOST_AUTO_TEST_CASE(area_any_masked_empty)
+{
+  // Bug hunt finding 33: an area with no lines (and some samples) was a
+  // segmentation fault (blitz::any of an empty read).
+  ImageMaskImage m(img);
+  BOOST_CHECK(!m.area_any_masked(2, 3, 0, 1));
+  BOOST_CHECK(!m.area_any_masked(2, 3, 1, 0));
+  BOOST_CHECK(!m.area_any_masked(0, 0, 0, 0));
+  BOOST_CHECK(m.area_any_masked(2, 3, 1, 1));
+  BOOST_CHECK_THROW(m.area_any_masked(2, 3, -1, 1), Exception);
+  BOOST_CHECK_THROW(m.area_any_masked(2, 3, 1, -1), Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

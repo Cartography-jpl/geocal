@@ -1418,3 +1418,28 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   `dem_generate` 3 cm differences **accepted, not traced** (removed from P16). Rifle fixed a `-Wshadow` in
   `orbit_array_test.cc` from P13 (the maintainer approved). Fixes for 186 and 207 to 211: the "P15 after rifle"
   batch (an Opus sub-agent, running).
+
+* **P15 after rifle done (2026-12-01, an Opus sub-agent; `91e484763` to `5cf980a63`, 9 commits).** 186:
+  `msp_model_list` raises "Could not find the MSP plugin" (was a segfault). 207: `MspiCamera` documents the current
+  format only, and a missing `sample_pitch`/`row_numbers`/`X0`/`Y0` names the file and says it may be the old
+  `origin<row>` format (MSPI suites pass in frenchpeas's build-mspi-shared). 208: `rsm_grid.cc`'s comment says what MSP
+  does (no code change). 210: `RsmImageGroundConnection` without an image takes FULLR/FULLC, else one past the RSM's
+  last line/sample (NGA `i_6130a`: 10246 x 10059, `generate_rpc` then works); `generate_rpc` refuses an empty image.
+  211: `IgcMsp` takes NROWS/NCOLS from the NITF image subheader through GDAL, in python (`msp.cc` can't link GDAL;
+  pynitf would run geocal's RSM hooks); falls back to MSP's size for a non-NITF. 209: **the cause is pynitf**
+  (`prepare_tre_write` first-fit into IXSHD then UDID, which precedes IXSHD in the file, then the overflow DES; reads
+  put the DES first). Maintainer decided option (a): fixed in a local pynitf clone, `/data2/smythdata/pynitf` branch
+  `tre_order` `00760ed` (from tag 1.16; not pushed): fill IXSHD in order, everything from the first TRE that doesn't
+  fit goes to the overflow DES, UDID/UDHD no longer filled, reads header data then DES; pynitf test
+  `test_tre_overflow_order`, its suite 128 passed. geocal: `test_rsm_grid_plane_tre_order`, strict xfail while pynitf <
+  1.17 (passes with the clone on PYTHONPATH, checked by the plan's session). **Maintainer:** confirm "UDID no longer
+  filled" (a deviation from "fill in file order", which would put TREs in UDID first in every file), merge and push,
+  release pynitf 1.17, rebuild the conda package, env update (gotcha 11), then drop the xfail.
+  Checks: `check_all.sh` ok, 225/225, installcheck 2528 passed, 291 skipped, 3 xfailed, mypy clean.
+  **Intended number changes:** `IgcMsp` size (Dallas 3744 x 5616, was 4390 x 6030); `RsmImageGroundConnection`
+  without an image, 0 x 0 to the RSM's size. Downstream: EMIT and ECOSTRESS use none of these.
+  Plan's session after: the `rsm_sample_data` fixtures also look in `/data2/smythdata/SampleRsm`, so the NGA tests run
+  on frenchpeas (`geocal_nitf_rsm_test.py`, `bug_hunt_p07_test.py`: 69 passed, 11 skipped for MSP).
+  **Rifle (next visit):** build-pixi `make -j 20 all`, `make install`; `tests/unit/igc_msp_test.py` (6 tests run);
+  `0219_msp_model_list_unknown.py NoSuchPlugin` prints RAISED; `p17r_msp/sz.py` gives 3744 x 5616 for the Dallas RPC;
+  `geocal_nitf_rsm_test.py` on `/bigdata`.

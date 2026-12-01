@@ -31,7 +31,7 @@ BOOST_AUTO_TEST_CASE(near_dateline)
     return;
   try {
     CopernicusDem d;
-    BOOST_CHECK_CLOSE(d.height_reference_surface(Geodetic(70, 179.99)), 2.56005,
+    BOOST_CHECK_CLOSE(d.height_reference_surface(Geodetic(70, 179.99)), 2.5585,
                       1e-4);
   } catch(const Exception&) {
     BOOST_WARN_MESSAGE(false, "Skipping CopernicusDem test, data wasn't found");

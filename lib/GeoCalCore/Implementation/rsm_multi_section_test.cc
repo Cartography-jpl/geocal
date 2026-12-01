@@ -287,7 +287,7 @@ BOOST_AUTO_TEST_CASE(tre_section_size_refused)
       BOOST_ERROR("Should have thrown for " + Field);
     } catch(const Exception& e) {
       std::string msg = e.what();
-      BOOST_CHECK_MESSAGE(msg.find(Field) != std::string::npos, msg);
+      BOOST_CHECK_MESSAGE(msg.contains(Field), msg);
     }
   };
   auto with = [&](std::size_t From_end, const std::string& V) {

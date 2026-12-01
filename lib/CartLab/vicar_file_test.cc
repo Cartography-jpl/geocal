@@ -590,7 +590,7 @@ BOOST_AUTO_TEST_CASE(recsize_against_ns)
     raw.assign(std::istreambuf_iterator<char>(in),
                std::istreambuf_iterator<char>());
   }
-  BOOST_REQUIRE(raw.find("RECSIZE=20 ") != std::string::npos);
+  BOOST_REQUIRE(raw.contains("RECSIZE=20 "));
   // The file as written opens
   BOOST_CHECK_EQUAL(VicarFile("test_out/recsize.img").number_sample(), 10);
   for(const std::string v : {"RECSIZE=50 ", "RECSIZE=22 ", "RECSIZE=10 "}) {
@@ -605,9 +605,8 @@ BOOST_AUTO_TEST_CASE(recsize_against_ns)
       BOOST_ERROR("Should have thrown for " + v);
     } catch(const Exception& e) {
       std::string msg = e.what();
-      BOOST_CHECK_MESSAGE(msg.find("RECSIZE") != std::string::npos &&
-                              msg.find("recsize_bad.img") != std::string::npos,
-                          msg);
+      BOOST_CHECK_MESSAGE(
+          msg.contains("RECSIZE") && msg.contains("recsize_bad.img"), msg);
     }
   }
 }

@@ -815,7 +815,7 @@ BOOST_AUTO_TEST_CASE(des_read_bad_codes)
       BOOST_ERROR("Should have thrown for " + Field + " = " + V);
     } catch(const Exception& e) {
       std::string msg = e.what();
-      BOOST_CHECK_MESSAGE(msg.find(Field) != std::string::npos, msg);
+      BOOST_CHECK_MESSAGE(msg.contains(Field), msg);
     }
   };
   PosCsephb p(d.korb, 4.0, PosCsephb::LAGRANGE, PosCsephb::LAGRANGE_7);

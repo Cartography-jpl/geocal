@@ -258,7 +258,7 @@ BOOST_AUTO_TEST_CASE(tre_round_trip_values)
   BOOST_CHECK_THROW(RsmAdjustableParameterB::read_tre_string(bad), Exception);
   // NISAP must be NISAPR plus NISAPC (finding 56, its TRE parts: it was
   // read and not used)
-  const std::size_t nisap_pos = pos + 1 + 18 * 21 + 1;
+  const std::size_t nisap_pos = pos + 1 + std::size_t{18} * 21 + 1;
   BOOST_CHECK_EQUAL(t.substr(nisap_pos, 4), "0402");
   bad = t;
   bad.replace(nisap_pos, 2, "05");

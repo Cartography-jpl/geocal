@@ -132,7 +132,7 @@ inline int read_code(std::istream& In, int size, const char* Name,
                      std::initializer_list<int> Allowed)
 {
   int res = read_size<int>(In, size);
-  if(std::find(Allowed.begin(), Allowed.end(), res) == Allowed.end()) {
+  if(std::ranges::find(Allowed, res) == Allowed.end()) {
     Exception e;
     e << Name << " is " << res << ", not one of";
     const char* sep = " ";

@@ -1016,26 +1016,28 @@ BOOST_AUTO_TEST_CASE(synthetic_map_info_not_a_number)
     std::string tags, label;
   };
   const std::array cases = {
-      Case{model + ell + "MODELTIEPOINTTAG='(0,0,0,A,20,0)'  " + ps,
-           "MODELTIEPOINTTAG"},
-      Case{model + ell + "MODELTIEPOINTTAG='(0,0,0,10)'  " + ps,
-           "MODELTIEPOINTTAG"},
-      Case{model + ell + tp + "MODELPIXELSCALETAG='(0.5,B,0)'  ",
-           "MODELPIXELSCALETAG"},
-      Case{model + ell + tp + "MODELPIXELSCALETAG='(0.5x,0.25,0)'  ",
-           "MODELPIXELSCALETAG"},
-      Case{model + ell +
+      Case{.tags = model + ell + "MODELTIEPOINTTAG='(0,0,0,A,20,0)'  " + ps,
+           .label = "MODELTIEPOINTTAG"},
+      Case{.tags = model + ell + "MODELTIEPOINTTAG='(0,0,0,10)'  " + ps,
+           .label = "MODELTIEPOINTTAG"},
+      Case{.tags = model + ell + tp + "MODELPIXELSCALETAG='(0.5,B,0)'  ",
+           .label = "MODELPIXELSCALETAG"},
+      Case{.tags = model + ell + tp + "MODELPIXELSCALETAG='(0.5x,0.25,0)'  ",
+           .label = "MODELPIXELSCALETAG"},
+      Case{.tags =
+               model + ell +
                "MODELTRANSFORMATIONTAG='(0.5,0,0,X,0,-0.25,0,20,0,0,0,0,0,0,"
                "0,1)'  ",
-           "MODELTRANSFORMATIONTAG"},
-      Case{"GTMODELTYPEGEOKEY='(MODELTYPEGEOGRAPHIC)'  " + ell + tp + ps,
-           "GTMODELTYPEGEOKEY"},
-      Case{model + "GEOGELLIPSOIDGEOKEY='WGS84'  " + tp + ps,
-           "GEOGELLIPSOIDGEOKEY"},
-      Case{model + "GEOGRAPHICTYPEGEOKEY='GCS'  " + tp + ps,
-           "GEOGRAPHICTYPEGEOKEY"},
-      Case{model + ell + tp + ps + "GTRASTERTYPEGEOKEY='POINT'  ",
-           "GTRASTERTYPEGEOKEY"}};
+           .label = "MODELTRANSFORMATIONTAG"},
+      Case{.tags =
+               "GTMODELTYPEGEOKEY='(MODELTYPEGEOGRAPHIC)'  " + ell + tp + ps,
+           .label = "GTMODELTYPEGEOKEY"},
+      Case{.tags = model + "GEOGELLIPSOIDGEOKEY='WGS84'  " + tp + ps,
+           .label = "GEOGELLIPSOIDGEOKEY"},
+      Case{.tags = model + "GEOGRAPHICTYPEGEOKEY='GCS'  " + tp + ps,
+           .label = "GEOGRAPHICTYPEGEOKEY"},
+      Case{.tags = model + ell + tp + ps + "GTRASTERTYPEGEOKEY='POINT'  ",
+           .label = "GTRASTERTYPEGEOKEY"}};
   for(const Case& c : cases) {
     sv.extra = geotiff_extra(c.tags);
     sv.write("test_out/synth_nan.img");

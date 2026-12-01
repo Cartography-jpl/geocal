@@ -487,6 +487,10 @@ reported to the VICAR RTL; 11b to the plugin; the 1.x recipe's plugin pin. 161 i
 
 137, 138, 139 (MSPI), 71 and 157 (ISIS subsets and kernels), K15, K17, and rifle's own findings (201 onward),
 with the rows above that rifle's MSP comparison changes. Planned when `bug_hunt_findings_rifle.md` comes back.
+**137 decided 2026-12-01 (maintainer): the code is right** (a zenith angle; the azimuth convention is MSPI's own):
+fix the header's "elevation" and the documentation, and make the unit test compare signed values so the convention
+is pinned. **Done on frenchpeas before rifle (maintainer, 2026-12-01: do what can be done without rifle):** 71, 157
+and 138/139/137 from the code and rifle's December numbers, with stand-in tests; rifle checks them on real data.
 
 ### P16. End checks
 

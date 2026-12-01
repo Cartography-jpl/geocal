@@ -142,14 +142,14 @@ def find_isis_kernel_file(f: str) -> str:
         # If we didn't get it from ISIS, try downloading directly from
         # the JPL NAIF site. -f makes an HTTP error (e.g., 404) a failure,
         # rather than saving the server's error page as the kernel (finding 157)
-        r = subprocess.run(
+        res = subprocess.run(
             ["curl", "-fsSL", t3, "-o", t], stdout=subprocess.DEVNULL, check=False
         )
-        if r.returncode != 0 or not os.path.exists(t):
+        if res.returncode != 0 or not os.path.exists(t):
             if os.path.exists(t):
                 os.remove(t)
             raise RuntimeError(
-                f"Can't find kernel {f}: not in ISISDATA, and downloading {t3} failed (curl exit status {r.returncode})"
+                f"Can't find kernel {f}: not in ISISDATA, and downloading {t3} failed (curl exit status {res.returncode})"
             )
         return t
     raise RuntimeError(f"Can't find kernel {f}")

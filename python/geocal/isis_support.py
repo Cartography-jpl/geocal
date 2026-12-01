@@ -26,6 +26,26 @@ def setup_isis() -> None:
             raise RuntimeError("Need to set ISISDATA environment variable")
 
 
+def _run_spiceinit(cube: str | os.PathLike[str], web: bool = True) -> None:
+    """Run ISIS spiceinit on a cube. With web=True this uses the ISIS SPICE
+    web service; if that fails (e.g. no network access to it), raise an
+    error that says so, rather than a bare CalledProcessError (candidate K17)."""
+    cmd = [f"{os.environ['ISISROOT']}/bin/spiceinit", f"from={cube}"]
+    if web:
+        cmd.append("web=true")
+    try:
+        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
+    except subprocess.CalledProcessError as e:
+        if not web:
+            raise
+        raise RuntimeError(
+            f"spiceinit web=true failed for {cube} (exit {e.returncode}). This uses "
+            "the ISIS SPICE web service, so it needs network access to it. Without "
+            "that, download the mission's kernels into $ISISDATA and run spiceinit "
+            "without web=true."
+        ) from e
+
+
 def read_kernel_from_isis(
     fname: str | os.PathLike[str], Skip_load: bool = True
 ) -> SpiceKernelList:
@@ -210,15 +230,7 @@ class CtxPdsToIsis:
             ],
             check=True,
         )
-        subprocess.run(
-            [
-                f"{os.environ['ISISROOT']}/bin/spiceinit",
-                f"from={isis_fname}",
-                "web=true",
-            ],
-            check=True,
-            stdout=subprocess.DEVNULL,
-        )
+        _run_spiceinit(isis_fname)
         return (True, isis_fname)
 
 
@@ -247,15 +259,7 @@ class HrscPdsToIsis:
         # spiceinit doesn't currently work with Hrsc over the web. Instead
         # we need to have the kernels local.
         if False:
-            subprocess.run(
-                [
-                    f"{os.environ['ISISROOT']}/bin/spiceinit",
-                    f"from={isis_fname}",
-                    "web=true",
-                ],
-                check=True,
-                stdout=subprocess.DEVNULL,
-            )
+            _run_spiceinit(isis_fname)
         else:
             if not os.path.exists(f"{os.environ['ISISDATA']}/mex/kernels/ck"):
                 raise RuntimeError(
@@ -302,15 +306,7 @@ class LroPdsToIsis:
 
         # Think we only need spiceinit on one file, we'll see if that
         # is enough
-        subprocess.run(
-            [
-                f"{os.environ['ISISROOT']}/bin/spiceinit",
-                f"from={isis_fname}",
-                "web=true",
-            ],
-            check=True,
-            stdout=subprocess.DEVNULL,
-        )
+        _run_spiceinit(isis_fname)
         return (True, isis_fname)
 
     @staticmethod
@@ -320,15 +316,7 @@ class LroPdsToIsis:
         have the LRO kernels in $ISISDATA/lro, so use the local kernels when
         we have them."""
         have_local = os.path.exists(f"{os.environ['ISISDATA']}/lro/kernels")
-        subprocess.run(
-            [
-                f"{os.environ['ISISROOT']}/bin/spiceinit",
-                f"from={cube}",
-                *([] if have_local else ["web=true"]),
-            ],
-            check=True,
-            stdout=subprocess.DEVNULL,
-        )
+        _run_spiceinit(cube, web=not have_local)
 
     def pds_wac_to_isis(
         self,
@@ -400,9 +388,12 @@ class LroPdsToIsis:
         except FileNotFoundError:
             pass
         if False:
-            os.symlink(f"{t}.vis.even.cal.cub", isis_fname)
+            os.symlink(os.path.basename(f"{t}.vis.even.cal.cub"), isis_fname)
         else:
-            os.symlink(f"{t}.vis.even.cub", isis_fname)
+            # The link and the cube are in the same directory, and a
+            # relative target is resolved against the link's directory
+            # (candidate K17), so use the bare name
+            os.symlink(os.path.basename(f"{t}.vis.even.cub"), isis_fname)
 
     def pds_edr_nac_to_isis(
         self,
@@ -455,7 +446,9 @@ class DummyPdsToIsis:
             return (False, None)
         # Degenerate case of output file being the same as input
         if not os.path.exists(isis_fname):
-            os.symlink(pds_fname, isis_fname)
+            # Absolute target: a relative one would be resolved against
+            # isis_fname's directory (candidate K17)
+            os.symlink(os.path.abspath(pds_fname), isis_fname)
         elif not os.path.samefile(pds_fname, isis_fname):
             raise RuntimeError(
                 f"File {isis_fname} already exists when trying to import {pds_fname}"
@@ -500,24 +493,8 @@ class HirisePdsToIsis:
             check=True,
             stdout=subprocess.DEVNULL,
         )
-        subprocess.run(
-            [
-                f"{os.environ['ISISROOT']}/bin/spiceinit",
-                f"from={fbase}_f1.cub",
-                "web=true",
-            ],
-            check=True,
-            stdout=subprocess.DEVNULL,
-        )
-        subprocess.run(
-            [
-                f"{os.environ['ISISROOT']}/bin/spiceinit",
-                f"from={fbase}_f2.cub",
-                "web=true",
-            ],
-            check=True,
-            stdout=subprocess.DEVNULL,
-        )
+        _run_spiceinit(f"{fbase}_f1.cub")
+        _run_spiceinit(f"{fbase}_f2.cub")
         subprocess.run(
             [
                 f"{os.environ['ISISROOT']}/bin/hical",

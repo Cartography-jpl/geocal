@@ -312,29 +312,43 @@ class TiePointCollectPicmtch:
             raise RuntimeError(
                 "Need to either supply a ref_image_fname or an image_index2, but not both"
             )
+        # surface_image_fname is indexed by image index (as in
+        # tie_point_grid), so look at image_index1 and image_index2, not
+        # at positions 0 and 1 (candidate K15)
+        for idx in (image_index1, image_index2):
+            if idx >= len(self.surface_image_fname):
+                raise ValueError(
+                    f"surface_image_fname has {len(self.surface_image_fname)} entries, "
+                    f"but image index {idx} is used. It is indexed by image index, "
+                    "with None for an image to project"
+                )
+        need1 = self.surface_image_fname[image_index1] is None
+        need2 = image_index2 >= 0 and self.surface_image_fname[image_index2] is None
         # Generate surface image if needed
-        if surface_image_fname[0] is None or (
-            image_index2 >= 0 and surface_image_fname[1] is None
-        ):
+        if need1 or need2:
             if self.run_dir_name is not None:
                 makedirs_p(self.run_dir_name)
             else:
                 self.tempdir = tempfile.TemporaryDirectory(dir="./")
                 self.run_dir_name = self.tempdir.name
-        if surface_image_fname[0] is None:
+        if need1:
             if map_info is not None:
                 mi = map_info
                 mi = self.igc_collection.image_ground_connection(image_index1).cover(mi)
             elif image_index2 >= 0:
-                if surface_image_fname[1] is None:
+                if need2:
                     raise RuntimeError(
                         "Need to either supply one of the surface_image_fname or a map_info to generate surface image"
                     )
                 fname2 = self.surface_image_fname[image_index2]
                 assert fname2 is not None
                 mi = VicarLiteRasterImage(fname2).map_info
+            else:
+                raise RuntimeError(
+                    "Need a map_info to generate the surface image when matching to a reference image"
+                )
             self._proj_img(image_index1, mi, grid_spacing)
-        if image_index2 >= 0 and surface_image_fname[1] is None:
+        if need2:
             fname1 = self.surface_image_fname[image_index1]
             assert fname1 is not None
             mi = VicarLiteRasterImage(fname1).map_info
@@ -406,7 +420,9 @@ class TiePointCollectPicmtch:
                 tp.is_gcp = True
                 tp.ground_location = img2.ground_coordinate(sic2, dem2).convert_to_cf()
             else:
-                gp2 = img1.ground_coordinate(sic2, dem2)
+                # sic2 is a coordinate in the second surface image, which
+                # can be on another map than the first (candidate K15)
+                gp2 = img2.ground_coordinate(sic2, dem2)
                 ic2 = self.igc_collection.image_coordinate(self.image_index2, gp2)
                 tp.image_coordinate(self.image_index2, ic2)
                 tp.ground_location = img2.ground_coordinate(sic2, dem2).convert_to_cf()

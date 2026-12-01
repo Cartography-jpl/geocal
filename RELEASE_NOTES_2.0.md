@@ -2960,6 +2960,21 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     `AirMspiTimeTable.row_index_to_use(R)`; setting
     `AirMspiL1b1File`'s row index resizes the file to that row (class
     version 1, which saves the maximum line; version 0 archives load).
+  - **`TiePointCollectPicmtch` image to image**: the second image's match
+    is converted to ground with its own surface image (it used the first
+    image's map, wrong when the two surface images given are on different
+    maps), and `surface_image_fname` is read by image index throughout (the
+    constructor looked at positions 0 and 1, so with other image indexes a
+    given surface image could be remade, or a missing one not made). A list
+    too short for the image indexes raises `ValueError`; no surface image
+    and no `map_info` when matching to a reference image raises a clear
+    error (was an `UnboundLocalError`).
+  - **`pds_to_isis`**: a failed `spiceinit web=true` (CTX, HiRISE, LRO NAC,
+    and LRO WAC without local kernels) raises a `RuntimeError` saying it
+    needs the ISIS SPICE web service. The links it makes (LRO WAC's to the
+    even visible cube, and an ISIS file given as the PDS file) resolve when
+    the output isn't in the current directory (their relative targets were
+    taken from the link's directory).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

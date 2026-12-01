@@ -490,7 +490,8 @@ with the rows above that rifle's MSP comparison changes. Planned when `bug_hunt_
 **137 decided 2026-12-01 (maintainer): the code is right** (a zenith angle; the azimuth convention is MSPI's own):
 fix the header's "elevation" and the documentation, and make the unit test compare signed values so the convention
 is pinned. **Done on frenchpeas before rifle (maintainer, 2026-12-01: do what can be done without rifle):** 71, 157
-and 138/139/137 from the code and rifle's December numbers, with stand-in tests; rifle checks them on real data.
+and 138/139/137 from the code and rifle's December numbers, with stand-in tests; rifle checks them on real data. K15 and K17 also done here (`2952647fc`). Left for after rifle: rifle's
+new findings, if any, and the rows its checks change.
 
 ### P16. End checks
 
@@ -1372,3 +1373,16 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   summing mode, so a binned image raises; `AirMspiL1b1File::read_tile` always reads field "I" (a Q or U row after a
   band change can't be read); an `AirMspiL1b1` made earlier from a shared file keeps its old size after a row
   change (documented); doxygen warnings in `ifstream_cs.cc`. (LRO NAC `SpatialSumming` timing is K53.)
+
+* **K15 and K17 done (2026-12-01, the plan's session; `2952647fc`).** K15: `TiePointCollectPicmtch` converts the
+  second image's match to ground with the second surface image (`img1.ground_coordinate(sic2)` was right only when
+  both surface images are on one map, as the generated ones are); the constructor reads `surface_image_fname` by
+  image index (it tested positions 0 and 1); a list too short for the indexes raises `ValueError`; no surface image
+  and no `map_info` against a reference image raises a clear error (was `UnboundLocalError`). K17: new
+  `isis_support._run_spiceinit`, a failed `spiceinit web=true` (CTX, HiRISE, LRO NAC, LRO WAC without local
+  kernels) raises a `RuntimeError` naming the ISIS web service; the LRO WAC link uses the bare cube name and
+  `DummyPdsToIsis` an absolute target, so both resolve outside the current directory. No change to whether the web
+  is used. Tests `bug_hunt_k15_k17_test.py` (8, stand-ins for picmtch5 and ISIS; all fail on the old code);
+  `tie_point_collect_picmtch_test.py` (real picmtch5) passes. **Intended number changes:** image to image picmtch
+  tie points when the two given surface images are on different maps (EMIT uses the reference image mode, index
+  by scene, unchanged). Installcheck 2525 passed, 288 skipped, 2 xfailed; mypy, ruff clean. Rifle: K17's offline message on a PDS conversion, if convenient.

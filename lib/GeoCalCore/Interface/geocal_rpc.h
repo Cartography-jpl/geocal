@@ -11,12 +11,15 @@
 #include <blitz/array.h>
 #include <limits>
 #include <cmath>
+#include <optional>
 #include <set>
 #include <vector>
 
 namespace GeoCal {
 class RasterImage;
 class ImageGroundConnection;
+class FitConditioning;
+class DenominatorRange;
 
 /****************************************************************/ /**
    This is used to handle RPC (Rational Polynomial Coefficients).
@@ -258,6 +261,10 @@ public:
                const std::vector<double>& Latitude,
                const std::vector<double>& Longitude,
                const std::vector<double>& Height);
+  std::vector<std::shared_ptr<FitConditioning>> fit_conditioning(
+      const std::vector<double>& Line, const std::vector<double>& Sample,
+      const std::vector<double>& Latitude, const std::vector<double>& Longitude,
+      const std::vector<double>& Height, bool Regularized = false) const;
   std::shared_ptr<GroundCoordinate> ground_coordinate(const ImageCoordinate& Ic,
                                                       const Dem& D) const;
   std::shared_ptr<GroundCoordinate> ground_coordinate(const ImageCoordinate& Ic,
@@ -265,7 +272,8 @@ public:
   static Rpc generate_rpc(const ImageGroundConnection& Igc, double Min_height,
                           double Max_height, int Nln = 20, int Nsmp = 20,
                           int Nheight = 20, bool Skip_masked_point = false,
-                          bool Ignore_error = false);
+                          bool Ignore_error = false,
+                          std::optional<double> Max_error = std::nullopt);
 
   //-----------------------------------------------------------------------
   /// Use the RPC to convert from a GroundCoordinate to image space.
@@ -431,6 +439,22 @@ private:
                                  const std::vector<double>& Latitude,
                                  const std::vector<double>& Longitude,
                                  const std::vector<double>& Height) const;
+  DenominatorRange denominator_range_on_grid(
+      const std::array<double, 20>& Den, const blitz::Array<int, 3>& Node_index,
+      const std::vector<double>& Latitude, const std::vector<double>& Longitude,
+      const std::vector<double>& Height) const;
+  void
+  fit_matrix(const std::vector<double>& Line, const std::vector<double>& Sample,
+             const std::vector<double>& Latitude,
+             const std::vector<double>& Longitude,
+             const std::vector<double>& Height, blitz::Array<double, 2>& Ln_jac,
+             blitz::Array<double, 2>& Smp_jac, blitz::Array<double, 1>& Ln_lhs,
+             blitz::Array<double, 1>& Smp_lhs) const;
+  void set_fitted_coefficient(bool Line_coordinate,
+                              const blitz::Array<double, 1>& C);
+  double fitted_coordinate(bool Line_coordinate,
+                           const blitz::Array<double, 1>& C, double Latitude,
+                           double Longitude, double Height) const;
   //-----------------------------------------------------------------------
   /// Return coordinate_converter or default
   //-----------------------------------------------------------------------

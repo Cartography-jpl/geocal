@@ -3,10 +3,11 @@
 # xfails until P7 fixed them). The finder's programs are in
 # script/bug_hunt/findings and script/bug_hunt/candidates.
 #
-# The RSM rational polynomials fitted here have denominators of degree 1: with
+# The RSM rational polynomials fitted here have denominators of degree 3. With
 # decision D5 (finding 205) a fit whose denominator changes sign or comes close
-# to 0 over the image and height range raises, and the degree 3 denominators
-# these tests first used do that for this small push broom image.
+# to 0 over the image and height range raises; the fits are regularized
+# (claude_notes/d5_regularized_fit_experiment.md), so this small push broom
+# image fits without a pole.
 #
 # Finding 162 (check_zero_crossing) has its test in bug_hunt_p05_test.py, which
 # serves both steps; 143 and 84 are P2's.
@@ -321,7 +322,7 @@ def rsm_with_domain(conv_name):
         conv = geocal.GeodeticRadianConverter()
     else:
         conv = geocal.LocalRcConverter(geocal.LocalRcParameter(igc))
-    rsm = Rsm(geocal.RsmRationalPolynomial(3, 3, 3, 1, 1, 1, 3, 1), conv)
+    rsm = Rsm(geocal.RsmRationalPolynomial(3, 3, 3, 3, 3, 3, 3, 3), conv)
     rsm.fit(igc, 100.3, 900.7)
     return igc, rsm, conv
 
@@ -392,7 +393,7 @@ def test_f109_rational_polynomial_max_height_valid():
     nl, ns = 300, 256
     igc = push_broom_igc(nl, ns)
     rsm = Rsm(
-        geocal.RsmRationalPolynomial(3, 3, 3, 1, 1, 1, 3, 1),
+        geocal.RsmRationalPolynomial(3, 3, 3, 3, 3, 3, 3, 3),
         geocal.GeodeticRadianConverter(),
     )
     rsm.fit(igc, 0.0, 1000.0)
@@ -436,7 +437,7 @@ def test_f110_rational_polynomial_section_fit():
     conv = geocal.GeodeticRadianConverter()
 
     def rp():
-        return geocal.RsmRationalPolynomial(3, 3, 3, 1, 1, 1, 3, 1)
+        return geocal.RsmRationalPolynomial(3, 3, 3, 3, 3, 3, 3, 3)
 
     def err(p, l0, l1, s0, s1):
         worst = 0.0
@@ -471,7 +472,7 @@ def test_f110_rational_polynomial_section_fit():
 def test_f111_direct_covariance_a_add_image():
     igc = push_broom_igc()
     rsm = Rsm(
-        geocal.RsmRationalPolynomial(3, 3, 3, 1, 1, 1, 3, 1),
+        geocal.RsmRationalPolynomial(3, 3, 3, 3, 3, 3, 3, 3),
         geocal.GeodeticRadianConverter(),
     )
     rsm.fit(igc, 0.0, 1000.0)
@@ -494,7 +495,7 @@ cam = QuaternionCamera(Quaternion_double(1, 0, 0, 0), 1, 256, 2e-3, 2e-3, 2.85e3
 tt = ConstantSpacingTimeTable(t, t + 7.5e-5 * 256, 7.5e-5)
 ipi = Ipi(KeplerOrbit(), cam, 0, tt.min_time, tt.max_time, tt)
 igc = IpiImageGroundConnection(ipi, SimpleDem(), MemoryRasterImage(257, 256))
-rsm = Rsm(RsmRationalPolynomial(3, 3, 3, 1, 1, 1, 3, 1), GeodeticRadianConverter())
+rsm = Rsm(RsmRationalPolynomial(3, 3, 3, 3, 3, 3, 3, 3), GeodeticRadianConverter())
 rsm.fit(igc, 0, 1000)
 adj = RsmAdjustableParameterB(igc, 0, 1000, rsm.rsm_id)
 gp = igc.ground_coordinate_approx_height(ImageCoordinate(100, 100), 500)
@@ -542,7 +543,7 @@ cam = QuaternionCamera(Quaternion_double(1, 0, 0, 0), 1, 256, 2e-3, 2e-3, 2.85e3
 tt = ConstantSpacingTimeTable(t, t + 7.5e-5 * 256, 7.5e-5)
 ipi = Ipi(KeplerOrbit(), cam, 0, tt.min_time, tt.max_time, tt)
 igc = IpiImageGroundConnection(ipi, SimpleDem(), MemoryRasterImage(257, 256))
-rsm = Rsm(RsmRationalPolynomial(3, 3, 3, 1, 1, 1, 3, 1), GeodeticRadianConverter())
+rsm = Rsm(RsmRationalPolynomial(3, 3, 3, 3, 3, 3, 3, 3), GeodeticRadianConverter())
 rsm.fit(igc, 0, 1000)
 gp = igc.ground_coordinate_approx_height(ImageCoordinate(230, 240), 900)
 ic0, _ = rsm.image_coordinate(gp)
@@ -583,7 +584,7 @@ def test_f163_power_beyond_the_table(power, expected):
 def test_f164_unmodeled_covariance_size(n):
     igc = push_broom_igc()
     rsm = Rsm(
-        geocal.RsmRationalPolynomial(3, 3, 3, 1, 1, 1, 3, 1),
+        geocal.RsmRationalPolynomial(3, 3, 3, 3, 3, 3, 3, 3),
         geocal.GeodeticRadianConverter(),
     )
     rsm.fit(igc, 0.0, 1000.0)

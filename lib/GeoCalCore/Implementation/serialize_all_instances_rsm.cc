@@ -184,9 +184,7 @@ void GeoCal::add_serialize_instances_rsm(SerializeInstanceTable& t)
         static auto cached = []() {
           const RsmFixture& fx = fixture();
           FitInfo f(fx);
-          // Denominators of degree 1: a degree 3 section fit has a pole,
-          // which the fit refuses (finding 205)
-          RsmRationalPolynomial rp(3, 3, 3, 1, 1, 1, 3, 1);
+          RsmRationalPolynomial rp(3, 3, 3, 3, 3, 3, 3, 3);
           auto r = std::make_shared<RsmMultiSection>(
               fx.igc->number_line(), fx.igc->number_sample(), 3, 2, rp);
           r->fit(*fx.igc, *fx.cconv, f.hmin, f.hmax, 0,

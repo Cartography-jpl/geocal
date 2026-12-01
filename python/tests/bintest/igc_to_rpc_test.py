@@ -20,23 +20,11 @@ def check_rpc_igc(igc_in, igc_out, hmin, hmax, tol=0.1):
                 assert ic2.sample == pytest.approx(ic1.sample, abs=tol)
 
 
-def rpc_igc(rpc):
-    """The fixture RPC's image as an igc (a ConstantRasterImage, so the shelve
-    is small). generate_rpc of the push broom fixture raises: a 78 term fit
-    of it has a denominator that changes sign in the image (decision D5,
-    finding 158), see test_igc_to_rpc_pole."""
-    return geocal.RpcImageGroundConnection(
-        rpc,
-        geocal.SimpleDem(),
-        geocal.ConstantRasterImage(
-            int(rpc.line_offset * 2), int(rpc.sample_offset * 2), 0
-        ),
-    )
-
-
 @require_serialize
-def test_igc_to_rpc(isolated_dir, rpc):
-    igc_in = rpc_igc(rpc)
+def test_igc_to_rpc(isolated_dir, igc_two_meter_pushbroom):
+    # The 2 m push broom fixture: its unregularized fit had a pole (decision
+    # D5, finding 158); the regularized fit doesn't
+    igc_in = igc_two_meter_pushbroom
     geocal.write_shelve("igc.xml", igc_in)
     run_bin(
         "igc_to_rpc",
@@ -58,8 +46,8 @@ def test_igc_to_rpc(isolated_dir, rpc):
 
 
 @require_serialize
-def test_igc_to_rpc_options(isolated_dir, rpc):
-    igc_in = rpc_igc(rpc)
+def test_igc_to_rpc_options(isolated_dir, igc_two_meter_pushbroom):
+    igc_in = igc_two_meter_pushbroom
     geocal.write_shelve("igc.xml", igc_in)
     run_bin(
         "igc_to_rpc",
@@ -83,13 +71,25 @@ def test_igc_to_rpc_options(isolated_dir, rpc):
 
 
 @require_serialize
-def test_igc_to_rpc_pole(isolated_dir, igc_two_meter_pushbroom):
-    # The 78 term fit of this push broom has a denominator that changes sign
-    # in the image (an RPC with a pole): refused with an error that says so
+def test_igc_to_rpc_max_error(isolated_dir, igc_two_meter_pushbroom):
+    # An RPC whose error at the validation points is larger than --max-error
+    # is refused with an error that says so; a generous one is accepted
     geocal.write_shelve("igc.xml", igc_two_meter_pushbroom)
-    r = run_bin("igc_to_rpc", "--grid-number=10", "igc.xml", "rpc_igc.xml", check=False)
+    r = run_bin(
+        "igc_to_rpc",
+        "--grid-number=10",
+        "--max-error=1e-12",
+        "igc.xml",
+        "rpc_igc.xml",
+        check=False,
+    )
     assert r.returncode != 0
-    assert "pole" in r.stderr
+    assert "Max_error" in r.stderr
+    run_bin(
+        "igc_to_rpc", "--grid-number=10", "--max-error=0.01", "igc.xml", "rpc_igc.xml"
+    )
+    igc_out = geocal.read_shelve("rpc_igc.xml")
+    check_rpc_igc(igc_two_meter_pushbroom, igc_out, 0.0, 2000.0, tol=0.01)
 
 
 @require_serialize

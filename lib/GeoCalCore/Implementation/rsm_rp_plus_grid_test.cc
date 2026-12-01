@@ -200,7 +200,7 @@ BOOST_AUTO_TEST_CASE(multi_section_grid)
   double hmin = rpc.height_offset - rpc.height_scale;
   double hmax = rpc.height_offset + rpc.height_scale;
   int nl = igc->number_line(), ns = igc->number_sample();
-  auto rp = std::make_shared<RsmRationalPolynomial>(3, 3, 3, 1, 1, 1, 3, 1);
+  auto rp = std::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3);
   rp->fit(*igc, *cconv, hmin, hmax, 0, nl - 1, 0, ns - 1);
   // A grid of corrections in each section, all 0.5 line and -0.25 sample
   auto ms = std::make_shared<RsmMultiSection>(nl, ns, 2, 2,

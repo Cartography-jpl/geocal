@@ -7,6 +7,7 @@
 #include "image_ground_connection.h"
 #include "geocal_serialize_support.h"
 #include "denominator_check.h"
+#include "rational_fit.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -68,25 +69,48 @@ const double Rpc::denominator_tolerance = 0.05;
 /// the image, Nsmp + 1 samples from the first to the last sample, and
 /// Nheight heights from Min_height to Max_height (both included).
 ///
+/// The fit is regularized (ridge on the denominator coefficients,
+/// decision D5 of the Phase 11 fix plan; see rational_fit.h for the
+/// method and its source, Tao and Hu 2001, and
+/// claude_notes/d5_regularized_fit_experiment.md). The regularization
+/// is chosen with validation points that are not fit points: the
+/// centres of the fit grid's cells (Nln x Nsmp x (Nheight - 1)
+/// points), with their true image coordinates from Igc. This about
+/// doubles the number of Igc calls (8820 fit points and 7600 validation
+/// points with the defaults), so generate_rpc takes about twice as
+/// long as it did before the regularization.
+///
+/// The errors at the validation points are recorded in error_bias and
+/// error_random, which the RPC00B TRE (STDI-0002 Appendix E, ERR_BIAS
+/// and ERR_RAND) and GDAL's RPC metadata give in meters: the RMS per
+/// horizontal axis of the mean error (bias) and of the error about
+/// the mean (random), converted from pixels with the fit grid's mean
+/// ground distance per pixel in the line and sample directions. These
+/// are the error of the RPC as an approximation of Igc only (not of
+/// Igc itself), and the TRE keeps 2 decimals, so a good fit shows as 0.
+///
+/// If Max_error (pixels) is given, we throw an exception if the
+/// largest line or sample error at the validation points is larger.
+///
 /// After the fit, the line and sample denominators are checked over
 /// the image and height range on a grid finer than the fit's. If
 /// either changes sign, or comes close to 0 (see
 /// denominator_tolerance), the RPC has a pole inside the image and we
-/// throw an exception rather than return it. This happens most for a
-/// small image (a chip) with a large height range, where the
-/// denominator is poorly determined.
+/// throw an exception rather than return it. With the regularization
+/// this should not happen.
 //-----------------------------------------------------------------------
 
 Rpc Rpc::generate_rpc(const ImageGroundConnection& Igc, double Min_height,
                       double Max_height, int Nln, int Nsmp, int Nheight,
-                      bool Skip_masked_point, bool Ignore_error)
+                      bool Skip_masked_point, bool Ignore_error,
+                      std::optional<double> Max_error)
 {
   // The spacing divides by these
   range_min_check(Nln, 1);
   range_min_check(Nsmp, 1);
   range_min_check(Nheight, 1);
   Rpc rpc;
-  rpc.error_bias = 0; // We don't calculate these right now
+  rpc.error_bias = 0;
   rpc.error_random = 0;
   rpc.rpc_type = Rpc::RPC_B;
 
@@ -99,10 +123,39 @@ Rpc Rpc::generate_rpc(const ImageGroundConnection& Igc, double Min_height,
   rpc.sample_scale = floor(Igc.number_sample() / 2.0 + 0.5);
 
   std::vector<double> ln, smp, lat, lon, h;
+  // The ground points of the fit grid, for the ground distance per pixel
+  std::vector<std::shared_ptr<GroundCoordinate>> node_gc;
   // The fit grid, kept to check the denominators after the fit. Index
   // (ih, i, j) of the node, or -1 where the point is missing.
   Array<int, 3> node_index(Nheight, Nln + 1, Nsmp + 1);
   node_index = -1;
+  // The validation points
+  std::vector<double> vln, vsmp, vlat, vlon, vh;
+
+  auto height = [&](double Ih) {
+    return (Nheight == 1 ? (Min_height + Max_height) / 2.0
+                         : Min_height + (Max_height - Min_height) * Ih /
+                                            (Nheight - 1.0));
+  };
+  // The ground point of an image point and height, or null if it is
+  // masked or Igc fails there
+  auto ground_point = [&](double Lnv, double Smpv,
+                          double Hv) -> std::shared_ptr<GroundCoordinate> {
+    try {
+      if(Skip_masked_point &&
+         Igc.image_mask()->mask(static_cast<int>(floor(Lnv + 0.5)),
+                                static_cast<int>(floor(Smpv + 0.5))))
+        return nullptr;
+      return Igc.ground_coordinate_approx_height(ImageCoordinate(Lnv, Smpv),
+                                                 Hv);
+    } catch(const ImageGroundConnectionFailed&) {
+      // Ignore failures, just go to next point.
+    } catch(...) {
+      if(!Ignore_error)
+        throw;
+    }
+    return nullptr;
+  };
 
   // Make sure to nail down the edges of the image, since RPC
   // polynomial extrapolates poorly. The grid goes from the first to the
@@ -113,50 +166,56 @@ Rpc Rpc::generate_rpc(const ImageGroundConnection& Igc, double Min_height,
   for(int ih = 0; ih < Nheight; ++ih)
     for(int i = 0; i < Nln + 1; ++i)
       for(int j = 0; j < Nsmp + 1; ++j) {
-        try {
-          double lnv = (Igc.number_line() - 1) * static_cast<double>(i) / Nln;
-          double smpv =
-              (Igc.number_sample() - 1) * static_cast<double>(j) / Nsmp;
-          if(Skip_masked_point &&
-             Igc.image_mask()->mask(static_cast<int>(floor(lnv + 0.5)),
-                                    static_cast<int>(floor(smpv + 0.5))))
-            continue;
-          double hdem = (Nheight == 1 ? (Min_height + Max_height) / 2.0
-                                      : Min_height + (Max_height - Min_height) *
-                                                         ih / (Nheight - 1.0));
-          ImageCoordinate ic(lnv, smpv);
-          std::shared_ptr<GroundCoordinate> pt(
-              Igc.ground_coordinate_approx_height(ic, hdem));
-          if(first) {
-            rpc.naif_code(pt->convert_to_cf()->naif_code());
-            first = false;
-          }
-          double ptlat, ptlon, pth;
-          rpc.rpc_lat_lon_height(*pt, ptlat, ptlon, pth);
-          node_index(ih, i, j) = static_cast<int>(lat.size());
-          lat.push_back(ptlat);
-          lon.push_back(ptlon);
-          h.push_back(pth);
-          ln.push_back(ic.line);
-          smp.push_back(ic.sample);
-          if(lat.size() == 1) {
-            min_lat = max_lat = ptlat;
-            min_lon = max_lon = ptlon;
-          } else {
-            min_lat = std::min(min_lat, ptlat);
-            max_lat = std::max(max_lat, ptlat);
-            min_lon = std::min(min_lon, ptlon);
-            max_lon = std::max(max_lon, ptlon);
-          }
-        } catch(const ImageGroundConnectionFailed&) {
-          // Ignore failures, just go to next point.
-        } catch(...) {
-          if(!Ignore_error)
-            throw;
+        double lnv = (Igc.number_line() - 1) * static_cast<double>(i) / Nln;
+        double smpv = (Igc.number_sample() - 1) * static_cast<double>(j) / Nsmp;
+        std::shared_ptr<GroundCoordinate> pt =
+            ground_point(lnv, smpv, height(ih));
+        if(!pt)
+          continue;
+        if(first) {
+          rpc.naif_code(pt->convert_to_cf()->naif_code());
+          first = false;
+        }
+        double ptlat, ptlon, pth;
+        rpc.rpc_lat_lon_height(*pt, ptlat, ptlon, pth);
+        node_index(ih, i, j) = static_cast<int>(lat.size());
+        node_gc.push_back(pt);
+        lat.push_back(ptlat);
+        lon.push_back(ptlon);
+        h.push_back(pth);
+        ln.push_back(lnv);
+        smp.push_back(smpv);
+        if(lat.size() == 1) {
+          min_lat = max_lat = ptlat;
+          min_lon = max_lon = ptlon;
+        } else {
+          min_lat = std::min(min_lat, ptlat);
+          max_lat = std::max(max_lat, ptlat);
+          min_lon = std::min(min_lon, ptlon);
+          max_lon = std::max(max_lon, ptlon);
         }
       }
   if(first)
     throw Exception("Did not get any points for RPC fitting in fit_rpc");
+  // The validation points: the centres of the fit grid's cells (with
+  // one height, the centres of the cells of the image grid).
+  for(int ih = 0; ih < std::max(Nheight - 1, 1); ++ih)
+    for(int i = 0; i < Nln; ++i)
+      for(int j = 0; j < Nsmp; ++j) {
+        double lnv = (Igc.number_line() - 1) * (i + 0.5) / Nln;
+        double smpv = (Igc.number_sample() - 1) * (j + 0.5) / Nsmp;
+        std::shared_ptr<GroundCoordinate> pt =
+            ground_point(lnv, smpv, height(Nheight == 1 ? 0 : ih + 0.5));
+        if(!pt)
+          continue;
+        double ptlat, ptlon, pth;
+        rpc.rpc_lat_lon_height(*pt, ptlat, ptlon, pth);
+        vlat.push_back(ptlat);
+        vlon.push_back(ptlon);
+        vh.push_back(pth);
+        vln.push_back(lnv);
+        vsmp.push_back(smpv);
+      }
   rpc.latitude_offset = (max_lat + min_lat) / 2.0;
   rpc.latitude_scale = (max_lat - min_lat) / 2.0;
   rpc.longitude_offset = (max_lon + min_lon) / 2.0;
@@ -168,9 +227,128 @@ Rpc Rpc::generate_rpc(const ImageGroundConnection& Igc, double Min_height,
   rpc.latitude_scale = floor(rpc.latitude_scale * 10000.0 + 0.5) / 10000.0;
   rpc.longitude_offset = floor(rpc.longitude_offset * 10000.0 + 0.5) / 10000.0;
   rpc.longitude_scale = floor(rpc.longitude_scale * 10000.0 + 0.5) / 10000.0;
-  rpc.fit_all(ln, smp, lat, lon, h);
+
+  // The regularized fit of the line and of the sample (rational_fit.h)
+  Array<double, 2> ln_jac, smp_jac;
+  Array<double, 1> ln_lhs, smp_lhs;
+  rpc.fit_matrix(ln, smp, lat, lon, h, ln_jac, smp_jac, ln_lhs, smp_lhs);
+  std::array<Array<double, 1>, 2> verr;
+  for(bool line_coord : {true, false}) {
+    const std::vector<double>& vtrue = (line_coord ? vln : vsmp);
+    auto has_pole = [&](const Array<double, 1>& C) {
+      std::array<double, 20> den{};
+      den[0] = 1;
+      for(int k = 0; k < 19; ++k)
+        den[static_cast<std::size_t>(k) + 1] = C(k + 20);
+      return rpc.denominator_range_on_grid(den, node_index, lat, lon, h)
+          .has_pole(denominator_tolerance);
+    };
+    auto validation_error = [&](const Array<double, 1>& C) {
+      Array<double, 1> e(static_cast<int>(vtrue.size()));
+      for(int k = 0; k < e.rows(); ++k) {
+        auto kk = static_cast<std::size_t>(k);
+        e(k) =
+            rpc.fitted_coordinate(line_coord, C, vlat[kk], vlon[kk], vh[kk]) -
+            vtrue[kk];
+      }
+      return e;
+    };
+    RationalFit::Result r = RationalFit::fit(
+        (line_coord ? ln_jac : smp_jac), (line_coord ? ln_lhs : smp_lhs), 19,
+        RationalFit::lambda_start(line_coord ? rpc.line_scale
+                                             : rpc.sample_scale),
+        has_pole,
+        (vtrue.empty() ? RationalFit::ValidationError()
+                       : RationalFit::ValidationError(validation_error)));
+    rpc.set_fitted_coefficient(line_coord, r.coefficient);
+    verr[line_coord ? 0 : 1].reference(r.error);
+  }
   rpc.check_denominator_on_grid(node_index, lat, lon, h);
+
+  // The ground distance per pixel along the lines and samples of the fit
+  // grid, for error_bias and error_random in meters
+  double gsd_line = 0, gsd_sample = 0;
+  int nline_pair = 0, nsample_pair = 0;
+  double dln = (Igc.number_line() - 1) / static_cast<double>(Nln);
+  double dsmp = (Igc.number_sample() - 1) / static_cast<double>(Nsmp);
+  for(int ih = 0; ih < Nheight; ++ih)
+    for(int i = 0; i < Nln + 1; ++i)
+      for(int j = 0; j < Nsmp + 1; ++j) {
+        int k = node_index(ih, i, j);
+        if(k < 0)
+          continue;
+        const GroundCoordinate& g = *node_gc[static_cast<std::size_t>(k)];
+        if(i < Nln && node_index(ih, i + 1, j) >= 0 && dln > 0) {
+          gsd_line += distance(g, *node_gc[static_cast<std::size_t>(
+                                      node_index(ih, i + 1, j))]) /
+                      dln;
+          ++nline_pair;
+        }
+        if(j < Nsmp && node_index(ih, i, j + 1) >= 0 && dsmp > 0) {
+          gsd_sample += distance(g, *node_gc[static_cast<std::size_t>(
+                                        node_index(ih, i, j + 1))]) /
+                        dsmp;
+          ++nsample_pair;
+        }
+      }
+  if(nline_pair > 0)
+    gsd_line /= nline_pair;
+  if(nsample_pair > 0)
+    gsd_sample /= nsample_pair;
+  // With a single line or sample, use the other direction's
+  if(nline_pair == 0)
+    gsd_line = gsd_sample;
+  if(nsample_pair == 0)
+    gsd_sample = gsd_line;
+  int nv = verr[0].rows();
+  if(nv > 0) {
+    double mean_l = sum(verr[0]) / nv;
+    double mean_s = sum(verr[1]) / nv;
+    double var_l = sum((verr[0] - mean_l) * (verr[0] - mean_l)) / nv;
+    double var_s = sum((verr[1] - mean_s) * (verr[1] - mean_s)) / nv;
+    double bl = mean_l * gsd_line;
+    double bs = mean_s * gsd_sample;
+    rpc.error_bias = std::sqrt((bl * bl + bs * bs) / 2);
+    rpc.error_random = std::sqrt(
+        (var_l * gsd_line * gsd_line + var_s * gsd_sample * gsd_sample) / 2);
+    if(Max_error) {
+      double emax = std::max(max(abs(verr[0])), max(abs(verr[1])));
+      if(!(emax <= *Max_error))
+        throw Exception(std::format(
+            "Rpc::generate_rpc: the RPC's largest error at the validation "
+            "points (the centres of the fit grid's cells) is {} pixels, "
+            "more than Max_error = {} pixels. An RPC can't represent this "
+            "image ground connection that well over this image and height "
+            "range",
+            emax, *Max_error));
+    }
+  }
   return rpc;
+}
+
+//-----------------------------------------------------------------------
+/// The range of a denominator (Den, the line or sample denominator)
+/// over the fit grid of generate_rpc, on a grid 4 times finer than the
+/// fit's (the ground points between the nodes interpolated trilinearly
+/// from the nodes', so no more ground points are computed).
+//-----------------------------------------------------------------------
+
+DenominatorRange Rpc::denominator_range_on_grid(
+    const std::array<double, 20>& Den, const blitz::Array<int, 3>& Node_index,
+    const std::vector<double>& Latitude, const std::vector<double>& Longitude,
+    const std::vector<double>& Height) const
+{
+  DenominatorRange res;
+  for_each_refined_grid_point(Node_index, Latitude, Longitude, Height, 4,
+                              [&](double Lat, double Lon, double H) {
+                                double x =
+                                    (Lat - latitude_offset) / latitude_scale;
+                                double y =
+                                    (Lon - longitude_offset) / longitude_scale;
+                                double z = (H - height_offset) / height_scale;
+                                res.add(evaluate_polynomial(Den, x, y, z));
+                              });
+  return res;
 }
 
 //-----------------------------------------------------------------------
@@ -193,21 +371,15 @@ void Rpc::check_denominator_on_grid(const blitz::Array<int, 3>& Node_index,
                                     const std::vector<double>& Longitude,
                                     const std::vector<double>& Height) const
 {
-  DenominatorRange lden, sden;
-  for_each_refined_grid_point(
-      Node_index, Latitude, Longitude, Height, 4,
-      [&](double Lat, double Lon, double H) {
-        double x = (Lat - latitude_offset) / latitude_scale;
-        double y = (Lon - longitude_offset) / longitude_scale;
-        double z = (H - height_offset) / height_scale;
-        lden.add(evaluate_polynomial(line_denominator, x, y, z));
-        sden.add(evaluate_polynomial(sample_denominator, x, y, z));
-      });
   const std::string advice =
       "An RPC can't represent this image ground connection well over this "
       "image and height range: try a smaller height range or a larger image";
-  lden.check("Rpc::generate_rpc", "line", denominator_tolerance, advice);
-  sden.check("Rpc::generate_rpc", "sample", denominator_tolerance, advice);
+  denominator_range_on_grid(line_denominator, Node_index, Latitude, Longitude,
+                            Height)
+      .check("Rpc::generate_rpc", "line", denominator_tolerance, advice);
+  denominator_range_on_grid(sample_denominator, Node_index, Latitude, Longitude,
+                            Height)
+      .check("Rpc::generate_rpc", "sample", denominator_tolerance, advice);
 }
 
 //-----------------------------------------------------------------------
@@ -456,6 +628,96 @@ Rpc Rpc::rpc_type_b() const
 }
 
 //-----------------------------------------------------------------------
+/// The fit matrices of fit_all: for the line and the sample, the
+/// linearized equations v D = N (D's constant term 1) in the RPC's
+/// normalized coordinates, the 20 numerator coefficients first, then
+/// the 19 denominator coefficients after the constant.
+//-----------------------------------------------------------------------
+
+void Rpc::fit_matrix(
+    const std::vector<double>& Line, const std::vector<double>& Sample,
+    const std::vector<double>& Latitude, const std::vector<double>& Longitude,
+    const std::vector<double>& Height, blitz::Array<double, 2>& Ln_jac,
+    blitz::Array<double, 2>& Smp_jac, blitz::Array<double, 1>& Ln_lhs,
+    blitz::Array<double, 1>& Smp_lhs) const
+{
+  if(Line.size() != Sample.size() || Line.size() != Latitude.size() ||
+     Line.size() != Longitude.size() || Line.size() != Height.size())
+    throw Exception("Line, Sample, Latitude, Longitude and Height all need to "
+                    "be the same size");
+  int n = static_cast<int>(Line.size());
+  if(n == 0)
+    throw Exception("The rational polynomial fit needs at least one point");
+  Ln_lhs.resize(n);
+  Smp_lhs.resize(n);
+  Ln_jac.resize(n, 39);
+  Smp_jac.resize(n, 39);
+  Ln_jac = 0.0;
+  Smp_jac = 0.0;
+  for(int i = 0; i < n; ++i) {
+    auto ii = static_cast<std::size_t>(i);
+    double x = (Latitude[ii] - latitude_offset) / latitude_scale;
+    double y = (Longitude[ii] - longitude_offset) / longitude_scale;
+    double z = (Height[ii] - height_offset) / height_scale;
+    Ln_lhs(i) = (Line[ii] - line_offset) / line_scale;
+    Smp_lhs(i) = (Sample[ii] - sample_offset) / sample_scale;
+    std::array<double, 20> pjac{};
+    polynomial_jac(x, y, z, pjac);
+    for(int j = 0; j < 20; ++j) {
+      Ln_jac(i, j) = pjac[static_cast<std::size_t>(j)];
+      Smp_jac(i, j) = pjac[static_cast<std::size_t>(j)];
+    }
+    for(int j = 0; j < 19; ++j) {
+      Ln_jac(i, j + 20) = -Ln_lhs(i) * pjac[static_cast<std::size_t>(j) + 1];
+      Smp_jac(i, j + 20) = -Smp_lhs(i) * pjac[static_cast<std::size_t>(j) + 1];
+    }
+  }
+}
+
+//-----------------------------------------------------------------------
+/// Set the line (or sample) numerator and denominator from the 39
+/// coefficients of a fit (fit_matrix's order).
+//-----------------------------------------------------------------------
+
+void Rpc::set_fitted_coefficient(bool Line_coordinate,
+                                 const blitz::Array<double, 1>& C)
+{
+  std::array<double, 20>& num =
+      (Line_coordinate ? line_numerator : sample_numerator);
+  std::array<double, 20>& den =
+      (Line_coordinate ? line_denominator : sample_denominator);
+  for(int i = 0; i < 20; ++i)
+    num[static_cast<std::size_t>(i)] = C(i);
+  den[0] = 1.0;
+  for(int i = 0; i < 19; ++i)
+    den[static_cast<std::size_t>(i) + 1] = C(i + 20);
+}
+
+//-----------------------------------------------------------------------
+/// The line (or sample) in pixels at a point for the 39 coefficients
+/// of a fit (fit_matrix's order), with this RPC's offsets and scales.
+//-----------------------------------------------------------------------
+
+double Rpc::fitted_coordinate(bool Line_coordinate,
+                              const blitz::Array<double, 1>& C, double Latitude,
+                              double Longitude, double Height) const
+{
+  std::array<double, 20> num{}, den{};
+  for(int i = 0; i < 20; ++i)
+    num[static_cast<std::size_t>(i)] = C(i);
+  den[0] = 1.0;
+  for(int i = 0; i < 19; ++i)
+    den[static_cast<std::size_t>(i) + 1] = C(i + 20);
+  double x = (Latitude - latitude_offset) / latitude_scale;
+  double y = (Longitude - longitude_offset) / longitude_scale;
+  double z = (Height - height_offset) / height_scale;
+  double v =
+      evaluate_polynomial(num, x, y, z) / evaluate_polynomial(den, x, y, z);
+  return (Line_coordinate ? v * line_scale + line_offset
+                          : v * sample_scale + sample_offset);
+}
+
+//-----------------------------------------------------------------------
 /// You may not want to use this function directly, but rather use
 /// Rpc::generate_rpc which sets up the entire RPC.
 ///
@@ -466,8 +728,13 @@ Rpc Rpc::rpc_type_b() const
 /// sample_numerator.
 ///
 /// This fits all of the rpc parameters (the full 78 parameters) doing
-/// a linear least squares fit. This doesn't to any blunder detection,
-/// or allow a subset to be used.
+/// a linear least squares fit, regularized on the denominator
+/// coefficients (decision D5, see rational_fit.h and
+/// generate_rpc). There are no validation points here apart from the
+/// data, so one point in 5 is held out to choose the regularization
+/// (RationalFit::fit_hold_out), and the denominators are checked at the
+/// data points. This doesn't throw for a pole (generate_rpc does) and
+/// doesn't do any blunder detection, or allow a subset to be used.
 ///
 /// The idea is that through some other method you can determine
 /// latitude, longitude, height vs line, sample (e.g., using a Orbit
@@ -481,49 +748,67 @@ void Rpc::fit_all(const std::vector<double>& Line,
                   const std::vector<double>& Longitude,
                   const std::vector<double>& Height)
 {
-  if(Line.size() != Sample.size() || Line.size() != Latitude.size() ||
-     Line.size() != Longitude.size() || Line.size() != Height.size())
-    throw Exception("Line, Sample, Latitude, Longitude and Height all need to "
-                    "be the same size");
-  Array<double, 1> ln_lhs(static_cast<int>(Line.size()));
-  Array<double, 1> smp_lhs(static_cast<int>(Line.size()));
-  Array<double, 2> ln_jac(static_cast<int>(Line.size()), 39);
-  Array<double, 2> smp_jac(static_cast<int>(Line.size()), 39);
-  ln_jac = 0.0;
-  smp_jac = 0.0;
-  for(int i = 0; i < static_cast<int>(Line.size()); ++i) {
-    double x = (Latitude[static_cast<std::size_t>(i)] - latitude_offset) /
-               latitude_scale;
-    double y = (Longitude[static_cast<std::size_t>(i)] - longitude_offset) /
-               longitude_scale;
-    double z =
-        (Height[static_cast<std::size_t>(i)] - height_offset) / height_scale;
-    ln_lhs(i) = (Line[static_cast<std::size_t>(i)] - line_offset) / line_scale;
-    smp_lhs(i) =
-        (Sample[static_cast<std::size_t>(i)] - sample_offset) / sample_scale;
-    std::array<double, 20> pjac{};
-    polynomial_jac(x, y, z, pjac);
-    for(int j = 0; j < 20; ++j) {
-      ln_jac(i, j) = pjac[static_cast<std::size_t>(j)];
-      smp_jac(i, j) = pjac[static_cast<std::size_t>(j)];
-    }
-    for(int j = 0; j < 19; ++j) {
-      ln_jac(i, j + 20) = -ln_lhs(i) * pjac[static_cast<std::size_t>(j) + 1];
-      smp_jac(i, j + 20) = -smp_lhs(i) * pjac[static_cast<std::size_t>(j) + 1];
-    }
+  Array<double, 2> ln_jac, smp_jac;
+  Array<double, 1> ln_lhs, smp_lhs;
+  fit_matrix(Line, Sample, Latitude, Longitude, Height, ln_jac, smp_jac, ln_lhs,
+             smp_lhs);
+  for(bool line_coord : {true, false}) {
+    const std::vector<double>& vtrue = (line_coord ? Line : Sample);
+    auto has_pole = [&](const Array<double, 1>& C) {
+      std::array<double, 20> den{};
+      den[0] = 1;
+      for(int k = 0; k < 19; ++k)
+        den[static_cast<std::size_t>(k) + 1] = C(k + 20);
+      DenominatorRange r;
+      for(std::size_t k = 0; k < Latitude.size(); ++k)
+        r.add(evaluate_polynomial(
+            den, (Latitude[k] - latitude_offset) / latitude_scale,
+            (Longitude[k] - longitude_offset) / longitude_scale,
+            (Height[k] - height_offset) / height_scale));
+      return r.has_pole(denominator_tolerance);
+    };
+    auto row_error = [&](const Array<double, 1>& C,
+                         const std::vector<int>& Rows) {
+      Array<double, 1> e(static_cast<int>(Rows.size()));
+      for(int i = 0; i < e.rows(); ++i) {
+        auto k = static_cast<std::size_t>(Rows[static_cast<std::size_t>(i)]);
+        e(i) = fitted_coordinate(line_coord, C, Latitude[k], Longitude[k],
+                                 Height[k]) -
+               vtrue[k];
+      }
+      return e;
+    };
+    RationalFit::Result r = RationalFit::fit_hold_out(
+        (line_coord ? ln_jac : smp_jac), (line_coord ? ln_lhs : smp_lhs), 19,
+        RationalFit::lambda_start(line_coord ? line_scale : sample_scale),
+        has_pole, row_error);
+    set_fitted_coefficient(line_coord, r.coefficient);
   }
-  Array<double, 1> ln_c = linear_least_squares(ln_jac, ln_lhs);
-  Array<double, 1> smp_c = linear_least_squares(smp_jac, smp_lhs);
-  for(int i = 0; i < 20; ++i) {
-    line_numerator[static_cast<std::size_t>(i)] = ln_c(i);
-    sample_numerator[static_cast<std::size_t>(i)] = smp_c(i);
-  }
-  line_denominator[0] = 1.0;
-  sample_denominator[0] = 1.0;
-  for(int i = 0; i < 19; ++i) {
-    line_denominator[static_cast<std::size_t>(i) + 1] = ln_c(i + 20);
-    sample_denominator[static_cast<std::size_t>(i) + 1] = smp_c(i + 20);
-  }
+}
+
+//-----------------------------------------------------------------------
+/// The conditioning of fit_all's line and sample fits for this data
+/// (see FitConditioning): a diagnostic of how well the data determine
+/// the coefficients. With Regularized true, the ridge rows of the
+/// starting regularization (lambda_0, see rational_fit.h) are
+/// included. Returns the line's and the sample's.
+//-----------------------------------------------------------------------
+
+std::vector<std::shared_ptr<FitConditioning>> Rpc::fit_conditioning(
+    const std::vector<double>& Line, const std::vector<double>& Sample,
+    const std::vector<double>& Latitude, const std::vector<double>& Longitude,
+    const std::vector<double>& Height, bool Regularized) const
+{
+  Array<double, 2> ln_jac, smp_jac;
+  Array<double, 1> ln_lhs, smp_lhs;
+  fit_matrix(Line, Sample, Latitude, Longitude, Height, ln_jac, smp_jac, ln_lhs,
+             smp_lhs);
+  return {std::make_shared<FitConditioning>(
+              ln_jac, 19, line_scale,
+              (Regularized ? RationalFit::lambda_start(line_scale) : 0.0)),
+          std::make_shared<FitConditioning>(
+              smp_jac, 19, sample_scale,
+              (Regularized ? RationalFit::lambda_start(sample_scale) : 0.0))};
 }
 
 //-----------------------------------------------------------------------

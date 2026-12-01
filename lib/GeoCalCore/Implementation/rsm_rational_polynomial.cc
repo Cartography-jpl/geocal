@@ -7,6 +7,7 @@
 #include "geocal_serialize_support.h"
 #include "tre_support.h"
 #include "denominator_check.h"
+#include "rational_fit.h"
 #include <algorithm>
 #include <cmath>
 #include <format>
@@ -255,6 +256,16 @@ void RsmRationalPolynomial::fit_offset_and_scale(
 /// to fit the given data. Note that this uses the existing scale and
 /// offset values, so you should make sure to set that first (e.g.,
 /// call fit_offset_and_scale).
+///
+/// The fit is regularized on the denominator coefficients (decision
+/// D5, see rational_fit.h for the method and its source, Tao and Hu
+/// 2001, and claude_notes/d5_regularized_fit_experiment.md). There are
+/// no validation points here apart from the data, so one point in 5 is
+/// held out to choose the regularization (RationalFit::fit_hold_out),
+/// with the denominators checked at the data points; the RMS error at
+/// the held out points is recorded in line_fit_error and
+/// sample_fit_error. This doesn't throw for a pole (fit and the other
+/// fit_data do).
 //-----------------------------------------------------------------------
 
 void RsmRationalPolynomial::fit_data(const std::vector<double>& Line,
@@ -263,25 +274,42 @@ void RsmRationalPolynomial::fit_data(const std::vector<double>& Line,
                                      const std::vector<double>& Y,
                                      const std::vector<double>& Z)
 {
+  std::vector<double> empty;
+  fit_regularized(Line, Sample, X, Y, Z, blitz::Array<int, 3>(), empty, empty,
+                  empty, empty, empty);
+}
+
+//-----------------------------------------------------------------------
+/// The fit matrices of the line and sample fits: the linearized
+/// equations v D = N (D's constant term 1) in normalized coordinates,
+/// the numerator's fitted coefficients first, then the denominator's.
+//-----------------------------------------------------------------------
+
+void RsmRationalPolynomial::fit_matrix(
+    const std::vector<double>& Line, const std::vector<double>& Sample,
+    const std::vector<double>& X, const std::vector<double>& Y,
+    const std::vector<double>& Z, blitz::Array<double, 2>& Ln_jac,
+    blitz::Array<double, 2>& Smp_jac, blitz::Array<double, 1>& Ln_lhs,
+    blitz::Array<double, 1>& Smp_lhs) const
+{
   firstIndex i1;
-  secondIndex i2;
   Range ra = Range::all();
   if(Line.size() != Sample.size() || Line.size() != X.size() ||
      Line.size() != Y.size() || Line.size() != Z.size())
     throw Exception("Line, Sample, X, Y and Z all need to be the same size");
-  Array<double, 1> ln_lhs(static_cast<int>(Line.size()));
-  Array<double, 1> smp_lhs(static_cast<int>(Line.size()));
-  Array<double, 1> xs(static_cast<int>(Line.size()));
-  Array<double, 1> ys(static_cast<int>(Line.size()));
-  Array<double, 1> zs(static_cast<int>(Line.size()));
-  for(int i = 0; i < static_cast<int>(Line.size()); ++i) {
-    xs(i) = (X[static_cast<std::size_t>(i)] - x_offset_) / x_scale_;
-    ys(i) = (Y[static_cast<std::size_t>(i)] - y_offset_) / y_scale_;
-    zs(i) = (Z[static_cast<std::size_t>(i)] - z_offset_) / z_scale_;
-    ln_lhs(i) =
-        (Line[static_cast<std::size_t>(i)] - line_offset_) / line_scale_;
-    smp_lhs(i) =
-        (Sample[static_cast<std::size_t>(i)] - sample_offset_) / sample_scale_;
+  int n = static_cast<int>(Line.size());
+  if(n == 0)
+    throw Exception("The rational polynomial fit needs at least one point");
+  Ln_lhs.resize(n);
+  Smp_lhs.resize(n);
+  Array<double, 1> xs(n), ys(n), zs(n);
+  for(int i = 0; i < n; ++i) {
+    auto ii = static_cast<std::size_t>(i);
+    xs(i) = (X[ii] - x_offset_) / x_scale_;
+    ys(i) = (Y[ii] - y_offset_) / y_scale_;
+    zs(i) = (Z[ii] - z_offset_) / z_scale_;
+    Ln_lhs(i) = (Line[ii] - line_offset_) / line_scale_;
+    Smp_lhs(i) = (Sample[ii] - sample_offset_) / sample_scale_;
   }
   Array<double, 2> ln_den_jac =
       line_den_.jacobian_fitted_coefficent(xs, ys, zs);
@@ -291,37 +319,163 @@ void RsmRationalPolynomial::fit_data(const std::vector<double>& Line,
       line_num_.jacobian_fitted_coefficent(xs, ys, zs);
   Array<double, 2> smp_num_jac =
       sample_num_.jacobian_fitted_coefficent(xs, ys, zs);
-  Array<double, 2> ln_jac(ln_den_jac.rows(),
-                          ln_den_jac.cols() + ln_num_jac.cols());
-  Array<double, 2> smp_jac(smp_den_jac.rows(),
-                           smp_den_jac.cols() + smp_num_jac.cols());
+  Ln_jac.resize(n, ln_den_jac.cols() + ln_num_jac.cols());
+  Smp_jac.resize(n, smp_den_jac.cols() + smp_num_jac.cols());
   if(ln_num_jac.cols() > 0)
-    ln_jac(ra, Range(0, ln_num_jac.cols() - 1)) = ln_num_jac;
+    Ln_jac(ra, Range(0, ln_num_jac.cols() - 1)) = ln_num_jac;
   if(ln_den_jac.cols() > 0)
-    ln_jac(ra, Range(ln_num_jac.cols(), toEnd)) = -ln_lhs(i1) * ln_den_jac;
+    Ln_jac(ra, Range(ln_num_jac.cols(), toEnd)) = -Ln_lhs(i1) * ln_den_jac;
   if(smp_num_jac.cols() > 0)
-    smp_jac(ra, Range(0, smp_num_jac.cols() - 1)) = smp_num_jac;
+    Smp_jac(ra, Range(0, smp_num_jac.cols() - 1)) = smp_num_jac;
   if(smp_den_jac.cols() > 0)
-    smp_jac(ra, Range(smp_num_jac.cols(), toEnd)) = -smp_lhs(i1) * smp_den_jac;
-  blitz::Array<double, 1> ln_c = linear_least_squares(ln_jac, ln_lhs);
-  blitz::Array<double, 1> smp_c = linear_least_squares(smp_jac, smp_lhs);
+    Smp_jac(ra, Range(smp_num_jac.cols(), toEnd)) = -Smp_lhs(i1) * smp_den_jac;
+}
+
+namespace {
+// Set the fitted coefficients of a numerator and denominator from the
+// coefficients of a fit (the numerator's first).
+void set_coefficient(RsmPolynomial& Num, RsmPolynomial& Den,
+                     const blitz::Array<double, 1>& C)
+{
+  int nn = Num.fitted_coefficent().rows();
   blitz::Array<double, 1> empty_coeff;
-  if(ln_num_jac.cols() > 0)
-    line_num_.fitted_coefficent(ln_c(Range(0, ln_num_jac.cols() - 1)));
+  if(nn > 0)
+    Num.fitted_coefficent(C(Range(0, nn - 1)));
   else
-    line_num_.fitted_coefficent(empty_coeff);
-  if(ln_den_jac.cols() > 0)
-    line_den_.fitted_coefficent(ln_c(Range(ln_num_jac.cols(), toEnd)));
+    Num.fitted_coefficent(empty_coeff);
+  if(C.rows() > nn)
+    Den.fitted_coefficent(C(Range(nn, toEnd)));
   else
-    line_den_.fitted_coefficent(empty_coeff);
-  if(smp_num_jac.cols() > 0)
-    sample_num_.fitted_coefficent(smp_c(Range(0, smp_num_jac.cols() - 1)));
-  else
-    sample_num_.fitted_coefficent(empty_coeff);
-  if(smp_den_jac.cols() > 0)
-    sample_den_.fitted_coefficent(smp_c(Range(smp_num_jac.cols(), toEnd)));
-  else
-    sample_den_.fitted_coefficent(empty_coeff);
+    Den.fitted_coefficent(empty_coeff);
+}
+} // namespace
+
+//-----------------------------------------------------------------------
+/// The regularized fit of fit and fit_data (rational_fit.h). With a
+/// Node_index (the first pass grid of fit) the denominators are
+/// checked on a grid 4 times finer than it, otherwise at the data
+/// points. With validation points (Vline etc., the true image
+/// coordinates of ground points that are not fit points) they choose
+/// the regularization, otherwise one point in 5 of the data is held
+/// out. The RMS error at the validation (or held out) points is
+/// recorded in line_fit_error and sample_fit_error.
+//-----------------------------------------------------------------------
+
+void RsmRationalPolynomial::fit_regularized(
+    const std::vector<double>& Line, const std::vector<double>& Sample,
+    const std::vector<double>& X, const std::vector<double>& Y,
+    const std::vector<double>& Z, const blitz::Array<int, 3>& Node_index,
+    const std::vector<double>& Vline, const std::vector<double>& Vsample,
+    const std::vector<double>& Vx, const std::vector<double>& Vy,
+    const std::vector<double>& Vz)
+{
+  Array<double, 2> ln_jac, smp_jac;
+  Array<double, 1> ln_lhs, smp_lhs;
+  fit_matrix(Line, Sample, X, Y, Z, ln_jac, smp_jac, ln_lhs, smp_lhs);
+  // Normalized coordinates of the data and validation points
+  auto normalize = [&](const std::vector<double>& V, double Off, double Sc) {
+    Array<double, 1> res(static_cast<int>(V.size()));
+    for(int i = 0; i < res.rows(); ++i)
+      res(i) = (V[static_cast<std::size_t>(i)] - Off) / Sc;
+    return res;
+  };
+  Array<double, 1> xs = normalize(X, x_offset_, x_scale_);
+  Array<double, 1> ys = normalize(Y, y_offset_, y_scale_);
+  Array<double, 1> zs = normalize(Z, z_offset_, z_scale_);
+  Array<double, 1> vxs = normalize(Vx, x_offset_, x_scale_);
+  Array<double, 1> vys = normalize(Vy, y_offset_, y_scale_);
+  Array<double, 1> vzs = normalize(Vz, z_offset_, z_scale_);
+  for(bool line_coord : {true, false}) {
+    RsmPolynomial& num = (line_coord ? line_num_ : sample_num_);
+    RsmPolynomial& den = (line_coord ? line_den_ : sample_den_);
+    double scale = (line_coord ? line_scale_ : sample_scale_);
+    double offset = (line_coord ? line_offset_ : sample_offset_);
+    const std::vector<double>& vtrue = (line_coord ? Vline : Vsample);
+    const std::vector<double>& dtrue = (line_coord ? Line : Sample);
+    int nd = den.fitted_coefficent().rows();
+    auto has_pole = [&](const Array<double, 1>& C) {
+      if(nd == 0)
+        return false;
+      RsmPolynomial n2(num), d2(den);
+      set_coefficient(n2, d2, C);
+      DenominatorRange r;
+      if(Node_index.size() > 0)
+        for_each_refined_grid_point(
+            Node_index, X, Y, Z, 4, [&](double Xv, double Yv, double Zv) {
+              r.add(d2((Xv - x_offset_) / x_scale_, (Yv - y_offset_) / y_scale_,
+                       (Zv - z_offset_) / z_scale_));
+            });
+      else
+        for(double v : Array<double, 1>(d2(xs, ys, zs)))
+          r.add(v);
+      return r.has_pole(denominator_tolerance);
+    };
+    auto validation_error = [&](const Array<double, 1>& C) {
+      RsmPolynomial n2(num), d2(den);
+      set_coefficient(n2, d2, C);
+      Array<double, 1> e(vxs.rows());
+      e = n2(vxs, vys, vzs) / d2(vxs, vys, vzs) * scale + offset;
+      for(int i = 0; i < e.rows(); ++i)
+        e(i) -= vtrue[static_cast<std::size_t>(i)];
+      return e;
+    };
+    auto row_error = [&](const Array<double, 1>& C,
+                         const std::vector<int>& Rows) {
+      RsmPolynomial n2(num), d2(den);
+      set_coefficient(n2, d2, C);
+      Array<double, 1> e(static_cast<int>(Rows.size()));
+      for(int i = 0; i < e.rows(); ++i) {
+        int k = Rows[static_cast<std::size_t>(i)];
+        e(i) = n2(xs(k), ys(k), zs(k)) / d2(xs(k), ys(k), zs(k)) * scale +
+               offset - dtrue[static_cast<std::size_t>(k)];
+      }
+      return e;
+    };
+    const Array<double, 2>& jac = (line_coord ? ln_jac : smp_jac);
+    const Array<double, 1>& lhs = (line_coord ? ln_lhs : smp_lhs);
+    double lam0 = RationalFit::lambda_start(scale);
+    RationalFit::Result r =
+        (vtrue.empty() ? RationalFit::fit_hold_out(jac, lhs, nd, lam0, has_pole,
+                                                   row_error)
+                       : RationalFit::fit(jac, lhs, nd, lam0, has_pole,
+                                          validation_error));
+    set_coefficient(num, den, r.coefficient);
+    std::optional<double> ferr;
+    if(r.error.rows() > 0)
+      ferr = r.rms_error();
+    if(line_coord)
+      line_fit_error_ = ferr;
+    else
+      sample_fit_error_ = ferr;
+  }
+}
+
+//-----------------------------------------------------------------------
+/// The conditioning of the line and sample fits for this data (see
+/// FitConditioning), with this object's offsets and scales: a
+/// diagnostic of how well the data determine the coefficients. With
+/// Regularized true, the ridge rows of the starting regularization
+/// (lambda_0, see rational_fit.h) are included. Returns the line's and
+/// the sample's.
+//-----------------------------------------------------------------------
+
+std::vector<std::shared_ptr<FitConditioning>>
+RsmRationalPolynomial::fit_conditioning(const std::vector<double>& Line,
+                                        const std::vector<double>& Sample,
+                                        const std::vector<double>& X,
+                                        const std::vector<double>& Y,
+                                        const std::vector<double>& Z,
+                                        bool Regularized) const
+{
+  Array<double, 2> ln_jac, smp_jac;
+  Array<double, 1> ln_lhs, smp_lhs;
+  fit_matrix(Line, Sample, X, Y, Z, ln_jac, smp_jac, ln_lhs, smp_lhs);
+  return {std::make_shared<FitConditioning>(
+              ln_jac, line_den_.fitted_coefficent().rows(), line_scale_,
+              (Regularized ? RationalFit::lambda_start(line_scale_) : 0.0)),
+          std::make_shared<FitConditioning>(
+              smp_jac, sample_den_.fitted_coefficent().rows(), sample_scale_,
+              (Regularized ? RationalFit::lambda_start(sample_scale_) : 0.0))};
 }
 
 //-----------------------------------------------------------------------
@@ -358,8 +512,9 @@ void RsmRationalPolynomial::check_denominator(
                   "{})",
                   row_section_number_, col_section_number_);
   const std::string advice =
-      "Try a lower order denominator (e.g., degree 1 or 2), more sections, "
-      "or a smaller height range";
+      "The fit is regularized (decision D5) and still has one: a rational "
+      "polynomial can't represent this image well. Try more sections, a "
+      "smaller height range, or an RsmGrid";
   lden.check(where, "line", denominator_tolerance, advice);
   sden.check(where, "sample", denominator_tolerance, advice);
 }
@@ -372,6 +527,16 @@ void RsmRationalPolynomial::check_denominator(
 ///
 /// To support sections, you can pass in a restricted number of
 /// line/samples to fit over.
+///
+/// The fit is regularized on the denominator coefficients (decision
+/// D5, see rational_fit.h for the method and its source, Tao and Hu
+/// 2001, and claude_notes/d5_regularized_fit_experiment.md), chosen
+/// with validation points that are not fit points: the centres of the
+/// first pass grid's cells, with their true image coordinates from Igc
+/// (about (Nline_fit - 1) (Nsample_fit - 1) (Nheight_fit - 1) more Igc
+/// calls). The RMS error there is recorded in line_fit_error and
+/// sample_fit_error. A fit whose denominator still has a pole over the
+/// image and height range (see check_denominator) throws.
 //-----------------------------------------------------------------------
 
 void RsmRationalPolynomial::fit(const ImageGroundConnection& Igc,
@@ -463,7 +628,38 @@ void RsmRationalPolynomial::fit(const ImageGroundConnection& Igc,
           }
         }
   }
-  fit_data(line, sample, x, y, z);
+  // The validation points: the centres of the first pass grid's cells,
+  // with their true image coordinates (the second pass points are fit
+  // points, so they can't stand in for these)
+  std::vector<double> vline, vsample, vx, vy, vz;
+  for(int i = 0; i < std::max(nline_fit_ - 1, 1); ++i)
+    for(int j = 0; j < std::max(nsample_fit_ - 1, 1); ++j)
+      for(int k = 0; k < std::max(nheight_fit_ - 1, 1); ++k) {
+        auto mid = [](double Vmin, double Vmax, int N, int I) {
+          return (N > 1 ? Vmin + (Vmax - Vmin) / (N - 1.0) * (I + 0.5) : Vmin);
+        };
+        try {
+          double ln = mid(Min_line, Max_line, nline_fit_, i);
+          double smp = mid(Min_sample, Max_sample, nsample_fit_, j);
+          double h = mid(Min_height, Max_height, nheight_fit_, k);
+          std::shared_ptr<GroundCoordinate> gc =
+              Igc.ground_coordinate_approx_height(ImageCoordinate(ln, smp), h);
+          double xv, yv, zv;
+          Cconv.convert_to_coordinate(*gc, xv, yv, zv);
+          vline.push_back(ln);
+          vsample.push_back(smp);
+          vx.push_back(xv);
+          vy.push_back(yv);
+          vz.push_back(zv);
+        } catch(const ImageGroundConnectionFailed&) {
+          // Ignore failures, just go to next point.
+        } catch(...) {
+          if(!ignore_igc_error_in_fit_)
+            throw;
+        }
+      }
+  fit_regularized(line, sample, x, y, z, node_index, vline, vsample, vx, vy,
+                  vz);
   check_denominator(node_index, x, y, z);
 }
 

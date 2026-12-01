@@ -453,9 +453,7 @@ def rsm_with_adjustment(kind):
     ipi = geocal.Ipi(KeplerOrbit(), cam, 0, tt.min_time, tt.max_time, tt)
     igc = IpiImageGroundConnection(ipi, SimpleDem(), geocal.MemoryRasterImage(257, 256))
     rsm = geocal.Rsm(
-        # Denominators of degree 1: a degree 3 fit of this small image has a
-        # pole, which the fit refuses since P7 (finding 205)
-        geocal.RsmRationalPolynomial(3, 3, 3, 1, 1, 1, 3, 1),
+        geocal.RsmRationalPolynomial(3, 3, 3, 3, 3, 3, 3, 3),
         geocal.GeodeticRadianConverter(),
     )
     rsm.fit(igc, 0, 1000)

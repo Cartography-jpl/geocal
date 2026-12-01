@@ -4,13 +4,10 @@
 using namespace GeoCal;
 using namespace blitz;
 
-// The prototypes have denominators of degree 1: degree 3 section fits of
-// the fixture have a denominator that comes close to 0 or changes sign,
-// which the fits refuse (finding 205, decision D5)
 BOOST_FIXTURE_TEST_SUITE(rsm_multi_section, RsmFixture)
 BOOST_AUTO_TEST_CASE(basic_test)
 {
-  RsmRationalPolynomial rp(3, 3, 3, 1, 1, 1, 3, 1);
+  RsmRationalPolynomial rp(3, 3, 3, 3, 3, 3, 3, 3);
   RsmMultiSection r(igc->number_line(), igc->number_sample(), 3, 2, rp);
   double hmin = rpc.height_offset - rpc.height_scale;
   double hmax = rpc.height_offset + rpc.height_scale;
@@ -25,7 +22,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
 
 BOOST_AUTO_TEST_CASE(tre)
 {
-  RsmRationalPolynomial rp(3, 3, 3, 1, 1, 1, 3, 1);
+  RsmRationalPolynomial rp(3, 3, 3, 3, 3, 3, 3, 3);
   RsmMultiSection r(igc->number_line(), igc->number_sample(), 3, 2, rp);
   double hmin = rpc.height_offset - rpc.height_scale;
   double hmax = rpc.height_offset + rpc.height_scale;
@@ -50,7 +47,7 @@ namespace {
 std::shared_ptr<RsmMultiSection> fit_multi(const RsmFixture& f, int nrow = 3,
                                            int ncol = 2)
 {
-  RsmRationalPolynomial rp(3, 3, 3, 1, 1, 1, 3, 1);
+  RsmRationalPolynomial rp(3, 3, 3, 3, 3, 3, 3, 3);
   std::shared_ptr<RsmMultiSection> r = std::make_shared<RsmMultiSection>(
       f.igc->number_line(), f.igc->number_sample(), nrow, ncol, rp);
   double hmin = f.rpc.height_offset - f.rpc.height_scale;
@@ -189,10 +186,10 @@ BOOST_AUTO_TEST_CASE(fit_from_data_and_by_section)
   double hmin = rpc.height_offset - rpc.height_scale;
   double hmax = rpc.height_offset + rpc.height_scale;
   // Data from the single section Rsm, fit by RsmMultiSection::fit_data
-  Rsm rs(std::make_shared<RsmRationalPolynomial>(3, 3, 3, 1, 1, 1, 3, 1),
+  Rsm rs(std::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3),
          cconv);
   Array<double, 2> data = rs.generate_data(*igc, hmin, hmax, 12, 12, 4, 6);
-  RsmRationalPolynomial rp(3, 3, 3, 1, 1, 1, 3, 1);
+  RsmRationalPolynomial rp(3, 3, 3, 3, 3, 3, 3, 3);
   RsmMultiSection r(igc->number_line(), igc->number_sample(), 2, 2, rp);
   r.fit_data(data, 0, igc->number_line() - 1, 0, igc->number_sample() - 1);
   ImageCoordinate ic = r.image_coordinate(gp.longitude(), gp.latitude(), 1017);
@@ -215,10 +212,10 @@ BOOST_AUTO_TEST_CASE(fit_by_section_from_data)
 {
   double hmin = rpc.height_offset - rpc.height_scale;
   double hmax = rpc.height_offset + rpc.height_scale;
-  Rsm rs(std::make_shared<RsmRationalPolynomial>(3, 3, 3, 1, 1, 1, 3, 1),
+  Rsm rs(std::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3),
          cconv);
   Array<double, 2> data = rs.generate_data(*igc, hmin, hmax, 12, 12, 4, 6);
-  RsmRationalPolynomial rp(3, 3, 3, 1, 1, 1, 3, 1);
+  RsmRationalPolynomial rp(3, 3, 3, 3, 3, 3, 3, 3);
   ImageCoordinate ic_expect = rpc.image_coordinate(gp);
   RsmMultiSection r2(igc->number_line(), igc->number_sample(), 2, 2, rp);
   // The same thing a piece at a time, as the python parallel fit does
@@ -277,7 +274,7 @@ BOOST_AUTO_TEST_CASE(serialize)
 {
   if(!have_serialize_supported())
     return;
-  RsmRationalPolynomial rp(3, 3, 3, 1, 1, 1, 3, 1);
+  RsmRationalPolynomial rp(3, 3, 3, 3, 3, 3, 3, 3);
   std::shared_ptr<RsmMultiSection> r = std::make_shared<RsmMultiSection>(
       igc->number_line(), igc->number_sample(), 3, 2, rp);
   double hmin = rpc.height_offset - rpc.height_scale;

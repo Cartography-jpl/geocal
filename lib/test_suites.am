@@ -3,6 +3,7 @@
 # make check TESTS entry run by lib/run_test_suite.sh. lib/check_test_suites.sh
 # (also run by make check) fails if this is out of date.
 GEOCAL_CXX_TESTS = \
+	cxx_test/rational_fit.cxxtest \
 	cxx_test/orbit_sc_coor_offset_derivative.cxxtest \
 	cxx_test/raster_image_conformance.cxxtest \
 	cxx_test/gdal_thread.cxxtest \

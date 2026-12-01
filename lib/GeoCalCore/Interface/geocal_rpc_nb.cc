@@ -3,6 +3,7 @@
 #include "geocal_nb_opaque.h"
 #include "geocal_rpc.h"
 #include "image_ground_connection.h"
+#include "rational_fit.h"
 #include <nanobind/stl/optional.h>
 #include <optional>
 #include <set>
@@ -54,17 +55,23 @@ void init_geocal_rpc(nb::module_& m)
     c.def_ro_static("denominator_tolerance", &Rpc::denominator_tolerance);
     c.def("fit_all", &Rpc::fit_all, "Line"_a, "Sample"_a, "Latitude"_a,
           "Longitude"_a, "Height"_a, doc("fit_all"));
+    c.def("fit_conditioning", &Rpc::fit_conditioning, "Line"_a, "Sample"_a,
+          "Latitude"_a, "Longitude"_a, "Height"_a, "Regularized"_a = false,
+          doc("fit_conditioning"));
     c.def_static(
         "generate_rpc",
         [](const std::shared_ptr<ImageGroundConnection>& Igc, double Min_height,
            double Max_height, int Nln, int Nsmp, int Nheight,
-           bool Skip_masked_point, bool Ignore_error) -> decltype(auto) {
+           bool Skip_masked_point, bool Ignore_error,
+           std::optional<double> Max_error) -> decltype(auto) {
           return Rpc::generate_rpc(*Igc, Min_height, Max_height, Nln, Nsmp,
-                                   Nheight, Skip_masked_point, Ignore_error);
+                                   Nheight, Skip_masked_point, Ignore_error,
+                                   Max_error);
         },
         "Igc"_a, "Min_height"_a, "Max_height"_a, "Nln"_a = 20, "Nsmp"_a = 20,
         "Nheight"_a = 20, "Skip_masked_point"_a = false,
-        "Ignore_error"_a = false, doc("generate_rpc"));
+        "Ignore_error"_a = false, "Max_error"_a = nb::none(),
+        doc("generate_rpc"));
     c.def("ground_coordinate",
           nb::overload_cast<const ImageCoordinate&, const Dem&>(
               &Rpc::ground_coordinate, nb::const_),

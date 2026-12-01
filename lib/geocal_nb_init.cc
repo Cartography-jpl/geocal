@@ -91,6 +91,7 @@ void init_dem_map_info_offset(nb::module_& m);
 void init_image_to_image_match(nb::module_& m);
 void init_ray_intersect(nb::module_& m);
 void init_statistic(nb::module_& m);
+void init_rational_fit(nb::module_& m);
 void init_dem_match(nb::module_& m);
 void init_dem_to_raster(nb::module_& m);
 void init_did_datum(nb::module_& m);
@@ -322,6 +323,7 @@ void geocal_nb_init_all(nb::module_& m)
   init_image_to_image_match(m);
   init_ray_intersect(m);
   init_statistic(m);
+  init_rational_fit(m);
   init_dem_match(m);
   init_dem_to_raster(m);
   init_did_datum(m);

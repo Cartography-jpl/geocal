@@ -732,10 +732,12 @@ def test_tre_rsmpca(rsm_rational_polynomial):
     assert t2.rsn == 1
     assert t.csn == 1
     assert t2.csn == 1
-    assert t.rfep is None
-    assert t2.rfep is None
-    assert t.cfep is None
-    assert t2.cfep is None
+    # The fit records its error at the validation points (decision D5)
+    assert t.rfep == pytest.approx(rsm_rational_polynomial.line_fit_error)
+    assert t2.rfep == pytest.approx(rsm_rational_polynomial.line_fit_error)
+    assert t.cfep == pytest.approx(rsm_rational_polynomial.sample_fit_error)
+    assert t2.cfep == pytest.approx(rsm_rational_polynomial.sample_fit_error)
+    assert 0 < t.rfep < 0.01
     assert t.rnrmo == 2881.0
     assert t2.rnrmo == 2881.0
 
@@ -1677,11 +1679,8 @@ def test_rsm_cov(isolated_dir):
     hmin = 50
     hmax = 150
     igc = OrbitDataImageGroundConnection(od, cam, dem, img)
-    # A frame camera is a rational polynomial with denominators of degree 1;
-    # a degree 3 fit has a denominator that changes sign, which the fit
-    # refuses (finding 205)
     r = Rsm(
-        RsmRationalPolynomial(3, 3, 3, 1, 1, 1, 3, 1),
+        RsmRationalPolynomial(3, 3, 3, 3, 3, 3, 3, 3),
         LocalRcConverter(LocalRcParameter(igc)),
     )
     r.fit(igc, hmin, hmax)

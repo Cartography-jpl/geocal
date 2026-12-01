@@ -5,6 +5,7 @@
 #include "geocal_rpc.h"
 #include "image_ground_connection.h"
 #include "coordinate_converter.h"
+#include "rational_fit.h"
 
 namespace nb = nanobind;
 using namespace nb::literals;
@@ -71,6 +72,9 @@ void init_rsm_rational_polynomial(nb::module_& m)
               const std::vector<double>&, const std::vector<double>&,
               const std::vector<double>&>(&RsmRationalPolynomial::fit_data),
           "Line"_a, "Sample"_a, "X"_a, "Y"_a, "Z"_a, doc("fit_data"));
+    c.def("fit_conditioning", &RsmRationalPolynomial::fit_conditioning,
+          "Line"_a, "Sample"_a, "X"_a, "Y"_a, "Z"_a, "Regularized"_a = false,
+          doc("fit_conditioning"));
     c.def("fit_data",
           nb::overload_cast<const blitz::Array<double, 2>&, int, int, int, int>(
               &RsmRationalPolynomial::fit_data),

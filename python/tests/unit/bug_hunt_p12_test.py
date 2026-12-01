@@ -206,9 +206,9 @@ def test_f76_xml_archive_lost_closing_tag():
 # --- 56 (the TRE parts): RsmAdjustableParameterB's NPARM against the powers ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 56: RsmAdjustableParameterB NPARM not checked"
-)
+# Passes since decision D5: the read already raised (P7's sizes check, findings
+# 140 and 163), but the degree 3 RSM fit above raised for a pole first, which
+# kept this an xfail
 def test_f56_rsm_adjustable_parameter_b_nparm_mismatch():
     r = run_py(
         "t = Time.parse_time('2015-02-03T10:00:00Z')\n"

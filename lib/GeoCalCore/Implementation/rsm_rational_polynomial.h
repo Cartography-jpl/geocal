@@ -9,6 +9,7 @@ namespace GeoCal {
 class Rpc;
 class ImageGroundConnection;
 class CoordinateConverter;
+class FitConditioning;
 
 /****************************************************************/ /**
   This is a RsmRationalPolynomial.
@@ -74,6 +75,10 @@ public:
   void fit(const ImageGroundConnection& Igc, const CoordinateConverter& Cconv,
            double Min_height, double Max_height, int Min_line, int Max_line,
            int Min_sample, int Max_sample) override;
+  std::vector<std::shared_ptr<FitConditioning>> fit_conditioning(
+      const std::vector<double>& Line, const std::vector<double>& Sample,
+      const std::vector<double>& X, const std::vector<double>& Y,
+      const std::vector<double>& Z, bool Regularized = false) const;
 
   //-----------------------------------------------------------------------
   /// Line fit error. This is a std::optional, it may or may not be
@@ -246,6 +251,20 @@ public:
 protected:
   RsmRationalPolynomial() = default;
 private:
+  void fit_matrix(const std::vector<double>& Line,
+                  const std::vector<double>& Sample,
+                  const std::vector<double>& X, const std::vector<double>& Y,
+                  const std::vector<double>& Z, blitz::Array<double, 2>& Ln_jac,
+                  blitz::Array<double, 2>& Smp_jac,
+                  blitz::Array<double, 1>& Ln_lhs,
+                  blitz::Array<double, 1>& Smp_lhs) const;
+  void fit_regularized(
+      const std::vector<double>& Line, const std::vector<double>& Sample,
+      const std::vector<double>& X, const std::vector<double>& Y,
+      const std::vector<double>& Z, const blitz::Array<int, 3>& Node_index,
+      const std::vector<double>& Vline, const std::vector<double>& Vsample,
+      const std::vector<double>& Vx, const std::vector<double>& Vy,
+      const std::vector<double>& Vz);
   void check_denominator(const blitz::Array<int, 3>& Node_index,
                          const std::vector<double>& X,
                          const std::vector<double>& Y,

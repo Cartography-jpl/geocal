@@ -1,6 +1,7 @@
 #include <algorithm>
 #include "unit_test_support.h"
 #include "rsm_rational_polynomial.h"
+#include "rational_fit.h"
 #include "rsm_fixture.h"
 #include "image_ground_connection.h"
 #include <array>
@@ -77,6 +78,17 @@ BOOST_AUTO_TEST_CASE(fit_data_test)
                                           gp.height_reference_surface());
   BOOST_CHECK_CLOSE(ic_expect.line, ic.line, 1e-2);
   BOOST_CHECK_CLOSE(ic_expect.sample, ic.sample, 1e-2);
+  // The RMS error at the held out points (one in 5) is recorded
+  // (decision D5)
+  BOOST_REQUIRE(r.line_fit_error());
+  BOOST_REQUIRE(r.sample_fit_error());
+  BOOST_CHECK(r.line_fit_error().value_or(1) < 0.05);
+  BOOST_CHECK(r.sample_fit_error().value_or(1) < 0.05);
+  // With the starting regularization no denominator direction is flat
+  auto c = r.fit_conditioning(line, sample, x, y, z, true);
+  BOOST_REQUIRE_EQUAL(c.size(), 2U);
+  BOOST_CHECK_EQUAL(c[0]->number_flat_denominator(), 0);
+  BOOST_CHECK_EQUAL(c[1]->number_flat_denominator(), 0);
 }
 
 BOOST_AUTO_TEST_CASE(fit)
@@ -96,6 +108,12 @@ BOOST_AUTO_TEST_CASE(fit)
                                           gp.height_reference_surface());
   BOOST_CHECK_CLOSE(ic_expect.line, ic.line, 1e-2);
   BOOST_CHECK_CLOSE(ic_expect.sample, ic.sample, 1e-2);
+  // The RMS error at the centres of the fit grid's cells is recorded
+  // (decision D5)
+  BOOST_REQUIRE(r.line_fit_error());
+  BOOST_REQUIRE(r.sample_fit_error());
+  BOOST_CHECK(r.line_fit_error().value_or(1) < 0.05);
+  BOOST_CHECK(r.sample_fit_error().value_or(1) < 0.05);
 }
 
 BOOST_AUTO_TEST_CASE(array_image_coordinate)
@@ -170,8 +188,11 @@ BOOST_AUTO_TEST_CASE(jacobian_fd)
 
 BOOST_AUTO_TEST_CASE(fit_recovers_rational_polynomial)
 {
-  // Data generated from a rational polynomial of the same order can be
-  // fit exactly, since the fit is a linear least squares problem.
+  // Data generated from a rational polynomial of the same order is fit
+  // closely, since the fit is a linear least squares problem. Not exactly:
+  // the fit regularizes the denominator (decision D5), which costs up to
+  // the regularization's tolerance, 0.01 pixel (0.0015 here; it was 1e-3
+  // before the regularization).
   RsmRationalPolynomial truth(3, 3, 3, 3, 3, 3, 3, 3);
   truth.set_rpc_coeff(rpc);
   Array<double, 2> data(8 * 8 * 5, 5);
@@ -194,8 +215,8 @@ BOOST_AUTO_TEST_CASE(fit_recovers_rational_polynomial)
              (truth.min_sample()) - 10, (truth.max_sample()) + 10);
   for(int i = 0; i < data.rows(); i += 7) {
     ImageCoordinate ic = r.image_coordinate(data(i, 2), data(i, 3), data(i, 4));
-    BOOST_CHECK_SMALL(ic.line - data(i, 0), 1e-3);
-    BOOST_CHECK_SMALL(ic.sample - data(i, 1), 1e-3);
+    BOOST_CHECK_SMALL(ic.line - data(i, 0), 0.01);
+    BOOST_CHECK_SMALL(ic.sample - data(i, 1), 0.01);
   }
   // Fit with a line/sample range containing none of the data fails
   RsmRationalPolynomial r2(3, 3, 3, 3, 3, 3, 3, 3);

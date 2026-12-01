@@ -729,6 +729,11 @@ reg_simple("TiePointCollection")
 reg_simple("TiePointVector", pickle=False)
 reg_simple("Statistic")
 reg_simple("Covariance", pickle=False)
+reg("FitConditioning", pickle=False)(
+    lambda c: geocal.FitConditioning(
+        np.array([[1.0, 0.5], [1.0, -0.5], [1.0, 0.1]]), 1, 100.0
+    )
+)
 reg_simple("RefractionMsp")
 reg_simple("RefractionSdp", 1000.0, 35.0)
 reg_simple("NoVelocityAberration")

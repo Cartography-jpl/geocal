@@ -29,6 +29,11 @@ Options:
        Number of points to include in the grid used to approximate the
        RPC, in each direction [default: 20]
 
+  --max-error=f
+       If given, fail if the RPC's largest line or sample error (pixels)
+       at the validation points (the centres of the fit grid's cells) is
+       larger than this.
+
   --fit-height-offset
        Fit for the height offset, in addition to RPC parameters. Note that
        in general the height_offset will *not* be an integer. NITF requires
@@ -72,7 +77,9 @@ for v in str(args.rpc_sample_fit).split(','):
 igc_in = geocal.read_shelve(args.input)
 rpc = geocal.Rpc.generate_rpc(igc_in, args.height_min, args.height_max,
                        args.grid_number, args.grid_number,
-                       args.grid_number, True, True)
+                       args.grid_number, True, True,
+                       None if args.max_error is None
+                       else float(args.max_error))
 fln = [False] * 20
 fsmp = [False] * 20
 for i in line_fit:

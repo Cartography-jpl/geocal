@@ -15,6 +15,7 @@
 #include "geodetic.h"
 #include "rpc_image_ground_connection.h"
 #include "constant_raster_image.h"
+#include "rational_fit.h"
 #include <memory>
 #include <array>
 using namespace GeoCal;
@@ -182,12 +183,28 @@ BOOST_AUTO_TEST_CASE(basic_test)
     }
   }
   rpc3.fit_all(line, sample, latitude, longitude, h2);
+  // The fit regularizes the denominator (decision D5), so the coefficients
+  // aren't recovered exactly (the smallest, about 1e-8, are a few percent
+  // off; they were within 0.2%), but the RPC is, to well within the
+  // regularization's tolerance (0.01 pixel), between the fit points too.
+  for(int i = 0; i < 11; ++i)
+    for(int j = 0; j < 12; ++j)
+      for(double h : {50.0, 1017.0, 1890.0}) {
+        double lat_f = 35.841 + 0.0037 * i;
+        double lon_f = 44.83 + 0.0213 * j;
+        ImageCoordinate ic_true =
+            rpc.image_coordinate(Geodetic(lat_f, lon_f, h));
+        ImageCoordinate ic_fit =
+            rpc3.image_coordinate(Geodetic(lat_f, lon_f, h));
+        BOOST_CHECK_SMALL(ic_fit.line - ic_true.line, 0.01);
+        BOOST_CHECK_SMALL(ic_fit.sample - ic_true.sample, 0.01);
+      }
   for(std::size_t i = 0; i < 20; ++i) {
-    BOOST_CHECK_CLOSE(rpc3.line_numerator[i], rpc.line_numerator[i], 0.20);
-    BOOST_CHECK_CLOSE(rpc3.sample_numerator[i], rpc.sample_numerator[i], 0.20);
-    BOOST_CHECK_CLOSE(rpc3.line_denominator[i], rpc.line_denominator[i], 0.20);
-    BOOST_CHECK_CLOSE(rpc3.sample_denominator[i], rpc.sample_denominator[i],
-                      0.20);
+    BOOST_CHECK_SMALL(rpc3.line_numerator[i] - rpc.line_numerator[i], 1e-3);
+    BOOST_CHECK_SMALL(rpc3.sample_numerator[i] - rpc.sample_numerator[i], 1e-3);
+    BOOST_CHECK_SMALL(rpc3.line_denominator[i] - rpc.line_denominator[i], 1e-3);
+    BOOST_CHECK_SMALL(rpc3.sample_denominator[i] - rpc.sample_denominator[i],
+                      1e-3);
   }
 
   //-----------------------------------------------------------------------
@@ -200,11 +217,11 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_CLOSE(r(1, 0), ic_expect.sample, 2e-3);
   Rpc rpc5 = rpc4.rpc_type_b();
   for(std::size_t i = 0; i < 20; ++i) {
-    BOOST_CHECK_CLOSE(rpc5.line_numerator[i], rpc.line_numerator[i], 1e-4);
+    BOOST_CHECK_CLOSE(rpc5.line_numerator[i], rpc.line_numerator[i], 1e-3);
     BOOST_CHECK_CLOSE(rpc5.sample_numerator[i], rpc.sample_numerator[i], 1e-4);
     BOOST_CHECK_CLOSE(rpc5.line_denominator[i], rpc.line_denominator[i], 1e-4);
     BOOST_CHECK_CLOSE(rpc5.sample_denominator[i], rpc.sample_denominator[i],
-                      1e-4);
+                      1e-3);
   }
 }
 
@@ -847,34 +864,82 @@ BOOST_AUTO_TEST_CASE(generate_rpc_grid)
   }
 }
 
-BOOST_AUTO_TEST_CASE(generate_rpc_pole)
+BOOST_AUTO_TEST_CASE(generate_rpc_regularized)
 {
   // Finding 158, decision D5: a 1001 x 1001 corner of the fixture RPC
-  // with heights 500 to 1500 gives an RPC whose denominators change sign
-  // in the image: generate_rpc refuses it.
+  // with heights 500 to 1500. The unregularized fit had denominators that
+  // changed sign in the image (it was refused); the regularized fit has
+  // none, and reproduces the connection between the fit points.
   RpcImageGroundConnection igc(
       rpc, std::make_shared<SimpleDem>(),
       std::make_shared<ConstantRasterImage>(1001, 1001, 0));
+  Rpc r = Rpc::generate_rpc(igc, 500, 1500);
+  double worst = 0;
+  for(double h : {517.0, 1000.3, 1483.0})
+    for(int i = 0; i < 22; ++i)
+      for(int j = 0; j < 20; ++j) {
+        double ln = 3.7 + 47.3 * i;
+        double smp = 5.1 + 51.7 * j;
+        ImageCoordinate ic(ln, smp);
+        ImageCoordinate ic2 =
+            r.image_coordinate(*igc.ground_coordinate_approx_height(ic, h));
+        worst = std::max(
+            {worst, std::abs(ic2.line - ln), std::abs(ic2.sample - smp)});
+      }
+  BOOST_CHECK(worst < 0.01);
+  // The validation errors are recorded, in meters (the RPC00B fields)
+  BOOST_CHECK(r.error_bias >= 0);
+  BOOST_CHECK(r.error_random > 0);
+  BOOST_CHECK(r.error_random < 0.01);
+  // A tolerance is checked only when given
   try {
-    Rpc::generate_rpc(igc, 500, 1500);
+    Rpc::generate_rpc(igc, 500, 1500, 20, 20, 20, false, false, 1e-12);
     BOOST_FAIL("Should have thrown");
   } catch(const Exception& e) {
-    BOOST_CHECK(std::string(e.what()).contains("pole"));
+    BOOST_CHECK(std::string(e.what()).contains("Max_error"));
   }
+  BOOST_CHECK_NO_THROW(
+      Rpc::generate_rpc(igc, 500, 1500, 20, 20, 20, false, false, 0.01));
   // The full image of the RPC fits, and reproduces it
   RpcImageGroundConnection igc2(
       rpc, std::make_shared<SimpleDem>(),
       std::make_shared<ConstantRasterImage>(5762, 27526, 0));
-  Rpc r = Rpc::generate_rpc(igc2, 500, 1500);
+  Rpc r2 = Rpc::generate_rpc(igc2, 500, 1500);
   for(double h : {500.0, 1000.0, 1500.0})
     for(double ln : {0.0, 2000.0, 5761.0})
       for(double smp : {0.0, 13000.0, 27525.0}) {
         ImageCoordinate ic(ln, smp);
         ImageCoordinate ic2 =
-            r.image_coordinate(*igc2.ground_coordinate_approx_height(ic, h));
+            r2.image_coordinate(*igc2.ground_coordinate_approx_height(ic, h));
         BOOST_CHECK_SMALL(ic2.line - ln, 0.1);
         BOOST_CHECK_SMALL(ic2.sample - smp, 0.1);
       }
+}
+
+BOOST_AUTO_TEST_CASE(fit_conditioning)
+{
+  // The fixture RPC's own data on a grid: the denominator is needed (a
+  // real RPC), and the fit is well conditioned in the denominator
+  std::vector<double> line, sample, latitude, longitude, h2;
+  for(int i = 0; i <= 20; ++i)
+    for(int j = 0; j <= 20; ++j)
+      for(int h = 0; h < 2000; h += 100) {
+        double lat = 35.8399968 + i * (35.8819 - 35.8399968) / 20;
+        double lon = 44.8264539 + j * (45.0770183 - 44.8264539) / 20;
+        ImageCoordinate ic = rpc.image_coordinate(Geodetic(lat, lon, h));
+        latitude.push_back(lat);
+        longitude.push_back(lon);
+        h2.push_back(h);
+        line.push_back(ic.line);
+        sample.push_back(ic.sample);
+      }
+  auto c = rpc.fit_conditioning(line, sample, latitude, longitude, h2);
+  BOOST_REQUIRE_EQUAL(c.size(), 2U);
+  BOOST_CHECK_EQUAL(c[0]->singular_value_pixel().rows(), 39);
+  auto cr = rpc.fit_conditioning(line, sample, latitude, longitude, h2, true);
+  BOOST_CHECK_EQUAL(cr[0]->number_flat_denominator(), 0);
+  BOOST_CHECK_EQUAL(cr[1]->number_flat_denominator(), 0);
+  BOOST_CHECK_CLOSE(cr[0]->ridge_lambda(), 0.01 / rpc.line_scale, 1e-10);
 }
 
 BOOST_AUTO_TEST_CASE(serialize)

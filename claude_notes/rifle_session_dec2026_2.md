@@ -6,7 +6,7 @@ Started 2026-12-01 at `d3080e15a` (branch `rifle_dec2`), Opus with Sonnet subage
 ## WHERE TO RESUME
 Env updated from the lock (below). Step 1 done, all green. Steps 2 (MSP, `build-pixi/p17r_msp/`), 3 (ISIS,
 `build-pixi/p17r_isis/`) and 4 (build-mspi-shared, reconfigured for cspice, `build-mspi-shared/p17r_*`) running in parallel
-(Sonnet subagents; new reproducers numbered 0216-0229 MSP, 0230-0239 ISIS, 0240-0249 MSPI). Step 5 also running (`build-pixi/p17r_scene/`, 0250-0259).
+(Sonnet subagents; new reproducers numbered 0216-0229 MSP, 0230-0239 ISIS, 0240-0249 MSPI). Step 5 done (below).
 
 ## Steps
 0. [x] Env: build-pixi updated from the committed lock
@@ -14,7 +14,7 @@ Env updated from the lock (below). Step 1 done, all green. Steps 2 (MSP, `build-
 2. [ ] MSP rechecks
 3. [ ] ISIS
 4. [ ] build-mspi-shared
-5. [ ] Real-scene checks
+5. [x] Real-scene checks (as far as geocal classes allow; no findings)
 6. [ ] If time is left
 
 ## Env (step 0)
@@ -34,3 +34,29 @@ The env update procedure (gotcha 11) for this lock was done on frenchpeas at `aa
 Reconfigured (same arguments; SPICE now `-lcspice` from the env), `make all`, `geocal_test_all`, `make check`: **225 of
 225 pass** (`copernicus_dem` included). `make install` ok. `make installcheck`: **2599 passed, 211 skipped, 5 xfailed,
 0 failed** (`test_f84` included). frenchpeas: 2525 passed, 288 skipped, 2 xfailed.
+
+## Step 5: real-scene checks (logs and scripts `build-pixi/p17r_scene/`; `run2.sh <script>` runs it in 2.0 and 1.28)
+Only geocal classes on real data: ECOSTRESS's and EMIT's python aren't ported to 2.0, so no pipeline reruns (the
+ECOSTRESS products used were made by a 1.x pipeline). 2.0 is compared with real 1.28 (`build-1.28`). **No new findings;
+every difference follows an intended fix.**
+* **P2 (53, land/water mask):** orbit 06415 grid (`ecostress-level1/python/end_to_end_run/l1b_geo_06415/ref_1_pass_1*.img`),
+  mask `SrtmLwmData("/raid25/SRTM_2014_update/srtm_v3_lwm")` subset as `l1b_proj.py` does (`p2_lwm.py`, `p2_*.log`).
+  `read_all_double() > 0.5`: 4,370,144 land pixels in 2.0, 4,249,394 in 1.28; the 120,750 that differ (of 48.1 M) are all
+  land in 2.0, water in 1.28, only 23 within 2 px of the edge. 1.28 gives only 0/1 (truncated), so mixed coastal pixels were
+  water; 2.0 has 238,936 fractional pixels. The intended D6 fix. (`read_all()` still truncates, as documented.)
+* **P4 (60, 90):** `MapReprojectedImage` onto the same grid: corner (0,0) 141 in the ref, 0 in 1.28, 141 in 2.0; row 0 and
+  column 0 keep all nonzero data in 2.0 (1223/1250 of 1223/1250; 1.28: 223/214). Interior max error 1 (141.99999999999758
+  truncated by the integer read, both versions). `GeometricModelImage` (identity, 2000 x 2000 crop): 2.0 exact, 1.28 537
+  pixels wrong (last column). `CcorrMatcher`, 200 real points at whole and half pixels: whole pixel 118 succeed in 1.28,
+  121 in 2.0 (3 more: 90's last offset); of the 118 common, 103 identical, 4 within 1 px, 11 more than 1 px (some 2.0
+  results at the search window edge; not traced beyond 60 and 90). Half pixel: 2.0 returns x.5, 1.28 whole pixels (90).
+  EMIT's obs/camera matching not run (EMIT python).
+* **P5 (47/59):** Ceres (`/bigdata/smyth/DawnGpuWork/SPC170222/`, naif 2000001; the unit test's `/data/smyth/...` path doesn't
+  exist on rifle, so it skips there), 15 points (`p5_ceres.py`): identical in 2.0 and 1.28 to 9 digits. Expected: the input is
+  Planetocentric, whose latitude was already right; 59 only matters for a geodetic latitude, which no Ceres class has. A
+  no-regression check only. EMIT `SubCamera` fit not run (EMIT python).
+* **P6:** not run (`EmitIgcCollection`, EMIT python).
+* **P10:** MAIA and OCO-3 deferred (maintainer decision). `MemoryMultiBand` (32) on a real 3 band VRT
+  (`ecostress-build/build-pixi/end_to_end_test_l1b_geo/map_scaled.vrt`, `p10_mmb.py`): 2.0 reads a band after the parent is
+  gone and writes are shared between handles; **1.28 segfaults** on that read. The fix works on real data. One-record
+  `PosCsephb`: no real CSEPHB file found on rifle; not checked.

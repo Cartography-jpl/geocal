@@ -225,8 +225,10 @@ BOOST_AUTO_TEST_CASE(size_without_image)
   RsmImageGroundConnection ig(rsm, dem, std::shared_ptr<RasterImage>());
   // FULLR and FULLC of the RsmId
   BOOST_CHECK(rsm->rsm_id()->full_number_line().has_value());
-  BOOST_CHECK_EQUAL(ig.number_line(), *rsm->rsm_id()->full_number_line());
-  BOOST_CHECK_EQUAL(ig.number_sample(), *rsm->rsm_id()->full_number_sample());
+  BOOST_CHECK_EQUAL(ig.number_line(),
+                    rsm->rsm_id()->full_number_line().value_or(-1));
+  BOOST_CHECK_EQUAL(ig.number_sample(),
+                    rsm->rsm_id()->full_number_sample().value_or(-1));
   rsm->rsm_id()->full_number_line(1234);
   rsm->rsm_id()->full_number_sample(2345);
   BOOST_CHECK_EQUAL(ig.number_line(), 1234);

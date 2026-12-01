@@ -155,9 +155,11 @@ int RsmImageGroundConnection::number_line() const
 {
   if(image() || image_multi_band() || !rsm_)
     return ImageGroundConnection::number_line();
-  if(rsm_->rsm_id() && rsm_->rsm_id()->full_number_line() &&
-     *rsm_->rsm_id()->full_number_line() > 0)
-    return *rsm_->rsm_id()->full_number_line();
+  if(const std::shared_ptr<RsmId> id = rsm_->rsm_id()) {
+    int n = id->full_number_line().value_or(0);
+    if(n > 0)
+      return n;
+  }
   return rsm_->rsm_base() ? std::max(rsm_->rsm_base()->max_line() + 1, 0) : 0;
 }
 
@@ -171,9 +173,11 @@ int RsmImageGroundConnection::number_sample() const
 {
   if(image() || image_multi_band() || !rsm_)
     return ImageGroundConnection::number_sample();
-  if(rsm_->rsm_id() && rsm_->rsm_id()->full_number_sample() &&
-     *rsm_->rsm_id()->full_number_sample() > 0)
-    return *rsm_->rsm_id()->full_number_sample();
+  if(const std::shared_ptr<RsmId> id = rsm_->rsm_id()) {
+    int n = id->full_number_sample().value_or(0);
+    if(n > 0)
+      return n;
+  }
   return rsm_->rsm_base() ? std::max(rsm_->rsm_base()->max_sample() + 1, 0) : 0;
 }
 

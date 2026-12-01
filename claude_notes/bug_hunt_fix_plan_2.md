@@ -1257,3 +1257,21 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   **Decided 2026-11-30 (maintainer):** a plane's extent counts as an edge (shift the window inside each plane, as
   the evaluator does); and, for D5, **a default maximum fit error of 1 px** for `generate_rpc` and the RSM fits
   (None turns it off). Both in the next batch.
+
+* **Plane extents and the 1 px default done (2026-11-30, an Opus sub-agent; `08e9aced2`, `50c166213`).** A:
+  `RsmGrid` stores each plane's extent (from the TRE's offsets and sizes; the whole grid for fitted grids and
+  `clone`) and clamps the x/y window inside it; the z window picks planes by index, each plane extrapolating in its
+  own extent (the evaluator's `plane_value()`). Class version 4; version 3 and older load with whole grid planes
+  (as before). NGA cases 4 and 5 read raw now agree with the independent evaluator to 2e-12 px everywhere
+  (`scratchpad/d5b/pointwise_raw.py`, rerun by the plan's session; was 1.09 px at case 4's outside points). The
+  repo's `k91`, `pointwise.py`, `tight.py` still pad the TRE with blank nodes (a different grid: blanks are missing
+  nodes), so they don't show it; the raw copies are in `scratchpad/d5b/`. B: `generate_rpc` `Max_error` 1.0 by
+  default (None turns it off; `igc_to_rpc --max-error=none`); `RsmBase::fit` (virtual, `= 1.0` on every override)
+  checks the validation maximum in `RsmRationalPolynomial::fit`, `Rsm::fit` and per section in `RsmMultiSection`
+  (the message names the section); `RsmRpPlusGrid`'s rational part and `RsmGrid` ignore it; `fit_data`,
+  `fit_all`, `Rpc::fit` have none. Tests that fit hard cases on purpose pass `None` (listed in the commit). Checks:
+  `check_all.sh` ok, installcheck 2472 / 288 / 32, mypy clean. Downstream: no callers in EMIT or ECOSTRESS.
+  **Behaviour change:** a fit over 1 px now raises (e.g. `igc_staring2` as one RPC, 2.9 px).
+  Seen, not fixed (P16's list): `number_x(k)`, `x_offset(k)`, `initial_guess` describe the padded box, not the
+  plane; `tre_string` trims a plane to its valued nodes, so a plane with blank edge nodes shrinks on a round trip;
+  after a refused RSM fit the object holds the refused coefficients (documented).

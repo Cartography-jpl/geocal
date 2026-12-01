@@ -744,7 +744,7 @@ what needs rifle is collected for one rifle session when it can run again:
   (`rpc_and_nitf_corner_pixel_convention.md`): use MSP, if it can, as another vote on both questions: where MSP puts
   RPC line/sample (0, 0) (pixel centre, as geocal and GDAL 3.13, or corner, as afids' `rpcfwd`), and which point of
   the corner pixels it takes IGEOLO to be (outer corners, as afids and geocal after 122, or centres, as GDAL); mind
-  CSM's own image coordinate convention and what `IgcMsp` converts. From 124: build-mspi-shared compiles the Mspi connections' new `notify_change` binding lines (not compiled on frenchpeas), and `AirMspiIgc` notifies through its Ipi. From P11: `AirMspiOrbit` (132) against real AirMSPI data in
+  CSM's own image coordinate convention and what `IgcMsp` converts. From rifle's December session (after `24cf26889` and D5): `rsm_fit_msp_compare.py` again (the grid should go from 0.158 m to about 4 mm against MSP; degree 3 `rp3`/`ms_rp3`, refused for a pole at `cf253627c`, should now fit; compare with MSP), `0206_intord.py`, and after the grid edge follow-up the NGA cases with MSP at the edges. From 124: build-mspi-shared compiles the Mspi connections' new `notify_change` binding lines (not compiled on frenchpeas), and `AirMspiIgc` notifies through its Ipi. From P11: `AirMspiOrbit` (132) against real AirMSPI data in
   build-mspi-shared; 186's `msp_model_list` null check on `findPlugin` (MSP). From 206/208: which window MSP uses
   for an RSMGGA order 2 grid (geocal's nodes i-1, i, i+1 or the 3 centred on the nearest node).
 
@@ -1206,3 +1206,42 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   (full order at the edges; NaN nodes still fall back), a follow-up batch after D5.
   Seen, not fixed (P16's list): `RsmGrid::clone` drops the image identifier, edition and section numbers; `Rsm`
   image to ground differs from the evaluator at mm level inside the domain (solver tolerance, probably).
+
+* **D5 done (2026-11-30, an Opus sub-agent; `e85d1438b`, `696dd5e35`), as `d5_regularized_fit_experiment.md`.**
+  New `lib/GeoCalCore/Support/rational_fit.{h,cc}` (namespace `RationalFit`, Tao and Hu 2001 cited): ridge rows
+  √n·λ on the denominator columns only, λ₀ = 0.01 px / scale, ×10 until pole free (cap 10), then 3 decades on, the
+  smallest validation max kept; line and sample searched separately. Validation points: `generate_rpc` the fit grid
+  cell centres (about twice the igc calls), `RsmRationalPolynomial::fit` the first pass cell centres; with no igc
+  (`Rpc::fit_all`, `fit_data`) one point in 5 held out to pick λ, then all refit (**a choice the note left open**).
+  `FitConditioning` (diagnostic, never raises; "involves the denominator" means over 1% of the direction's
+  squared norm). `generate_rpc` takes `Max_error` (default none; `igc_to_rpc --max-error`), fills `error_bias`
+  and `error_random` (metres, per axis RMS of the mean and about the mean); RSM fits fill RFEP/CFEP
+  (`line_fit_error`, `sample_fit_error`).
+  **Numbers** (validation max, px; rerun by the plan's session with `scratchpad/d5/check_d5.py`, same values): RPC
+  push broom 2 m 0.00049 (was 0.015, and 0.088 through the TRE's 7 digits; now 0.00047), 0.5 m 0.0018, chip
+  0.00041 (was 0.076), frame 4.6e-8, real RPC 0.0080, `igc_staring2` 2.9, `igc_staring` 1.9e3 (pole free, returned,
+  `error_random` 124 m); RSM single section push broom 0.00042, 3x2 sections 0.00045 (the experiment had a pole,
+  0.47), frame 1.1e-5 to 1.5e-5, real RPC 0.0086, `igc_staring2` 0.84 one section, 0.44 (RMS 0.028) in 3x2,
+  `igc_staring` 1.4e3 (recorded fit error 215 px). Flat directions 9+9 at λ=0, 0+0 at λ₀. Exactly rational cases
+  pay up to 1e-5 px (frame RSM), 0.0015 px (`fit_recovers_rational_polynomial`). `test_f110`'s 0.15 px came from
+  the ill conditioning; with the fit both ways agree.
+  **Intended number changes:** new coefficients for every `generate_rpc`, `fit_all` and RSM rational fit (better
+  between fit points); `error_bias`/`error_random` and RFEP/CFEP now non-zero; `rpc/basic_test`'s `fit_all` check
+  on image coordinates (0.01 px) not coefficients; golden `RsmMultiSection`, `RsmRpPlusGrid` remade (1.6e-7 px).
+  Checks: `check_all.sh` all ok, installcheck 2470 passed, 288 skipped, 32 xfailed, mypy clean. Finders f101, f103
+  (no pole at 65 px sections), f104, f106, f109, f110, f111, k21 (0.0016 to 0.008 px), k31, k32, k40 run at degree 3;
+  f102 and f107 still fail for P7's other reasons (grid shape after the trimmed round trip; no `add_image`).
+  Downstream: EMIT and ECOSTRESS use none of these; ECOSTRESS builds, archive 9 ok.
+  For P12: `test_f56`'s strict xfail removed (the NPARM read already raised since 140/163; its degree 3 fit hit a
+  pole first). Open for the maintainer: `igc_staring` comes back pole free but 1.5e3 px off with no raise unless
+  `Max_error` is given.
+  Seen, not fixed (P16's list): `OffsetImageGroundConnection(igc, l, s, nl, ns)` keeps the full size when the
+  igc has no image (`number_line` falls through).
+
+* **Rifle's December session merged (2026-11-30, `0a11f7525`; `claude_notes/rifle_session_dec2026.md`).** At
+  `cf253627c`: installcheck 2513 passed, 0 failed after the VICAR plugin update (rifle's env only; §10); MSPI build
+  2534 passed, 3 explained; `env_compare` like for like: only the plugin differs; AirMSPI under TSan clean; MSP
+  agrees with P7's RSM fixes to mm (201 fixed), case 4's NGA sample is damaged (not geocal's); `igc_to_rpc` 1.28
+  against 2.0 differs by the intended full range fit grid (both 1e-6 px); `copernicus_dem/near_dateline` expected
+  value 2.5585 (D2). Pipelines 1.28 against 2.0: two differences for P16 (§10). MAIA and OCO-3 stay on
+  `maintain_1.28` for now (maintainer).

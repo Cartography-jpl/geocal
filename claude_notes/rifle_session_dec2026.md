@@ -206,3 +206,14 @@ Already done in Phase 10: swig-final against nanobind, 24 program runs, 0 differ
 A real 1.28 would need more: `build-1.28-mspi/inst` exists (python 3.13, dist-info says geocal **1.26.1**), but its source
 worktree `/ldata/smyth/geocal-1.28-wt` is gone (no `python/bin` programs) and `py128.sh` defaults point at frenchpeas paths
 (`GEOCAL_128_INSTALL/ENV/SRC`) and needs a python 3.13 pixi env. So it needs a 1.28 checkout and rebuild: a maintainer decision.
+
+## 1.28 environment (started 2026-11-30)
+Worktree `/ldata/smyth/geocal-1.28` (git worktree of branch `maintain_1.28`, 1.28 at `8c1797a9f`; remove with
+`git worktree remove`). Env `/ldata/smyth/geocal-build/build-1.28` (own `pixi.toml` from build-newest's, python 3.13,
+`compilers`, gsl, fftw, swig 4.4, libblitz `_1000`; no lock committed). `build-1.28/build.sh` (run with `pixi run bash`)
+configures (`--prefix=build-1.28/inst`, msp, mspi-shared), makes and installs: status in `build-1.28/status.txt`, logs
+`configure.log`, `make.log`, `install.log`. Then use `py128.sh` with
+`GEOCAL_128_ENV=/ldata/smyth/geocal-build/build-1.28 GEOCAL_128_INSTALL=.../build-1.28/inst GEOCAL_128_SRC=/ldata/smyth/geocal-1.28`.
+Also running: `build-pixi/run_final.sh` (installcheck in build-pixi, then `build-mspi-shared` install and pytest with the new
+plugin; status `build-pixi/p16b_status.txt`, `build-mspi-shared/p16b_status.txt`... both write `build-pixi/p16b_status.txt` first,
+then `build-mspi-shared` part overwrites it with "install"/"pytest" lines).

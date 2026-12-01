@@ -2826,6 +2826,16 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     Sample, X, Y, Z, Regularized=False)` give the line's and the sample's;
     `rational_fit_lambda_start` the starting lambda. It never raises by
     itself.
+- Phase 11, fix plan 2, step P12: invalid input from outside (DES, TRE,
+  VICAR labels and XML archives). Each of these now raises an error naming
+  the file or the TRE, the field and the bad value.
+  - **A CSEPHB or CSATTB DES with a code outside its values is refused**
+    by `PosCsephb.des_read` and `AttCsattb.des_read`: the quality flag (0
+    or 1), the interpolation type (0 to 2), the Lagrange order (1, 3, 5,
+    7), the source or attitude type (0 to 2), the coordinate frame flag (0
+    or 1), and a time step that isn't greater than 0. An interpolation
+    type of 5 or 9 used to make an object whose `pos_vel` returned memory
+    never set.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

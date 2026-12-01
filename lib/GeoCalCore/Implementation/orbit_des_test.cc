@@ -795,4 +795,56 @@ BOOST_AUTO_TEST_CASE(one_record)
   }
 }
 
+BOOST_AUTO_TEST_CASE(des_read_bad_codes)
+{
+  // Finding 91: a code outside its values (or a time step that isn't
+  // positive) is refused, naming the field. Unchecked, an interpolation
+  // type of 5 made an object whose pos_vel was memory never set.
+  DesTruth d;
+  auto check_refused = [](const std::string& Good, std::size_t I,
+                          const std::string& V, const std::string& Field,
+                          bool Is_pos) {
+    std::string bad = Good;
+    bad.replace(I, V.size(), V);
+    std::istringstream is(bad);
+    try {
+      if(Is_pos)
+        PosCsephb::des_read(is);
+      else
+        AttCsattb::des_read(is);
+      BOOST_ERROR("Should have thrown for " + Field + " = " + V);
+    } catch(const Exception& e) {
+      std::string msg = e.what();
+      BOOST_CHECK_MESSAGE(msg.find(Field) != std::string::npos, msg);
+    }
+  };
+  PosCsephb p(d.korb, 4.0, PosCsephb::LAGRANGE, PosCsephb::LAGRANGE_7);
+  std::ostringstream os;
+  p.des_write(os);
+  std::string s = os.str();
+  // Quality, interpolation type, Lagrange order, source, frame, time step
+  check_refused(s, 0, "2", "QUAL_FLAG_EPH", true);
+  check_refused(s, 1, "5", "INTERP_TYPE_EPH", true);
+  check_refused(s, 1, "9", "INTERP_TYPE_EPH", true);
+  check_refused(s, 2, "4", "INTERP_ORDER_EPH", true);
+  check_refused(s, 3, "3", "EPHEM_FLAG", true);
+  check_refused(s, 4, "2", "ECI_ECF_EPHEM", true);
+  check_refused(s, 5, "0000.00000000", "DT_EPHEM", true);
+  check_refused(s, 5, "-001.00000000", "DT_EPHEM", true);
+  AttCsattb a(d.korb, 4.0, AttCsattb::LAGRANGE, AttCsattb::LAGRANGE_5);
+  std::ostringstream os2;
+  a.des_write(os2);
+  std::string s2 = os2.str();
+  check_refused(s2, 0, "7", "QUAL_FLAG_ATT", false);
+  check_refused(s2, 1, "5", "INTERP_TYPE_ATT", false);
+  check_refused(s2, 2, "0", "INTERP_ORDER_ATT", false);
+  check_refused(s2, 3, "9", "ATT_TYPE", false);
+  check_refused(s2, 4, "2", "ECI_ECF_ATT", false);
+  check_refused(s2, 5, "0000.00000000", "DT_ATT", false);
+  // The values written are read back
+  std::istringstream is(s2);
+  BOOST_CHECK(AttCsattb::des_read(is)->lagrange_order() ==
+              AttCsattb::LAGRANGE_5);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

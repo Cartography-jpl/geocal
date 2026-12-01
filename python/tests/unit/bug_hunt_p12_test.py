@@ -44,9 +44,6 @@ def des_bytes(cls):
     return f.getvalue()
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 91: PosCsephb DES with a bad interpolation type"
-)
 @pytest.mark.parametrize("digit", [b"5", b"9"])
 def test_f91_pos_csephb_interpolation_type(digit):
     s = des_bytes(geocal.PosCsephb)
@@ -56,9 +53,6 @@ def test_f91_pos_csephb_interpolation_type(digit):
         geocal.PosCsephb.des_read(io.BytesIO(bad))
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 91: AttCsattb DES with a bad interpolation type"
-)
 @pytest.mark.parametrize("digit", [b"5", b"9"])
 def test_f91_att_csattb_interpolation_type(digit):
     s = des_bytes(geocal.AttCsattb)

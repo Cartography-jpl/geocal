@@ -8,6 +8,7 @@
 #include "tre_support.h"
 #include "nitf_support.h"
 #include <algorithm>
+#include <cmath>
 #include <memory>
 #include <boost/algorithm/string.hpp>
 #include <regex>
@@ -482,15 +483,25 @@ void PosCsephb::des_write(std::ostream& Os) const
 std::shared_ptr<PosCsephb> PosCsephb::des_read(std::istream& In)
 {
   std::shared_ptr<PosCsephb> res(new PosCsephb());
-  res->e_quality_ = EphemerisDataQuality(read_size<int>(In, 1));
-  res->itype_ = InterpolationType(read_size<int>(In, 1));
+  // The codes are checked: one outside its enum's values was stored as it
+  // was, and then no interpolation was done (finding 91)
+  res->e_quality_ = EphemerisDataQuality(
+      read_code(In, 1, "CSEPHB DES field QUAL_FLAG_EPH", {0, 1}));
+  res->itype_ = InterpolationType(
+      read_code(In, 1, "CSEPHB DES field INTERP_TYPE_EPH", {0, 1, 2}));
   res->lagrange_order_ = NO_LAGRANGE;
   if(res->itype_ == LAGRANGE)
-    res->lagrange_order_ = LagrangeOrder(read_size<int>(In, 1));
-  res->e_source_ = EphemerisSource(read_size<int>(In, 1));
-  int coor_frame = read_size<int>(In, 1);
+    res->lagrange_order_ = LagrangeOrder(
+        read_code(In, 1, "CSEPHB DES field INTERP_ORDER_EPH", {1, 3, 5, 7}));
+  res->e_source_ = EphemerisSource(
+      read_code(In, 1, "CSEPHB DES field EPHEM_FLAG", {0, 1, 2}));
+  int coor_frame = read_code(In, 1, "CSEPHB DES field ECI_ECF_EPHEM", {0, 1});
   res->is_cf_ = (coor_frame == 1);
   res->tstep_ = read_size<double>(In, 13);
+  if(!(res->tstep_ > 0) || !std::isfinite(res->tstep_))
+    throw Exception(
+        "CSEPHB DES field DT_EPHEM is {}, it must be greater than 0",
+        res->tstep_);
   std::string d_mtime = read_size<std::string>(In, 8);
   std::string t_mtime = read_size<std::string>(In, 16);
   // Add "-" and ":"
@@ -683,15 +694,24 @@ void AttCsattb::des_write(std::ostream& Os) const
 std::shared_ptr<AttCsattb> AttCsattb::des_read(std::istream& In)
 {
   std::shared_ptr<AttCsattb> res(new AttCsattb());
-  res->a_quality_ = AttitudeDataQuality(read_size<int>(In, 1));
-  res->itype_ = InterpolationType(read_size<int>(In, 1));
+  // The codes are checked: one outside its enum's values was stored as it
+  // was, and then no interpolation was done (finding 91)
+  res->a_quality_ = AttitudeDataQuality(
+      read_code(In, 1, "CSATTB DES field QUAL_FLAG_ATT", {0, 1}));
+  res->itype_ = InterpolationType(
+      read_code(In, 1, "CSATTB DES field INTERP_TYPE_ATT", {0, 1, 2}));
   res->lagrange_order_ = NO_LAGRANGE;
   if(res->itype_ == LAGRANGE)
-    res->lagrange_order_ = LagrangeOrder(read_size<int>(In, 1));
-  res->a_source_ = AttitudeSource(read_size<int>(In, 1));
-  int coor_frame = read_size<int>(In, 1);
+    res->lagrange_order_ = LagrangeOrder(
+        read_code(In, 1, "CSATTB DES field INTERP_ORDER_ATT", {1, 3, 5, 7}));
+  res->a_source_ =
+      AttitudeSource(read_code(In, 1, "CSATTB DES field ATT_TYPE", {0, 1, 2}));
+  int coor_frame = read_code(In, 1, "CSATTB DES field ECI_ECF_ATT", {0, 1});
   res->is_cf_ = (coor_frame == 1);
   res->tstep_ = read_size<double>(In, 13);
+  if(!(res->tstep_ > 0) || !std::isfinite(res->tstep_))
+    throw Exception("CSATTB DES field DT_ATT is {}, it must be greater than 0",
+                    res->tstep_);
   std::string d_mtime = read_size<std::string>(In, 8);
   std::string t_mtime = read_size<std::string>(In, 16);
   // Add "-" and ":"

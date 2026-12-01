@@ -223,3 +223,15 @@ MAIA (`maia-misc-tools`) and OCO-3 (`oco3-level1`) are not moved to geocal 2.0 y
 branch. MAIA does need the move later (at least MAIA; its env also lacks netCDF4/xarray/earthaccess/cartopy for a 2.0 env,
 see Step 5), but that is a later task. So "MAIA and OCO-3 not run" (open item 6 above) is deferred, not dropped: revisit
 when MAIA is ported to 2.0. Until then the 1.28 environment (`build-1.28`, above) is the one to test them with.
+
+## Loose ends and 1.28 progress (2026-11-30, later)
+* build-pixi `make installcheck` with the new VICAR plugin and expat: **2513 passed, 210 skipped, 39 xfailed, 0 failed**
+  (`installcheck_p16b.log`; `test_f84_gdal_vicar_write_error` now passes). `build-mspi-shared` `make install` ok; its pytest rerun
+  (`p16b_pytest.log`, `run_p16b_py.sh`) was started after fixing a wrong directory in `run_final.sh`.
+* 1.28 first build (with `--with-mspi-shared`) linked `libhdf5.so.310` from build-pixi through MSPI-Shared's rpath, so the
+  python import failed (`libhdf5.so.310` not found with LD_LIBRARY_PATH replaced). Rebuilt without `--with-mspi-shared`
+  (`build.sh` edited): 1.28 has no AirMSPI classes then; the pipeline comparison doesn't need them.
+* `script/bug_hunt/py128.sh` now also puts `$CONDA_PREFIX/lib` on LD_LIBRARY_PATH. Use
+  `GEOCAL_BUILD_ROOT=/ldata/smyth/geocal-build GEOCAL_128_ENV=... GEOCAL_128_INSTALL=... GEOCAL_128_SRC=/ldata/smyth/geocal-1.28
+  BH_BIN=$GEOCAL_128_SRC/python/bin ./py128.sh $PWD/bin_compare.py OUT.json` (first argument is a script path; it runs `python "$@"`).
+  Then `bin_compare.py --compare`.

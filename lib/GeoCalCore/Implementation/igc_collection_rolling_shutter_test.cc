@@ -162,10 +162,11 @@ BOOST_AUTO_TEST_CASE(threads)
       nthread, std::vector<ImageGroundConnection*>(
                    static_cast<std::size_t>(nimg), nullptr));
   std::latch start(nthread);
+  ThreadErrors errs;
   std::vector<std::thread> workers;
   workers.reserve(nthread);
   for(int th = 0; th < nthread; ++th)
-    workers.emplace_back([&, th]() {
+    workers.emplace_back(errs.wrap([&, th]() {
       start.arrive_and_wait();
       for(int j = 0; j < nimg; ++j) {
         int i = (j + (th * 3)) % nimg;
@@ -177,9 +178,10 @@ BOOST_AUTO_TEST_CASE(threads)
         if(gc->latitude() != e.latitude() || gc->longitude() != e.longitude())
           ++bad;
       }
-    });
+    }));
   for(auto& w : workers)
     w.join();
+  errs.rethrow();
   BOOST_CHECK_EQUAL(bad.load(), 0);
   for(int th = 2; th < nthread; ++th)
     BOOST_CHECK(got[static_cast<std::size_t>(th)] ==

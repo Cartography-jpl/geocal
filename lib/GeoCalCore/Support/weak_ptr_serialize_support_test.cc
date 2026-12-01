@@ -152,10 +152,11 @@ BOOST_AUTO_TEST_CASE(concurrent_writes_keep_weak_ptr)
                                                       make_map(false)};
   std::vector<int> bad(2, 0);
   {
+    ThreadErrors errs;
     std::vector<std::thread> threads;
     threads.reserve(2);
     for(std::size_t i = 0; i < 2; ++i)
-      threads.emplace_back([&, i] {
+      threads.emplace_back(errs.wrap([&, i] {
         for(int rep = 0; rep < 50; ++rep) {
           std::shared_ptr<GenericObjectMap> mr =
               std::dynamic_pointer_cast<GenericObjectMap>(
@@ -164,9 +165,10 @@ BOOST_AUTO_TEST_CASE(concurrent_writes_keep_weak_ptr)
           if(!mr || !has_weak_ptr(*mr))
             ++bad[i];
         }
-      });
+      }));
     for(std::thread& t : threads)
       t.join();
+    errs.rethrow();
   }
   BOOST_CHECK_EQUAL(bad[0], 0);
   BOOST_CHECK_EQUAL(bad[1], 0);

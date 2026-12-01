@@ -144,10 +144,11 @@ BOOST_AUTO_TEST_CASE(threads)
     f.read_delay = std::chrono::milliseconds(1);
     const CountingFile& fc = f;
     std::atomic<int> nbad{0};
+    ThreadErrors errs;
     std::vector<std::thread> th;
     th.reserve(8);
     for(int t = 0; t < 8; ++t)
-      th.emplace_back([&, t] {
+      th.emplace_back(errs.wrap([&, t] {
         std::mt19937 gen(static_cast<unsigned>(t));
         std::uniform_int_distribution<int> d(0, 39);
         for(int k = 0; k < 3000; ++k) {
@@ -156,9 +157,10 @@ BOOST_AUTO_TEST_CASE(threads)
           if(fc(i, j) != 100 * i + j)
             ++nbad;
         }
-      });
+      }));
     for(auto& t : th)
       t.join();
+    errs.rethrow();
     BOOST_CHECK_EQUAL(nbad.load(), 0);
     if(ntile == 16) {
       BOOST_CHECK_EQUAL(f.nread.load(), 16);
@@ -180,23 +182,31 @@ BOOST_AUTO_TEST_CASE(store_shrinks_back)
     // (they count only while they run).
     std::latch read_done(8);
     std::latch may_exit(1);
+    ThreadErrors errs;
     std::vector<std::thread> th;
     th.reserve(8);
     for(int t = 0; t < 8; ++t)
-      th.emplace_back([&, t] {
-        for(int k = 0; k < 64; ++k) {
-          const int i = 10 * ((k + t) % 8) + 5;
-          const int j = 10 * (k / 8) + 5;
-          (void)fc(i, j);
+      th.emplace_back(errs.wrap([&, t] {
+        try {
+          for(int k = 0; k < 64; ++k) {
+            const int i = 10 * ((k + t) % 8) + 5;
+            const int j = 10 * (k / 8) + 5;
+            (void)fc(i, j);
+          }
+        } catch(...) {
+          // Don't leave the main thread waiting for this one.
+          read_done.count_down();
+          throw;
         }
         read_done.count_down();
         may_exit.wait();
-      });
+      }));
     read_done.wait();
     BOOST_CHECK(f.number_tile_in_store() > 4U);
     may_exit.count_down();
     for(auto& t : th)
       t.join();
+    errs.rethrow();
   }
   for(int k = 0; k < 64; ++k)
     BOOST_CHECK_EQUAL(fc(10 * (k % 8) + 1, 10 * (k / 8) + 2),
@@ -238,19 +248,21 @@ BOOST_AUTO_TEST_CASE(read_throws_with_waiters)
   const CountingFile& fc = f;
   std::atomic<int> nexcept{0};
   std::atomic<int> nok{0};
+  ThreadErrors errs;
   std::vector<std::thread> th;
   th.reserve(6);
   for(int t = 0; t < 6; ++t)
-    th.emplace_back([&] {
+    th.emplace_back(errs.wrap([&] {
       try {
         if(fc(3, 4) == 304)
           ++nok;
       } catch(const Exception&) {
         ++nexcept;
       }
-    });
+    }));
   for(auto& t : th)
     t.join();
+  errs.rethrow();
   BOOST_CHECK_EQUAL(nexcept.load(), 1);
   BOOST_CHECK_EQUAL(nok.load(), 5);
   BOOST_CHECK_EQUAL(f.nread_first.load(), 2);
@@ -273,14 +285,16 @@ BOOST_AUTO_TEST_CASE(other_tiles_dont_wait)
   const CountingFile& fc = f;
   BOOST_CHECK_EQUAL(fc(15, 15), 1515);
   f.read_delay = std::chrono::milliseconds(500);
-  std::thread slow([&] { (void)fc(35, 35); });
+  ThreadErrors errs;
+  std::thread slow(errs.wrap([&] { (void)fc(35, 35); }));
   std::this_thread::sleep_for(std::chrono::milliseconds(50));
   auto t0 = std::chrono::steady_clock::now();
   int v = 0;
-  std::thread fast([&] { v = fc(16, 17); });
+  std::thread fast(errs.wrap([&] { v = fc(16, 17); }));
   fast.join();
   auto t1 = std::chrono::steady_clock::now();
   slow.join();
+  errs.rethrow();
   BOOST_CHECK_EQUAL(v, 1617);
   BOOST_CHECK(t1 - t0 < std::chrono::milliseconds(300));
 }
@@ -362,10 +376,11 @@ BOOST_AUTO_TEST_CASE(reader_threads)
   const CountingFile& fc = f;
   (void)fc(0, 0);
   std::atomic<int> nbad{0};
+  ThreadErrors errs;
   std::vector<std::thread> th;
   th.reserve(8);
   for(int t = 0; t < 8; ++t)
-    th.emplace_back([&, t] {
+    th.emplace_back(errs.wrap([&, t] {
       for(int i = 0; i < 39; ++i) {
         auto rd = fc.reader();
         for(int j = 0; j < 39; ++j) {
@@ -374,9 +389,10 @@ BOOST_AUTO_TEST_CASE(reader_threads)
             ++nbad;
         }
       }
-    });
+    }));
   for(auto& t : th)
     t.join();
+  errs.rethrow();
   BOOST_CHECK_EQUAL(nbad.load(), 0);
   BOOST_CHECK_EQUAL(f.nread.load(), 16);
 }

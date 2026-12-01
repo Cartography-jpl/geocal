@@ -167,10 +167,11 @@ BOOST_AUTO_TEST_CASE(concurrent_parallel_row_blocks)
   std::vector<std::atomic<int>> running(nthread);
   std::atomic<bool> overlap(false);
   std::vector<std::vector<int>> res(nthread, std::vector<int>(nrow, -1));
+  ThreadErrors errs;
   std::vector<std::thread> threads;
   threads.reserve(nthread);
   for(int t = 0; t < nthread; ++t)
-    threads.emplace_back([&, t]() {
+    threads.emplace_back(errs.wrap([&, t]() {
       for(int pass = 0; pass < 5; ++pass)
         parallel_row_blocks(nrow, 8, [&, t](int, int istart, int iend) {
           running[static_cast<std::size_t>(t)] += 1;
@@ -183,9 +184,10 @@ BOOST_AUTO_TEST_CASE(concurrent_parallel_row_blocks)
           std::this_thread::yield();
           running[static_cast<std::size_t>(t)] -= 1;
         });
-    });
+    }));
   for(auto& th : threads)
     th.join();
+  errs.rethrow();
   BOOST_CHECK(!overlap);
   for(int t = 0; t < nthread; ++t)
     for(int i = 0; i < nrow; ++i)
@@ -206,7 +208,8 @@ BOOST_AUTO_TEST_CASE(concurrent_use)
   };
   tpool.add_task(wait_func, 0);
   bool other_thread_threw = false;
-  std::thread t2([&tpool, &other_thread_threw]() {
+  ThreadErrors errs;
+  std::thread t2(errs.wrap([&tpool, &other_thread_threw]() {
     auto f = []([[maybe_unused]] int i) {};
     try {
       tpool.add_task(f, 1);
@@ -214,26 +217,28 @@ BOOST_AUTO_TEST_CASE(concurrent_use)
     } catch(const Exception& e) {
       other_thread_threw = (std::string(e.what()).contains("another thread"));
     }
-  });
+  }));
   t2.join();
   // Changing the number of threads with tasks pending also isn't
   // allowed.
   BOOST_CHECK_THROW(tpool.number_thread(5), Exception);
   go = true;
   tpool.wait_tasks_finish();
+  errs.rethrow();
   BOOST_CHECK(other_thread_threw);
   BOOST_CHECK_EQUAL(tpool.number_thread(), ThreadPool::default_number_thread);
   // Once we have waited, another thread can use the pool.
   bool other_thread_ok = false;
-  std::thread t3([&other_thread_ok]() {
+  std::thread t3(errs.wrap([&other_thread_ok]() {
     std::vector<int> res(10, -1);
     parallel_row_blocks(10, 5, [&res](int, int istart, int iend) {
       for(int i = istart; i < iend; ++i)
         res[static_cast<std::size_t>(i)] = i;
     });
     other_thread_ok = (res[9] == 9);
-  });
+  }));
   t3.join();
+  errs.rethrow();
   BOOST_CHECK(other_thread_ok);
 }
 
@@ -283,15 +288,17 @@ BOOST_AUTO_TEST_CASE(helper_cleanup)
   };
   BOOST_CHECK_THROW(parallel_row_blocks(100, 10, throw_func), Exception);
   bool other_thread_ok = false;
-  std::thread t2([&other_thread_ok]() {
+  ThreadErrors errs;
+  std::thread t2(errs.wrap([&other_thread_ok]() {
     std::vector<int> res(100, -1);
     parallel_row_blocks(100, 10, [&res](int, int istart, int iend) {
       for(int i = istart; i < iend; ++i)
         res[static_cast<std::size_t>(i)] = i;
     });
     other_thread_ok = (res[99] == 99);
-  });
+  }));
   t2.join();
+  errs.rethrow();
   BOOST_CHECK(other_thread_ok);
 }
 
@@ -313,11 +320,16 @@ BOOST_AUTO_TEST_CASE(direct_owner_and_parallel_row_blocks)
   bool second_ok = false;
   std::atomic<bool> first_call_done(false);
   std::atomic<bool> owner_waited(false);
-  std::thread t2([&]() {
+  ThreadErrors errs;
+  std::thread t2(errs.wrap([&]() {
     try {
       parallel_row_blocks(10, 5, [](int, int, int) {});
     } catch(const Exception& e) {
       first_threw = std::string(e.what()).contains("another thread");
+    } catch(...) {
+      // Don't leave the main thread waiting for this one.
+      first_call_done = true;
+      throw;
     }
     first_call_done = true;
     while(!owner_waited)
@@ -328,7 +340,7 @@ BOOST_AUTO_TEST_CASE(direct_owner_and_parallel_row_blocks)
         res[static_cast<std::size_t>(i)] = i;
     });
     second_ok = (res[9] == 9);
-  });
+  }));
   // Let t2 make its first call while we still own the pool.
   while(!first_call_done)
     std::this_thread::yield();
@@ -336,6 +348,7 @@ BOOST_AUTO_TEST_CASE(direct_owner_and_parallel_row_blocks)
   tpool.wait_tasks_finish();
   owner_waited = true;
   t2.join();
+  errs.rethrow();
   BOOST_CHECK(first_threw);
   BOOST_CHECK(second_ok);
 }

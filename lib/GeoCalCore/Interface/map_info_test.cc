@@ -428,10 +428,11 @@ BOOST_AUTO_TEST_CASE(threads)
   std::atomic<int> nbad{0};
   // Start together, so the first calls overlap.
   std::latch start(static_cast<std::ptrdiff_t>(nthread));
+  ThreadErrors errs;
   std::vector<std::thread> workers;
   workers.reserve(nthread);
   for(std::size_t t = 0; t < nthread; ++t)
-    workers.emplace_back([&] {
+    workers.emplace_back(errs.wrap([&] {
       start.arrive_and_wait();
       for(int i = 0; i < 100; ++i) {
         // A copy made while the others compute the resolution.
@@ -441,9 +442,10 @@ BOOST_AUTO_TEST_CASE(threads)
            mi2.resolution_x() != rx)
           ++nbad;
       }
-    });
+    }));
   for(auto& w : workers)
     w.join();
+  errs.rethrow();
   BOOST_CHECK_EQUAL(nbad.load(), 0);
 }
 

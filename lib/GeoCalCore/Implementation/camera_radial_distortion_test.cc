@@ -297,10 +297,11 @@ BOOST_AUTO_TEST_CASE(threads)
   }
   const std::size_t nthread = 8;
   std::atomic<int> nbad{0};
+  ThreadErrors errs;
   std::vector<std::thread> workers;
   workers.reserve(nthread);
   for(std::size_t t = 0; t < nthread; ++t)
-    workers.emplace_back([&] {
+    workers.emplace_back(errs.wrap([&] {
       for(int rep = 0; rep < 20; ++rep)
         for(int i = 0; i < npoint; ++i) {
           ScLookVector slv =
@@ -310,9 +311,10 @@ BOOST_AUTO_TEST_CASE(threads)
           if(fc.line != e.line || fc.sample != e.sample)
             ++nbad;
         }
-    });
+    }));
   for(auto& w : workers)
     w.join();
+  errs.rethrow();
   BOOST_CHECK_EQUAL(nbad.load(), 0);
 }
 

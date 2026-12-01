@@ -103,10 +103,11 @@ protected:
 int hammer(const RasterImage& Mf, int Nthread, int Nread)
 {
   std::atomic<int> bad{0};
+  ThreadErrors errs;
   std::vector<std::thread> th;
   th.reserve(static_cast<std::size_t>(Nthread));
   for(int t = 0; t < Nthread; ++t)
-    th.emplace_back([&, t] {
+    th.emplace_back(errs.wrap([&, t] {
       std::mt19937 gen(static_cast<unsigned>(t));
       std::uniform_int_distribution<int> d(0, 63);
       for(int k = 0; k < Nread; ++k) {
@@ -115,9 +116,10 @@ int hammer(const RasterImage& Mf, int Nthread, int Nread)
         if(Mf(i, j) != KeyedMultifile::expect(i, j))
           ++bad;
       }
-    });
+    }));
   for(auto& x : th)
     x.join();
+  errs.rethrow();
   return bad.load();
 }
 } // namespace
@@ -301,19 +303,21 @@ BOOST_AUTO_TEST_CASE(unsafe_file_serialized)
   // (TSan reports the count's race if they aren't).
   KeyedMultifile mf(64, true);
   std::atomic<int> bad{0};
+  ThreadErrors errs;
   std::vector<std::thread> th;
   th.reserve(8);
   for(int t = 0; t < 8; ++t)
-    th.emplace_back([&, t] {
+    th.emplace_back(errs.wrap([&, t] {
       for(int k = 0; k < 2000; ++k) {
         const int i = (k + t) % 8;
         const int j = (3 * k + t) % 8;
         if(mf(i, j) != KeyedMultifile::expect(i, j))
           ++bad;
       }
-    });
+    }));
   for(auto& x : th)
     x.join();
+  errs.rethrow();
   BOOST_CHECK_EQUAL(bad.load(), 0);
   BOOST_REQUIRE(mf.first);
   BOOST_CHECK_EQUAL(mf.first->nread, 8 * 2000);
@@ -325,10 +329,11 @@ BOOST_AUTO_TEST_CASE(unkeyed_threads)
   // one at a time, and reads from threads are still right.
   TestMultifile mf(false, -999, 4);
   std::atomic<int> bad{0};
+  ThreadErrors errs;
   std::vector<std::thread> th;
   th.reserve(4);
   for(int t = 0; t < 4; ++t)
-    th.emplace_back([&, t] {
+    th.emplace_back(errs.wrap([&, t] {
       for(int k = 0; k < 4000; ++k) {
         const int i = (k * 7 + t) % 8;
         const int j = (k * 3 + 2 * t) % 8;
@@ -340,9 +345,10 @@ BOOST_AUTO_TEST_CASE(unkeyed_threads)
         if(mf(i, j) != e)
           ++bad;
       }
-    });
+    }));
   for(auto& x : th)
     x.join();
+  errs.rethrow();
   BOOST_CHECK_EQUAL(bad.load(), 0);
 }
 

@@ -184,19 +184,21 @@ BOOST_AUTO_TEST_CASE(thread_safety)
       expect.push_back(d->undulation(pts.back()));
     }
   std::atomic<int> bad{0};
+  ThreadErrors errs;
   std::vector<std::thread> threads;
   threads.reserve(4);
   for(int t = 0; t < 4; ++t)
-    threads.emplace_back([&, t] {
+    threads.emplace_back(errs.wrap([&, t] {
       for(int rep = 0; rep < 3; ++rep)
         for(std::size_t k = 0; k < pts.size(); ++k) {
           std::size_t i = (k + 17 * static_cast<std::size_t>(t)) % pts.size();
           if(d->undulation(pts[i]) != expect[i])
             ++bad;
         }
-    });
+    }));
   for(auto& th : threads)
     th.join();
+  errs.rethrow();
   BOOST_CHECK_EQUAL(bad.load(), 0);
 }
 

@@ -409,10 +409,22 @@ BOOST_AUTO_TEST_CASE(wrappers_in_threads)
   std::atomic<int> bad(0);
   std::atomic<int> readers_done(0);
   std::atomic<bool> adder_started(false);
+  // A reader that fails still counts as done, and an adder that fails
+  // still lets the readers start, so no thread waits forever.
+  struct SetOnExit {
+    std::atomic<bool>& b;
+    ~SetOnExit() { b = true; }
+  };
+  struct CountOnExit {
+    std::atomic<int>& n;
+    ~CountOnExit() { ++n; }
+  };
+  ThreadErrors errs;
   std::vector<std::thread> threads;
   threads.reserve(5);
   for(int t = 0; t < 4; ++t)
-    threads.emplace_back([&bad, &readers_done, &adder_started, t]() {
+    threads.emplace_back(errs.wrap([&bad, &readers_done, &adder_started, t]() {
+      const CountOnExit count_done{readers_done};
       while(!adder_started)
         std::this_thread::yield();
       for(int i = 0; i < 10; ++i) {
@@ -425,9 +437,9 @@ BOOST_AUTO_TEST_CASE(wrappers_in_threads)
            std::abs(c.longitude() - g.longitude()) > 1e-6)
           ++bad;
       }
-      ++readers_done;
-    });
-  threads.emplace_back([&wkt, &readers_done, &adder_started]() {
+    }));
+  threads.emplace_back(errs.wrap([&wkt, &readers_done, &adder_started]() {
+    const SetOnExit start{adder_started};
     // A new planet each time, so the tables change shape while the
     // other threads read them. Keep going until they are done.
     for(int i = 0; i < 100000 && readers_done < 4; ++i) {
@@ -435,9 +447,10 @@ BOOST_AUTO_TEST_CASE(wrappers_in_threads)
                                         1000000 + i, wkt);
       adder_started = true;
     }
-  });
+  }));
   for(auto& th : threads)
     th.join();
+  errs.rethrow();
   BOOST_CHECK_EQUAL(bad.load(), 0);
 }
 
@@ -497,42 +510,55 @@ BOOST_AUTO_TEST_CASE(threads)
   std::latch recorded(nthread);
   std::latch inserted(1);
   std::latch done(nthread);
+  ThreadErrors errs;
   std::vector<std::thread> workers;
   workers.reserve(nthread);
   for(int th = 0; th < nthread; ++th)
-    workers.emplace_back([&, th]() {
-      tr[static_cast<std::size_t>(th)] = w->inverse_transform();
-      recorded.count_down();
-      inserted.wait();
-      for(int k = 0; k < 3; ++k)
-        for(int j = 0; j < npt; ++j) {
-          int i = (j + (th * 25)) % npt;
-          if(!(calc(w, cv, pts[static_cast<std::size_t>(i)]) ==
-               expect[static_cast<std::size_t>(i)]))
-            ++bad;
-        }
-      if(blitz::any(w->lat_lon_coordinate_convert(lat, lon) != bulk_expect))
-        ++bad;
-      if(w->wkt() != wkt_expect)
-        ++bad;
-      // Still the same copy, after another thread added its own (which
-      // deletes the copies of threads that have exited).
-      if(w->inverse_transform() != tr[static_cast<std::size_t>(th)])
-        ++bad;
+    workers.emplace_back(errs.wrap([&, th]() {
+      // A thread that fails still counts down the latches it hasn't
+      // reached, so the others don't wait for it forever.
+      bool is_recorded = false;
+      try {
+        tr[static_cast<std::size_t>(th)] = w->inverse_transform();
+        recorded.count_down();
+        is_recorded = true;
+        inserted.wait();
+        for(int k = 0; k < 3; ++k)
+          for(int j = 0; j < npt; ++j) {
+            int i = (j + (th * 25)) % npt;
+            if(!(calc(w, cv, pts[static_cast<std::size_t>(i)]) ==
+                 expect[static_cast<std::size_t>(i)]))
+              ++bad;
+          }
+        if(blitz::any(w->lat_lon_coordinate_convert(lat, lon) != bulk_expect))
+          ++bad;
+        if(w->wkt() != wkt_expect)
+          ++bad;
+        // Still the same copy, after another thread added its own (which
+        // deletes the copies of threads that have exited).
+        if(w->inverse_transform() != tr[static_cast<std::size_t>(th)])
+          ++bad;
+      } catch(...) {
+        if(!is_recorded)
+          recorded.count_down();
+        done.count_down();
+        throw;
+      }
       // Wait until all are done, so no thread's copy is deleted (and its
       // address reused) before the check below.
       done.arrive_and_wait();
-    });
+    }));
   // Another thread adds its copy, and exits, while the others hold theirs.
-  std::thread extra([&]() {
+  std::thread extra(errs.wrap([&]() {
     recorded.wait();
     if(!w->inverse_transform())
       ++bad;
-  });
+  }));
   extra.join();
   inserted.count_down();
   for(auto& th : workers)
     th.join();
+  errs.rethrow();
   BOOST_CHECK_EQUAL(bad.load(), 0);
   for(int i = 0; i < nthread; ++i)
     for(int j = i + 1; j < nthread; ++j)
@@ -581,13 +607,15 @@ BOOST_AUTO_TEST_CASE(thread_exit)
   std::array<std::array<double, 4>, 4> res{};
   // The second thread's first use deletes the first thread's copy,
   // after it exited.
+  ThreadErrors errs;
   for(std::size_t i = 0; i < 2; ++i) {
-    std::thread t([&, i]() {
+    std::thread t(errs.wrap([&, i]() {
       res[2 * i] = use(earth, ge);
       res[(2 * i) + 1] = use(mars, gm);
-    });
+    }));
     t.join();
   }
+  errs.rethrow();
   for(std::size_t i = 0; i < 2; ++i) {
     BOOST_CHECK(res[2 * i] == earth_expect);
     BOOST_CHECK(res[(2 * i) + 1] == mars_expect);

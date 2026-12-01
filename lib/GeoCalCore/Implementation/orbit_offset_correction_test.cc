@@ -755,10 +755,11 @@ BOOST_AUTO_TEST_CASE(threads)
   std::shared_ptr<OrbitOffsetCorrection> oc = make();
   const std::size_t nthread = 4;
   std::atomic<int> nbad{0};
+  ThreadErrors errs;
   std::vector<std::thread> workers;
   workers.reserve(nthread);
   for(std::size_t th = 0; th < nthread; ++th)
-    workers.emplace_back([&, th] {
+    workers.emplace_back(errs.wrap([&, th] {
       for(int rep = 0; rep < 20; ++rep)
         for(std::size_t i = 0; i < dtlist.size(); ++i) {
           std::size_t j = (i + th) % dtlist.size();
@@ -767,9 +768,10 @@ BOOST_AUTO_TEST_CASE(threads)
             if(std::abs(p[k] - expect[j][k]) > 1e-6)
               ++nbad;
         }
-    });
+    }));
   for(auto& w : workers)
     w.join();
+  errs.rethrow();
   BOOST_CHECK_EQUAL(nbad.load(), 0);
 }
 

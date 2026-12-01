@@ -390,17 +390,19 @@ int threads_wrong(GlasGfmCamera& Cam, GlasGfmCamera& Serial,
   std::atomic<int> nbad{0};
   // Start together, so the first calls overlap.
   std::latch start(static_cast<std::ptrdiff_t>(nthread));
+  ThreadErrors errs;
   std::vector<std::thread> workers;
   workers.reserve(nthread);
   for(std::size_t th = 0; th < nthread; ++th)
-    workers.emplace_back([&] {
+    workers.emplace_back(errs.wrap([&] {
       start.arrive_and_wait();
       for(std::size_t i = 0; i < Fc.size(); ++i)
         if(!(value(Cam, Fc[i]) == expect[i]))
           ++nbad;
-    });
+    }));
   for(auto& w : workers)
     w.join();
+  errs.rethrow();
   return nbad.load();
 }
 }

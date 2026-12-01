@@ -415,10 +415,11 @@ BOOST_AUTO_TEST_CASE(synthetic_threads)
   for(const auto& p : pts)
     expect.push_back(d->height_reference_surface(p));
   std::atomic<int> bad{0};
+  ThreadErrors errs;
   std::vector<std::thread> th;
   th.reserve(8);
   for(int t = 0; t < 8; ++t)
-    th.emplace_back([&, t] {
+    th.emplace_back(errs.wrap([&, t] {
       for(int rep = 0; rep < 3; ++rep)
         for(std::size_t k = 0; k < pts.size(); ++k) {
           const std::size_t u =
@@ -426,9 +427,10 @@ BOOST_AUTO_TEST_CASE(synthetic_threads)
           if(d->height_reference_surface(pts[u]) != expect[u])
             ++bad;
         }
-    });
+    }));
   for(auto& x : th)
     x.join();
+  errs.rethrow();
   BOOST_CHECK_EQUAL(bad.load(), 0);
 }
 

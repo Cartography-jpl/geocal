@@ -336,10 +336,11 @@ BOOST_AUTO_TEST_CASE(threads)
   std::atomic<int> nbad{0};
   // Start together, so the first calls overlap.
   std::latch start(static_cast<std::ptrdiff_t>(nthread));
+  ThreadErrors errs;
   std::vector<std::thread> workers;
   workers.reserve(nthread);
   for(std::size_t th = 0; th < nthread; ++th)
-    workers.emplace_back([&, th] {
+    workers.emplace_back(errs.wrap([&, th] {
       start.arrive_and_wait();
       for(std::size_t i = 0; i < niter; ++i) {
         // Each thread goes through the cases in a different order.
@@ -349,9 +350,10 @@ BOOST_AUTO_TEST_CASE(threads)
         if(gc(*t.igc, cases[ci]) != expect_gc[ci])
           ++nbad;
       }
-    });
+    }));
   for(auto& w : workers)
     w.join();
+  errs.rethrow();
   BOOST_CHECK_EQUAL(nbad.load(), 0);
 }
 
@@ -388,9 +390,11 @@ BOOST_AUTO_TEST_CASE(cache_shared_between_threads)
   BOOST_CHECK_EQUAL(nmade - count0,
                     cam->number_line(0) * cam->number_sample(0) * 2 * 3);
   blitz::Array<double, 7> a2;
-  std::thread th(
-      [&] { a2.reference(igc.cf_look_vector_arr(10, 20, 2, 3, 2, 3, 1)); });
+  ThreadErrors errs;
+  std::thread th(errs.wrap(
+      [&] { a2.reference(igc.cf_look_vector_arr(10, 20, 2, 3, 2, 3, 1)); }));
   th.join();
+  errs.rethrow();
   BOOST_CHECK_EQUAL(cam->count.load(), nmade);
   BOOST_CHECK(blitz::all(a == a2));
 }

@@ -161,7 +161,9 @@ BOOST_AUTO_TEST_CASE(save_name)
     BOOST_CHECK(ArchivePath().save_name().empty());
     // Per thread: another thread sees no write directory.
     std::filesystem::path other("x");
-    std::thread([&] { other = archive_write_directory(); }).join();
+    ThreadErrors errs;
+    std::thread(errs.wrap([&] { other = archive_write_directory(); })).join();
+    errs.rethrow();
     BOOST_CHECK(other.empty());
   }
   {

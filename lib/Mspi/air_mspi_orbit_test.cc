@@ -179,10 +179,11 @@ BOOST_AUTO_TEST_CASE(threads)
   std::atomic<int> nbad{0};
   // Start together, so the first calls overlap.
   std::latch start(static_cast<std::ptrdiff_t>(nthread));
+  ThreadErrors errs;
   std::vector<std::thread> workers;
   workers.reserve(nthread);
   for(std::size_t th = 0; th < nthread; ++th)
-    workers.emplace_back([&, th] {
+    workers.emplace_back(errs.wrap([&, th] {
       start.arrive_and_wait();
       for(std::size_t k = 0; k < npt; ++k) {
         // Each thread goes through the points in a different order.
@@ -192,9 +193,10 @@ BOOST_AUTO_TEST_CASE(threads)
       }
       if(orb->flight_description() != "This is a dummy flight description")
         ++nbad;
-    });
+    }));
   for(auto& w : workers)
     w.join();
+  errs.rethrow();
   BOOST_CHECK_EQUAL(nbad.load(), 0);
 }
 

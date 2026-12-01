@@ -105,11 +105,18 @@ BOOST_AUTO_TEST_CASE(threads)
   // No thread exits before all have made their values (an exited
   // thread's value is deleted when another thread adds one).
   std::latch all_made(static_cast<std::ptrdiff_t>(nthread));
+  ThreadErrors errs;
   std::vector<std::thread> workers;
   workers.reserve(nthread);
   for(std::size_t t = 0; t < nthread; ++t)
-    workers.emplace_back([&, t] {
-      addr[t] = &p.get();
+    workers.emplace_back(errs.wrap([&, t] {
+      try {
+        addr[t] = &p.get();
+      } catch(...) {
+        // Don't leave the others waiting for this thread.
+        all_made.count_down();
+        throw;
+      }
       all_made.arrive_and_wait();
       for(int i = 0; i < nrep; ++i) {
         p.get().push_back(i);
@@ -118,9 +125,10 @@ BOOST_AUTO_TEST_CASE(threads)
       }
       if(p.get().size() != static_cast<std::size_t>(nrep) || p2.get() != nrep)
         ++nbad;
-    });
+    }));
   for(auto& w : workers)
     w.join();
+  errs.rethrow();
   BOOST_CHECK_EQUAL(nbad.load(), 0);
   BOOST_CHECK_EQUAL(nmade.load(), static_cast<int>(nthread));
   for(std::size_t i = 0; i < nthread; ++i)
@@ -145,14 +153,16 @@ BOOST_AUTO_TEST_CASE(exited_threads)
   PerThread<int> p([&nmade] { return std::make_unique<int>(++nmade); });
   const int nthread = 50;
   std::atomic<int> nbad{0};
+  ThreadErrors errs;
   for(int t = 0; t < nthread; ++t) {
-    std::thread th([&] {
+    std::thread th(errs.wrap([&] {
       int& v = p.get();
       if(v != nmade.load() || &p.get() != &v)
         ++nbad;
-    });
+    }));
     th.join();
   }
+  errs.rethrow();
   BOOST_CHECK_EQUAL(nbad.load(), 0);
   BOOST_CHECK_EQUAL(nmade.load(), nthread);
   // Each thread's value is deleted when the next thread adds its own.

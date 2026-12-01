@@ -253,12 +253,14 @@ BOOST_AUTO_TEST_CASE(random_per_object)
   for(int i = 0; i < 4; ++i)
     m.push_back(make());
   IterativeMorphologicalDilation::set_random_seed(std::mt19937::default_seed);
+  ThreadErrors errs;
   std::vector<std::thread> threads;
   threads.reserve(m.size());
   for(auto& mi : m)
-    threads.emplace_back([mi]() { mi->fill_missing_data(); });
+    threads.emplace_back(errs.wrap([mi]() { mi->fill_missing_data(); }));
   for(auto& th : threads)
     th.join();
+  errs.rethrow();
   for(auto& mi : m)
     BOOST_CHECK(all(mi->filled_image() == expect->filled_image()));
 }

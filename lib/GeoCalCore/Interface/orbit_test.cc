@@ -680,17 +680,19 @@ BOOST_AUTO_TEST_CASE(quaternion_orbit_data_threads)
   std::atomic<int> nbad{0};
   // Start together, so the first calls overlap.
   std::latch start(static_cast<std::ptrdiff_t>(nthread));
+  ThreadErrors errs;
   std::vector<std::thread> workers;
   workers.reserve(nthread);
   for(std::size_t th = 0; th < nthread; ++th)
-    workers.emplace_back([&] {
+    workers.emplace_back(errs.wrap([&] {
       start.arrive_and_wait();
       for(std::size_t i = 0; i < nod; ++i)
         if(!(value(*shared[i]) == expect_value[i]))
           ++nbad;
-    });
+    }));
   for(auto& w : workers)
     w.join();
+  errs.rethrow();
   BOOST_CHECK_EQUAL(nbad.load(), 0);
 }
 
@@ -740,17 +742,19 @@ BOOST_AUTO_TEST_CASE(quaternion_orbit_data_interpolate_threads)
   std::atomic<int> nbad{0};
   // Start together, so the first calls overlap.
   std::latch start(static_cast<std::ptrdiff_t>(nthread));
+  ThreadErrors errs;
   std::vector<std::thread> workers;
   workers.reserve(nthread);
   for(std::size_t th = 0; th < nthread; ++th)
-    workers.emplace_back([&] {
+    workers.emplace_back(errs.wrap([&] {
       start.arrive_and_wait();
       for(std::size_t i = 1; i <= nod; ++i)
         if(!(value(shared, i) == expect_value[i - 1]))
           ++nbad;
-    });
+    }));
   for(auto& w : workers)
     w.join();
+  errs.rethrow();
   BOOST_CHECK_EQUAL(nbad.load(), 0);
 }
 

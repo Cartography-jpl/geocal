@@ -383,10 +383,11 @@ BOOST_AUTO_TEST_CASE(intersect_threads)
   const Geodetic out(10, 10, 100);
   const std::size_t nthread = 8;
   std::atomic<int> nbad{0};
+  ThreadErrors errs;
   std::vector<std::thread> workers;
   workers.reserve(nthread);
   for(std::size_t t = 0; t < nthread; ++t)
-    workers.emplace_back([&, t] {
+    workers.emplace_back(errs.wrap([&, t] {
       for(int rep = 0; rep < 200; ++rep) {
         if(t % 2 == 0) {
           if(d.intersect(pos, lv, 1.0, 5000)->position != expect)
@@ -399,9 +400,10 @@ BOOST_AUTO_TEST_CASE(intersect_threads)
           }
         }
       }
-    });
+    }));
   for(auto& w : workers)
     w.join();
+  errs.rethrow();
   BOOST_CHECK_EQUAL(nbad.load(), 0);
 }
 

@@ -2,6 +2,7 @@
 // cxx_python_rules/nanobind/i_to_nanobind.py).
 #include "geocal_nb_opaque.h"
 #include "mspi_paraxial_transform.h"
+#include "mspi_config_file.h"
 
 namespace nb = nanobind;
 using namespace nb::literals;
@@ -18,6 +19,10 @@ void init_mspi_paraxial_transform(nb::module_& m)
             return std::make_shared<MspiParaxialTransform>(Fname);
           }),
           "Fname"_a);
+    c.def(nb::new_([](const MspiConfigFile& Config, const std::string& Fname) {
+            return std::make_shared<MspiParaxialTransform>(Config, Fname);
+          }),
+          "Config"_a, "Fname"_a);
     c.def(
         "paraxial_to_real",
         [](MspiParaxialTransform& self, int Row_number, double Paraxial_x,

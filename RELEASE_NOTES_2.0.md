@@ -2941,6 +2941,13 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     MSPI's azimuth convention: a positive zenith angle tilts the +z axis
     away from `Azimuth` (azimuth 45, zenith 30 looks toward azimuth -135).
     Its printout says "Start zenith angle".
+  - **`MspiCamera(file, extra_config)` builds its paraxial transform from
+    both files**: an extra file's `Y0` (or transform coefficients) changed
+    the principal point but not the transform, which was read from the main
+    file alone (in the finding's case the look vector was 0.03 degree off in
+    band 0). New
+    `MspiParaxialTransform(config, file_name)` takes a configuration
+    already read.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

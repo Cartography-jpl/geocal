@@ -3,6 +3,9 @@
 #include "constant.h"
 #include <iostream>
 #include <array>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
 
 using namespace GeoCal;
 
@@ -404,6 +407,59 @@ BOOST_AUTO_TEST_CASE(jac_test)
   }
   BOOST_CHECK_MATRIX_CLOSE_TOL(jac_calc, jac_fd, 1e-3);
   BOOST_CHECK_MATRIX_CLOSE_TOL(jac2_calc, jac2_fd, 1e-2);
+}
+
+BOOST_AUTO_TEST_CASE(extra_config_paraxial_transform)
+{
+  // Finding 138: with an extra configuration file, the paraxial
+  // transform was read from the main file alone, so an extra file's Y0
+  // changed the principal point but not the transform. The camera must
+  // be the same as a one file camera with the extra file's values.
+  std::filesystem::create_directories("test_out");
+  std::string y0_new = "-0.018  0.062  0.162  -0.03  0.05  0.11 -0.50 : Y0\n";
+  std::ifstream in(test_data_dir() + "mspi_camera_test.config");
+  std::ostringstream one_file;
+  std::string line;
+  bool found = false;
+  while(std::getline(in, line)) {
+    if(line.find(": Y0") != std::string::npos) {
+      one_file << y0_new;
+      found = true;
+    } else
+      one_file << line << "\n";
+  }
+  BOOST_CHECK(found);
+  {
+    std::ofstream out("test_out/one_file.config");
+    out << one_file.str();
+    std::ofstream out2("test_out/extra.config");
+    out2 << y0_new;
+  }
+  MspiCamera cam_extra(test_data_dir() + "mspi_camera_test.config",
+                       "test_out/extra.config");
+  MspiCamera cam_one("test_out/one_file.config");
+  MspiCamera cam_main(test_data_dir() + "mspi_camera_test.config");
+  std::vector<double> y0_expect = {-0.018, 0.062, 0.162, -0.03,
+                                   0.05,   0.11,  -0.50};
+  BOOST_CHECK(cam_extra.paraxial_transform()->y0() == y0_expect);
+  BOOST_CHECK(cam_extra.paraxial_transform()->y0() ==
+              cam_one.paraxial_transform()->y0());
+  for(int b = 0; b < cam_extra.number_band(); ++b)
+    for(double smp : {0.0, 400.0, 1200.0}) {
+      FrameCoordinate fc(0.3, smp);
+      ScLookVector l1 = cam_extra.sc_look_vector(fc, b);
+      ScLookVector l2 = cam_one.sc_look_vector(fc, b);
+      ScLookVector l3 = cam_main.sc_look_vector(fc, b);
+      for(std::size_t i = 0; i < 3; ++i)
+        BOOST_CHECK_SMALL(l1.direction()[i] - l2.direction()[i], 1e-12);
+      FrameCoordinate fc1 = cam_extra.frame_coordinate(l3, b);
+      FrameCoordinate fc2 = cam_one.frame_coordinate(l3, b);
+      BOOST_CHECK_SMALL(fc1.line - fc2.line, 1e-8);
+      BOOST_CHECK_SMALL(fc1.sample - fc2.sample, 1e-8);
+    }
+  // The main file alone has the other Y0 (the extra file's values
+  // reached the transform, not just the principal point)
+  BOOST_CHECK(cam_main.paraxial_transform()->y0() != y0_expect);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

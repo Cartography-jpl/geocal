@@ -125,7 +125,11 @@ void MspiCamera::read_config_file(const std::string& File_name,
   // Set up transformation to and from paraxial coordinates.
   //--------------------------------------------------------------------------
 
-  paraxial_transform_ = std::make_shared<MspiParaxialTransform>(File_name);
+  // From the merged configuration, so an extra file's Y0 or
+  // coefficients are used here too (finding 138: this read File_name
+  // alone).
+  paraxial_transform_ =
+      std::make_shared<MspiParaxialTransform>(config, File_name);
 
   //--------------------------------------------------------------------------
   // Small-angle rotations between camera and detector coordinate systems.

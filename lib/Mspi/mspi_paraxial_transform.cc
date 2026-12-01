@@ -28,10 +28,24 @@ const int number_c_parameter = 12;
 //-----------------------------------------------------------------------
 
 MspiParaxialTransform::MspiParaxialTransform(const std::string& File_name)
+  : MspiParaxialTransform(MspiConfigFile(File_name), File_name)
+{
+}
+
+//-----------------------------------------------------------------------
+/// Constructor that takes the transform coefficients (row_numbers,
+/// number_band, Y0, a<row>, b<row>, c<row>, d<row> and the optional
+/// paraxial_y_mode) from a configuration already read, e.g. a file
+/// with an extra file added (MspiCamera does this, finding 138).
+/// File_name is only recorded (file_name()), it isn't read.
+//-----------------------------------------------------------------------
+
+MspiParaxialTransform::MspiParaxialTransform(const MspiConfigFile& Config,
+                                             const std::string& File_name)
   : fname(File_name)
 {
   Range ra = Range::all();
-  MspiConfigFile config(File_name);
+  const MspiConfigFile& config = Config;
   std::vector<int> row_numbers = config.value<std::vector<int>>("row_numbers");
   if(static_cast<int>(row_numbers.size()) != config.value<int>("number_band")) {
     Exception e;

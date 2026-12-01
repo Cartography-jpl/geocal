@@ -6,6 +6,8 @@
 #include <vector>
 
 namespace GeoCal {
+class MspiConfigFile;
+
 /****************************************************************/ /**
   This handles the non-linearity of MSPI camera optics. This goes to
   and from real frame camera coordinate (i.e. x and y of the CCD) and the
@@ -23,6 +25,8 @@ namespace GeoCal {
 class MspiParaxialTransform : public Printable<MspiParaxialTransform> {
 public:
   explicit MspiParaxialTransform(const std::string& File_name);
+  MspiParaxialTransform(const MspiConfigFile& Config,
+                        const std::string& File_name);
   void paraxial_to_real(int Row_number, double Paraxial_x, double Paraxial_y,
                         double& Real_x, double& Real_y) const;
   void paraxial_to_real(int Row_number,

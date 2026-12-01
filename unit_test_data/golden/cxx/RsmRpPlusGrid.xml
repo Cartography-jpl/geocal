@@ -345,7 +345,7 @@
 			</px>
 		</rp>
 		<rgrid>
-			<px class_id="9" class_name="GeoCal::RsmGrid" tracking_level="1" version="3" object_id="_6">
+			<px class_id="9" class_name="GeoCal::RsmGrid" tracking_level="1" version="4" object_id="_6">
 				<RsmBase>
 					<image_identifier></image_identifier>
 					<rsm_support_data_edition>fake-1</rsm_support_data_edition>
@@ -144383,6 +144383,102 @@
 				<col_section_number>1</col_section_number>
 				<have_z_range>0</have_z_range>
 				<interpolation_order>3</interpolation_order>
+				<plane_x0>
+					<count>20</count>
+					<item_version>0</item_version>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+				</plane_x0>
+				<plane_y0>
+					<count>20</count>
+					<item_version>0</item_version>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+					<item>0</item>
+				</plane_y0>
+				<plane_nx>
+					<count>20</count>
+					<item_version>0</item_version>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+				</plane_nx>
+				<plane_ny>
+					<count>20</count>
+					<item_version>0</item_version>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+					<item>60</item>
+				</plane_ny>
 			</px>
 		</rgrid>
 	</px>

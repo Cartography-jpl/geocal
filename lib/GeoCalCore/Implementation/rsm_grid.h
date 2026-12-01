@@ -1,6 +1,7 @@
 #pragma once
 #include "rsm_base.h"
 #include <limits>
+#include <vector>
 
 namespace GeoCal {
 class ImageGroundConnection;
@@ -17,8 +18,9 @@ class CoordinateConverter;
   This can contain missing data, either because it is outside of the
   image or because the initial ImageGroundConnection failed for a
   particular point. We record these as NaNs. Near a missing node the
-  interpolation falls back to a lower order (at the edges of the grid
-  the nodes used are shifted inside it instead), see image_coordinate.
+  interpolation falls back to a lower order (at the edges of the grid,
+  and of each plane's extent, see plane_extent, the nodes used are
+  shifted inside it instead), see image_coordinate.
 
   Right now this just carries through, we should probably add some
   kind of a status for image_coordinate.
@@ -56,6 +58,7 @@ public:
     // none (Phase 10 finding 14: it was uninitialized memory).
     line_ = std::numeric_limits<double>::quiet_NaN();
     sample_ = std::numeric_limits<double>::quiet_NaN();
+    set_full_plane_extent();
   }
   void print(std::ostream& Os) const override;
   std::shared_ptr<RsmBase> clone() const override
@@ -338,6 +341,30 @@ public:
   }
   void number_fractional_col_digit(int v) { number_fractional_col_digit_ = v; }
 
+  //-----------------------------------------------------------------------
+  /// The nodes a plane (one z index) has, a box of nx by ny nodes from
+  /// node (x0, y0) of line_grid() and sample_grid().
+  //-----------------------------------------------------------------------
+
+  struct PlaneExtent {
+    int x0 = 0, y0 = 0, nx = 0, ny = 0;
+  };
+
+  //-----------------------------------------------------------------------
+  /// The extent of plane Zindex. The RSMGGA lets each plane have its own
+  /// extent (an offset and a number of x and y nodes); a grid read from
+  /// its TRE keeps those, and the nodes of line_grid() outside of a
+  /// plane's extent are NaN. A fitted grid's planes are the whole grid.
+  /// A plane's extent is an edge for the interpolation, as the edges of
+  /// the grid are (see image_coordinate).
+  //-----------------------------------------------------------------------
+
+  const PlaneExtent& plane_extent(int Zindex) const
+  {
+    range_check(Zindex, 0, static_cast<int>(plane_extent_.size()));
+    return plane_extent_[static_cast<std::size_t>(Zindex)];
+  }
+
   std::string tre_string() const;
   static std::shared_ptr<RsmGrid> read_tre_string(const std::string& Tre_in);
 
@@ -352,7 +379,7 @@ public:
               9 + 9 + 2 + 2 + 1 + 1 + (number_z() - 1) * (4 + 4) +
               (number_z()) * (3 + 3);
     for(int i = 0; i < number_z(); ++i) {
-      PlaneExtent e = plane_extent(i);
+      PlaneExtent e = node_box(i);
       res += e.nx * e.ny * (total_number_row_digit_ + total_number_col_digit_);
     }
     return res;
@@ -375,10 +402,13 @@ public:
 protected:
   RsmGrid() : have_z_range_(false) {}
 private:
-  struct PlaneExtent {
-    int x0 = 0, y0 = 0, nx = 0, ny = 0;
-  };
-  PlaneExtent plane_extent(int Zindex) const;
+  PlaneExtent node_box(int Zindex) const;
+  void set_full_plane_extent()
+  {
+    plane_extent_.assign(
+        static_cast<std::size_t>(line_.depth()),
+        PlaneExtent{.x0 = 0, .y0 = 0, .nx = line_.rows(), .ny = line_.cols()});
+  }
   static int check_interpolation_order(int V)
   {
     if(V < 1 || V > 3) {
@@ -407,6 +437,8 @@ private:
   // code. We can revisit this if needed, this is really just an
   // internal convention we use and we could change this if desired.
   blitz::Array<double, 3> line_, sample_;
+  // The extent of each plane in line_ and sample_ (see plane_extent).
+  std::vector<PlaneExtent> plane_extent_;
   int min_value_handle_nan(const blitz::Array<double, 3>& D) const
   {
     double r = blitz::min(blitz::where(blitz::blitz_isnan(D),
@@ -466,4 +498,4 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(RsmGrid);
-GEOCAL_CLASS_VERSION(RsmGrid, 3);
+GEOCAL_CLASS_VERSION(RsmGrid, 4);

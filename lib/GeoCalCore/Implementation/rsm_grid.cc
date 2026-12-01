@@ -67,6 +67,26 @@ void RsmGrid::load(Archive& ar, const unsigned int version)
   } else {
     interpolation_order_ = 2;
   }
+  // Version 4 added the extent of each plane. An older archive's planes
+  // are the whole grid, as they were evaluated then (a grid read from a
+  // TRE with planes of different extents fell back to a lower order at
+  // the edges of its planes).
+  if(version >= 4) {
+    std::vector<int> x0, y0, nx, ny;
+    ar& GEOCAL_NVP2("plane_x0", x0) & GEOCAL_NVP2("plane_y0", y0) &
+        GEOCAL_NVP2("plane_nx", nx) & GEOCAL_NVP2("plane_ny", ny);
+    if(x0.size() != static_cast<std::size_t>(line_.depth()) ||
+       y0.size() != x0.size() || nx.size() != x0.size() ||
+       ny.size() != x0.size())
+      throw Exception("RsmGrid archive: the plane extents don't match the "
+                      "number of planes");
+    plane_extent_.resize(x0.size());
+    for(std::size_t i = 0; i < x0.size(); ++i)
+      plane_extent_[i] =
+          PlaneExtent{.x0 = x0[i], .y0 = y0[i], .nx = nx[i], .ny = ny[i]};
+  } else {
+    set_full_plane_extent();
+  }
 }
 
 template<class Archive>
@@ -101,6 +121,17 @@ void RsmGrid::save(Archive& ar, const unsigned int version) const
   }
   if(version >= 3) {
     ar& GEOCAL_NVP_(interpolation_order);
+  }
+  if(version >= 4) {
+    std::vector<int> x0, y0, nx, ny;
+    for(const PlaneExtent& e : plane_extent_) {
+      x0.push_back(e.x0);
+      y0.push_back(e.y0);
+      nx.push_back(e.nx);
+      ny.push_back(e.ny);
+    }
+    ar& GEOCAL_NVP2("plane_x0", x0) & GEOCAL_NVP2("plane_y0", y0) &
+        GEOCAL_NVP2("plane_nx", nx) & GEOCAL_NVP2("plane_ny", ny);
   }
 }
 
@@ -142,11 +173,13 @@ inline double value_of(const AutoDerivative<double>& V)
 // order the Order + 1 nodes around the cell (I - (Order - 1) / 2 on),
 // for an even order the Order + 1 nodes centred on the nearest node.
 // As the evaluator does, a window that would run past either end of the
-// grid is shifted back inside it, so the cells at the edges keep the
+// axis is shifted back inside it, so the cells at the edges keep the
 // full order, and a point past the last node extrapolates with the
 // polynomial of the last window. An axis with fewer than Order + 1 nodes
-// uses all of them (the highest order it can). NGA's order 3 sample
-// grids (cases 4 and 5) agree with the evaluator. Which window MSP uses
+// uses all of them (the highest order it can). Along x and y the axis is
+// the plane's extent (RsmGrid::plane_extent), not the whole grid: I is
+// then relative to the plane's first node and can be outside of it. NGA's
+// order 3 sample grids (cases 4 and 5) agree with the evaluator. Which window MSP uses
 // (for order 2 especially, and at the edges) is to be checked on rifle
 // (fix plan 2, section 16).
 //-----------------------------------------------------------------------
@@ -178,8 +211,10 @@ inline Window window(int I, double Delta, int Order, int N_node)
 // with 2, constant with 1; a run that ends at I extrapolates). If
 // neither node has a value, the result is NaN. The independent
 // evaluator has no missing nodes, so there is nothing to follow here.
-// (The grid's edges don't come here: window() shifts the window inside
-// the grid.)
+// (The edges of the grid and of a plane don't come here: window()
+// shifts the window inside the plane. A point outside of its plane's
+// extent has I outside of the window; the run is then the one that holds
+// the window's node nearest to I.)
 //-----------------------------------------------------------------------
 
 template<class V, class D>
@@ -190,7 +225,11 @@ auto lagrange_nan(const std::array<V, 4>& Val, int N, int Start, const D& Delta)
   const auto at = [&](int M) { return Val[static_cast<std::size_t>(M)]; };
   int m0 = -Start;
   int anchor = -1;
-  if(!missing(at(m0)))
+  if(m0 < 0 || m0 > N - 1) {
+    const int m = std::clamp(m0, 0, N - 1);
+    if(!missing(at(m)))
+      anchor = m;
+  } else if(!missing(at(m0)))
     anchor = m0;
   else if(m0 + 1 < N && value_of(Delta) > node_snap && !missing(at(m0 + 1)))
     anchor = m0 + 1;
@@ -226,32 +265,45 @@ inline double value_or_nan(const blitz::Array<double, 3>& A, int I, int J,
 //-----------------------------------------------------------------------
 // Interpolate grid A at the point Di, Dj, Dk past node (I, J, K), with
 // Lagrange interpolation of Order along x, then y, then z.
+//
+// The window along z picks the planes by the z index alone (every
+// plane covers every x and y). Each of those planes is interpolated in
+// x and y with its own window, inside its own extent (Ext), as the
+// independent evaluator's plane_value() does: so where planes of
+// different extents meet, the planes combined along z can use nodes at
+// different x and y, each plane giving its own polynomial's value at the
+// point (an extrapolation for a point outside of a plane's extent).
 //-----------------------------------------------------------------------
 
 template<class D>
-auto grid_interpolate(const blitz::Array<double, 3>& A, int Order, int I, int J,
-                      int K, const D& Di, const D& Dj, const D& Dk)
-    -> decltype(double() * Di)
+auto grid_interpolate(const blitz::Array<double, 3>& A,
+                      const std::vector<RsmGrid::PlaneExtent>& Ext, int Order,
+                      int I, int J, int K, const D& Di, const D& Dj,
+                      const D& Dk) -> decltype(double() * Di)
 {
   using R = decltype(double() * Di);
-  const Window wi = window(I, value_of(Di), Order, A.rows());
-  const Window wj = window(J, value_of(Dj), Order, A.cols());
   const Window wk = window(K, value_of(Dk), Order, A.depth());
-  const int si = wi.start - I, sj = wj.start - J, sk = wk.start - K;
-  std::array<std::array<R, 4>, 4> xinter{};
-  for(int b = 0; b < wj.n; ++b)
-    for(int c = 0; c < wk.n; ++c) {
+  const int sk = wk.start - K;
+  std::array<R, 4> yinter{};
+  for(int c = 0; c < wk.n; ++c) {
+    const int k = wk.start + c;
+    const RsmGrid::PlaneExtent& e = Ext[static_cast<std::size_t>(k)];
+    Window wi = window(I - e.x0, value_of(Di), Order, e.nx);
+    Window wj = window(J - e.y0, value_of(Dj), Order, e.ny);
+    wi.start += e.x0;
+    wj.start += e.y0;
+    std::array<R, 4> xinter{};
+    for(int b = 0; b < wj.n; ++b) {
       std::array<double, 4> v{};
       for(int a = 0; a < wi.n; ++a)
         v[static_cast<std::size_t>(a)] =
-            value_or_nan(A, I + si + a, J + sj + b, K + sk + c);
-      xinter[static_cast<std::size_t>(c)][static_cast<std::size_t>(b)] =
-          lagrange_nan(v, wi.n, si, Di);
+            value_or_nan(A, wi.start + a, wj.start + b, k);
+      xinter[static_cast<std::size_t>(b)] =
+          lagrange_nan(v, wi.n, wi.start - I, Di);
     }
-  std::array<R, 4> yinter{};
-  for(int c = 0; c < wk.n; ++c)
     yinter[static_cast<std::size_t>(c)] =
-        lagrange_nan(xinter[static_cast<std::size_t>(c)], wj.n, sj, Dj);
+        lagrange_nan(xinter, wj.n, wj.start - J, Dj);
+  }
   return lagrange_nan(yinter, wk.n, sk, Dk);
 }
 } // namespace
@@ -263,12 +315,14 @@ auto grid_interpolate(const blitz::Array<double, 3>& A, int Order, int I, int J,
 /// axis. The nodes used along an axis: for order 1 and 3 the 2 or 4
 /// nodes around the point (i, i + 1 or i - 1 to i + 2, where i is the
 /// node at or below it), for order 2 the 3 nodes centred on the nearest
-/// node. At the edges of the grid those nodes are shifted back inside
-/// it (the full order is kept, and a point past the last node
-/// extrapolates with the last window's polynomial); an axis with fewer
-/// than order + 1 nodes uses all of them. Where some of the nodes are
-/// missing (NaN) the interpolation falls back to the run of nodes that
-/// have a value next to the point's cell, so a lower order.
+/// node. At the edges of the grid, and along x and y at the edges of
+/// each plane's extent (plane_extent; the RSMGGA lets each plane have its
+/// own), those nodes are shifted back inside it (the full order is kept,
+/// and a point past the last node extrapolates with the last window's
+/// polynomial); an axis with fewer than order + 1 nodes uses all of them.
+/// Where some of the nodes inside a plane are missing (NaN) the
+/// interpolation falls back to the run of nodes that have a value next to
+/// the point's cell, so a lower order.
 //-----------------------------------------------------------------------
 
 ImageCoordinate RsmGrid::image_coordinate(double X, double Y, double Z,
@@ -319,10 +373,10 @@ ImageCoordinate RsmGrid::image_coordinate(double X, double Y, double Z,
   // Lagrange interpolation of interpolation_order_ along each axis (see
   // grid_interpolate). This was a 3 point interpolation, whatever the
   // order (findings 206 and 208).
-  double ln = grid_interpolate(line_, interpolation_order_, i, j, k, i_delta,
-                               j_delta, k_delta);
-  double smp = grid_interpolate(sample_, interpolation_order_, i, j, k, i_delta,
-                                j_delta, k_delta);
+  double ln = grid_interpolate(line_, plane_extent_, interpolation_order_, i, j,
+                               k, i_delta, j_delta, k_delta);
+  double smp = grid_interpolate(sample_, plane_extent_, interpolation_order_, i,
+                                j, k, i_delta, j_delta, k_delta);
   return ImageCoordinate(ln, smp);
 }
 
@@ -415,6 +469,7 @@ void RsmGrid::fit(const ImageGroundConnection& Igc,
                   int Max_sample)
 {
   bool first = true;
+  set_full_plane_extent();
   min_line_ = Min_line;
   max_line_ = Max_line;
   min_sample_ = Min_sample;
@@ -536,6 +591,7 @@ void RsmGrid::fit(const ImageGroundConnection& Igc,
 void RsmGrid::fit_corr(const ImageGroundConnection& Igc,
                        const CoordinateConverter& Cconv, const RsmBase& Rb)
 {
+  set_full_plane_extent();
   min_line_ = Rb.min_line();
   max_line_ = Rb.max_line();
   min_sample_ = Rb.min_sample();
@@ -636,10 +692,12 @@ RsmGrid::image_coordinate_jacobian(double X, double Y, double Z,
     return res;
   }
   // See image_coordinate
-  AutoDerivative<double> ln = grid_interpolate(line_, interpolation_order_, i,
-                                               j, k, i_delta, j_delta, k_delta);
-  AutoDerivative<double> smp = grid_interpolate(
-      sample_, interpolation_order_, i, j, k, i_delta, j_delta, k_delta);
+  AutoDerivative<double> ln =
+      grid_interpolate(line_, plane_extent_, interpolation_order_, i, j, k,
+                       i_delta, j_delta, k_delta);
+  AutoDerivative<double> smp =
+      grid_interpolate(sample_, plane_extent_, interpolation_order_, i, j, k,
+                       i_delta, j_delta, k_delta);
   if(ln.is_constant())
     res(0, ra) = 0;
   else
@@ -753,10 +811,11 @@ constexpr std::string_view szformat = "{:03d}{:03d}";
 
 //-----------------------------------------------------------------------
 /// The nodes of plane Zindex that have a value (the bounding box of
-/// them), or the whole plane if none has.
+/// them), or the whole plane if none has. This is what tre_string
+/// writes for the plane.
 //-----------------------------------------------------------------------
 
-RsmGrid::PlaneExtent RsmGrid::plane_extent(int Zindex) const
+RsmGrid::PlaneExtent RsmGrid::node_box(int Zindex) const
 {
   PlaneExtent res;
   int xmin = line_.rows(), xmax = -1, ymin = line_.cols(), ymax = -1;
@@ -788,7 +847,7 @@ std::string RsmGrid::tre_string() const
   // Before starting, check that all the data will fit. Give a better
   // error message for too large size.
   for(int i = 0; i < number_z(); ++i) {
-    PlaneExtent e = plane_extent(i);
+    PlaneExtent e = node_box(i);
     if(e.nx > 999 || e.ny > 999) {
       Exception err;
       err << "The NITF TRE supports a maximum number_x and number_y of 999\n"
@@ -828,7 +887,7 @@ std::string RsmGrid::tre_string() const
   // node (a fitted one) is written whole, with offsets of 0.
   std::vector<PlaneExtent> ext(static_cast<std::size_t>(number_z()));
   for(int i = 0; i < number_z(); ++i)
-    ext[static_cast<std::size_t>(i)] = plane_extent(i);
+    ext[static_cast<std::size_t>(i)] = node_box(i);
   res += str_check_size(
       std::format(gplaneformat, number_z(), z_delta_, x_delta_, y_delta_,
                   z_start_, x_start_ + ext[0].x0 * x_delta_,
@@ -964,7 +1023,8 @@ std::shared_ptr<RsmGrid> RsmGrid::read_tre_string(const std::string& Tre_in)
   // findings 202 and 207). We keep the convention of one array for all
   // the planes (see line_ in the header): the array covers every plane,
   // its first node is at the smallest offset, and the nodes a plane
-  // doesn't have are NaN.
+  // doesn't have are NaN. Each plane's extent is kept (plane_extent),
+  // the interpolation treats it as an edge.
   std::vector<int> xoff(static_cast<std::size_t>(num_z), 0);
   std::vector<int> yoff(static_cast<std::size_t>(num_z), 0);
   for(std::size_t i = 1; i < static_cast<std::size_t>(num_z); ++i) {
@@ -1011,6 +1071,12 @@ std::shared_ptr<RsmGrid> RsmGrid::read_tre_string(const std::string& Tre_in)
             psample[i](i1, i2);
       }
   }
+  res->plane_extent_.resize(static_cast<std::size_t>(num_z));
+  for(std::size_t i = 0; i < static_cast<std::size_t>(num_z); ++i)
+    res->plane_extent_[i] = PlaneExtent{.x0 = xoff[i] - xmin,
+                                        .y0 = yoff[i] - ymin,
+                                        .nx = pline[i].rows(),
+                                        .ny = pline[i].cols()};
   res->x_start_ += xmin * res->x_delta_;
   res->y_start_ += ymin * res->y_delta_;
   // res->nline_fit_ = 20;

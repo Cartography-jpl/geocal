@@ -819,15 +819,16 @@ def _independent():
 def test_f208_nga_order3_grids_agree_with_independent(case):
     # NGA's order 3 grids (case 4 from Case4_parsed.txt, its NITF is
     # damaged; case 5 i_6130e) evaluated by geocal and by the independent
-    # numpy evaluator of the TREs, at points anywhere in the grid, the
-    # cells at its edges and past its last node included (geocal shifts
-    # its window back inside the grid there, as the evaluator does).
-    # Left out: points whose window has nodes outside of their plane (the
-    # planes have per plane offsets and sizes, which geocal holds padded
-    # with NaN, so it falls back to a lower order there; the evaluator
-    # shifts the window inside each plane). That is where the forward
-    # table's points outside the RSM domain are. geocal was a 3 point
-    # interpolation (0.17 pixel off on case 4).
+    # numpy evaluator of the TREs, at points anywhere in the grid: the
+    # cells at its edges, past its last node, and next to and outside of
+    # the extent of each plane included (the planes have per plane
+    # offsets and sizes; geocal shifts its window inside each plane's
+    # extent, as the evaluator does). geocal was a 3 point interpolation
+    # (0.17 pixel off on case 4), then fell back to a lower order at the
+    # edges of the planes (1.09 pixel at case 4's outside corner). A point
+    # far outside of a plane is a long extrapolation (case 4's x offsets
+    # run 0 to -11): values to 4e4 pixel, where the two differ by round
+    # off, 1e-9 of the value.
     ind = _independent()
     if case == 4:
         tres = ind.read_tres_parsed(nga_sample("Case4_parsed.txt"))
@@ -836,13 +837,14 @@ def test_f208_nga_order3_grids_agree_with_independent(case):
     rng = np.random.default_rng(case)
     nchecked = 0
     nedge = 0
+    nplane_edge = 0
     worst = 0.0
     for tag, s in tres:
         if tag != "RSMGGA":
             continue
         ig = ind.Grid(s)
         assert ig.intord == 3
-        g = geocal.RsmGrid.read_tre_string(ind.pad_grid_tre(s))
+        g = geocal.RsmGrid.read_tre_string(s)
         assert g.interpolation_order == 3
         lg = np.array(g.line_grid)
         nx, ny, nz = lg.shape
@@ -856,7 +858,7 @@ def test_f208_nga_order3_grids_agree_with_independent(case):
                 ind.window(u, 3, nx), ind.window(v, 3, ny), ind.window(w, 3, nz)
             )
             if np.isnan(lg[win]).any():
-                continue
+                nplane_edge += 1
             i, j, k = int(u), int(v), int(w)
             if min(i, j, k) < 1 or i > nx - 3 or j > ny - 3 or k > nz - 3:
                 nedge += 1
@@ -865,8 +867,10 @@ def test_f208_nga_order3_grids_agree_with_independent(case):
             z = g.z_start + g.z_delta * w
             ic = g.image_coordinate(x, y, z)
             r, c = ig(x, y, z)
-            worst = max(worst, abs(ic.line - r), abs(ic.sample - c))
+            d = max(abs(ic.line - r), abs(ic.sample - c))
+            worst = max(worst, d / max(1.0, 1e-3 * max(abs(r), abs(c))))
             nchecked += 1
-    assert nchecked > 300
+    assert nchecked == 1800
     assert nedge > 50
+    assert nplane_edge > 300
     assert worst < 1e-6

@@ -829,6 +829,18 @@ BOOST_AUTO_TEST_CASE(interpolation_order_tre)
   }
 }
 
+namespace {
+// Remove the plane extents (class version 4) from an RsmGrid XML archive
+void erase_plane_extent(std::string& D)
+{
+  auto p = D.find("<plane_x0");
+  const std::string end = "</plane_ny>";
+  auto q = D.find(end);
+  BOOST_REQUIRE(p != std::string::npos && q != std::string::npos);
+  D.erase(p, q + end.size() - p);
+}
+} // namespace
+
 BOOST_AUTO_TEST_CASE(interpolation_order_serialize)
 {
   if(!have_serialize_supported())
@@ -841,15 +853,16 @@ BOOST_AUTO_TEST_CASE(interpolation_order_serialize)
   // An archive written before the order was saved (class version 2) was
   // evaluated with 3 points: it loads as order 2
   std::string old = d;
-  const std::string v3 = "class_name=\"GeoCal::RsmGrid\" tracking_level=\"1\" "
-                         "version=\"3\"";
-  auto p = old.find(v3);
+  const std::string v4 = "class_name=\"GeoCal::RsmGrid\" tracking_level=\"1\" "
+                         "version=\"4\"";
+  auto p = old.find(v4);
   BOOST_REQUIRE(p != std::string::npos);
-  old.replace(p + v3.size() - 2, 1, "2");
+  old.replace(p + v4.size() - 2, 1, "2");
   const std::string elem = "<interpolation_order>1</interpolation_order>";
   p = old.find(elem);
   BOOST_REQUIRE(p != std::string::npos);
   old.erase(p, elem.size());
+  erase_plane_extent(old);
   BOOST_CHECK_EQUAL(serialize_read_string<RsmGrid>(old)->interpolation_order(),
                     2);
   // A fresh grid, and its clone, have order 3
@@ -859,6 +872,146 @@ BOOST_AUTO_TEST_CASE(interpolation_order_serialize)
           RsmGrid(3, 3, 3, false, 11, 11, 2, 2, 1, 1, "", "fake-1", 1).clone())
           ->interpolation_order(),
       1);
+}
+
+// A plane's extent is an edge (fix plan 2, section 18): the RSMGGA lets
+// each plane have its own offset and size, and the window along x and y
+// is shifted inside the plane's extent (as the independent evaluator
+// does), not just inside the grid. So a polynomial of the grid's order
+// is exact anywhere in the grid, at the edges of each plane and outside
+// of a plane's extent (an extrapolation), the value and the jacobian.
+BOOST_AUTO_TEST_CASE(ragged_plane_extent)
+{
+  RsmGrid& r = *rg_from_rpc;
+  Array<double, 3> ln = r.line_grid();
+  Array<double, 3> smp = r.sample_grid();
+  const int nx = ln.rows(), ny = ln.cols(), nz = ln.depth();
+  BOOST_REQUIRE(nz == 4);
+  // The extents of the planes: x0, y0, nx, ny
+  const std::array<std::array<int, 4>, 4> ext = {{{2, 0, nx - 5, ny},
+                                                  {0, 3, nx - 2, ny - 3},
+                                                  {5, 1, nx - 6, ny - 4},
+                                                  {1, 2, nx - 1, ny - 2}}};
+  // Write it with the planes trimmed (tre_string writes each plane's
+  // nodes that have a value, with its offset), and read it back
+  for(int k = 0; k < nz; ++k)
+    for(int i = 0; i < nx; ++i)
+      for(int j = 0; j < ny; ++j) {
+        const auto& e = ext[static_cast<std::size_t>(k)];
+        if(i < e[0] || i >= e[0] + e[2] || j < e[1] || j >= e[1] + e[3]) {
+          ln(i, j, k) = std::numeric_limits<double>::quiet_NaN();
+          smp(i, j, k) = std::numeric_limits<double>::quiet_NaN();
+        }
+      }
+  std::shared_ptr<RsmGrid> rr = RsmGrid::read_tre_string(r.tre_string());
+  BOOST_REQUIRE_EQUAL(rr->line_grid().rows(), nx);
+  BOOST_REQUIRE_EQUAL(rr->line_grid().cols(), ny);
+  for(int k = 0; k < nz; ++k) {
+    const auto& e = ext[static_cast<std::size_t>(k)];
+    BOOST_CHECK_EQUAL(rr->plane_extent(k).x0, e[0]);
+    BOOST_CHECK_EQUAL(rr->plane_extent(k).y0, e[1]);
+    BOOST_CHECK_EQUAL(rr->plane_extent(k).nx, e[2]);
+    BOOST_CHECK_EQUAL(rr->plane_extent(k).ny, e[3]);
+  }
+  // A fitted grid's planes are the whole grid
+  BOOST_CHECK_EQUAL(r.plane_extent(2).x0, 0);
+  BOOST_CHECK_EQUAL(r.plane_extent(2).nx, nx);
+  // Put exact polynomial values in each plane (the TRE has 2 fractional
+  // digits)
+  Array<double, 3> rln = rr->line_grid();
+  for(int order = 1; order <= 3; ++order) {
+    rr->interpolation_order(order);
+    const int deg = order;
+    for(int k = 0; k < nz; ++k) {
+      const auto& e = ext[static_cast<std::size_t>(k)];
+      for(int i = e[0]; i < e[0] + e[2]; ++i)
+        for(int j = e[1]; j < e[1] + e[3]; ++j)
+          rln(i, j, k) =
+              100 * poly1(i, deg, 1) * poly1(j, deg, 0.7) * poly1(k, deg, 2);
+    }
+    double max_err = 0, max_jac_err = 0;
+    int n = 0;
+    for(int iu = 0; 0.37 * iu < nx - 0.05; ++iu)
+      for(double v : {0.0, 0.4, 1.5, 2.2, 3.6, 5.5, ny - 4.5, ny - 3.3,
+                      ny - 1.6, ny - 0.7})
+        for(double w : {0.0, 0.3, 0.5, 1.2, 1.7, 2.5, 2.9}) {
+          const double u = 0.37 * iu;
+          double x = rr->x_start() + rr->x_delta() * u;
+          double y = rr->y_start() + rr->y_delta() * v;
+          double z = rr->z_start() + rr->z_delta() * w;
+          ImageCoordinate ic = rr->image_coordinate(x, y, z);
+          double expect =
+              100 * poly1(u, deg, 1) * poly1(v, deg, 0.7) * poly1(w, deg, 2);
+          max_err = std::max(max_err, std::abs((ic.line - expect) / expect));
+          Array<double, 2> jac = rr->image_coordinate_jacobian(x, y, z);
+          std::array<double, 3> jl = {
+              100 * dpoly1(u, deg, 1) * poly1(v, deg, 0.7) * poly1(w, deg, 2) /
+                  rr->x_delta(),
+              100 * poly1(u, deg, 1) * dpoly1(v, deg, 0.7) * poly1(w, deg, 2) /
+                  rr->y_delta(),
+              100 * poly1(u, deg, 1) * poly1(v, deg, 0.7) * dpoly1(w, deg, 2) /
+                  rr->z_delta()};
+          for(std::size_t c = 0; c < 3; ++c)
+            max_jac_err = std::max(
+                max_jac_err, std::abs(jac(0, static_cast<int>(c)) - jl[c]) /
+                                 std::abs(jl[c]));
+          ++n;
+        }
+    BOOST_CHECK(n > 3000);
+    BOOST_CHECK_MESSAGE(max_err < 1e-10,
+                        "order " << order << " ragged error " << max_err);
+    BOOST_CHECK_MESSAGE(max_jac_err < 1e-8,
+                        "order " << order << " ragged jacobian error "
+                                 << max_jac_err);
+  }
+  // A missing node inside a plane still falls back to a lower order: a
+  // quadratic is exact with 3 of the 4 nodes, and the value is never NaN
+  rr->interpolation_order(3);
+  for(int k = 0; k < nz; ++k) {
+    const auto& e = ext[static_cast<std::size_t>(k)];
+    for(int i = e[0]; i < e[0] + e[2]; ++i)
+      for(int j = e[1]; j < e[1] + e[3]; ++j)
+        rln(i, j, k) = 100 * poly1(i, 2, 1) * poly1(j, 2, 0.7) * poly1(k, 2, 2);
+  }
+  rln(10, 10, 1) = std::numeric_limits<double>::quiet_NaN();
+  ImageCoordinate ic = rr->image_coordinate(
+      rr->x_start() + rr->x_delta() * 11.5, rr->y_start() + rr->y_delta() * 10,
+      rr->z_start() + rr->z_delta() * 1);
+  double expect = 100 * poly1(11.5, 2, 1) * poly1(10, 2, 0.7) * poly1(1, 2, 2);
+  BOOST_CHECK_SMALL((ic.line - expect) / expect, 1e-11);
+  rln(10, 10, 1) = 100 * poly1(10, 2, 1) * poly1(10, 2, 0.7) * poly1(1, 2, 2);
+  // The extents are kept by serialization; an archive of class version 3
+  // or older has planes of the whole grid
+  if(have_serialize_supported()) {
+    std::string d = serialize_write_string(rr);
+    std::shared_ptr<RsmGrid> rs = serialize_read_string<RsmGrid>(d);
+    for(int k = 0; k < nz; ++k) {
+      BOOST_CHECK_EQUAL(rs->plane_extent(k).x0, rr->plane_extent(k).x0);
+      BOOST_CHECK_EQUAL(rs->plane_extent(k).y0, rr->plane_extent(k).y0);
+      BOOST_CHECK_EQUAL(rs->plane_extent(k).nx, rr->plane_extent(k).nx);
+      BOOST_CHECK_EQUAL(rs->plane_extent(k).ny, rr->plane_extent(k).ny);
+    }
+    double x = rr->x_start() + rr->x_delta() * 0.5;
+    double y = rr->y_start() + rr->y_delta() * 1.2;
+    double z = rr->z_start() + rr->z_delta() * 1.4;
+    BOOST_CHECK_CLOSE(rs->image_coordinate(x, y, z).line,
+                      rr->image_coordinate(x, y, z).line, 1e-12);
+    const std::string v4 =
+        "class_name=\"GeoCal::RsmGrid\" tracking_level=\"1\" "
+        "version=\"4\"";
+    auto p = d.find(v4);
+    BOOST_REQUIRE(p != std::string::npos);
+    d.replace(p + v4.size() - 2, 1, "3");
+    erase_plane_extent(d);
+    rs = serialize_read_string<RsmGrid>(d);
+    BOOST_CHECK_EQUAL(rs->plane_extent(1).x0, 0);
+    BOOST_CHECK_EQUAL(rs->plane_extent(1).nx, nx);
+    BOOST_CHECK_EQUAL(rs->plane_extent(1).ny, ny);
+  }
+  // A clone is a new grid of the same shape, with whole planes
+  auto cl = std::dynamic_pointer_cast<RsmGrid>(rr->clone());
+  BOOST_CHECK_EQUAL(cl->plane_extent(3).x0, 0);
+  BOOST_CHECK_EQUAL(cl->plane_extent(3).nx, nx);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

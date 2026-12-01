@@ -2,7 +2,7 @@
 <!DOCTYPE boost_serialization>
 <boost_serialization signature="serialization::archive" version="20">
 <geocal_object class_id="0" tracking_level="0" version="1">
-	<px class_id="2" class_name="GeoCal::RsmGrid" tracking_level="1" version="3" object_id="_0">
+	<px class_id="2" class_name="GeoCal::RsmGrid" tracking_level="1" version="4" object_id="_0">
 		<RsmBase class_id="3" tracking_level="0" version="1">
 			<image_identifier></image_identifier>
 			<rsm_support_data_edition>fake-1</rsm_support_data_edition>
@@ -12840,6 +12840,38 @@
 		<col_section_number>1</col_section_number>
 		<have_z_range>0</have_z_range>
 		<interpolation_order>3</interpolation_order>
+		<plane_x0>
+			<count>4</count>
+			<item_version>0</item_version>
+			<item>0</item>
+			<item>0</item>
+			<item>0</item>
+			<item>0</item>
+		</plane_x0>
+		<plane_y0>
+			<count>4</count>
+			<item_version>0</item_version>
+			<item>0</item>
+			<item>0</item>
+			<item>0</item>
+			<item>0</item>
+		</plane_y0>
+		<plane_nx>
+			<count>4</count>
+			<item_version>0</item_version>
+			<item>40</item>
+			<item>40</item>
+			<item>40</item>
+			<item>40</item>
+		</plane_nx>
+		<plane_ny>
+			<count>4</count>
+			<item_version>0</item_version>
+			<item>40</item>
+			<item>40</item>
+			<item>40</item>
+			<item>40</item>
+		</plane_ny>
 	</px>
 </geocal_object>
 </boost_serialization>

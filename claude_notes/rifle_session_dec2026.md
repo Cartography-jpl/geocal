@@ -192,3 +192,11 @@ Side effect of the VICAR plugin update: the old plugin build was the only thing 
 `gdal.pc` has `-lexpat`, so relinking libgeocal failed (`cannot find -lexpat`; found in build-tsan-mspi). Fixed with
 `pixi add expat` in build-pixi (`expat >=2.11.0,<3` now in pixi.toml) and `make install` again. The pixi.toml/lock in
 `build-pixi` carry both changes.
+
+**Item 5 result (2026-11-30): clean.** `build-tsan-mspi` built (C++ only, no python bindings). All 13 MSPI suites (`ifstream_cs`,
+`mspi_config_file`, `mspi_paraxial_transform`, `mspi_camera`, `mspi_gimbal`, `air_mspi_orbit`, `ground_mspi_orbit`,
+`ground_mspi_igc`, `air_mspi_file`, `air_mspi_time_table`, `air_mspi_l1b1`, `air_mspi_igc`, `air_mspi_igc_collection`) pass with 0
+ThreadSanitizer reports (`TSAN_OPTIONS=halt_on_error=1:second_deadlock_stack=1:suppressions=script/tsan.supp`; logs
+`build-tsan-mspi/tsan_<suite>.log`). Caveat: TSan only sees threads the tests start; I did not check which of these
+suites run code from several threads, and the python-side AirMSPI use is not covered (no bindings in this build).
+Remaining: brief item 5 (1.28 vs 2.0 pipelines; `build-swig-final` has no env, no 1.28 install), and the rechecks (7) that wait on fixes.

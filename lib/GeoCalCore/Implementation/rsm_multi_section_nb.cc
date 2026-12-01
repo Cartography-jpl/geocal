@@ -28,12 +28,13 @@ void init_rsm_multi_section(nb::module_& m)
            const std::shared_ptr<ImageGroundConnection>& Igc,
            const CoordinateConverter& Cconv, double Min_height,
            double Max_height, int Min_line, int Max_line, int Min_sample,
-           int Max_sample) -> decltype(auto) {
+           int Max_sample, std::optional<double> Max_error) -> decltype(auto) {
           return self.fit(*Igc, Cconv, Min_height, Max_height, Min_line,
-                          Max_line, Min_sample, Max_sample);
+                          Max_line, Min_sample, Max_sample, Max_error);
         },
         "Igc"_a, "Cconv"_a, "Min_height"_a, "Max_height"_a, "Min_line"_a,
-        "Max_line"_a, "Min_sample"_a, "Max_sample"_a, doc("fit"));
+        "Max_line"_a, "Min_sample"_a, "Max_sample"_a, "Max_error"_a = 1.0,
+        doc("fit"));
     c.def(
         "fit_start",
         [](RsmMultiSection& self,
@@ -52,11 +53,13 @@ void init_rsm_multi_section(nb::module_& m)
         [](RsmMultiSection& self, int i, int j,
            const std::shared_ptr<ImageGroundConnection>& Igc,
            const CoordinateConverter& Cconv, double Min_height,
-           double Max_height) -> decltype(auto) {
-          return self.fit_section(i, j, *Igc, Cconv, Min_height, Max_height);
+           double Max_height,
+           std::optional<double> Max_error) -> decltype(auto) {
+          return self.fit_section(i, j, *Igc, Cconv, Min_height, Max_height,
+                                  Max_error);
         },
         "i"_a, "j"_a, "Igc"_a, "Cconv"_a, "Min_height"_a, "Max_height"_a,
-        doc("fit_section"));
+        "Max_error"_a = 1.0, doc("fit_section"));
     c.def("fit_section",
           nb::overload_cast<int, int, const blitz::Array<double, 2>&>(
               &RsmMultiSection::fit_section),

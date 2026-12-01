@@ -58,10 +58,12 @@ void init_rsm(nb::module_& m)
     c.def(
         "fit",
         [](Rsm& self, const std::shared_ptr<ImageGroundConnection>& Igc,
-           double Min_height, double Max_height) -> decltype(auto) {
-          return self.fit(*Igc, Min_height, Max_height);
+           double Min_height, double Max_height,
+           std::optional<double> Max_error) -> decltype(auto) {
+          return self.fit(*Igc, Min_height, Max_height, Max_error);
         },
-        "Igc"_a, "Min_height"_a, "Max_height"_a, doc("fit"));
+        "Igc"_a, "Min_height"_a, "Max_height"_a, "Max_error"_a = 1.0,
+        doc("fit"));
     c.def("fit_data", &Rsm::fit_data, "Data"_a, "Nline"_a, "Nsamp"_a,
           doc("fit_data"));
     c.def(

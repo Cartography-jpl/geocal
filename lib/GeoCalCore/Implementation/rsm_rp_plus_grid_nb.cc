@@ -25,12 +25,13 @@ void init_rsm_rp_plus_grid(nb::module_& m)
            const std::shared_ptr<ImageGroundConnection>& Igc,
            const CoordinateConverter& Cconv, double Min_height,
            double Max_height, int Min_line, int Max_line, int Min_sample,
-           int Max_sample) -> decltype(auto) {
+           int Max_sample, std::optional<double> Max_error) -> decltype(auto) {
           return self.fit(*Igc, Cconv, Min_height, Max_height, Min_line,
-                          Max_line, Min_sample, Max_sample);
+                          Max_line, Min_sample, Max_sample, Max_error);
         },
         "Igc"_a, "Cconv"_a, "Min_height"_a, "Max_height"_a, "Min_line"_a,
-        "Max_line"_a, "Min_sample"_a, "Max_sample"_a, doc("fit"));
+        "Max_line"_a, "Min_sample"_a, "Max_sample"_a, "Max_error"_a = 1.0,
+        doc("fit"));
     c.def_prop_ro(
         "rational_polynomial",
         nb::overload_cast<>(&RsmRpPlusGrid::rational_polynomial, nb::const_),

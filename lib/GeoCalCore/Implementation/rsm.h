@@ -54,7 +54,7 @@ public:
   blitz::Array<double, 2>
   image_coordinate_jac_parm(const GroundCoordinate& Gc) const;
   void fit(const ImageGroundConnection& Igc, double Min_height,
-           double Max_height);
+           double Max_height, std::optional<double> Max_error = 1.0);
   void fit_data(const blitz::Array<double, 2>& Data, int Nline,
                 int Nsamp) const;
   void fill_in_ground_domain_vertex(const ImageGroundConnection& Igc,

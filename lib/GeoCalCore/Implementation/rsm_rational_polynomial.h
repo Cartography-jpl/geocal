@@ -2,6 +2,7 @@
 #include "rsm_polynomial.h"
 #include "rsm_base.h"
 #include "image_coordinate.h"
+#include <array>
 #include <optional>
 #include <vector>
 
@@ -74,7 +75,8 @@ public:
                 const std::vector<double>& Y, const std::vector<double>& Z);
   void fit(const ImageGroundConnection& Igc, const CoordinateConverter& Cconv,
            double Min_height, double Max_height, int Min_line, int Max_line,
-           int Min_sample, int Max_sample) override;
+           int Min_sample, int Max_sample,
+           std::optional<double> Max_error = 1.0) override;
   std::vector<std::shared_ptr<FitConditioning>> fit_conditioning(
       const std::vector<double>& Line, const std::vector<double>& Sample,
       const std::vector<double>& X, const std::vector<double>& Y,
@@ -258,7 +260,7 @@ private:
                   blitz::Array<double, 2>& Smp_jac,
                   blitz::Array<double, 1>& Ln_lhs,
                   blitz::Array<double, 1>& Smp_lhs) const;
-  void fit_regularized(
+  std::array<double, 2> fit_regularized(
       const std::vector<double>& Line, const std::vector<double>& Sample,
       const std::vector<double>& X, const std::vector<double>& Y,
       const std::vector<double>& Z, const blitz::Array<int, 3>& Node_index,

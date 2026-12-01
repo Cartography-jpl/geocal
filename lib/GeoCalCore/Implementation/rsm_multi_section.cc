@@ -187,12 +187,13 @@ void RsmMultiSection::fit(const ImageGroundConnection& Igc,
                           double Max_height, [[maybe_unused]] int Min_line,
                           [[maybe_unused]] int Max_line,
                           [[maybe_unused]] int Min_sample,
-                          [[maybe_unused]] int Max_sample)
+                          [[maybe_unused]] int Max_sample,
+                          std::optional<double> Max_error)
 {
   fit_start(Igc, Cconv, Min_height, Max_height);
   for(int i = 0; i < sec.rows(); ++i)
     for(int j = 0; j < sec.cols(); ++j)
-      fit_section(i, j, Igc, Cconv, Min_height, Max_height);
+      fit_section(i, j, Igc, Cconv, Min_height, Max_height, Max_error);
 }
 
 void RsmMultiSection::fit_data(const blitz::Array<double, 2>& Data,
@@ -304,13 +305,16 @@ void RsmMultiSection::fit_start(const blitz::Array<double, 2>& Data)
 
 //-----------------------------------------------------------------------
 /// Fit a single segment. This is intended for doing parallel fitting
-/// in python.
+/// in python. Max_error is passed to the section's fit (see
+/// RsmBase::fit: a section that is a RsmRationalPolynomial throws if
+/// its largest error at its validation points is larger).
 //-----------------------------------------------------------------------
 
 const std::shared_ptr<RsmBase>&
 RsmMultiSection::fit_section(int i, int j, const ImageGroundConnection& Igc,
                              const CoordinateConverter& Cconv,
-                             double Min_height, double Max_height)
+                             double Min_height, double Max_height,
+                             std::optional<double> Max_error)
 {
   range_check(i, 0, sec.rows());
   range_check(j, 0, sec.cols());
@@ -320,7 +324,8 @@ RsmMultiSection::fit_section(int i, int j, const ImageGroundConnection& Igc,
                           Igc.number_line() - 1),
                  std::max(static_cast<int>(nsamp_sec * j) - border_, 0),
                  std::min(static_cast<int>(nsamp_sec * (j + 1)) + border_,
-                          Igc.number_sample() - 1));
+                          Igc.number_sample() - 1),
+                 Max_error);
   return sec(i, j);
 }
 

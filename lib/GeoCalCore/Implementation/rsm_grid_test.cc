@@ -281,9 +281,11 @@ BOOST_AUTO_TEST_CASE(fit_corr_test)
   // correction back gives the Igc.
   double hmin = rpc.height_offset - rpc.height_scale;
   double hmax = rpc.height_offset + rpc.height_scale;
+  // A linear polynomial, 120 pixels off: a first approximation the grid
+  // corrects, so no maximum error
   RsmRationalPolynomial rp(1, 1, 1, 0, 0, 0, 1, 0);
   rp.fit(*igc, *cconv, hmin, hmax, 0, static_cast<int>(rpc.line_offset * 2), 0,
-         static_cast<int>(rpc.sample_offset * 2));
+         static_cast<int>(rpc.sample_offset * 2), std::nullopt);
   RsmGrid g(20, 20, 4, false);
   g.fit_corr(*igc, *cconv, rp);
   BOOST_CHECK_EQUAL(g.min_line(), rp.min_line());
@@ -509,9 +511,11 @@ BOOST_AUTO_TEST_CASE(max_is_last_node)
 {
   double hmin = rpc.height_offset - rpc.height_scale;
   double hmax = rpc.height_offset + rpc.height_scale;
+  // A linear polynomial, 120 pixels off: a first approximation the grid
+  // corrects, so no maximum error
   RsmRationalPolynomial rp(1, 1, 1, 0, 0, 0, 1, 0);
   rp.fit(*igc, *cconv, hmin, hmax, 0, static_cast<int>(rpc.line_offset * 2), 0,
-         static_cast<int>(rpc.sample_offset * 2));
+         static_cast<int>(rpc.sample_offset * 2), std::nullopt);
   RsmGrid g(20, 20, 4, false);
   g.fit_corr(*igc, *cconv, rp);
   BOOST_CHECK_CLOSE(g.max_z(), rp.max_z(), 1e-6);

@@ -93,6 +93,34 @@ def test_igc_to_rpc_max_error(isolated_dir, igc_two_meter_pushbroom):
 
 
 @require_serialize
+def test_igc_to_rpc_max_error_default(isolated_dir, igc_staring):
+    # The default --max-error is 1 pixel: igc_staring (+-66 degrees) can't be
+    # an RPC, and is refused; --max-error=none writes it anyway
+    geocal.write_shelve("igc.xml", igc_staring)
+    r = run_bin(
+        "igc_to_rpc",
+        "--grid-number=10",
+        "--height-min=-100",
+        "--height-max=100",
+        "igc.xml",
+        "rpc_igc.xml",
+        check=False,
+    )
+    assert r.returncode != 0
+    assert "Max_error = 1 pixels" in r.stderr
+    run_bin(
+        "igc_to_rpc",
+        "--grid-number=10",
+        "--height-min=-100",
+        "--height-max=100",
+        "--max-error=none",
+        "igc.xml",
+        "rpc_igc.xml",
+    )
+    assert geocal.read_shelve("rpc_igc.xml").rpc.error_random > 10
+
+
+@require_serialize
 def test_igc_to_rpc_bad_input(isolated_dir):
     r = run_bin("igc_to_rpc", "nothere.xml", "out.xml", check=False)
     assert r.returncode != 0

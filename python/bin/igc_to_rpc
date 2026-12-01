@@ -30,9 +30,10 @@ Options:
        RPC, in each direction [default: 20]
 
   --max-error=f
-       If given, fail if the RPC's largest line or sample error (pixels)
-       at the validation points (the centres of the fit grid's cells) is
-       larger than this.
+       Fail if the RPC's largest line or sample error (pixels) at the
+       validation points (the centres of the fit grid's cells) is larger
+       than this. "none" turns the check off (the RPC is written whatever
+       its error). [default: 1.0]
 
   --fit-height-offset
        Fit for the height offset, in addition to RPC parameters. Note that
@@ -78,7 +79,7 @@ igc_in = geocal.read_shelve(args.input)
 rpc = geocal.Rpc.generate_rpc(igc_in, args.height_min, args.height_max,
                        args.grid_number, args.grid_number,
                        args.grid_number, True, True,
-                       None if args.max_error is None
+                       None if str(args.max_error).lower() == "none"
                        else float(args.max_error))
 fln = [False] * 20
 fsmp = [False] * 20

@@ -358,10 +358,12 @@ void set_coefficient(RsmPolynomial& Num, RsmPolynomial& Den,
 /// coordinates of ground points that are not fit points) they choose
 /// the regularization, otherwise one point in 5 of the data is held
 /// out. The RMS error at the validation (or held out) points is
-/// recorded in line_fit_error and sample_fit_error.
+/// recorded in line_fit_error and sample_fit_error. Returns the largest
+/// absolute line and sample error at the validation points (0 with no
+/// validation points).
 //-----------------------------------------------------------------------
 
-void RsmRationalPolynomial::fit_regularized(
+std::array<double, 2> RsmRationalPolynomial::fit_regularized(
     const std::vector<double>& Line, const std::vector<double>& Sample,
     const std::vector<double>& X, const std::vector<double>& Y,
     const std::vector<double>& Z, const blitz::Array<int, 3>& Node_index,
@@ -385,6 +387,7 @@ void RsmRationalPolynomial::fit_regularized(
   Array<double, 1> vxs = normalize(Vx, x_offset_, x_scale_);
   Array<double, 1> vys = normalize(Vy, y_offset_, y_scale_);
   Array<double, 1> vzs = normalize(Vz, z_offset_, z_scale_);
+  std::array<double, 2> vmax{0, 0};
   for(bool line_coord : {true, false}) {
     RsmPolynomial& num = (line_coord ? line_num_ : sample_num_);
     RsmPolynomial& den = (line_coord ? line_den_ : sample_den_);
@@ -447,7 +450,10 @@ void RsmRationalPolynomial::fit_regularized(
       line_fit_error_ = ferr;
     else
       sample_fit_error_ = ferr;
+    if(!vtrue.empty() && r.error.rows() > 0)
+      vmax[line_coord ? 0 : 1] = r.max_abs_error();
   }
+  return vmax;
 }
 
 //-----------------------------------------------------------------------
@@ -537,13 +543,22 @@ void RsmRationalPolynomial::check_denominator(
 /// calls). The RMS error there is recorded in line_fit_error and
 /// sample_fit_error. A fit whose denominator still has a pole over the
 /// image and height range (see check_denominator) throws.
+///
+/// If the largest line or sample error at the validation points is
+/// more than Max_error pixels (1 by default) the fit throws: a
+/// rational polynomial can't represent Igc that well over this range
+/// (for example a staring camera over a wide field). Pass std::nullopt
+/// (None in python) to turn the check off and keep the fit, as
+/// RsmRpPlusGrid does for its rational polynomial (its grid corrects
+/// it). The fit is kept either way, so after an exception the object
+/// holds the fit that was refused.
 //-----------------------------------------------------------------------
 
 void RsmRationalPolynomial::fit(const ImageGroundConnection& Igc,
                                 const CoordinateConverter& Cconv,
                                 double Min_height, double Max_height,
                                 int Min_line, int Max_line, int Min_sample,
-                                int Max_sample)
+                                int Max_sample, std::optional<double> Max_error)
 {
   std::vector<double> line, sample, x, y, z;
   // The first pass grid, kept to check the denominators after the fit
@@ -658,9 +673,21 @@ void RsmRationalPolynomial::fit(const ImageGroundConnection& Igc,
             throw;
         }
       }
-  fit_regularized(line, sample, x, y, z, node_index, vline, vsample, vx, vy,
-                  vz);
+  std::array<double, 2> vmax = fit_regularized(
+      line, sample, x, y, z, node_index, vline, vsample, vx, vy, vz);
   check_denominator(node_index, x, y, z);
+  if(Max_error && !(vmax[0] <= *Max_error && vmax[1] <= *Max_error))
+    throw Exception(std::format(
+        "RsmRationalPolynomial fit (row section {}, column section {}): the "
+        "largest error at the validation points (the centres of the first "
+        "pass grid's cells) is {} pixels in line and {} in sample, more "
+        "than Max_error = {} pixels. A rational polynomial can't represent "
+        "this image ground connection that well over this image and height "
+        "range. Use more sections (RsmMultiSection), a smaller height "
+        "range, or a grid (RsmGrid, RsmRpPlusGrid); or pass Max_error=None "
+        "(std::nullopt in C++) to accept this fit",
+        row_section_number_, col_section_number_, vmax[0], vmax[1],
+        *Max_error));
 }
 
 void RsmRationalPolynomial::fit_data(const blitz::Array<double, 2>& Data,

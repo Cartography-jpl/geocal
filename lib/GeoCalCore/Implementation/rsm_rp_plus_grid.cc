@@ -134,14 +134,18 @@ RsmRpPlusGrid::image_coordinate(const blitz::Array<double, 3>& X,
 void RsmRpPlusGrid::fit(const ImageGroundConnection& Igc,
                         const CoordinateConverter& Cconv, double Min_height,
                         double Max_height, int Min_line, int Max_line,
-                        int Min_sample, int Max_sample)
+                        int Min_sample, int Max_sample,
+                        [[maybe_unused]] std::optional<double> Max_error)
 {
   auto g = std::dynamic_pointer_cast<RsmGrid>(rgrid);
   if(!g)
     throw Exception("RsmRpPlusGrid::fit is only implemented for a single "
                     "RsmGrid correction grid, not a RsmMultiSection");
+  // The rational polynomial is a first approximation the grid corrects,
+  // so it is fitted with no maximum error (Max_error is for a rational
+  // polynomial that is the whole model, see RsmBase::fit).
   rp->fit(Igc, Cconv, Min_height, Max_height, Min_line, Max_line, Min_sample,
-          Max_sample);
+          Max_sample, std::nullopt);
   g->fit_corr(Igc, Cconv, *rp);
 }
 

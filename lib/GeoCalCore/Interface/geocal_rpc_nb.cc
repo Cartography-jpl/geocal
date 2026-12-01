@@ -70,8 +70,7 @@ void init_geocal_rpc(nb::module_& m)
         },
         "Igc"_a, "Min_height"_a, "Max_height"_a, "Nln"_a = 20, "Nsmp"_a = 20,
         "Nheight"_a = 20, "Skip_masked_point"_a = false,
-        "Ignore_error"_a = false, "Max_error"_a = nb::none(),
-        doc("generate_rpc"));
+        "Ignore_error"_a = false, "Max_error"_a = 1.0, doc("generate_rpc"));
     c.def("ground_coordinate",
           nb::overload_cast<const ImageCoordinate&, const Dem&>(
               &Rpc::ground_coordinate, nb::const_),

@@ -2792,10 +2792,24 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     push broom staring at a point (the `igc_staring` test fixture, +-66
     degrees) gives a pole free RPC or RSM that is 1400 to 1900 px off, and
     `igc_staring2` 3 px (as in 1.x); use sections, an `RsmGrid`, or the
-    rigorous model. `generate_rpc` takes a new optional last argument
-    `Max_error` (pixels; python keyword, default None): if given, it raises
-    when the largest line or sample error at the validation points is
-    larger. `igc_to_rpc` has the matching `--max-error`.
+    rigorous model. **Such a fit now raises by default:** `generate_rpc`
+    takes a new last argument `Max_error` (pixels, **default 1**; None in
+    python, `std::nullopt` in C++, turns the check off) and raises when the
+    largest line or sample error at the validation points is larger, with
+    a message naming the error, the limit, and the ways out (split the
+    image, a smaller height range, GLAS/GFM, or `Max_error=None`).
+    `igc_to_rpc --max-error` defaults to 1, and `--max-error=none` turns
+    the check off. The RSM fits do the same for a rational polynomial that
+    is the whole model: `RsmBase.fit` (so `RsmRationalPolynomial.fit`,
+    `RsmMultiSection.fit` and `fit_section`, each section checked, the
+    message naming it) and `Rsm.fit` take `Max_error` (default 1) as their
+    last argument. `RsmRpPlusGrid` fits its rational polynomial with no
+    check (the grid corrects it), and `RsmGrid` ignores it. `fit_data`,
+    `Rpc.fit_all` and `Rpc.fit` have no maximum error. **A fit that was
+    returned silently (for example `igc_staring`, 1.5e3 px off, or
+    `igc_staring2` as one RPC, 2.9 px) now raises**: pass `Max_error=None`
+    (or a larger value) to get it as before. `mars_rsm` (`RsmRpPlusGrid`
+    models) is unaffected.
   - `generate_rpc` fills in **`error_bias` and `error_random`** (they were
     0): the RMS per horizontal axis, in meters as the RPC00B TRE and GDAL's
     RPC metadata define them, of the mean and of the scatter of the

@@ -92,18 +92,18 @@ public:
 
   void fit(const ImageGroundConnection& Igc, const CoordinateConverter& Cconv,
            double Min_height, double Max_height, int Min_line, int Max_line,
-           int Min_sample, int Max_sample) override;
+           int Min_sample, int Max_sample,
+           std::optional<double> Max_error = 1.0) override;
   void fit_data(const blitz::Array<double, 2>& Data, int Min_line, int Max_line,
                 int Min_sample, int Max_sample) override;
   void fit_start(const ImageGroundConnection& Igc,
                  const CoordinateConverter& Cconv, double Min_height,
                  double Max_height);
   void fit_start(const blitz::Array<double, 2>& Data);
-  const std::shared_ptr<RsmBase>& fit_section(int i, int j,
-                                              const ImageGroundConnection& Igc,
-                                              const CoordinateConverter& Cconv,
-                                              double Min_height,
-                                              double Max_height);
+  const std::shared_ptr<RsmBase>&
+  fit_section(int i, int j, const ImageGroundConnection& Igc,
+              const CoordinateConverter& Cconv, double Min_height,
+              double Max_height, std::optional<double> Max_error = 1.0);
   const std::shared_ptr<RsmBase>&
   fit_section(int i, int j, const blitz::Array<double, 2>& Data);
   int min_line() const override { return lp.min_line(); }

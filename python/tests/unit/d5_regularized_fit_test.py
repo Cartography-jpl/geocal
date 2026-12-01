@@ -31,8 +31,10 @@ from geocal import (
     QuaternionCamera,
     Rpc,
     Rsm,
+    RsmGrid,
     RsmMultiSection,
     RsmRationalPolynomial,
+    RsmRpPlusGrid,
     SimpleDem,
     Time,
 )
@@ -129,7 +131,7 @@ def test_push_broom_rpc(isolated_dir, igc_two_meter_pushbroom):
     assert 0 <= rpc.error_bias < 0.01
     assert 0 < rpc.error_random < 0.01
     assert rpc2.error_bias == pytest.approx(0.0)
-    # A tolerance is only checked when given
+    # The default maximum error (1 pixel) passes; a tighter one refuses
     with pytest.raises(RuntimeError, match="Max_error"):
         Rpc.generate_rpc(igc, 0, 2000, Max_error=1e-6)
     Rpc.generate_rpc(igc, 0, 2000, Max_error=0.01)
@@ -201,14 +203,19 @@ def test_staring_rpc_edges(igc_staring, igc_staring2):
     # The edges: igc_staring2 (a push broom staring near a point) as one RPC is
     # 3 px off between the fit points, as it was in 1.x; igc_staring (+-66
     # degrees) has no usable rational fit at all: the regularized search ends
-    # pole free as a near polynomial, 1900 px off. generate_rpc returns them
-    # (no pole); Max_error is the way to refuse them.
-    r2 = Rpc.generate_rpc(igc_staring2, -100, 100)
+    # pole free as a near polynomial, 1900 px off. With the default Max_error
+    # of 1 pixel generate_rpc refuses both (it returned them, decided
+    # 2026-11-30); Max_error=None returns them.
+    for igc in (igc_staring2, igc_staring):
+        with pytest.raises(RuntimeError, match="Max_error = 1 pixels") as e:
+            Rpc.generate_rpc(igc, -100, 100)
+        assert "Max_error=None" in str(e.value)
+        assert "GLAS/GFM" in str(e.value)
+    r2 = Rpc.generate_rpc(igc_staring2, -100, 100, Max_error=None)
     e2 = rpc_error(r2, random_points(igc_staring2, -100, 100, n=300))
     assert 0.5 < e2 < 10
-    with pytest.raises(RuntimeError, match="Max_error"):
-        Rpc.generate_rpc(igc_staring2, -100, 100, Max_error=0.5)
-    r = Rpc.generate_rpc(igc_staring, -100, 100)
+    Rpc.generate_rpc(igc_staring2, -100, 100, Max_error=10)
+    r = Rpc.generate_rpc(igc_staring, -100, 100, Max_error=None)
     assert rpc_error(r, random_points(igc_staring, -100, 100, n=300)) > 100
     assert r.error_random > 10
 
@@ -263,8 +270,9 @@ def test_staring_rsm_edges(igc_staring, igc_staring2):
     # igc_staring2 as one section is 0.8 px off between the fit points; in
     # 3 x 2 sections 0.4 px at worst (0.03 px RMS). igc_staring (+-66
     # degrees) is 1400 px off as one rational polynomial: it needs a grid (or
-    # many sections). The recorded fit errors show it.
-    def fit(igc, nsec):
+    # many sections). The recorded fit errors show it, and the default
+    # Max_error (1 pixel) refuses it; Max_error=None keeps the fit.
+    def fit(igc, nsec, max_error=1.0):
         p = LocalRcParameter(igc, 0, -1, -1, LocalRcParameter.FOLLOW_LINE_FULL)
         rp = RsmRationalPolynomial(4, 4, 3, 3, 3, 3, 4, 3)
         base = (
@@ -275,7 +283,7 @@ def test_staring_rsm_edges(igc_staring, igc_staring2):
             )
         )
         rsm = Rsm(base, LocalRcConverter(p))
-        rsm.fit(igc, -100, 100)
+        rsm.fit(igc, -100, 100, max_error)
         return rsm, base
 
     pts2 = random_points(igc_staring2, -100, 100, n=300)
@@ -285,6 +293,32 @@ def test_staring_rsm_edges(igc_staring, igc_staring2):
     assert base.line_fit_error > 0.01
     rsm, _ = fit(igc_staring2, (3, 2))
     assert rsm_error(rsm, pts2) < e1
-    rsm, base = fit(igc_staring, (1, 1))
+    with pytest.raises(RuntimeError, match="Max_error = 1 pixels") as e:
+        fit(igc_staring, (1, 1))
+    assert "Max_error=None" in str(e.value)
+    assert "row section 1, column section 1" in str(e.value)
+    rsm, base = fit(igc_staring, (1, 1), None)
     assert rsm_error(rsm, random_points(igc_staring, -100, 100, n=300)) > 100
     assert math.hypot(base.line_fit_error, base.sample_fit_error) > 10
+
+
+def test_max_error_whole_model_only(igc_staring):
+    # The default Max_error (1 pixel) is for a rational polynomial that is
+    # the whole model: each section of a RsmMultiSection is checked (and the
+    # message names it), RsmRpPlusGrid's rational polynomial is not (its grid
+    # corrects it), whatever Max_error says.
+    p = LocalRcParameter(igc_staring, 0, -1, -1, LocalRcParameter.FOLLOW_LINE_FULL)
+
+    def rp():
+        return RsmRationalPolynomial(3, 3, 3, 3, 3, 3, 3, 3, 10, 10, 5, 10)
+
+    ms = RsmMultiSection(igc_staring.number_line, igc_staring.number_sample, 2, 1, rp())
+    rsm = Rsm(ms, LocalRcConverter(p))
+    with pytest.raises(RuntimeError, match="Max_error = 1 pixels"):
+        rsm.fit(igc_staring, -100, 100)
+    rsm.fit(igc_staring, -100, 100, None)
+    with pytest.raises(RuntimeError, match=r"row section \d, column section 1"):
+        ms.fit_section(0, 0, igc_staring, LocalRcConverter(p), -100, 100, 1e-6)
+    rsm = Rsm(RsmRpPlusGrid(rp(), RsmGrid(10, 10, 5)), LocalRcConverter(p))
+    rsm.fit(igc_staring, -100, 100)
+    rsm.fit(igc_staring, -100, 100, 1e-6)

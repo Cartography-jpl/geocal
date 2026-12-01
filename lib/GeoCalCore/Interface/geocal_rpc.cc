@@ -89,8 +89,13 @@ const double Rpc::denominator_tolerance = 0.05;
 /// are the error of the RPC as an approximation of Igc only (not of
 /// Igc itself), and the TRE keeps 2 decimals, so a good fit shows as 0.
 ///
-/// If Max_error (pixels) is given, we throw an exception if the
-/// largest line or sample error at the validation points is larger.
+/// If the largest line or sample error at the validation points is
+/// more than Max_error pixels (1 by default), we throw an exception: an
+/// RPC can't represent Igc that well over this image and height range
+/// (for example a staring camera over a wide field, igc_staring). Pass
+/// std::nullopt (None in python, igc_to_rpc --max-error=none) to turn
+/// the check off and return the RPC whatever its error (error_bias and
+/// error_random still say how good it is).
 ///
 /// After the fit, the line and sample denominators are checked over
 /// the image and height range on a grid finer than the fit's. If
@@ -319,7 +324,11 @@ Rpc Rpc::generate_rpc(const ImageGroundConnection& Igc, double Min_height,
             "points (the centres of the fit grid's cells) is {} pixels, "
             "more than Max_error = {} pixels. An RPC can't represent this "
             "image ground connection that well over this image and height "
-            "range",
+            "range. Split the image (fit sections, e.g. an Rsm with a "
+            "RsmMultiSection, or a grid), use a smaller height range or a "
+            "physical sensor model (GLAS/GFM); or pass Max_error=None "
+            "(std::nullopt in C++, igc_to_rpc --max-error=none) to accept "
+            "this RPC",
             emax, *Max_error));
     }
   }

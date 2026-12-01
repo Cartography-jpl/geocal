@@ -60,7 +60,8 @@ public:
   }
   void fit(const ImageGroundConnection& Igc, const CoordinateConverter& Cconv,
            double Min_height, double Max_height, int Min_line, int Max_line,
-           int Min_sample, int Max_sample) override;
+           int Min_sample, int Max_sample,
+           std::optional<double> Max_error = 1.0) override;
   void fit_data([[maybe_unused]] const blitz::Array<double, 2>& Data,
                 [[maybe_unused]] int Min_line, [[maybe_unused]] int Max_line,
                 [[maybe_unused]] int Min_sample,

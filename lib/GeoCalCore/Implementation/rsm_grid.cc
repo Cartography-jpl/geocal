@@ -466,7 +466,8 @@ blitz::Array<double, 4> RsmGrid::image_coordinate(
 void RsmGrid::fit(const ImageGroundConnection& Igc,
                   const CoordinateConverter& Cconv, double Min_height,
                   double Max_height, int Min_line, int Max_line, int Min_sample,
-                  int Max_sample)
+                  int Max_sample,
+                  [[maybe_unused]] std::optional<double> Max_error)
 {
   bool first = true;
   set_full_plane_extent();

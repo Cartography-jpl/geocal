@@ -613,13 +613,19 @@ Rsm::image_coordinate_jac_parm(const GroundCoordinate& Gc) const
 //-----------------------------------------------------------------------
 /// Generate a Rsm that approximates the calculation
 /// done by a ImageGroundConnection.
+///
+/// Max_error (pixels, 1 by default) is passed to the rsm_base's fit: a
+/// rational polynomial fitted as the whole model (a
+/// RsmRationalPolynomial, or the sections of a RsmMultiSection of them)
+/// throws if its largest error at its validation points is larger.
+/// std::nullopt (None in python) turns the check off. See RsmBase::fit.
 //-----------------------------------------------------------------------
 
 void Rsm::fit(const ImageGroundConnection& Igc, double Min_height,
-              double Max_height)
+              double Max_height, std::optional<double> Max_error)
 {
   rp->fit(Igc, *coordinate_converter(), Min_height, Max_height, 0,
-          Igc.number_line() - 1, 0, Igc.number_sample() - 1);
+          Igc.number_line() - 1, 0, Igc.number_sample() - 1, Max_error);
   fill_in_ground_domain_vertex(Igc, Min_height, Max_height);
 }
 

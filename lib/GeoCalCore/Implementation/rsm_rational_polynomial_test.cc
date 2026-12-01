@@ -367,4 +367,36 @@ BOOST_AUTO_TEST_CASE(serialize)
   BOOST_CHECK_CLOSE(ic_expect.line, ic.line, 1e-4);
   BOOST_CHECK_CLOSE(ic_expect.sample, ic.sample, 1e-4);
 }
+// The maximum fit error (decided 2026-11-30, 1 pixel by default): a fit
+// whose largest error at the validation points is larger throws, naming
+// the error, the limit and how to turn the check off; std::nullopt
+// turns it off. The fixture's RPC fits to 0.01 pixel, so the default
+// passes.
+BOOST_AUTO_TEST_CASE(max_error)
+{
+  double hmin = rpc.height_offset - rpc.height_scale;
+  double hmax = rpc.height_offset + rpc.height_scale;
+  int lmax = static_cast<int>(rpc.line_offset * 2);
+  int smax = static_cast<int>(rpc.sample_offset * 2);
+  RsmRationalPolynomial r(3, 3, 3, 3, 3, 3, 3, 3, 10, 10, 5, 10);
+  BOOST_CHECK_NO_THROW(r.fit(*igc, *cconv, hmin, hmax, 0, lmax, 0, smax));
+  try {
+    r.fit(*igc, *cconv, hmin, hmax, 0, lmax, 0, smax, 1e-9);
+    BOOST_FAIL("Should have thrown");
+  } catch(const Exception& e) {
+    std::string msg = e.what();
+    BOOST_CHECK(msg.contains("row section 1, column section 1"));
+    BOOST_CHECK(msg.contains("Max_error = 1e-09 pixels"));
+    BOOST_CHECK(msg.contains("Max_error=None"));
+  }
+  BOOST_CHECK_NO_THROW(
+      r.fit(*igc, *cconv, hmin, hmax, 0, lmax, 0, smax, std::nullopt));
+  // Rsm::fit passes it on
+  Rsm rsm2(std::make_shared<RsmRationalPolynomial>(3, 3, 3, 3, 3, 3, 3, 3, 10,
+                                                   10, 5, 10),
+           cconv);
+  BOOST_CHECK_THROW(rsm2.fit(*igc, hmin, hmax, 1e-9), Exception);
+  BOOST_CHECK_NO_THROW(rsm2.fit(*igc, hmin, hmax));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

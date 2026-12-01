@@ -795,8 +795,11 @@ BOOST_AUTO_TEST_CASE(generate_rpc_masked)
   igc.image_mask(std::make_shared<ImageMaskImage>(mimg, 0));
   BOOST_CHECK_THROW(Rpc::generate_rpc(igc, -100, 100, 5, 5, 3, true),
                     Exception);
-  // Not skipping masked points the mask is ignored
-  Rpc r = Rpc::generate_rpc(igc, -100, 100, 5, 5, 3, false);
+  // Not skipping masked points the mask is ignored (a coarse 5 x 5 x 3
+  // fit of this wide field camera, 1.3e3 pixels off: no maximum error,
+  // this checks the offsets and scales)
+  Rpc r =
+      Rpc::generate_rpc(igc, -100, 100, 5, 5, 3, false, false, std::nullopt);
   BOOST_CHECK(r.line_scale > 0);
   // Offsets and scales are set as whole numbers (NITF convention)
   BOOST_CHECK_EQUAL(r.height_offset, 0);
@@ -891,15 +894,19 @@ BOOST_AUTO_TEST_CASE(generate_rpc_regularized)
   BOOST_CHECK(r.error_bias >= 0);
   BOOST_CHECK(r.error_random > 0);
   BOOST_CHECK(r.error_random < 0.01);
-  // A tolerance is checked only when given
+  // The default maximum error (1 pixel) passes (above); a tighter one
+  // refuses the fit, std::nullopt turns the check off
   try {
     Rpc::generate_rpc(igc, 500, 1500, 20, 20, 20, false, false, 1e-12);
     BOOST_FAIL("Should have thrown");
   } catch(const Exception& e) {
-    BOOST_CHECK(std::string(e.what()).contains("Max_error"));
+    BOOST_CHECK(std::string(e.what()).contains("Max_error = 1e-12 pixels"));
+    BOOST_CHECK(std::string(e.what()).contains("Max_error=None"));
   }
   BOOST_CHECK_NO_THROW(
       Rpc::generate_rpc(igc, 500, 1500, 20, 20, 20, false, false, 0.01));
+  BOOST_CHECK_NO_THROW(Rpc::generate_rpc(igc, 500, 1500, 20, 20, 20, false,
+                                         false, std::nullopt));
   // The full image of the RPC fits, and reproduces it
   RpcImageGroundConnection igc2(
       rpc, std::make_shared<SimpleDem>(),

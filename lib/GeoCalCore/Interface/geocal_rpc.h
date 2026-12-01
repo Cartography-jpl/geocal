@@ -273,7 +273,7 @@ public:
                           double Max_height, int Nln = 20, int Nsmp = 20,
                           int Nheight = 20, bool Skip_masked_point = false,
                           bool Ignore_error = false,
-                          std::optional<double> Max_error = std::nullopt);
+                          std::optional<double> Max_error = 1.0);
 
   //-----------------------------------------------------------------------
   /// Use the RPC to convert from a GroundCoordinate to image space.

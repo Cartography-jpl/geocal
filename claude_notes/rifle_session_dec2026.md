@@ -150,3 +150,22 @@ commits and is **not valid**: 976 keys the same, 74 differ, mostly NITF corner l
 `proj to_utm 10 180` (zone 0 vs 60), VICAR `translate` tests failing with the stale plugin (item B), numpy 2.4.6 vs 2.5.2.
 These need the like-for-like rerun before anyone reads them. Options: `pixi add eigen` in `build-newest` (touches only that
 scratch env, not build-pixi), reconfigure, rebuild, rerun.
+
+## Step 7 continued (2026-11-30, later)
+Maintainer chose `pixi add eigen` in `build-newest` in place. Done: eigen >=5.0.1 added (lock diff only 9 lines; backups
+`build-newest/pixi.lock.before_eigen`, `pixi.toml.before_eigen`). Rebuild started with `build-newest/run_p16.sh`
+(status in `build-newest/p16_status.txt`, logs `p16_all.log`, `p16_install.log`). Next: check status, then
+`GEOCAL_BUILD_ROOT=/ldata/smyth/geocal-build script/bug_hunt/env_compare.sh build-newest build-pixi <out>`; run build-newest's
+own tests too. Not yet verified that the rebuild succeeds.
+Rebuild of build-newest needed more than eigen: also `pixi add 'nanobind=3.1.*'` and `mdspan==0.6.1.dev20260223` (done), and
+`run_p16.sh` now sets `CONDA_PREFIX` (configure's eigen check needs it) and puts `/tmp/autotools_bin` (symlinks to
+build-pixi's autoconf/automake/m4/perl; system autoconf is too old) first on PATH (recreate if /tmp was cleaned). Configure
+passes; `make all` was compiling at the time of writing. Check `build-newest/p16_status.txt` ("all 0", "install 0"), then
+run `env_compare.sh` as above. Backups of the pre-change pixi.toml/lock: `*.before_eigen`.
+
+## Item B fixed in the env (2026-11-30)
+`pixi update vicar-gdalplugin` in build-pixi: `hac6b8dd_0` -> `hb0f4dca_3` (expat dropped as a dependency; lock backup
+`build-pixi/pixi.lock.before_vicar_plugin`). `make install` rerun (gotcha 9; `p16_reinstall_plugin.log`, exit 0).
+`bug_hunt_p02_test.py`: 20 passed, 2 xfailed, so `test_f84_gdal_vicar_write_error` passes. Open item 2 above is done.
+Not done: the full installcheck and the build-mspi-shared env are not rerun; env_compare (item 3) still compares
+against build-newest, whose rebuild was in progress.

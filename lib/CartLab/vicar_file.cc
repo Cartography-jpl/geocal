@@ -15,6 +15,7 @@
 #include "serialize_function.h"
 #include "simple_dem.h"
 #include "rsm_nitf.h"
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <filesystem>
@@ -451,6 +452,45 @@ void VicarFile::open_unit()
   number_sample_ = label<int>("NS");
   number_band_ = label<int>("NB");
   set_type(label<std::string>("FORMAT"));
+  // zvread copies a whole record (RECSIZE bytes, less the binary prefix
+  // NBB) into a buffer geocal sizes from NS and FORMAT (NB for BIP). A
+  // label whose RECSIZE is larger made it write past the buffer (finding
+  // 79), so the label must agree with itself.
+  {
+    int pixel_size = 1;
+    switch(type_) {
+    case VICAR_BYTE:
+      pixel_size = 1;
+      break;
+    case VICAR_HALF:
+      pixel_size = 2;
+      break;
+    case VICAR_FULL:
+    case VICAR_FLOAT:
+      pixel_size = 4;
+      break;
+    case VICAR_DOUBLE:
+      pixel_size = 8;
+      break;
+    }
+    const bool bip = (label<std::string>("ORG") == "BIP");
+    const std::int64_t n1 = (bip ? number_band_ : number_sample_);
+    const std::int64_t nbb = label<int>("NBB");
+    const std::int64_t recsize = label<int>("RECSIZE");
+    if(recsize != nbb + n1 * pixel_size) {
+      Exception e;
+      e << "VICAR file " << fname_.description() << " has RECSIZE " << recsize
+        << ", which isn't NBB " << nbb << " plus " << (bip ? "NB " : "NS ")
+        << n1 << " times the " << pixel_size << " bytes of a "
+        << label<std::string>("FORMAT") << " pixel (" << nbb + n1 * pixel_size
+        << ")";
+      // Free the unit: no destructor runs for a constructor that throws
+      int u = unit();
+      unit_ = -1;
+      zvclose(u, "CLOS_ACT", "FREE", NULL);
+      throw e;
+    }
+  }
 #else
   throw VicarNotAvailableException();
 #endif

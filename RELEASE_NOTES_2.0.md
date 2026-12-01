@@ -2848,6 +2848,10 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     plus NISAPC, and `RsmIndirectCovarianceB.read_tre_string` the number of
     original parameters against its subgroups' (both were read and not
     used).
+  - **A VICAR file whose `RECSIZE` isn't `NBB` plus `NS` pixels (`NB` for
+    BIP) is refused when `VicarFile` (so `VicarRasterImage`) opens it**:
+    a larger `RECSIZE` made the VICAR library write past geocal's line
+    buffer (a crash). `VicarLiteFile` and GDAL read such files as before.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

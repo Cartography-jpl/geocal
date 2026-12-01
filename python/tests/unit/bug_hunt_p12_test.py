@@ -90,9 +90,6 @@ def test_f92_rsm_multi_section_huge_section_size():
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True, reason="finding 79: VICAR RECSIZE against NS isn't compared on open"
-)
 def test_f79_vicar_recsize_larger_than_line(isolated_dir):
     f = geocal.VicarRasterImage("r.img", "BYTE", 10, 10)
     f.write(0, 0, np.full((10, 10), 3, dtype=np.int32))

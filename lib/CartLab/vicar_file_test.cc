@@ -9,6 +9,8 @@
 #include "geocal_gdal.h"
 #include "simple_dem.h"
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <iostream>
 #include <memory>
 #include <array>
@@ -570,6 +572,44 @@ BOOST_AUTO_TEST_CASE(compression_and_errors)
   BOOST_CHECK_THROW(VicarFile("test_out/no_such_vicar_file.img"), Exception);
   // Not a VICAR file
   BOOST_CHECK(!VicarFile::is_vicar_file("test_out/no_such_vicar_file.img"));
+}
+
+// Finding 79: a label whose RECSIZE isn't NBB plus NS pixels made zvread
+// write past geocal's line buffer. It is refused on open, naming the file
+// and RECSIZE.
+BOOST_AUTO_TEST_CASE(recsize_against_ns)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  {
+    VicarFile f("test_out/recsize.img", 10, 10, "HALF");
+  }
+  std::string raw;
+  {
+    std::ifstream in("test_out/recsize.img", std::ios::binary);
+    raw.assign(std::istreambuf_iterator<char>(in),
+               std::istreambuf_iterator<char>());
+  }
+  BOOST_REQUIRE(raw.find("RECSIZE=20 ") != std::string::npos);
+  // The file as written opens
+  BOOST_CHECK_EQUAL(VicarFile("test_out/recsize.img").number_sample(), 10);
+  for(const std::string v : {"RECSIZE=50 ", "RECSIZE=22 ", "RECSIZE=10 "}) {
+    std::string bad = raw;
+    bad.replace(bad.find("RECSIZE=20 "), 11, v);
+    {
+      std::ofstream out("test_out/recsize_bad.img", std::ios::binary);
+      out << bad;
+    }
+    try {
+      VicarFile f("test_out/recsize_bad.img");
+      BOOST_ERROR("Should have thrown for " + v);
+    } catch(const Exception& e) {
+      std::string msg = e.what();
+      BOOST_CHECK_MESSAGE(msg.find("RECSIZE") != std::string::npos &&
+                              msg.find("recsize_bad.img") != std::string::npos,
+                          msg);
+    }
+  }
 }
 
 BOOST_AUTO_TEST_CASE(ibis_file_create)

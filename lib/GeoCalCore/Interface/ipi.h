@@ -277,6 +277,23 @@ public:
   Time max_time() const { return max_time_; }
 
   //-----------------------------------------------------------------------
+  /// Set the minimum and maximum time we are using, e.g. after the
+  /// time table changes (AirMspiIgc::band).
+  //-----------------------------------------------------------------------
+
+  void time_range(const Time& Tmin, const Time& Tmax)
+  {
+    if(Tmax < Tmin) {
+      Exception e;
+      e << "Ipi time range: Tmax " << Tmax << " is before Tmin " << Tmin;
+      throw e;
+    }
+    min_time_ = Tmin;
+    max_time_ = Tmax;
+    notify_update_do(*this);
+  }
+
+  //-----------------------------------------------------------------------
   /// How large of a window to search around last solution, in seconds.
   //-----------------------------------------------------------------------
 

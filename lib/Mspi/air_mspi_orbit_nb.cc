@@ -64,6 +64,12 @@ void init_air_mspi_orbit(nb::module_& m)
           "Def"_a = AircraftOrbitData::GEODETIC_VERTICAL);
     c.def("gimbal_position", &AirMspiOrbit::gimbal_position, "T"_a,
           doc("gimbal_position"));
+    c.def_prop_rw(
+        "gimbal", nb::overload_cast<>(&AirMspiOrbit::gimbal, nb::const_),
+        [](AirMspiOrbit& self, const std::shared_ptr<MspiGimbal>& v) {
+          self.gimbal(v);
+        },
+        doc("gimbal"));
     c.def("nav_data",
           nb::overload_cast<int>(&AirMspiOrbit::nav_data, nb::const_),
           "Index"_a, doc("nav_data"));

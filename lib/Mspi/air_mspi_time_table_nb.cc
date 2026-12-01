@@ -33,6 +33,8 @@ void init_air_mspi_time_table(nb::module_& m)
     c.def_prop_ro("l1b1_file",
                   nb::overload_cast<>(&AirMspiTimeTable::l1b1_file, nb::const_),
                   doc("l1b1_file"));
+    c.def("row_index_to_use", &AirMspiTimeTable::row_index_to_use,
+          "Row_index"_a, doc("row_index_to_use"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::pickle_serialization_dir(c);
     cxx_python_rules_nb::register_type<AirMspiTimeTable>();

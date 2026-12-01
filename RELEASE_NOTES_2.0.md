@@ -2948,6 +2948,18 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     band 0). New
     `MspiParaxialTransform(config, file_name)` takes a configuration
     already read.
+  - **`AirMspiIgc`** (MSPI-Shared builds): `l1b1_file_name` is the L1B1 file
+    name (it was the literal `"fake_name"`); **`band = B` switches to that
+    band's L1B1 row completely**, its time table, number of lines, image and
+    the `Ipi`'s time range (only the image's row changed, so lines had the
+    first row's times), and a band outside the camera's raises. A gimbal
+    given to `AirMspiIgc`, or set with `AirMspiIgcCollection.set_gimbal`, is
+    now the one the `AirMspiOrbit` uses (it kept the gimbal it was made
+    with); new `AirMspiOrbit.gimbal` property, and the orbit tells its own
+    observers when its gimbal changes. New `Ipi.time_range(Tmin, Tmax)` and
+    `AirMspiTimeTable.row_index_to_use(R)`; setting
+    `AirMspiL1b1File`'s row index resizes the file to that row (class
+    version 1, which saves the maximum line; version 0 archives load).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

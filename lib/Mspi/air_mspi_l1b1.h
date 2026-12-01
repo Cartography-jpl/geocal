@@ -59,7 +59,11 @@ public:
   std::string swath_to_use() const { return swath_name(row_index_to_use_); }
 
   //-----------------------------------------------------------------------
-  /// Row index to use.
+  /// Row index to use. Setting it changes the row the data and time()
+  /// come from, and the file's size() to that row's number of frames
+  /// (from Min_l1b1_line, at most to Max_l1b1_line). A RasterImage
+  /// made from this file before keeps its old size: make a new one (as
+  /// AirMspiIgc::band does).
   //-----------------------------------------------------------------------
 
   int row_index_to_use() const { return row_index_to_use_; }
@@ -73,12 +77,7 @@ public:
     return row_index_to_row_number(row_index_to_use_);
   }
 
-  void row_index_to_use(int Row_index)
-  {
-    flush();
-    clear_tile();
-    row_index_to_use_ = Row_index;
-  }
+  void row_index_to_use(int Row_index);
 
   int row_index_to_row_number(int Row_index) const;
   int row_number_to_row_index(int Row_number) const;
@@ -113,6 +112,10 @@ private:
   void fill_in_row_number() const;
   ArchivePath fname;
   int min_l1b1_line{};
+  // -1 means the last frame of the row
+  int max_l1b1_line{-1};
+  void set_size(int Tile_number_line, int Tile_number_sample,
+                unsigned int Number_tile);
   std::shared_ptr<MSPI::Shared::L1B1Reader> l1b1_reader() const;
   AirMspiL1b1File() = default;
   GEOCAL_SERIALIZABLE_SPLIT();
@@ -144,4 +147,5 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(AirMspiL1b1File);
+GEOCAL_CLASS_VERSION(AirMspiL1b1File, 1);
 GEOCAL_EXPORT_KEY(AirMspiL1b1);

@@ -31,7 +31,10 @@ public:
              unsigned int Number_tile = 4);
 
   //-----------------------------------------------------------------------
-  /// Return band number.
+  /// Return band number. Setting it changes the L1B1 row to the
+  /// band's, with that row's time table, number of lines, image and
+  /// time range (finding 139: only the camera band and the image row
+  /// changed).
   //-----------------------------------------------------------------------
 
   int band() const { return ipi()->band(); }
@@ -71,12 +74,17 @@ public:
   }
 
   //-----------------------------------------------------------------------
-  /// The name of the l1b1 file
+  /// The name of the l1b1 file, as given (the time table's; finding
+  /// 139: this was the literal "fake_name").
   //-----------------------------------------------------------------------
 
-  // We need to find out where this comes from. Possibly we will stash
-  // the name somewhere.
-  std::string l1b1_file_name() const { return "fake_name"; }
+  std::string l1b1_file_name() const
+  {
+    std::shared_ptr<AirMspiTimeTable> tt = time_table();
+    if(!tt)
+      throw Exception("AirMspiIgc's time table isn't an AirMspiTimeTable");
+    return tt->l1b1_file_name();
+  }
 
   void print(std::ostream& Os) const override;
   blitz::Array<double, 1> parameter() const override

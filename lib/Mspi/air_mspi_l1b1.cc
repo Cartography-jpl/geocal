@@ -19,6 +19,7 @@ void AirMspiL1b1File::save(Archive& ar,
   std::string fname_save = fname.save_name();
   ar& GEOCAL_BASE_OBJECT_NVP(TiledFile_float_2) & GEOCAL_NVP(min_l1b1_line) &
       GEOCAL_NVP2("fname", fname_save) & GEOCAL_NVP_(row_index_to_use);
+  ar& GEOCAL_NVP(max_l1b1_line);
 }
 
 template<class Archive>
@@ -28,6 +29,11 @@ void AirMspiL1b1File::load(Archive& ar,
   std::string fname_read;
   ar& GEOCAL_BASE_OBJECT_NVP(TiledFile_float_2) & GEOCAL_NVP(min_l1b1_line) &
       GEOCAL_NVP2("fname", fname_read) & GEOCAL_NVP_(row_index_to_use);
+  if(version > 0)
+    ar& GEOCAL_NVP(max_l1b1_line);
+  else
+    // Version 0 didn't save it: keep the number of lines the object had
+    max_l1b1_line = min_l1b1_line + static_cast<int>(size()[0]) - 1;
   // Relative to the archive's directory (ArchivePath). The reader is
   // opened later, on demand, with this path.
   fname = ArchivePath(fname_read, true);
@@ -69,10 +75,10 @@ AirMspiL1b1File::AirMspiL1b1File(
     [[maybe_unused]] int Tile_number_line,
     [[maybe_unused]] int Tile_number_sample,
     [[maybe_unused]] unsigned int Number_tile)
-  : fname(Fname, true), min_l1b1_line(Min_l1b1_line)
+  : fname(Fname, true), min_l1b1_line(Min_l1b1_line),
+    max_l1b1_line(Max_l1b1_line)
 {
 #ifdef HAVE_MSPI_SHARED
-  std::shared_ptr<MSPI::Shared::L1B1Reader> l1read = l1b1_reader();
   row_index_to_use_ = -1;
   for(int i = 0; i < number_row_index(); ++i)
     if(swath_name(i) == Swath_to_use)
@@ -83,14 +89,31 @@ AirMspiL1b1File::AirMspiL1b1File(
       << fname.description();
     throw e;
   }
+  set_size(Tile_number_line, Tile_number_sample, Number_tile);
+#else
+  throw Exception("This class requires that MSPI Shared library be available");
+#endif
+}
+
+//-----------------------------------------------------------------------
+/// Set the file size from the number of frames of the row we use. A
+/// tile size < 0 is the whole file in that direction.
+//-----------------------------------------------------------------------
+
+void AirMspiL1b1File::set_size([[maybe_unused]] int Tile_number_line,
+                               [[maybe_unused]] int Tile_number_sample,
+                               [[maybe_unused]] unsigned int Number_tile)
+{
+#ifdef HAVE_MSPI_SHARED
+  std::shared_ptr<MSPI::Shared::L1B1Reader> l1read = l1b1_reader();
   using tindex = TiledFile<float, 2>::index;
   std::array<tindex, 2> file_size{};
   std::array<tindex, 2> tile_size{};
   file_size[0] =
       static_cast<tindex>(l1read->number_frame(row_number_to_use())) -
       min_l1b1_line;
-  if(Max_l1b1_line > -1 && file_size[0] > Max_l1b1_line - min_l1b1_line + 1)
-    file_size[0] = Max_l1b1_line - min_l1b1_line + 1;
+  if(max_l1b1_line > -1 && file_size[0] > max_l1b1_line - min_l1b1_line + 1)
+    file_size[0] = max_l1b1_line - min_l1b1_line + 1;
   file_size[1] = static_cast<tindex>(l1read->number_pixel());
   if(Tile_number_line < 0)
     tile_size[0] = file_size[0];
@@ -104,6 +127,31 @@ AirMspiL1b1File::AirMspiL1b1File(
 #else
   throw Exception("This class requires that MSPI Shared library be available");
 #endif
+}
+
+//-----------------------------------------------------------------------
+/// Change the row we use, see the header.
+//-----------------------------------------------------------------------
+
+void AirMspiL1b1File::row_index_to_use(int Row_index)
+{
+  range_check(Row_index, 0, number_row_index());
+  flush();
+  clear_tile();
+  // A tile that was the whole file in a direction stays so
+  int tile_line =
+      (tile_size()[0] >= size()[0] ? -1 : static_cast<int>(tile_size()[0]));
+  int tile_sample =
+      (tile_size()[1] >= size()[1] ? -1 : static_cast<int>(tile_size()[1]));
+  unsigned int ntile = TiledFileBase<2>::number_tile();
+  int old_row = row_index_to_use_;
+  row_index_to_use_ = Row_index;
+  try {
+    set_size(tile_line, tile_sample, ntile);
+  } catch(...) {
+    row_index_to_use_ = old_row;
+    throw;
+  }
 }
 
 //-----------------------------------------------------------------------

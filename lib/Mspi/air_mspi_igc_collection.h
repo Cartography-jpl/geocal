@@ -105,13 +105,19 @@ public:
   }
 
   //-----------------------------------------------------------------------
-  /// Change the gimbal we are using.
+  /// Change the gimbal we are using. An AirMspiOrbit orbit uses it too
+  /// (finding 139: the orbit kept the gimbal it was made with); the
+  /// AirMspiIgc made for each image set it on the orbit.
   //-----------------------------------------------------------------------
 
   void set_gimbal(const std::shared_ptr<MspiGimbal>& Gim)
   {
     igc.clear();
     gimbal_ = Gim;
+    std::shared_ptr<AirMspiOrbit> aorb =
+        std::dynamic_pointer_cast<AirMspiOrbit>(orbit_);
+    if(aorb && gimbal_)
+      aorb->gimbal(gimbal_);
     clear_object();
     add_object(camera_);
     add_object(gimbal_);

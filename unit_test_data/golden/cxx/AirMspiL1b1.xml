@@ -5,7 +5,7 @@
 	<px class_id="2" class_name="GeoCal::AirMspiL1b1" tracking_level="1" version="0" object_id="_0">
 		<RasterImageTiledFile class_id="3" tracking_level="1" version="0" object_id="_1">
 			<data class_id="4" tracking_level="0" version="1">
-				<px class_id="5" class_name="GeoCal::AirMspiL1b1File" tracking_level="1" version="0" object_id="_2">
+				<px class_id="5" class_name="GeoCal::AirMspiL1b1File" tracking_level="1" version="1" object_id="_2">
 					<TiledFile_float_2 class_id="6" tracking_level="0" version="0" class_id="7" tracking_level="0" version="0">
 						<size class_id="8" tracking_level="0" version="0">
 							<elems>
@@ -26,6 +26,7 @@
 					<min_l1b1_line>0</min_l1b1_line>
 					<fname>@GEOCAL_TEST_DATA@/mspi/3.l1b1.hdf5</fname>
 					<row_index_to_use>6</row_index_to_use>
+					<max_l1b1_line>-1</max_l1b1_line>
 				</px>
 			</data>
 			<map_info class_id="9" tracking_level="0" version="1">

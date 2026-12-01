@@ -138,11 +138,39 @@ public:
 
   void print(std::ostream& Os) const override;
 
+  //-----------------------------------------------------------------------
+  /// The gimbal we use. Setting it observes the new one (finding 139:
+  /// an AirMspiIgc or AirMspiIgcCollection given another gimbal left the
+  /// orbit with the one it was made with). Like a gimbal change, this
+  /// needs exclusive use.
+  //-----------------------------------------------------------------------
+
+  const std::shared_ptr<MspiGimbal>& gimbal() const { return gimbal_; }
+  void gimbal(const std::shared_ptr<MspiGimbal>& Gim)
+  {
+    if(!Gim)
+      throw Exception("AirMspiOrbit needs a gimbal");
+    if(Gim == gimbal_)
+      return;
+    gimbal_->remove_observer(*this);
+    gimbal_ = Gim;
+    gimbal_->add_observer(*this);
+    notify_update();
+  }
+
   void notify_update([[maybe_unused]] const MspiGimbal& G) override
   {
     notify_update();
   };
-  void notify_update() override { empty_cache(); };
+  //-----------------------------------------------------------------------
+  /// Empty the cache and tell our own observers (they weren't told of
+  /// a gimbal change before).
+  //-----------------------------------------------------------------------
+  void notify_update() override
+  {
+    empty_cache();
+    Orbit::notify_update();
+  };
 private:
   blitz::Array<double, 1> raw_data(int Index) const;
   std::shared_ptr<GdalRasterImage> data;
@@ -159,7 +187,7 @@ private:
       AircraftOrbitData::GEODETIC_VERTICAL;
   double tspace_{};
   bool old_format{};
-  std::shared_ptr<MspiGimbal> gimbal;
+  std::shared_ptr<MspiGimbal> gimbal_;
   void empty_cache();
   // The row whose position gives row Index's velocity: the next one,
   // or the one before for the last row.

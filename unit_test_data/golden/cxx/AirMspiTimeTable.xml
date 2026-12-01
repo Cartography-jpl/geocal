@@ -4,7 +4,7 @@
 <geocal_object class_id="0" tracking_level="0" version="1">
 	<px class_id="2" class_name="GeoCal::AirMspiTimeTable" tracking_level="1" version="0" object_id="_0">
 		<l1b1_file class_id="3" tracking_level="0" version="1">
-			<px class_id="4" tracking_level="1" version="0" object_id="_1">
+			<px class_id="4" tracking_level="1" version="1" object_id="_1">
 				<TiledFile_float_2 class_id="5" tracking_level="0" version="0" class_id="6" tracking_level="0" version="0">
 					<size class_id="7" tracking_level="0" version="0">
 						<elems>
@@ -25,6 +25,7 @@
 				<min_l1b1_line>0</min_l1b1_line>
 				<fname>@GEOCAL_TEST_DATA@/mspi/3.l1b1.hdf5</fname>
 				<row_index_to_use>6</row_index_to_use>
+				<max_l1b1_line>-1</max_l1b1_line>
 			</px>
 		</l1b1_file>
 	</px>

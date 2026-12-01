@@ -34,6 +34,18 @@ public:
   {
     return l1b1_file_;
   }
+
+  //-----------------------------------------------------------------------
+  /// Change the L1B1 row we use (see AirMspiL1b1File::row_index_to_use),
+  /// and read that row's times. Use this rather than changing the row on
+  /// l1b1_file() directly, which leaves the times of the old row here.
+  //-----------------------------------------------------------------------
+
+  void row_index_to_use(int Row_index)
+  {
+    l1b1_file_->row_index_to_use(Row_index);
+    read_data();
+  }
 private:
   std::shared_ptr<AirMspiL1b1File> l1b1_file_;
   void read_data();

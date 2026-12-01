@@ -16,8 +16,9 @@ void AirMspiOrbit::save(Archive& ar,
   // The name to write for this archive (ArchivePath::save_name).
   std::string file_name = file_name_.save_name();
   ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(file_name) &
-      GEOCAL_NVP(tile_number_line) & GEOCAL_NVP_(datum) & GEOCAL_NVP(gimbal) &
-      GEOCAL_NVP_(vdef) & GEOCAL_NVP_(tspace) & GEOCAL_NVP(old_format);
+      GEOCAL_NVP(tile_number_line) & GEOCAL_NVP_(datum) &
+      GEOCAL_NVP2("gimbal", gimbal_) & GEOCAL_NVP_(vdef) & GEOCAL_NVP_(tspace) &
+      GEOCAL_NVP(old_format);
 }
 
 template<class Archive>
@@ -26,12 +27,13 @@ void AirMspiOrbit::load(Archive& ar,
 {
   std::string file_name;
   ar& GEOCAL_BASE_OBJECT_NVP(Orbit) & GEOCAL_NVP(file_name) &
-      GEOCAL_NVP(tile_number_line) & GEOCAL_NVP_(datum) & GEOCAL_NVP(gimbal) &
-      GEOCAL_NVP_(vdef) & GEOCAL_NVP_(tspace) & GEOCAL_NVP(old_format);
+      GEOCAL_NVP(tile_number_line) & GEOCAL_NVP_(datum) &
+      GEOCAL_NVP2("gimbal", gimbal_) & GEOCAL_NVP_(vdef) & GEOCAL_NVP_(tspace) &
+      GEOCAL_NVP(old_format);
   // Relative to the archive's directory (ArchivePath).
   file_name_ = ArchivePath(file_name);
   data = std::make_shared<GdalRasterImage>(file_name_.resolved());
-  gimbal->add_observer(*this);
+  gimbal_->add_observer(*this);
   empty_cache();
 }
 
@@ -149,7 +151,7 @@ AirMspiOrbit::AirMspiOrbit(const std::string& Fname,
                            const std::shared_ptr<MspiGimbal>& Gim,
                            const std::shared_ptr<Datum>& D,
                            AircraftOrbitData::VerticalDefinition Def)
-  : file_name_(Fname), datum_(D), vdef_(Def), gimbal(Gim)
+  : file_name_(Fname), datum_(D), vdef_(Def), gimbal_(Gim)
 {
   data = std::make_shared<GdalRasterImage>(file_name_.resolved());
   Time epoch = Time::parse_time(data->metadata<std::string>("epoch"));
@@ -164,7 +166,7 @@ AirMspiOrbit::AirMspiOrbit(const std::string& Fname,
     data_cache_.push_back(empty);
   next_swap_ = data_cache_.begin();
   tile_number_line = 10000;
-  gimbal->add_observer(*this);
+  gimbal_->add_observer(*this);
   empty_cache();
 }
 
@@ -245,7 +247,7 @@ AirMspiOrbit::orbit_data_index_with_derivative(int Index) const
   AirMspiNavData n2 = nav_data(index2);
   // This goes from station to spacecraft
   boost::math::quaternion<AutoDerivative<double>> station_to_sc =
-      gimbal->station_to_sc_with_derivative(n1.gimbal_pos);
+      gimbal_->station_to_sc_with_derivative(n1.gimbal_pos);
   // This goes from spacecraft to cf
   AircraftOrbitData od(min_time() + Index * time_spacing(), n1.position,
                        min_time() + index2 * time_spacing(), n2.position,
@@ -279,7 +281,7 @@ AirMspiOrbit::orbit_data_index(int Index) const
   AirMspiNavData n2 = nav_data(index2);
   // This goes from station to spacecraft
   boost::math::quaternion<double> station_to_sc =
-      gimbal->station_to_sc(n1.gimbal_pos);
+      gimbal_->station_to_sc(n1.gimbal_pos);
   // This goes from spacecraft to cf
   AircraftOrbitData od(min_time() + Index * time_spacing(), n1.position,
                        min_time() + index2 * time_spacing(), n2.position,
@@ -354,6 +356,6 @@ void AirMspiOrbit::print(std::ostream& Os) const
   opad << flight_description() << "\n";
   opad.strict_sync();
   Os << "  Gimbal:\n";
-  opad << *gimbal << "\n";
+  opad << *gimbal_ << "\n";
   opad.strict_sync();
 }

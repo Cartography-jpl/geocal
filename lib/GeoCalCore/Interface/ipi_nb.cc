@@ -164,6 +164,8 @@ void init_ipi(nb::module_& m)
                   doc("min_time"));
     c.def_prop_ro("max_time", nb::overload_cast<>(&Ipi::max_time, nb::const_),
                   doc("max_time"));
+    c.def("time_range", &Ipi::time_range, "Tmin"_a, "Tmax"_a,
+          doc("time_range"));
     c.def_prop_ro("local_time_window_size",
                   nb::overload_cast<>(&Ipi::local_time_window_size, nb::const_),
                   doc("local_time_window_size"));

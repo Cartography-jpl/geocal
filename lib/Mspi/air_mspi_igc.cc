@@ -64,7 +64,8 @@ AirMspiIgc::AirMspiIgc(const std::string& Master_config_file,
   // requested. We can modify the code to support this if needed.
   if(c.value<bool>("use_static_gimbal"))
     throw Exception("We don't currently support static gimbals");
-  std::shared_ptr<AirMspiOrbit> orb(new AirMspiOrbit(Orbit_file_name, gimbal_));
+  std::shared_ptr<AirMspiOrbit> orb =
+      std::make_shared<AirMspiOrbit>(Orbit_file_name, gimbal_);
 
   // Get DEM set up
   std::shared_ptr<Dem> dem;
@@ -111,6 +112,9 @@ AirMspiIgc::AirMspiIgc(const std::string& Master_config_file,
 /// Constructor. This variation of the constructor directly takes the
 /// information needed to construct the object, rather than reading
 /// this from the master configuration file.
+///
+/// If Orb is an AirMspiOrbit, its gimbal is set to Gim, so the orbit
+/// uses the gimbal whose parameters this object has.
 //-----------------------------------------------------------------------
 
 AirMspiIgc::AirMspiIgc(const std::shared_ptr<Orbit>& Orb,
@@ -124,6 +128,12 @@ AirMspiIgc::AirMspiIgc(const std::shared_ptr<Orbit>& Orb,
                        unsigned int Number_tile)
   : gimbal_(Gim)
 {
+  // The orbit uses the gimbal we have (finding 139: an AirMspiOrbit
+  // kept the gimbal it was made with, while the parameters were Gim's)
+  std::shared_ptr<AirMspiOrbit> aorb =
+      std::dynamic_pointer_cast<AirMspiOrbit>(Orb);
+  if(aorb && Gim)
+    aorb->gimbal(Gim);
   std::shared_ptr<AirMspiTimeTable> tt = std::make_shared<AirMspiTimeTable>(
       L1b1_file_name, Swath_to_use, Min_l1b1_line, Max_l1b1_line);
   std::shared_ptr<RasterImage> img(new AirMspiL1b1(
@@ -144,10 +154,22 @@ AirMspiIgc::AirMspiIgc(const std::shared_ptr<Orbit>& Orb,
 
 void AirMspiIgc::band(int B)
 {
+  std::shared_ptr<AirMspiTimeTable> tt = time_table();
+  if(!tt)
+    throw Exception("AirMspiIgc's time table isn't an AirMspiTimeTable");
+  range_check(B, 0, camera()->number_band());
+  int rind = tt->l1b1_file()->row_number_to_row_index(camera()->row_number(B));
+  // The row's time table, number of lines and image (finding 139: only
+  // the image's row changed). The file and time table change in
+  // place, the image is made again for the new size.
+  tt->row_index_to_use(rind);
+  std::shared_ptr<AirMspiL1b1> img_old =
+      std::dynamic_pointer_cast<AirMspiL1b1>(image());
+  if(img_old && img_old->l1b1_file() == tt->l1b1_file())
+    image(std::make_shared<AirMspiL1b1>(tt->l1b1_file()));
+  ipi()->time_range(std::max(orbit()->min_time(), tt->min_time()),
+                    std::min(orbit()->max_time(), tt->max_time()));
   ipi()->band(B);
-  int rind = time_table()->l1b1_file()->row_number_to_row_index(
-      camera()->row_number(B));
-  time_table()->l1b1_file()->row_index_to_use(rind);
 }
 
 void AirMspiIgc::print(std::ostream& Os) const

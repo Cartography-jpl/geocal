@@ -265,3 +265,23 @@ fine grid (would show 2.0 is at least as good); not done.
 (`p16b_pytest.log`): `misc_test::test_run_tee_failure`, `test_run_tee_file_and_multiline` and
 `job_database_check_and_run_test`, the three explained in Step 3 (child `/bin/sh` prints the `libtinfo` message under
 `LD_PRELOAD`; they pass in build-pixi). `test_f84_gdal_vicar_write_error` passes, so item B is fixed in both builds.
+
+## `igc_to_rpc` error check and the other pipelines, 1.28 against 2.0 (2026-11-30)
+**RPC error (`/tmp/rpc_err.py`, 9801 points: 33 x 33 image points, 9 heights 0 to 2000 m, `igc_refraction_gfm.xml`
+OrbitDataImageGroundConnection, `Rpc::generate_rpc(igc, 0, 2000, 20, 20, 20)`, RPC image coordinate against the igc's):**
+1.28 rms 2.7e-7 pixel, max 1.3e-6; 2.0 rms 2.4e-7, max 1.4e-6. Both fit to 1e-6 pixel inside the grid, so the 0.4 % scale
+difference changes nothing for accuracy there: 2.0 is as good (the grid spans the full image and height range).
+**Pipelines** (`script/bug_hunt/pipeline_compare.py`, new: shelve_dem, shelve_igccol, tp_collect --number-x/y 10, sba,
+igc_project --write-image, shelve_image, dem_generate, on the Stereo data; results `bug_hunt/rifle128/pipe_128.json`,
+`pipe_20.json`; 1.28 with `BH_BIN=<build-1.28>/inst/bin`, since the source `write_image` isn't executable and `igc_project
+--write-image` runs it from PATH). All programs exit 0 in both. Results:
+* `igc_project` output (40 x 30 image): **identical** (sum 597107, min 265, max 968, std 63.6297).
+* `tp_collect`: **96 tie points in 1.28, 98 in 2.0**, with different image points (sum of image 0 lines/samples
+  77378/83274 against 80282/85319). Not explained (the collection is the same code in spirit; check with the same tie points
+  fed to both).
+* `sba`: reduced chi square 2.3784 (1.28) against 2.3848 (2.0), parameters 294 against 300 (the 2 extra tie points);
+  consistent, given the different tie points.
+* `dem_generate` (60 x 60, 2 images): 2276 good points in 1.28, 2275 in 2.0 (band 1: 3597 against 3596). Heights: mean
+  1294.539 against 1294.569 m, and min/max both shifted by 0.031 m: a **systematic 3 cm height offset** between the versions.
+  Small, not explained: candidates are the 2.0 pixel convention and RPC handling changes (Phase 11); not traced.
+`tiepoint_to_error` and `surface_image_project` not run (need GCP tie points; the bintests make them in process).

@@ -1301,3 +1301,28 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   ECOSTRESS use no DES or RSM class; their VICAR files are consistent; ECOSTRESS builds, archive 9 ok.
   Seen, not fixed (P16's list): `VicarFile::open_unit`'s other throws leak the unit; `vicar_ogr.cc`'s tag loops
   `substr(npos)` (out_of_range without the file); RSMECB's time correlation flag and NSEG unchecked (unused).
+
+* **P13 and P14 done (2026-12-01, an Opus sub-agent; `5ea704c9c` to `9b31a123b`, 8 commits).** 33 (empty area
+  False, negative raises), 35 (`intersect_start_length` resolution finite and > 0, every DEM), 42
+  (`SpiceKeplerOrbit` range), 45 (`SubRasterImage.read_double`, `VicarLiteFile` block reads, naming the file), 56's six
+  (`SubRasterImage` negative size; `CameraRadialDistortionAndTransform` shapes and bin mode >= 1; `SpotOrbit` >= 2
+  points; `OrbitArray` >= 1; `GdalRasterImage` copy band; `PosCsephb` and `ConstantSpacingTimeTable` already raised),
+  140 (percentile 100 gives the largest difference, as numpy; under 2x2 raises), 156 (`AutoDerivative` compound and
+  binary operators and `jacobian()` raise for mixed gradient sizes, constants still combine; `ArrayAd_double_N`
+  binds only its own rank's constructor and `resize`, 32 bindings removed, other ranks are a `TypeError`; checked by
+  the plan's session), 185 (the 0.02 `ImageCoordinate ==` tolerance documented: deliberate since 2015,
+  `1cd3e3f72`), 186 (`MaterialDetect` sizes and the IBIS file). P14: 161 (`ThreadErrors` in
+  `unit_test_support.h` for the five sites plus two; `with_kernel_reset` replaces the `struct Reset` destructors;
+  `k26` under strace: no terminate). Upstream report texts in `claude_notes/phase11_upstream_reports.md` (VICAR RTL
+  80 and 73, plugin 11b; not posted: the maintainer sends them); the 1.x recipe pin should be
+  `vicar-gdalplugin >=1.14` in `afids-conda-package/geocal/recipe.yaml` host (l.76) and run (l.105), as `geocal-2`.
+  19, 78, 81 recorded only.
+  **Intended number changes:** none for input that worked; `linear_gradient_bad_pixel_detection` at percentile
+  >= ~99.98 returns where it raised; side effect, `FeatureDetector::ip_grid` gives no point for an empty cell.
+  Checks: `check_all.sh` ok (225/225), installcheck 2502 passed, 288 skipped, 2 xfailed, mypy clean. Downstream:
+  EMIT and ECOSTRESS use these with valid sizes; ECOSTRESS builds, archive 9 ok.
+  For the maintainer: `RpcImage::set_ref_img` raises when the reference image doesn't cover the new one (it went on
+  with a negative size). About 40 other test thread bodies in 25 files have no `try` (a `ThreadErrors` sweep; P16).
+  Seen, not fixed (P16's list): `CameraRadialDistortionAndTransform` keeps `ccd_off_`/`ccd_cen_` by reference;
+  `OrbitArray` doesn't check the position and attitude ranges overlap; two debug `print`s in
+  `_bad_pixel_detection_python`; `kernel_data_array_long` test doesn't reset its kernel.

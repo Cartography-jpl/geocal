@@ -21,7 +21,7 @@ Open, in order:
    ECOSTRESS python ported to nanobind). Revisit when those exist.
 7. **After the 206/208 orders, 71/157 and 139 fixes land in code**: rerun `0206_intord.py`, `rsm_fit_msp_compare.py`
    (grid should go from 0.16 m to ~4 mm), `0214_071_subset.py` on hirise/lnac/ctx, `0215_157_kernels.py`, `0212_139_*.py`.
-8. Not traced: MSP's "fullr number is out of range" at the end of `p16_msp/samples.log`.
+8. ~~Not traced: MSP's "fullr number is out of range"~~ Closed 2026-11-30: MSP warns about RSMIDA FULLR/FULLC/MINR/MAXR/MINC/MAXC while loading, even for NGA's own files, and ignores them (finding 107, `bug_hunt_findings_rifle.md`). Not a geocal problem.
 Logs: `/ldata/smyth/geocal-build/build-pixi/p16_*.log`, `p16_msp/`; `build-mspi-shared/p16_*`.
 
 ## Steps

@@ -2866,6 +2866,54 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     boost read the object, then threw from the archive's destructor, which
     ended the process. The end of an XML archive is checked before it is
     read; an XML archive file is now read into memory first.
+- Phase 11, fix plan 2, step P13: invalid input, the cheap checks. Each
+  of these crashed, hung or gave a wrong answer with no error, and now
+  raises (`RuntimeError` in python) with a message that names the cause,
+  or gives the right answer.
+  - `ImageMaskImage.area_any_masked` (so `ImageMaskAveraged` and
+    `CombinedImageMask`) of an area with no lines or no samples returns
+    `False` (no lines and some samples was a segmentation fault); a
+    negative size raises.
+  - **`Dem.intersect` and `intersect_start_length` refuse a resolution
+    that isn't a finite number greater than 0** (every DEM class): 0 never
+    returned, a negative or NaN one wasn't checked.
+  - `SpiceKeplerOrbit.orbit_data` raises for a time outside `min_time` to
+    `max_time`, as the other orbits do.
+  - **`SubRasterImage.read_double` checks the read against the subset's
+    size** (it returned the underlying image's pixels outside it), and
+    `VicarLiteFile`'s block reads (so `VicarLiteRasterImage.read_double`
+    and `read`, and `VicarLiteDem`) against the file's (they read the
+    memory map past the image).
+  - Sizes and shapes: `SubRasterImage` refuses a negative number of lines
+    or samples (`FeatureDetector.interest_point_grid` with a border over
+    half the image gives no point for the empty cells, rather than a
+    subset of negative size; `RpcImage`'s reference image that doesn't cover the image raises);
+    `CameraRadialDistortionAndTransform` refuses offsets that don't have 2
+    elements, transforms that aren't 2 x 2, and a bin mode under 1 (also
+    in `bin_mode`'s setter); `SpotOrbit` needs at least 2 ephemeris and 2
+    attitude points (none aborted); `OrbitArray` at least one of each
+    (none was a segmentation fault); the `GdalRasterImage` copy
+    constructor refuses a band the source doesn't have before it writes
+    the copy (a segmentation fault after writing it).
+  - `linear_gradient_bad_pixel_detection` accepts a percentile of 100 (and
+    one that rounds to the image size), which is the largest difference as
+    numpy's `percentile` gives (it raised "Out of range"); an image smaller
+    than 2 x 2 raises.
+  - **`AutoDerivative` arithmetic (`+ - * /` and the assignment forms) of
+    two values with gradients of different sizes raises** (it read past
+    the shorter gradient or cut the longer one); a constant still goes
+    with anything. `jacobian` of an array of them, and so `ArrayAd` made
+    from one, raises too.
+  - **`ArrayAd_double_N` binds only the constructor and `resize` of its own
+    rank**: `ArrayAd_double_1(3, 4, 2)` was the rank 2 constructor, with 4
+    variables; it is now a `TypeError`. In C++ the other ranks' constructors
+    and `resize` don't compile (`static_assert`).
+  - `MaterialDetect` requires `Pan_diff_threshold`,
+    `Spectral_diff_threshold` and `Class_priority` of the same size (the
+    class ids ran over the largest, reading past the others), and an IBIS
+    file with at least one row and 5 columns.
+  - The documentation of `ImageCoordinate ==` says 0.02 (the tolerance the
+    code has used since 2015); it said 0.01.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

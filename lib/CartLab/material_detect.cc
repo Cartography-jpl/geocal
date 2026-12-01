@@ -103,7 +103,24 @@ MaterialDetect::MaterialDetect(
     mulspect(Mulspect), pshadow_thresh(Pan_shadow_threshold)
 {
   std::map<int, MaterialClass> mclass;
+  // The three are indexed by the same class id.
+  if(Pan_diff_threshold.size() != Spectral_diff_threshold.size() ||
+     Pan_diff_threshold.size() != Class_priority.size()) {
+    Exception e;
+    e << "MaterialDetect: Pan_diff_threshold, Spectral_diff_threshold and "
+      << "Class_priority must have the same size (one value per class), not "
+      << Pan_diff_threshold.size() << ", " << Spectral_diff_threshold.size()
+      << " and " << Class_priority.size();
+    throw e;
+  }
   IbisFile mfile(Ibis_fname);
+  if(mfile.number_row() < 1 || mfile.number_col() < 5) {
+    Exception e;
+    e << "MaterialDetect: the IBIS file " << Ibis_fname << " must have at "
+      << "least one row and 5 columns, not " << mfile.number_row()
+      << " rows and " << mfile.number_col() << " columns";
+    throw e;
+  }
   const int band_index1_col = 0;
   const int band_index2_col = 1;
   const int class_id_col = 2;
@@ -115,11 +132,7 @@ MaterialDetect::MaterialDetect(
     min_class_id = std::min(
         min_class_id, static_cast<int>(mfile.data<double>(i, class_id_col)));
   // Allowed index range.
-  int max_class_id = min_class_id +
-                     (static_cast<int>(std::max({Pan_diff_threshold.size(),
-                                                 Spectral_diff_threshold.size(),
-                                                 Class_priority.size()}))) -
-                     1;
+  int max_class_id = min_class_id + static_cast<int>(Class_priority.size()) - 1;
   for(int i = 0; i < mfile.number_row(); ++i) {
     int bind1 = mfile.data<int>(i, band_index1_col);
     int bind2 = mfile.data<int>(i, band_index2_col);

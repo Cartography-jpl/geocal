@@ -235,4 +235,37 @@ BOOST_AUTO_TEST_CASE(distance_image_keeps_owner)
                     Exception);
 }
 
+BOOST_AUTO_TEST_CASE(array_sizes)
+{
+  // Bug hunt finding 186: the class id range came from the largest of
+  // the three arrays, so a shorter one was read past its end.
+  if(!VicarFile::vicar_available())
+    return;
+  write_material_file("test_out/material_detect_sizes.ibis", {1, 2},
+                      {150.0, 50.0}, {10.0, 10.0});
+  auto mk = [] {
+    auto r = std::make_shared<MemoryRasterImage>(1, 5);
+    for(int j = 0; j < 5; ++j)
+      r->write(0, j, j + 1);
+    return r;
+  };
+  auto mul = std::make_shared<RasterImageMultiBandVariable>();
+  mul->add_raster_image(mk());
+  mul->add_raster_image(mk());
+  blitz::Array<double, 1> t2(2), t1(1);
+  t2 = 1000, 1000;
+  t1 = 1000;
+  blitz::Array<int, 1> p2(2), p1(1);
+  p2 = 2, 1;
+  p1 = 1;
+  const std::string f = "test_out/material_detect_sizes.ibis";
+  BOOST_CHECK_NO_THROW(MaterialDetect(mk(), mk(), mul, t2, t2, p2, f, 50.0));
+  BOOST_CHECK_THROW(MaterialDetect(mk(), mk(), mul, t2, t2, p1, f, 50.0),
+                    Exception);
+  BOOST_CHECK_THROW(MaterialDetect(mk(), mk(), mul, t1, t2, p2, f, 50.0),
+                    Exception);
+  BOOST_CHECK_THROW(MaterialDetect(mk(), mk(), mul, t2, t1, p2, f, 50.0),
+                    Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

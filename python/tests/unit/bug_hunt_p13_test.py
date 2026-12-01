@@ -260,9 +260,6 @@ def test_f185_sba_sigma_zero(kw):
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True, reason="finding 186: MaterialDetect indexes arrays by the largest size"
-)
 def test_f186_material_detect_array_sizes(isolated_dir):
     ib = geocal.IbisFile("md.ibis", 10, ["FULL", "FULL"] + ["DOUB"] * 8)
     for i in range(10):

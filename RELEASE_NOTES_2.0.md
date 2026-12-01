@@ -2860,6 +2860,12 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     wasn't a number gave a map made from memory never set, with no error.
     `has_map_info` is then false, as for other bad map labels. A
     `GTRASTERTYPEGEOKEY` that isn't a number was read as pixel is area.
+  - **An XML archive that has lost its top object's end tag
+    (`</geocal_object>`) raises** (`serialize_read_generic`,
+    `serialize_read_generic_string`, so `read_shelve`):
+    boost read the object, then threw from the archive's destructor, which
+    ended the process. The end of an XML archive is checked before it is
+    read; an XML archive file is now read into memory first.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

@@ -162,9 +162,6 @@ def test_f77_lite_transformation_tag_not_a_number(isolated_dir):
 # --- 76: an XML archive that lost its closing object tag ends the process ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 76: XML archive without its closing tag aborts"
-)
 def test_f76_xml_archive_lost_closing_tag():
     r = run_py(
         "s = serialize_write_string(Ecr(7e6, 1e5, -2e5))\n"

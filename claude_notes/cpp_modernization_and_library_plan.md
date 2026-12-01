@@ -4139,6 +4139,14 @@ other repositories.
   skeleton with its test there (a Fortran order and a transposed array through a C++ function that uses `data()`
   and through a pickle), §11.2 row, then cxx-python-rules. geocal's own `to_c_order_const` (`blitz_c_order.h`)
   uses it too.
+* **Phase 11 (fix plan 2, step P12, finding 76) changed the rules library** (2026-11-30, not pushed):
+  `cxx_python_rules/lib/serialize_function.cc` checks the end of an XML archive before making the
+  `xml_iarchive` (`xml_archive_end_ok`: the top object's end tag, then `</boost_serialization>`, white space
+  only between and after). boost doesn't check the top level end tag, so an archive that lost it was read and
+  the archive's destructor then threw (`windup`), which ended the process. `serialize_read_generic_string`
+  raises `std::runtime_error`; `serialize_read_generic` reads the (decompressed) file into memory first and
+  raises with the file name. Copy to the skeleton with a test there (geocal's is
+  `generic_object_map/xml_archive_lost_top_end_tag`), then cxx-python-rules.
 * **Backport batch 6** is on `maintain_1.28` (`b3e5c188`, 2026-11-20, frenchpeas, not pushed), after batches 4 and
   5 (`10e2f0de`, `4a3ba257`). Rifle can pull it with `develop_2_0`.
 * **The env has `hypothesis` and `pytest-randomly`** (2026-11-19, `5654708e`; rifle updated it in its third

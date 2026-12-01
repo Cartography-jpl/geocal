@@ -18,6 +18,9 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <string_view>
+#include <iterator>
+#include <type_traits>
 #include <utility>
 #ifdef CXX_PYTHON_RULES_HAVE_BOOST_SERIALIZATION
 #include <boost/archive/polymorphic_binary_iarchive.hpp>
@@ -426,6 +429,41 @@ template<class IArchive> std::shared_ptr<GenericObject> read(std::istream& Is)
 }
 
 //-----------------------------------------------------------------------
+// boost's xml_iarchive doesn't check the end tag of the top object (it
+// doesn't check the tag names "at highest level"). An archive that has
+// lost that tag is read, the object taking the archive's own end tag, and
+// the archive's destructor then finds the stream at its end and throws:
+// an exception leaving a destructor ends the process (bug hunt finding
+// 76). So the end of an XML archive is checked before the archive is
+// made: the top object's end tag, then boost's, with only white space
+// between and after them.
+//-----------------------------------------------------------------------
+
+bool xml_archive_end_ok(std::string_view Data)
+{
+  constexpr std::string_view space = " \t\r\n";
+  constexpr std::string_view archive_end = "</boost_serialization>";
+  const std::string top_end = std::string("</") + top_name + ">";
+  auto trim = [&](std::string_view& S) {
+    std::size_t i = S.find_last_not_of(space);
+    S = S.substr(0, i == std::string_view::npos ? 0 : i + 1);
+  };
+  std::string_view t = Data;
+  trim(t);
+  if(!t.ends_with(archive_end))
+    return false;
+  t.remove_suffix(archive_end.size());
+  trim(t);
+  return t.ends_with(top_end);
+}
+
+std::string xml_archive_end_message()
+{
+  return std::string("the XML archive doesn't end with </") + top_name +
+         "> and </boost_serialization>";
+}
+
+//-----------------------------------------------------------------------
 // Read a file. Relative names inside the archive are relative to the
 // archive's directory (archive_base_directory()); the file name itself,
 // if relative, is resolved against the current base directory too, so a
@@ -452,7 +490,18 @@ std::shared_ptr<GenericObject> read_file(const std::filesystem::path& Fname)
         "damaged or incomplete)");
   };
   try {
-    return read<IArchive>(in.stream());
+    if constexpr(std::is_same_v<IArchive,
+                                boost::archive::polymorphic_xml_iarchive>) {
+      // The whole archive, so its end can be checked first (see
+      // xml_archive_end_ok)
+      std::string data{std::istreambuf_iterator<char>(in.stream().rdbuf()),
+                       std::istreambuf_iterator<char>()};
+      if(!xml_archive_end_ok(data))
+        throw fail(xml_archive_end_message());
+      std::ispanstream is(data);
+      return read<IArchive>(is);
+    } else
+      return read<IArchive>(in.stream());
   } catch(const boost::archive::archive_exception& e) {
     throw fail(e.what());
   } catch(const std::ios_base::failure& e) {
@@ -510,6 +559,10 @@ CXX_PYTHON_RULES_NAMESPACE::serialize_read_binary_generic(
 std::shared_ptr<GenericObject>
 CXX_PYTHON_RULES_NAMESPACE::serialize_read_generic_string(std::string_view Data)
 {
+  if(!xml_archive_end_ok(Data))
+    throw std::runtime_error(
+        "Trouble reading an archive string: " + xml_archive_end_message() +
+        " (it is damaged or incomplete)");
   // A stream over the caller's data, without copying it.
   std::ispanstream is(Data);
   return read<boost::archive::polymorphic_xml_iarchive>(is);

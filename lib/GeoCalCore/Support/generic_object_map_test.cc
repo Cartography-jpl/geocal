@@ -257,4 +257,55 @@ BOOST_AUTO_TEST_CASE(read_errors_name_the_file)
   BOOST_CHECK(fs::exists(good));
 }
 
+BOOST_AUTO_TEST_CASE(xml_archive_lost_top_end_tag)
+{
+  // Bug hunt finding 76: with the top object's end tag gone, boost read the
+  // object and then threw from the archive's destructor, which ended the
+  // process. It is now an error naming the file (or saying it is a
+  // string).
+  if(!have_serialize_supported())
+    return;
+  namespace fs = std::filesystem;
+  fs::create_directories("test_out");
+  std::shared_ptr<GenericObject> obj(new Geodetic(10, 20, 30));
+  const std::string s = serialize_write_string(obj);
+  const std::string tag = "</geocal_object>\n";
+  const std::size_t i = s.find(tag);
+  BOOST_REQUIRE(i != std::string::npos);
+  const std::string bad = s.substr(0, i) + s.substr(i + tag.size());
+  BOOST_CHECK_EXCEPTION((void)serialize_read_generic_string(bad),
+                        std::runtime_error, [](const std::runtime_error& e) {
+                          return std::string(e.what()).contains(
+                              "doesn't end with </geocal_object>");
+                        });
+  const std::string f = "test_out/lost_tag.xml";
+  std::ofstream(f) << bad;
+  BOOST_CHECK_EXCEPTION((void)serialize_read_generic(f), std::runtime_error,
+                        [&](const std::runtime_error& e) {
+                          return std::string(e.what()).starts_with(
+                              "Trouble reading file " + f);
+                        });
+  // Nothing after the top end tag, or text after the archive's: refused
+  // too
+  BOOST_CHECK_THROW((void)serialize_read_generic_string(s.substr(0, i)),
+                    std::runtime_error);
+  BOOST_CHECK_THROW((void)serialize_read_generic_string(s + "x"),
+                    std::runtime_error);
+  // Other white space at the end (a file edited on Windows) is fine
+  std::string crlf =
+      s.substr(0, i) + "</geocal_object>\r\n" + s.substr(i + tag.size());
+  crlf.insert(crlf.rfind('\n'), "\r");
+  crlf += " \t\r\n";
+  BOOST_CHECK_CLOSE(
+      std::dynamic_pointer_cast<Geodetic>(serialize_read_generic_string(crlf))
+          ->latitude(),
+      10.0, 1e-12);
+  const std::string fz = "test_out/good_end.xml.gz";
+  serialize_write(fz, obj);
+  BOOST_CHECK_CLOSE(
+      std::dynamic_pointer_cast<Geodetic>(serialize_read_generic(fz))
+          ->longitude(),
+      20.0, 1e-12);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

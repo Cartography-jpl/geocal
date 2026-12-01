@@ -40,7 +40,15 @@ geocal_test_tpcol = geocal_test_data + "tpcol.xml"
 # RSM sample data. This is too big to carry in our source, so we have a
 # separate directory.
 # This comes from http://www.gwg.nga.mil/ntb/baseline/software/testfile/rsm/samples.htm
-rsm_sample_data = "/bigdata/smyth/SampleRsm/"
+# rifle has it in /bigdata, frenchpeas in /data2/smythdata.
+rsm_sample_data = next(
+    (
+        d
+        for d in ("/bigdata/smyth/SampleRsm/", "/data2/smythdata/SampleRsm/")
+        if os.path.exists(d)
+    ),
+    "/bigdata/smyth/SampleRsm/",
+)
 
 
 def cmd_exists(cmd):

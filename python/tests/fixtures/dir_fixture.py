@@ -33,9 +33,10 @@ def shiva_test_data(unit_test_data):
 # This comes from http://www.gwg.nga.mil/ntb/baseline/software/testfile/rsm/samples.htm
 @pytest.fixture(scope="function")
 def rsm_sample_data():
-    f = Path("/bigdata/smyth/SampleRsm/")
-    if f.exists():
-        return f
+    for d in ("/bigdata/smyth/SampleRsm/", "/data2/smythdata/SampleRsm/"):
+        f = Path(d)
+        if f.exists():
+            return f
     pytest.skip("Require SampleRsm test data to run")
 
 

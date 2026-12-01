@@ -2446,7 +2446,8 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     connection to 0.002 pixel on a dense grid, the numerator having nearly
     the same zero, but its denominator goes from -0.57 to 1). There is no
     fallback (a refit with first order denominators is a possible later
-    addition).
+    addition). **Superseded by decision D5 below**: the fits are now
+    regularized, and these RPCs have no pole.
   - **Every `RsmRationalPolynomial` fit raises for a denominator with a pole**
     (finding 205, the same check as the RPC's, `denominator_tolerance` 0.05):
     `fit` checks over the image and height range (its first pass grid, 4
@@ -2455,7 +2456,9 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     small image or a section of a multi-section RSM; MSP refuses such an
     RSM. Use denominators of degree 1 (`RsmRationalPolynomial(3, 3, 3, 1, 1,
     1, 3, 1)`), which the test fixtures now use for the push broom,
-    multi-section and frame camera fits. `RsmPolynomial.check_zero_crossing`
+    multi-section and frame camera fits. **Superseded by decision D5
+    below**: with the regularized fit degree 3 denominators work, and the
+    test fixtures use them again. `RsmPolynomial.check_zero_crossing`
     no longer assumes a constant term of 1 (a polynomial with a pole was
     reported pole free depending on its scale), and the new
     `RsmPolynomial.min_max_on_grid` gives the range of a polynomial.
@@ -2739,6 +2742,55 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     New in C++ and python: `GdalBase.unit_type` and
     `GdalBase.vertical_linear_unit_scale`, and `gdal_length_unit_scale` in
     C++.
+- Phase 11, fix plan 2: decision D5, **regularized RPC and RSM rational
+  polynomial fits** (`claude_notes/d5_regularized_fit_experiment.md`).
+  - `Rpc.generate_rpc`, `Rpc.fit_all` and every `RsmRationalPolynomial` fit
+    (`fit`, both `fit_data`, so also the sections of `RsmMultiSection`) are
+    ridge (Tikhonov) regularized on the denominator coefficients only (Tao
+    and Hu 2001 regularize all of them; the numerator is left alone on
+    purpose). The regularization starts at lambda = 0.01 pixel / the image
+    half size, is multiplied by 10 while the fit has a pole (the P7 check),
+    up to 10, and is chosen, over 3 more decades, by the error at
+    validation points that are not fit points: the centres of the fit
+    grid's cells for `generate_rpc` and `fit` (about twice the image ground
+    connection calls, so about twice the time), one data point in 5 held out
+    for `fit_all` and `fit_data`. **The coefficients change**, and the fits
+    are better between the fit points: the 2 m push broom test fixture's RPC
+    was 0.015 px off between the fit points (0.088 px after the RPC00B
+    TRE's 7 digits) and is 0.0005 px; a 100 x 100 chip 0.076 to 0.0004 px;
+    3 x 2 sections of the push broom up to 0.47 to 0.0005 px. Exactly
+    rational connections lose a little (frame camera 5e-8 px as an RPC,
+    1.5e-5 px as a local rc RSM; data from an RPC refitted by
+    `RsmRationalPolynomial.fit_data` 0.0015 px). The fits that P7 refused
+    for a pole (`igc_to_rpc` of an ordinary push broom, degree 3 RSM
+    denominators for small images, sections, frame cameras) now succeed:
+    the degree 1 denominators recommended in P7's note aren't needed (and
+    are worse where a denominator is needed: 0.28 against 0.008 px for a
+    real RPC).
+  - A single rational polynomial still can't represent every image: a
+    push broom staring at a point (the `igc_staring` test fixture, +-66
+    degrees) gives a pole free RPC or RSM that is 1400 to 1900 px off, and
+    `igc_staring2` 3 px (as in 1.x); use sections, an `RsmGrid`, or the
+    rigorous model. `generate_rpc` takes a new optional last argument
+    `Max_error` (pixels; python keyword, default None): if given, it raises
+    when the largest line or sample error at the validation points is
+    larger. `igc_to_rpc` has the matching `--max-error`.
+  - `generate_rpc` fills in **`error_bias` and `error_random`** (they were
+    0): the RMS per horizontal axis, in meters as the RPC00B TRE and GDAL's
+    RPC metadata define them, of the mean and of the scatter of the
+    validation errors (converted with the fit grid's mean ground distance
+    per pixel). They describe the RPC as an approximation of the
+    connection only. The RSM fits record the RMS validation error in
+    `line_fit_error` and `sample_fit_error` (the RSMPCA RFEP and CFEP
+    fields, which were empty).
+  - New diagnostic, **`FitConditioning`**: the singular values (in pixels)
+    of the column scaled fit matrix, the number of directions flatter than
+    0.01 pixel and how many of them involve the denominator, the smallest.
+    `Rpc.fit_conditioning(Line, Sample, Latitude, Longitude, Height,
+    Regularized=False)` and `RsmRationalPolynomial.fit_conditioning(Line,
+    Sample, X, Y, Z, Regularized=False)` give the line's and the sample's;
+    `rational_fit_lambda_start` the starting lambda. It never raises by
+    itself.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

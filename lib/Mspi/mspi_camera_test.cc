@@ -422,7 +422,7 @@ BOOST_AUTO_TEST_CASE(extra_config_paraxial_transform)
   std::string line;
   bool found = false;
   while(std::getline(in, line)) {
-    if(line.find(": Y0") != std::string::npos) {
+    if(line.contains(": Y0")) {
       one_file << y0_new;
       found = true;
     } else

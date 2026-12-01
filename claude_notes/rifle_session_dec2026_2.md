@@ -12,7 +12,7 @@ Env updated from the lock (below). Step 1 done, all green. Steps 2 (MSP, `build-
 0. [x] Env: build-pixi updated from the committed lock
 1. [x] build-pixi: configure, all, check 225/225, install ok, installcheck 0 failures
 2. [ ] MSP rechecks
-3. [ ] ISIS
+3. [x] ISIS (all as expected)
 4. [ ] build-mspi-shared
 5. [x] Real-scene checks (as far as geocal classes allow; no findings)
 6. [ ] If time is left
@@ -60,3 +60,18 @@ every difference follows an intended fix.**
   (`ecostress-build/build-pixi/end_to_end_test_l1b_geo/map_scaled.vrt`, `p10_mmb.py`): 2.0 reads a band after the parent is
   gone and writes are shared between handles; **1.28 segfaults** on that read. The fix works on real data. One-record
   `PosCsephb`: no real CSEPHB file found on rifle; not checked.
+
+## Step 3: ISIS (build-pixi; logs `build-pixi/p17r_isis/`). All as expected, no new findings.
+* **71 (`0214_071_subset.py`, `071_*.log`)**: time difference 0 to 1.2e-7 s; ground difference HiRISE 0 m (line and
+  line+sample; the line+sample subset no longer raises), LRO NAC 0.19 mm (was 3374/3382 m), CTX 0.2 mm (line+sample was 1105 m).
+* **157, `read_kernel_from_isis` one-liner (`157.log`)**: True for the LRO cubes (`lnac`, `lnac2`, `rnac`, the `wac*` cubes);
+  **False for `ctx.cub` and `hirise.cub`, and that is right**: their `TargetAttitudeShape` is the single value
+  `$mro/kernels/pck/pck00008.tpc` (no pck00009; a scalar was never dropped). The brief's "every line True" doesn't hold
+  for the Mars cubes.
+* **157, full-image ground points** (`0230_157_ground_points.py`, new and old (first list entry dropped) behaviour in
+  separate processes, 9 points per cube at -3000 m; `157gp_*.log`): hirise, ctx: same kernel list, 0 m; lnac, wac:
+  `pck00009.tpc` now loaded, points bit-identical (0 s, 0 m). No real cube lists `mars_iau2000`, so the override is only
+  covered by `bug_hunt_p15_test.py`'s label fixture.
+* **pytest `--run-manual`** (`pytest.log`): 21 passed, 13 skipped (they need `--run-long`). With `--run-long` too
+  (`pytest_long.log`, 30 min): `isis_to_igc_test.py` + `isis_support_test.py` 11 passed, 3 skipped (skips written into the
+  tests: spiceinit fails on that dataset, needs /raid28 data, and one more).

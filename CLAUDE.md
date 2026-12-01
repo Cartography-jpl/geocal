@@ -77,7 +77,9 @@ gdb ./geocal_test_all                                      # Debug (it's linked 
   empties first and keeps afterwards (look there for a failed test's files). Tests write to relative `test_out/...`
   paths there, and must not read files another test case wrote: write them in the test case itself.
 - The suite list is generated and committed, `lib/test_suites.am`. After adding a test suite, run
-  `make update-test-suites` (about a minute; `make check` fails until you do). It adds new suites and keeps
+  `make update-test-suites` (about a minute; `make check` fails until you do). It builds `geocal_test_all` first,
+  without `-j`, so after a source change build first (`make -j 12 all`, then `make -j 12 geocal_test_all`, two calls)
+  or it compiles the library one file at a time, hours for a header change. It adds new suites and keeps
   the order of the others; `make update-test-suites-timed` reorders the list longest first (a commit of its own).
 - `ecostress_archive_check` is a separate test program, also run by `make check` (and alone by
   `make ecostress-archive-check`). It reads real ECOSTRESS archives (`unit_test_data/golden/ecostress`, see the

@@ -17,7 +17,9 @@ GEOCAL_IMPLEMENT(GroundMspiOrbit);
 #endif
 
 //-----------------------------------------------------------------------
-/// Constructor. The azimuth and zenith angles should be in degrees.
+/// Orbit data at time T. The zenith angle is
+/// start_elevation_angle() + (T - start_time()) * rotation_rate() (a
+/// zenith angle despite the name, see the class comment).
 //-----------------------------------------------------------------------
 
 std::shared_ptr<OrbitData> GroundMspiOrbit::orbit_data(Time T) const
@@ -64,6 +66,6 @@ void GroundMspiOrbit::print(std::ostream& Os) const
      << "  Start time: " << tstart << "\n"
      << "  Position:   " << *pos << "\n"
      << "  Azimuth:    " << azimuth_ << " deg\n"
-     << "  Start elevation angle: " << start_elevation_angle_ << " deg\n"
+     << "  Start zenith angle:    " << start_elevation_angle_ << " deg\n"
      << "  Rotation rate:         " << rotation_rate_ << " deg/s\n";
 }

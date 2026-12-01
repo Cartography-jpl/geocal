@@ -2935,6 +2935,12 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     `boost_spice_kernel_list`) raises when the download from NAIF fails; it
     used `curl` without `-f`, so a 404 page was saved and returned as the
     kernel.
+  - `GroundMspiOrbit`'s (and `GroundMspiIgc`'s) `Start_elevation_angle` is
+    documented as what it is, a zenith angle (the code is unchanged; the
+    name is kept for the keyword, the property and saved objects), with
+    MSPI's azimuth convention: a positive zenith angle tilts the +z axis
+    away from `Azimuth` (azimuth 45, zenith 30 looks toward azimuth -135).
+    Its printout says "Start zenith angle".
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

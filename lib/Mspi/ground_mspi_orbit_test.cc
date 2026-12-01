@@ -28,42 +28,68 @@ BOOST_AUTO_TEST_CASE(basic_test)
 BOOST_AUTO_TEST_CASE(geometry)
 {
   // Look vector (0,0,1) in the spacecraft frame makes an angle of
-  // "zenith" with local up, and its horizontal component is along the
-  // azimuth. Signs of the rotations are covered by the old numbers in
-  // basic_test; this is a check of the geometry that doesn't depend on
-  // the implementation.
+  // "zenith" with local up, and points to azimuth az + 180 for a
+  // positive zenith angle (MSPI's convention, finding 137: the start
+  // angle is a zenith angle, and +z tilts away from the azimuth). +x is
+  // in the same vertical plane, toward az, and +y is horizontal at
+  // az - 90. Signed values, so the convention is pinned. This is a
+  // check of the geometry that doesn't depend on the implementation.
   Time t = Time::parse_time("1996-07-03T04:13:57.987654Z");
-  double lat = 10, lon = 20, az = 40, elev0 = 50, rate = 1.7;
+  double lat = 10, lon = 20, rate = 1.7;
   std::shared_ptr<GroundCoordinate> p(new Geodetic(lat, lon, 30));
-  GroundMspiOrbit orb(t, p, az, elev0, rate);
   double dr = Constant::deg_to_rad;
   std::array<double, 3> up = {cos(lat * dr) * cos(lon * dr),
                               cos(lat * dr) * sin(lon * dr), sin(lat * dr)};
   std::array<double, 3> east = {-sin(lon * dr), cos(lon * dr), 0};
   std::array<double, 3> north = {-sin(lat * dr) * cos(lon * dr),
                                  -sin(lat * dr) * sin(lon * dr), cos(lat * dr)};
-  for(double dt : {0.0, 10.0, 25.0}) {
-    std::shared_ptr<OrbitData> od = orb.orbit_data(t + dt);
-    // Position is the ground location, velocity zero
-    BOOST_CHECK(distance(*od->position_cf(), *p) < 1e-6);
-    std::array<double, 3> vel = od->velocity_cf();
-    for(std::size_t i = 0; i < 3; ++i)
-      BOOST_CHECK_SMALL(vel[i], 1e-12);
+  auto enu = [&](const std::shared_ptr<OrbitData>& od, double x, double y,
+                 double z) {
     CartesianFixedLookVector lv =
-        od->cf_look_vector(ScLookVector(0, 0, 1), false);
-    double zenith = (elev0 + dt * rate) * dr;
-    double dup = 0, de = 0, dn = 0;
+        od->cf_look_vector(ScLookVector(x, y, z), false);
+    std::array<double, 3> res = {0, 0, 0};
     for(std::size_t i = 0; i < 3; ++i) {
-      dup += lv.look_vector[i] * up[i];
-      de += lv.look_vector[i] * east[i];
-      dn += lv.look_vector[i] * north[i];
+      res[0] += lv.look_vector[i] * east[i];
+      res[1] += lv.look_vector[i] * north[i];
+      res[2] += lv.look_vector[i] * up[i];
     }
-    BOOST_CHECK_CLOSE(dup, cos(zenith), 1e-6);
-    // Geodetic up is not exactly along the radial direction, so
-    // allow a small difference.
-    BOOST_CHECK_CLOSE(fabs(de), fabs(sin(zenith) * sin(az * dr)), 1e-6);
-    BOOST_CHECK_CLOSE(fabs(dn), fabs(sin(zenith) * cos(az * dr)), 1e-6);
-  }
+    return res;
+  };
+  for(double az : {40.0, -120.0})
+    for(double elev0 : {50.0, -20.0})
+      for(double dt : {0.0, 10.0, 25.0}) {
+        GroundMspiOrbit orb(t, p, az, elev0, rate);
+        std::shared_ptr<OrbitData> od = orb.orbit_data(t + dt);
+        // Position is the ground location, velocity zero
+        BOOST_CHECK(distance(*od->position_cf(), *p) < 1e-6);
+        std::array<double, 3> vel = od->velocity_cf();
+        for(std::size_t i = 0; i < 3; ++i)
+          BOOST_CHECK_SMALL(vel[i], 1e-12);
+        double zenith = (elev0 + dt * rate) * dr;
+        double s = sin(zenith), c = cos(zenith);
+        double sa = sin(az * dr), ca = cos(az * dr);
+        // +z: zenith angle from up, toward azimuth az + 180
+        std::array<double, 3> z = enu(od, 0, 0, 1);
+        BOOST_CHECK_SMALL(z[0] - (-s * sa), 1e-8);
+        BOOST_CHECK_SMALL(z[1] - (-s * ca), 1e-8);
+        BOOST_CHECK_SMALL(z[2] - c, 1e-8);
+        // +x: toward azimuth az, the zenith angle above the horizon
+        std::array<double, 3> x = enu(od, 1, 0, 0);
+        BOOST_CHECK_SMALL(x[0] - c * sa, 1e-8);
+        BOOST_CHECK_SMALL(x[1] - c * ca, 1e-8);
+        BOOST_CHECK_SMALL(x[2] - s, 1e-8);
+        // +y: horizontal, azimuth az - 90
+        std::array<double, 3> y = enu(od, 0, 1, 0);
+        BOOST_CHECK_SMALL(y[0] - (-ca), 1e-8);
+        BOOST_CHECK_SMALL(y[1] - sa, 1e-8);
+        BOOST_CHECK_SMALL(y[2], 1e-8);
+      }
+  // The finding's case: azimuth 45, zenith 30 looks toward azimuth -135
+  // at elevation 60
+  GroundMspiOrbit orb(t, p, 45, 30, 0);
+  std::array<double, 3> z = enu(orb.orbit_data(t), 0, 0, 1);
+  BOOST_CHECK_CLOSE(atan2(z[0], z[1]) / dr, -135.0, 1e-6);
+  BOOST_CHECK_CLOSE(asin(z[2]) / dr, 60.0, 1e-6);
 }
 
 BOOST_AUTO_TEST_CASE(derivative_version)
@@ -91,6 +117,7 @@ BOOST_AUTO_TEST_CASE(derivative_version)
   BOOST_CHECK(os.str().contains("GroundMspiOrbit"));
   BOOST_CHECK(os.str().contains("Azimuth:    40 deg"));
   BOOST_CHECK(os.str().contains("Rotation rate:         1.7 deg/s"));
+  BOOST_CHECK(os.str().contains("Start zenith angle:    50 deg"));
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

@@ -14,6 +14,9 @@ namespace GeoCal {
   GeoCal work with its data. The code is kept working because old data
   sometimes gets new analysis.
 
+  Start_elevation_angle is a zenith angle, see GroundMspiOrbit for
+  the convention.
+
   Known limitation (accepted): image_coordinate, which goes through
   Ipi, only inverts the look vector to about 2 samples (the line is
   within about 0.01). ground_coordinate and cf_look_vector are not

@@ -14,7 +14,7 @@ import typing
 from typing import Any
 
 if typing.TYPE_CHECKING:
-    from geocal_cxx import ImageGroundConnection, RasterImage
+    from geocal_cxx import Camera, ImageGroundConnection, RasterImage
 
 from geocal_cxx import (
     AttCsattb,
@@ -33,6 +33,7 @@ from geocal_cxx import (
     PosCsephb,
     ScaleImage,
     SpicePlanetOrbit,
+    SubCamera,
     SubRasterImage,
     Time,
     Vector_Time,
@@ -113,12 +114,13 @@ def igc_mro_context(
     img: RasterImage = GdalRasterImage(fname)
     sline = 0
     nline = img.number_line
+    # Samples are counted after the left mask is removed
+    ssamp = 0
+    nsamp = img.number_sample - (left_mask + right_mask)
     if subset is not None:
-        sline = subset[0]
-        nline = subset[2]
-    img = SubRasterImage(
-        img, sline, left_mask, nline, img.number_sample - (left_mask + right_mask)
-    )
+        # All four values are used (finding 157: the samples were ignored)
+        sline, ssamp, nline, nsamp = subset[0], subset[1], subset[2], subset[3]
+    img = SubRasterImage(img, sline, left_mask + ssamp, nline, nsamp)
     if lbl["SAMPLE_BIT_MODE_ID"] == "SQROOT":
         img = ContextSqrtDecodeImage(img)
     # The START_TIME is the commanded start time, the actual start time
@@ -145,11 +147,16 @@ def igc_mro_context(
     )
     dem = PlanetSimpleDem(PlanetConstant.MARS_NAIF_CODE)
     orb_cache = OrbitListCache(orb, tt)
-    cam = ctx_camera()
-    if img.number_sample != cam.number_sample(0):
+    cam_full = ctx_camera()
+    if (subset is None and img.number_sample != cam_full.number_sample(0)) or not (
+        0 <= ssamp and ssamp + img.number_sample <= cam_full.number_sample(0)
+    ):
         raise RuntimeError(
-            f"The image has {img.number_sample} samples, but the context camera has {cam.number_sample(0)} samples. These need to match"
+            f"The image has samples {ssamp} to {ssamp + img.number_sample - 1}, but the context camera has {cam_full.number_sample(0)} samples. These need to match"
         )
+    cam: Camera = cam_full
+    if ssamp != 0 or img.number_sample != cam_full.number_sample(0):
+        cam = SubCamera(cam_full, 0, ssamp, 1, img.number_sample)
     ipi = Ipi(orb_cache, cam, 0, tt.min_time, tt.max_time, tt)
     igc = IpiImageGroundConnection(ipi, dem, img)
     return igc
@@ -360,11 +367,11 @@ def igc_mro_hirise(
     )
     img: RasterImage = ScaleImage(GdalRasterImage(fname), rad_scale)
     sline = 0
-    nline = img.number_line
+    ssamp = 0
     if subset is not None:
-        sline = subset[0]
-        nline = subset[2]
-        img = SubRasterImage(img, sline, 0, nline, img.number_sample)
+        # All four values are used (finding 157: the samples were ignored)
+        sline, ssamp = subset[0], subset[1]
+        img = SubRasterImage(img, subset[0], subset[1], subset[2], subset[3])
     # There are two kinds of spacecraft clocks. The normal resolution is "MRO",
     # the high resolution is for NAIF ID -74999. We have high resolution for
     # HIRISE
@@ -392,7 +399,13 @@ def igc_mro_hirise(
     # we don't bother reading this from the SPICE kernels since this is
     # just a fixed mapping.
     ccd_number = [0, 1, 2, 3, 12, 4, 10, 11, 5, 13, 6, 7, 8, 9][int(lbl["CpmmNumber"])]
-    cam = hirise_camera(ccd_number)
+    cam: Camera = hirise_camera(ccd_number)
+    if subset is not None and (ssamp != 0 or img.number_sample != cam.number_sample(0)):
+        if ssamp < 0 or ssamp + img.number_sample > cam.number_sample(0):
+            raise RuntimeError(
+                f"The image has samples {ssamp} to {ssamp + img.number_sample - 1}, but the HiRISE camera has {cam.number_sample(0)} samples"
+            )
+        cam = SubCamera(cam, 0, ssamp, 1, img.number_sample)
     # Should be able to look at HiriseCamera.cpp in ISIS to figure out
     # camera
     tt = ConstantSpacingTimeTable(

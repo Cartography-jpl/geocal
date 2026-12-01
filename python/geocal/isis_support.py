@@ -34,6 +34,18 @@ def read_kernel_from_isis(
     SpiceKernelList, which has *not* been loaded yet."""
     f = GdalRasterImage(str(fname))
     d = json.loads(f.metadata_list("json:ISIS3")[0])
+    return SpiceKernelList(kernel_list_from_isis_label(d), Skip_load)
+
+
+def kernel_list_from_isis_label(d: dict[str, Any]) -> list[str]:
+    """The kernel file names in the Kernels group of an ISIS cube's label
+    (d is the label as a dictionary, as GDAL's "json:ISIS3" metadata gives it).
+
+    A list value can start with "Table", which says the data were attached to
+    the cube as a table by spiceinit; that entry isn't a file and is skipped.
+    Every other entry is a kernel, including the first when it isn't "Table"
+    (finding 157: the first entry was always dropped, which lost e.g.
+    pck00009.tpc from TargetAttitudeShape)."""
     keylist = [
         "LeapSecond",
         "TargetAttitudeShape",
@@ -45,16 +57,14 @@ def read_kernel_from_isis(
         "InstrumentAddendum",
     ]
     kd = d["IsisCube"]["Kernels"]
-    klist = []
+    klist: list[str] = []
     for k in keylist:
         t = kd[k]
         if t == "Null":
             continue
-        if isinstance(t, list):
-            klist.extend(t[1:])
-        else:
-            klist.append(t)
-    return SpiceKernelList(klist, Skip_load)
+        tlist = t if isinstance(t, list) else [t]
+        klist.extend(str(v) for v in tlist if str(v).lower() != "table")
+    return klist
 
 
 def find_isis_kernel_file(f: str) -> str:
@@ -130,10 +140,17 @@ def find_isis_kernel_file(f: str) -> str:
         if os.path.exists(t):
             return t
         # If we didn't get it from ISIS, try downloading directly from
-        # the JPL NAIF site
-        subprocess.run(
-            ["curl", "-sL", t3, "-o", t], stdout=subprocess.DEVNULL, check=False
+        # the JPL NAIF site. -f makes an HTTP error (e.g., 404) a failure,
+        # rather than saving the server's error page as the kernel (finding 157)
+        r = subprocess.run(
+            ["curl", "-fsSL", t3, "-o", t], stdout=subprocess.DEVNULL, check=False
         )
+        if r.returncode != 0 or not os.path.exists(t):
+            if os.path.exists(t):
+                os.remove(t)
+            raise RuntimeError(
+                f"Can't find kernel {f}: not in ISISDATA, and downloading {t3} failed (curl exit status {r.returncode})"
+            )
         return t
     raise RuntimeError(f"Can't find kernel {f}")
 
@@ -557,6 +574,7 @@ __all__ = [
     "PdsToIsisHandleSet",
     "find_isis_kernel",
     "find_isis_kernel_file",
+    "kernel_list_from_isis_label",
     "pds_to_isis",
     "read_kernel_from_isis",
     "setup_isis",

@@ -2914,6 +2914,27 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     file with at least one row and 5 columns.
   - The documentation of `ImageCoordinate ==` says 0.02 (the tolerance the
     code has used since 2015); it said 0.01.
+- Phase 11, fix plan 2, step P15 (the part done before rifle): ISIS
+  subsets and kernels, MSPI.
+  - **`isis_to_igc` with a `subset` gives the subset's own times and
+    samples.** A HiRISE or LRO NAC subset now starts at its first line's
+    time (it had the times of the image's top: rifle measured 832 m off for
+    a HiRISE subset, 3374 m for LRO NAC); a CTX or LRO NAC subset starts at
+    its first sample (the camera started at sample 0 of the image: 1105 m
+    for CTX, and LRO NAC ignored the subset's samples altogether); a HiRISE
+    sample subset works (it raised). A subset with all the samples keeps the
+    camera; otherwise it is a `SubCamera` of it. The deprecated
+    `igc_mro_context` and `igc_mro_hirise` (`mars_igc.py`) also use the
+    subset's samples (they used only the lines).
+  - **`read_kernel_from_isis` keeps every kernel**: it dropped the first
+    entry of each list in the label (meant to skip "Table"), which lost a
+    real kernel when the list didn't start with "Table" (`pck00009.tpc` on
+    every cube rifle has). Only "Table" entries are skipped now. New
+    `kernel_list_from_isis_label` gives the list from a label dictionary.
+  - `find_isis_kernel_file` (so `find_isis_kernel` and
+    `boost_spice_kernel_list`) raises when the download from NAIF fails; it
+    used `curl` without `-f`, so a 404 page was saved and returned as the
+    kernel.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

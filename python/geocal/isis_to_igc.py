@@ -41,7 +41,7 @@ from .spice_camera import ctx_camera, hirise_camera, lro_nac_camera, lro_wac_cam
 from .spice_igc import SpiceIgc
 
 if typing.TYPE_CHECKING:
-    from geocal_cxx import ImageGroundConnection, RasterImage, Rsm
+    from geocal_cxx import Camera, ImageGroundConnection, RasterImage, Rsm
 
     # The handlers return an igc, or a pair of igc and rsm if rsm=True
     IsisIgcResult = ImageGroundConnection | tuple[ImageGroundConnection, Rsm]
@@ -65,6 +65,21 @@ def _adjust_delta_sample(delta_sample: float, cam_nsamp: int) -> int:
     ndiv = ntry[np.divmod(cam_nsamp, ntry)[1] == 0]
     # Return the ndiv closest to the delta_sample we started with
     return int(ndiv[np.abs(ndiv - delta_sample).argmin()])
+
+
+def _subset_camera(cam: Camera, start_sample: int, nsamp: int) -> Camera:
+    """Return the camera for the samples start_sample to start_sample + nsamp - 1
+    of cam: cam itself if that is all of it, otherwise a SubCamera. A subset of
+    the image in the sample direction needs this, so the subset's sample 0 looks
+    where the full image's sample start_sample does."""
+    full_nsamp = cam.number_sample(0)
+    if start_sample == 0 and nsamp == full_nsamp:
+        return cam
+    if start_sample < 0 or nsamp <= 0 or start_sample + nsamp > full_nsamp:
+        raise ValueError(
+            f"The subset's samples {start_sample} to {start_sample + nsamp - 1} are outside the camera's {full_nsamp} samples"
+        )
+    return SubCamera(cam, 0, start_sample, 1, nsamp)
 
 
 class IsisToIgcHandleSet(GeoCalPriorityHandleSet):
@@ -175,9 +190,11 @@ class CtxIsisToIgc:
         t.extend(klist_in.kernel_list)
         klist = SpiceKernelList(t)
         sline = 0
+        ssamp = 0
         img: RasterImage
         if subset is not None:
             sline = subset[0]
+            ssamp = subset[1]
             img = SubRasterImage(isis_img, subset[0], subset[1], subset[2], subset[3])
         else:
             img = isis_img
@@ -215,7 +232,8 @@ class CtxIsisToIgc:
         )
         dem = PlanetSimpleDem(PlanetConstant.MARS_NAIF_CODE)
         orb_cache = OrbitListCache(orb, tt)
-        start_sample = int(idata["SampleFirstPixel"])
+        # The camera starts at the subset's first sample (finding 157)
+        start_sample = int(idata["SampleFirstPixel"]) + ssamp
         cam = ctx_camera(start_sample=start_sample, nsamp=img.number_sample)
         if isinstance(cam, SubCamera):
             focal_length = typing.cast(QuaternionCamera, cam.full_camera).focal_length
@@ -712,12 +730,11 @@ class LroNacIsisToIgc:
         klist.load_kernel()
 
         sline = 0
-        nline = isis_img.number_line
+        ssamp = 0
         img: RasterImage
         if subset is not None:
-            sline = subset[0]
-            nline = subset[2]
-            img = SubRasterImage(isis_img, sline, 0, nline, isis_img.number_sample)
+            sline, ssamp = subset[0], subset[1]
+            img = SubRasterImage(isis_img, subset[0], subset[1], subset[2], subset[3])
         else:
             img = isis_img
         if rad_scale is not None:
@@ -750,13 +767,17 @@ class LroNacIsisToIgc:
         tspace += alerr
         tstart += aproll * tspace
         tstart += ctoff
+        # A subset starts at its first line (finding 71)
+        tstart += sline * tspace
         spatial_summing = int(idata["SpatialSumming"])
         tt = ConstantSpacingTimeTable(
             tstart, tstart + tspace * (img.number_line - 1), tspace
         )
         dem = PlanetSimpleDem(PlanetConstant.MOON_NAIF_CODE)
         orb_cache = OrbitListCache(orb, tt)
-        cam = lro_nac_camera(typ, spatial_summing=spatial_summing)
+        cam_full = lro_nac_camera(typ, spatial_summing=spatial_summing)
+        # and at its first sample (finding 71)
+        cam = _subset_camera(cam_full, ssamp, img.number_sample)
         if spice_igc:
             return (True, SpiceIgc(orb, cam, tt, img=img))
         ipi = Ipi(orb_cache, cam, 0, tt.min_time, tt.max_time, tt)
@@ -769,7 +790,7 @@ class LroNacIsisToIgc:
         if igc_out_fname is not None:
             write_shelve(igc_out_fname, igc)
         if glas_gfm:
-            igc = self.igc_to_glas(igc, cam.focal_length)
+            igc = self.igc_to_glas(igc, cam_full.focal_length)
         if not rsm:
             return (True, igc)
         else:
@@ -859,8 +880,10 @@ class HiriseIsisToIgc:
         if idata["InstrumentId"] != "HIRISE":
             return (False, None)
         sline = 0
+        ssamp = 0
         img: RasterImage
         if subset is not None:
+            sline, ssamp = subset[0], subset[1]
             img = SubRasterImage(isis_img, subset[0], subset[1], subset[2], subset[3])
         else:
             img = isis_img
@@ -901,8 +924,8 @@ class HiriseIsisToIgc:
                 f"Not sure how to handle LineExposureDuration units of {idata['LineExposureDuration']['unit']}"
             )
         tspace = float(idata["LineExposureDuration"]["value"]) * 1e-6
-        if subset is not None:
-            tstart += sline * tspace
+        # A subset starts at its first line (finding 71)
+        tstart += sline * tspace
         # This is the CCD number. This comes through the "CCD Processing and
         # Memory Modules (CPMM) IDS". Mapping is found in mro_hirise_v12.ti,
         # we don't bother reading this from the SPICE kernels since this is
@@ -915,12 +938,13 @@ class HiriseIsisToIgc:
         )
         dem = PlanetSimpleDem(PlanetConstant.MARS_NAIF_CODE)
         orb_cache = OrbitListCache(orb, tt)
-        cam = hirise_camera(ccd_number)
-        # TODO Handle subsetting in the sample direction for the camera
-        if img.number_sample != cam.number_sample(0):
+        cam_full = hirise_camera(ccd_number)
+        if subset is None and img.number_sample != cam_full.number_sample(0):
             raise RuntimeError(
-                f"The image has {img.number_sample} samples, but the context camera has {cam.number_sample(0)} samples. These need to match"
+                f"The image has {img.number_sample} samples, but the HiRISE camera has {cam_full.number_sample(0)} samples. These need to match"
             )
+        # and at its first sample (finding 71)
+        cam = _subset_camera(cam_full, ssamp, img.number_sample)
         if spice_igc:
             return (True, SpiceIgc(orb, cam, tt, img=img))
         ipi = Ipi(orb_cache, cam, 0, tt.min_time, tt.max_time, tt)
@@ -933,7 +957,7 @@ class HiriseIsisToIgc:
         if igc_out_fname is not None:
             write_shelve(igc_out_fname, igc)
         if glas_gfm:
-            igc = self.igc_to_glas(igc, cam.focal_length)
+            igc = self.igc_to_glas(igc, cam_full.focal_length)
         if not rsm:
             return (True, igc)
         else:

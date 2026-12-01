@@ -1403,3 +1403,18 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   Seen, not fixed (P16's list): the three `catch(...)` sites throw the message away; a throw on the main thread
   between start and join would still terminate (`~thread`); several pool tests restore `number_thread` by hand,
   so a throw skips the restore (ipi and igc_map_projected use RAII).
+
+* **Rifle's second December session merged (2026-12-01, `40278d732`; `claude_notes/rifle_session_dec2026_2.md`).**
+  Env matched to the lock (rifle's was older than the plugin and expat: also cspice and the afids rebuilds).
+  build-pixi check 225/225, installcheck 2599 passed / 0 failed (`test_f84` passes). Everything the brief listed came
+  out as expected: the grid RSM against MSP 0.158 m to 4.5 mm, `rp3`/`ms_rp3` fit and agree to 4 mm, INTORD honoured,
+  D5 refuses no real RSM or RPC, MSP puts RPC (0, 0) at the pixel centre (geocal's convention; no IGEOLO vote), ISIS
+  subsets 0 to 0.2 mm (were 832 m to 3.4 km), `pck00009` loaded with no ground change, the MSPI checks (124, 132,
+  137, 138, 139, ThreadErrors) pass, real-scene checks show only intended changes (1.28 segfaults on the
+  `MemoryMultiBand` case 2.0 fixes). The brief's "every cube True" for 157 was wrong for the Mars cubes (a single
+  scalar entry, never dropped). New findings 207 to 211 and 186 (a segfault), with the maintainer's decisions in the
+  session file: 186 fix, 207 document, 208 comment only (MSP's order 2 y window is wrong, geocal is right), 209 fix
+  (plane order), 210 option b, 211 option b; no reports outside JPL; the 1.28/2.0 `tp_collect` 96/98 and
+  `dem_generate` 3 cm differences **accepted, not traced** (removed from P16). Rifle fixed a `-Wshadow` in
+  `orbit_array_test.cc` from P13 (the maintainer approved). Fixes for 186 and 207 to 211: the "P15 after rifle"
+  batch (an Opus sub-agent, running).

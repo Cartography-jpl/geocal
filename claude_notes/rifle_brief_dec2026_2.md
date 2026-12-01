@@ -3,12 +3,14 @@
 Written 2026-12-01 on frenchpeas by the plan's session. The first December session is
 `rifle_session_dec2026.md` (at `cf253627c`). Record this session in a new file,
 `rifle_session_dec2026_2.md`, with the same layout: "WHERE TO RESUME" at the top, updated after every step. Logs go in
-`<build>/p17r_*.log`.
+`<build>/p17r_*.log`. Read `CLAUDE.md` (rifle paths in its table) and the first session's file before starting.
 
 ## What to pull
 
-On rifle, `git pull` `develop_2_0` from frenchpeas (as before; the firewall only lets rifle pull). It was at
-`e1de991e6` or later when this brief was written. Since `cf253627c` (the first December session), this has landed:
+On rifle, in `/ssdata/smyth/geocal-repo`, `git pull` `develop_2_0` from frenchpeas (as before; the firewall only
+lets rifle pull). It must be at `bbd8ee480` or later. Then make a branch for this session's commits,
+`git checkout -b rifle_dec2`; frenchpeas fetches and merges it afterwards (the first session's `rifle` branch is
+already merged). Since `cf253627c` (the first December session), this has landed:
 
 * 206/208, RSMGGA interpolation orders 1 to 3 (`24cf26889`). The edge window shifts inside the grid
   (`30c676a12`), and each plane's extent counts as an edge (`08e9aced2`).
@@ -16,12 +18,23 @@ On rifle, `git pull` `develop_2_0` from frenchpeas (as before; the firewall only
 * 124: the Mspi connections' `notify_change` (`950941ac6`).
 * P12: DES, RSM TRE, VICAR and XML archive checks. P13 and P14: input checks and `ThreadErrors`.
 * P15 before rifle (`553a46a25` to `e418137ee`): 71 and 157 (ISIS subsets, the kernel list, curl), plus 137, 138 and
-  139 (MSPI).
+  139 (MSPI). K15 and K17 (`2952647fc`): picmtch surface images, the spiceinit web error, link targets.
+* P16 part: `ThreadErrors` in every C++ test thread (`8da7b6c67`, `7f893bbe5`).
+* Env: `expat` added to the lock (`bb4700aab`).
 
-**Env first:** the committed lock now has `expat` (`bb4700aab`) and already had the plugin `hb0f4dca_3`; rifle's
-build-pixi has both from its own `pixi update`/`pixi add`. Make it match the lock (`make -C <src>/env update-env` in the
-build dir's parent as usual, or copy `env/linux/pixi.{toml,lock}` with the channel path and `pixi install`), then
-`make install` (gotcha 9). `test_f84_gdal_vicar_write_error` should pass. Also K15/K17 (`2952647fc`) landed.
+**Env first.** The committed lock (`env/linux/pixi.lock`) has `vicar-gdalplugin 1.14 hb0f4dca_3` and `expat 2.11.0`.
+Rifle's build-pixi got both by hand in the first session, so it probably matches already. Check:
+
+```bash
+cd /ldata/smyth/geocal-build/build-pixi && pixi list vicar-gdalplugin && pixi list expat
+diff <(grep -v channel pixi.toml) <(grep -v channel /ssdata/smyth/geocal-repo/env/linux/pixi.toml)
+```
+
+If the plugin is `hb0f4dca_3`, expat is 2.11.0 and the diff shows only the `configure =` line and comments, change
+nothing. Otherwise update it from the lock. env/Makefile's default paths are frenchpeas's, so give rifle's:
+`make -C /ssdata/smyth/geocal-repo/env update-env ENV_DIR=/ldata/smyth/geocal-build/build-pixi
+CONDA_PACKAGE_DIR=/home/smyth/Local/afids-conda-package/afids-conda-channel`, then `make install` (gotcha 9). Do the
+same check for build-mspi-shared's env if it has its own.
 
 ## Steps, in order
 
@@ -36,10 +49,15 @@ make install
 make -j 20 installcheck
 ```
 
-Expected: `check` passes everything (`copernicus_dem` with 2.5585). In `installcheck`, the only failure is `test_f84`;
-frenchpeas has 2517 passed, 288 skipped, 2 xfailed (rifle skips fewer).
+Expected: `check` passes everything (`copernicus_dem` with 2.5585). `installcheck` has no failures, `test_f84` included
+(it failed in the first session only because of the old plugin). frenchpeas has 2525 passed, 288 skipped, 2 xfailed
+(rifle skips fewer, so more pass). Any failure is a finding.
 
 ### 2. MSP rechecks (logs in `build-pixi/p17r_msp/`)
+
+Run them with `script/bug_hunt/py.sh python`, as in the first session (its step 4 has the commands and the old
+numbers to compare with). The Dallas RPC is
+`/bigdata/smyth/OlderStuff/20090929-Dallas/POI/DallasLove/rpc_row1350_cam03.ntf`.
 
 * `rsm_fit_msp_compare.py` on the Dallas RPC. The `grid` case should go from 0.158 m to about 4 mm forward against
   MSP. Degree 3 `rp3`/`ms_rp3`, which were refused for a pole at `cf253627c`, should now fit; compare them with MSP.
@@ -62,8 +80,8 @@ frenchpeas has 2517 passed, 288 skipped, 2 xfailed (rifle skips fewer).
 
 ### 3. ISIS (build-pixi)
 
-* `py.sh python script/bug_hunt/findings_rifle/0214_071_subset.py <cube>` on the HiRISE, LRO NAC and CTX cubes from
-  the first session's step 5. Expected:
+* `py.sh python script/bug_hunt/findings_rifle/0214_071_subset.py <cube>` on the HiRISE, LRO NAC and CTX cubes in
+  `/bigdata/smyth/IsisTestCubes/` (the ones the first session's step 5 used). Expected:
   - the time difference is about 0;
   - the ground difference is well under a metre, for both the line and the line+sample subsets;
   - the HiRISE line+sample subset no longer raises.
@@ -96,6 +114,8 @@ cd /ldata/smyth/geocal-build/build-mspi-shared && make install                  
   camera that has the merged values. They should agree.
 * 137: the `ground_mspi_orbit` unit test passes. It now checks signed values, which pins the azimuth convention.
 * 154: the new virtual `parameter_mask` setter. The MSPI headers override it, and it should compile.
+* The `ThreadErrors` edits in `air_mspi_orbit_test.cc` and `mspi_gimbal_test.cc` compile and pass (they did on
+  frenchpeas's own build-mspi-shared, `claude_notes/mspi_shared_frenchpeas_build.md`).
 
 ### 5. Real-scene checks (where the data is on rifle)
 
@@ -118,7 +138,11 @@ These are open items from the first session:
 
 ## Rules
 
-* Write every result into `rifle_session_dec2026_2.md` as you go, and commit on rifle. Frenchpeas pulls it back.
+* Write every result into `rifle_session_dec2026_2.md` as you go, and commit on the `rifle_dec2` branch (explicit
+  paths, never push). Frenchpeas pulls it back.
+* Decided since the first session (don't reopen): 206/208 (orders 1 to 3, shift at edges, plane extent is an edge),
+  D5's 1 px default, 137 (the code is right), and 139's side effect (an `AirMspiIgc` given a gimbal sets the orbit's
+  gimbal) is kept.
 * For a new finding, add a row to `bug_hunt_findings_rifle.md` with a reproducer under
   `script/bug_hunt/findings_rifle/`, as before.
 * Fix nothing on rifle unless it is a test expectation the maintainer agrees to; the fixes are made on frenchpeas.

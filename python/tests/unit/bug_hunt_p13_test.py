@@ -67,9 +67,6 @@ def test_f33_area_any_masked_no_lines():
 # --- 35: Dem.intersect with a resolution of 0 never returns ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 35: Dem.intersect with a resolution of 0 hangs"
-)
 @pytest.mark.parametrize("res", ["0.0", "float('nan')"])
 def test_f35_dem_intersect_resolution(res):
     setup = (

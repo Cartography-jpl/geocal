@@ -2,6 +2,8 @@
 #include "simple_dem.h"
 #include "geocal_datum.h"
 #include "ecr.h"
+#include "geodetic.h"
+#include <memory>
 #include <cmath>
 
 using namespace GeoCal;
@@ -71,6 +73,23 @@ BOOST_AUTO_TEST_CASE(failure_case)
   BOOST_CHECK_THROW(dem.intersect(cf, lv, 100), ConvergenceFailure);
   BOOST_CHECK_THROW(dem.intersect_start_length(cf, lv, 100, 29597.700365968903),
                     ConvergenceFailure);
+}
+
+BOOST_AUTO_TEST_CASE(intersect_resolution)
+{
+  // Bug hunt finding 35: a resolution of 0 never returned (the search
+  // didn't move); NaN and negative ones weren't checked either.
+  std::shared_ptr<CartesianFixed> p = Geodetic(45, 15, 700e3).convert_to_cf();
+  const CartesianFixed& cf = *p;
+  CartesianFixedLookVector lv(-cf.position[0], -cf.position[1],
+                              -cf.position[2]);
+  SimpleDem dem(100);
+  BOOST_CHECK_SMALL(dem.intersect(cf, lv, 30)->height_reference_surface() - 100,
+                    1.0);
+  for(double r : {0.0, -30.0, std::nan(""), HUGE_VAL}) {
+    BOOST_CHECK_THROW(dem.intersect(cf, lv, r), Exception);
+    BOOST_CHECK_THROW(dem.intersect_start_length(cf, lv, r, 600e3), Exception);
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

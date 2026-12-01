@@ -209,6 +209,15 @@ BOOST_AUTO_TEST_CASE(failures)
   BOOST_CHECK_THROW(
       RsmIndirectCovarianceB::read_tre_string(t.substr(0, t.size() - 7)),
       Exception);
+  // The number of original parameters must be the subgroups' (finding 56,
+  // its TRE parts: it was read and not used)
+  BOOST_CHECK_EQUAL(t.substr(160, 4), "YY03");
+  std::string bad = t;
+  bad.replace(162, 2, "04");
+  BOOST_CHECK_EXCEPTION(RsmIndirectCovarianceB::read_tre_string(bad), Exception,
+                        [](const Exception& e) {
+                          return std::string(e.what()).contains("NPARO");
+                        });
 }
 
 BOOST_AUTO_TEST_CASE(naif_and_ground_coordinate)

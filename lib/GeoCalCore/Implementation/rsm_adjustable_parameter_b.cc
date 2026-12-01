@@ -121,8 +121,7 @@ void RsmBParameterDesc::rsm_b_parm_read_tre_string(std::istream& In)
   cconv = std::make_shared<LocalRcConverter>(lp);
   std::string apbase = read_size<std::string>(In, 1);
   if(aptype == "I") {
-    int nisap __attribute__((unused)) =
-        read_count(In, 2, "number of image space parameters");
+    int nisap = read_count(In, 2, "number of image space parameters");
     int nisapr = read_count(In, 2, "number of row parameters");
     row_power_.resize(nisapr, 3);
     for(int i = 0; i < nisapr; ++i) {
@@ -136,6 +135,14 @@ void RsmBParameterDesc::rsm_b_parm_read_tre_string(std::istream& In)
       col_power_(i, 0) = read_size<int>(In, 1);
       col_power_(i, 1) = read_size<int>(In, 1);
       col_power_(i, 2) = read_size<int>(In, 1);
+    }
+    // The count of the image space parameters was read and not used (the
+    // TRE parts of finding 56)
+    if(nisap != nisapr + nisapc) {
+      Exception e;
+      e << "RSMAPB field NISAP is " << nisap << ", which isn't NISAPR "
+        << nisapr << " plus NISAPC " << nisapc;
+      throw e;
     }
   } else {
     // Known limitation (see the class comment). This used to skip the

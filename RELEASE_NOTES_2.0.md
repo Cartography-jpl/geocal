@@ -2844,6 +2844,10 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     plane offsets (GRDXO, GRDYO) that spread the planes over a grid of
     more than 10 times the nodes the TRE gives (and more than a million):
     these asked for any amount of memory, 3.2 GB in one fuzzed TRE.
+  - `RsmAdjustableParameterB.read_tre_string` checks NISAP against NISAPR
+    plus NISAPC, and `RsmIndirectCovarianceB.read_tre_string` the number of
+    original parameters against its subgroups' (both were read and not
+    used).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

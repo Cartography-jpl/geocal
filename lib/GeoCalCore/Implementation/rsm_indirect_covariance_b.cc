@@ -104,7 +104,7 @@ RsmIndirectCovarianceB::read_tre_string(const std::string& Tre_in)
   std::string inclic = read_size<std::string>(in, 1);
   std::string incluc = read_size<std::string>(in, 1);
   if(inclic == "Y") {
-    int norgparm __attribute__((unused)) = read_size<int>(in, 2);
+    int norgparm = read_count(in, 2, "number of original parameters");
     int num_subgroup = read_count(in, 2, "number of subgroups");
     res->cvdate = read_size<std::string>(in, 8);
     boost::trim(res->cvdate);
@@ -113,6 +113,14 @@ RsmIndirectCovarianceB::read_tre_string(const std::string& Tre_in)
       auto subgrp = std::make_shared<RsmBSubgroup>();
       subgrp->read_tre_string(in);
       res->add_subgroup(subgrp);
+    }
+    // The count was read and not used (the TRE parts of finding 56)
+    if(norgparm != res->number_original_parameter()) {
+      Exception e;
+      e << "RSMECB field NPARO (number of original parameters) is " << norgparm
+        << ", which isn't the number of parameters of its subgroups, "
+        << res->number_original_parameter();
+      throw e;
     }
     res->m_.resize(res->number_parameter(), res->number_original_parameter());
     for(int i = 0; i < res->m_.rows(); ++i)

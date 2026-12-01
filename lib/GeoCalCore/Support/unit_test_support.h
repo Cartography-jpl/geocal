@@ -7,8 +7,10 @@
 #include <boost/test/tools/floating_point_comparison.hpp>
 #include <boost/core/demangle.hpp>
 #include <algorithm>
+#include <exception>
 #include <locale>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <set>
 #include <unordered_set>
@@ -57,6 +59,45 @@ private:
     std::string do_grouping() const override { return "\3"; }
   };
   std::locale old_;
+};
+
+//-----------------------------------------------------------------------
+/// For a test's own std::thread bodies: an exception that leaves a
+/// thread function calls std::terminate, which ends the whole test
+/// program (finding 161: a failed SPICE kernel read in a worker). Wrap
+/// each body, and after joining call rethrow, which rethrows the first
+/// exception a body threw in the test's own thread, so the test case
+/// fails normally:
+///
+///   ThreadErrors errs;
+///   th.emplace_back(errs.wrap([&] { ... }));
+///   for(auto& t : th) t.join();
+///   errs.rethrow();
+//-----------------------------------------------------------------------
+
+class ThreadErrors {
+public:
+  template<class F> auto wrap(F Body)
+  {
+    return [this, Body = std::move(Body)]() mutable {
+      try {
+        Body();
+      } catch(...) {
+        const std::scoped_lock lk(m_);
+        if(!first_)
+          first_ = std::current_exception();
+      }
+    };
+  }
+  void rethrow()
+  {
+    const std::scoped_lock lk(m_);
+    if(first_)
+      std::rethrow_exception(first_);
+  }
+private:
+  std::mutex m_;
+  std::exception_ptr first_;
 };
 
 //-----------------------------------------------------------------------

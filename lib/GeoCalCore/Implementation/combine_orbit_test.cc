@@ -228,10 +228,11 @@ BOOST_AUTO_TEST_CASE(threads)
       orb_overlap1, orb_overlap1, orb_overlap2, orb_overlap3, orb_overlap1};
   const std::size_t nthread = 4;
   std::atomic<int> nbad{0};
+  ThreadErrors errs;
   std::vector<std::thread> workers;
   workers.reserve(nthread);
   for(std::size_t t = 0; t < nthread; ++t)
-    workers.emplace_back([&, t] {
+    workers.emplace_back(errs.wrap([&, t] {
       for(int rep = 0; rep < 200; ++rep)
         for(std::size_t i = 0; i < tlist.size(); ++i) {
           std::size_t j = (i + t) % tlist.size();
@@ -240,9 +241,10 @@ BOOST_AUTO_TEST_CASE(threads)
                       expect[j]->position_ci(tm)->position[0]) > 1e-3)
             ++nbad;
         }
-    });
+    }));
   for(auto& w : workers)
     w.join();
+  errs.rethrow();
   BOOST_CHECK_EQUAL(nbad.load(), 0);
 }
 

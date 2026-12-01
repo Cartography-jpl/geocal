@@ -119,10 +119,11 @@ BOOST_AUTO_TEST_CASE(hammer)
   std::atomic<int> bad_pixel{0};
   std::atomic<int> bad_area{0};
   std::atomic<int> bad_height{0};
+  ThreadErrors errs;
   std::vector<std::thread> th;
   th.reserve(8);
   for(int t = 0; t < 8; ++t)
-    th.emplace_back([&, t] {
+    th.emplace_back(errs.wrap([&, t] {
       std::mt19937 gen(static_cast<unsigned>(t));
       std::uniform_int_distribution<int> line(0, nl - 1);
       std::uniform_int_distribution<int> samp(0, ns - 1);
@@ -150,9 +151,10 @@ BOOST_AUTO_TEST_CASE(hammer)
             ++bad_height;
         }
       }
-    });
+    }));
   for(auto& x : th)
     x.join();
+  errs.rethrow();
   BOOST_CHECK_EQUAL(bad_pixel.load(), 0);
   BOOST_CHECK_EQUAL(bad_area.load(), 0);
   BOOST_CHECK_EQUAL(bad_height.load(), 0);
@@ -204,10 +206,11 @@ BOOST_AUTO_TEST_CASE(vicar_lite_and_memory)
     hexpect.push_back(off->height_reference_surface(*pts.back()));
   }
   std::atomic<int> bad{0};
+  ThreadErrors errs;
   std::vector<std::thread> th;
   th.reserve(8);
   for(int t = 0; t < 8; ++t)
-    th.emplace_back([&, t] {
+    th.emplace_back(errs.wrap([&, t] {
       std::mt19937 gen(static_cast<unsigned>(t));
       std::uniform_int_distribution<int> line(0, nl - 17);
       std::uniform_int_distribution<int> samp(0, ns - 17);
@@ -229,9 +232,10 @@ BOOST_AUTO_TEST_CASE(vicar_lite_and_memory)
         if(k % 4000 == 0 && vdem->file().map_info().ulc_x() != ulc_expect)
           ++bad;
       }
-    });
+    }));
   for(auto& x : th)
     x.join();
+  errs.rethrow();
   BOOST_CHECK_EQUAL(bad.load(), 0);
 }
 

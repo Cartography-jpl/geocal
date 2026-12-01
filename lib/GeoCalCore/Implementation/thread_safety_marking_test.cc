@@ -394,21 +394,23 @@ BOOST_AUTO_TEST_CASE(walk_while_filling)
   auto lazy = std::make_shared<LazyOrbitList>();
   auto orb = std::make_shared<OrbitQuaternionListOffset>(lazy, off);
   std::atomic<bool> done{false};
-  std::thread walker([&] {
+  ThreadErrors errs;
+  std::thread walker(errs.wrap([&] {
     while(!done)
       (void)orb->thread_unsafe_reason();
-  });
+  }));
   std::vector<std::thread> fillers;
   fillers.reserve(4);
   for(int i = 0; i < 4; ++i)
-    fillers.emplace_back([&, i] {
+    fillers.emplace_back(errs.wrap([&, i] {
       for(int j = i; j < 1000; j += 4)
         (void)orb->orbit_data(lazy->min_time() + j + 0.5);
-    });
+    }));
   for(auto& f : fillers)
     f.join();
   done = true;
   walker.join();
+  errs.rethrow();
   BOOST_CHECK(reason_has(*orb, "LazyOrbitList"));
 }
 
@@ -581,10 +583,11 @@ BOOST_AUTO_TEST_CASE(hammer)
     pix_expect.push_back(cp->image()->interpolate(ic.line, ic.sample));
   }
   std::atomic<int> bad{0};
+  ThreadErrors errs;
   std::vector<std::thread> threads;
   threads.reserve(4);
   for(int t = 0; t < 4; ++t)
-    threads.emplace_back([&, t] {
+    threads.emplace_back(errs.wrap([&, t] {
       for(int rep = 0; rep < 5; ++rep)
         for(int k = 0; k < n; ++k) {
           int i = (k + t * 7) % n;
@@ -624,9 +627,10 @@ BOOST_AUTO_TEST_CASE(hammer)
           if(!ok)
             ++bad;
         }
-    });
+    }));
   for(auto& th : threads)
     th.join();
+  errs.rethrow();
   BOOST_CHECK_EQUAL(bad.load(), 0);
 }
 
@@ -657,10 +661,11 @@ BOOST_AUTO_TEST_CASE(calc_raster_shared_tiles)
     const int ns = obj->number_sample();
     Array<double, 2> expect = obj->read_double(0, 0, nl, ns);
     std::atomic<int> bad{0};
+    ThreadErrors errs;
     std::vector<std::thread> th;
     th.reserve(8);
     for(int t = 0; t < 8; ++t)
-      th.emplace_back([&, t] {
+      th.emplace_back(errs.wrap([&, t] {
         for(int k = 0; k < nl * ns; ++k) {
           const int u = (k * 7 + t * 13) % (nl * ns);
           const int i = u / ns;
@@ -681,9 +686,10 @@ BOOST_AUTO_TEST_CASE(calc_raster_shared_tiles)
               ++bad;
           }
         }
-      });
+      }));
     for(auto& x : th)
       x.join();
+    errs.rethrow();
     BOOST_CHECK_EQUAL(bad.load(), 0);
   }
 }

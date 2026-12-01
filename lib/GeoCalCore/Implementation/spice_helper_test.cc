@@ -1,5 +1,6 @@
 #include "unit_test_support.h"
 #include <cstdlib>
+#include <exception>
 #include "spice_helper.h"
 #include "geocal_matrix.h"
 #include "geocal_time.h"
@@ -85,6 +86,33 @@ BOOST_AUTO_TEST_CASE(basic_test)
 }
 
 namespace {
+//-----------------------------------------------------------------------
+/// Run Body, then reload geocal.ker whether or not Body threw, so other
+/// tests don't see the kernels Body loaded. The reload isn't in a
+/// destructor: a failed kernel read there would leave a destructor and
+/// call std::terminate (finding 161). If both fail, Body's error is the
+/// one thrown and the reload's is reported.
+//-----------------------------------------------------------------------
+
+template<class F> void with_kernel_reset(F Body)
+{
+  std::exception_ptr err;
+  try {
+    Body();
+  } catch(...) {
+    err = std::current_exception();
+  }
+  try {
+    SpiceHelper::spice_setup("geocal.ker", true);
+  } catch(const std::exception& E) {
+    if(!err)
+      throw;
+    BOOST_ERROR("Reloading geocal.ker failed too: " << E.what());
+  }
+  if(err)
+    std::rethrow_exception(err);
+}
+
 // Skip tests if we don't have spice
 bool have_spice_or_warn()
 {
@@ -402,50 +430,47 @@ BOOST_AUTO_TEST_CASE(long_path_test)
     return;
   // Reset when done (even if a check throws), so other tests don't see
   // these kernels
-  struct Reset {
-    Reset() = default;
-    Reset(const Reset&) = delete;
-    Reset& operator=(const Reset&) = delete;
-    ~Reset() { SpiceHelper::spice_setup("geocal.ker", true); }
-  } reset;
-  std::filesystem::path base =
-      std::filesystem::absolute("test_out/spice_long_path");
-  std::filesystem::path d = base / std::string(50, 'x');
-  while(d.string().size() < 300)
-    d /= std::string(50, 'y');
-  std::filesystem::create_directories(d);
-  auto write_kernel = [](const std::filesystem::path& Fname, int Value) {
-    std::ofstream out(Fname);
-    out << "KPL/PCK\n\\begindata\nGEOCAL_LONG_PATH_TEST = " << Value
-        << "\n\\begintext\n";
-  };
+  with_kernel_reset([&] {
+    std::filesystem::path base =
+        std::filesystem::absolute("test_out/spice_long_path");
+    std::filesystem::path d = base / std::string(50, 'x');
+    while(d.string().size() < 300)
+      d /= std::string(50, 'y');
+    std::filesystem::create_directories(d);
+    auto write_kernel = [](const std::filesystem::path& Fname, int Value) {
+      std::ofstream out(Fname);
+      out << "KPL/PCK\n\\begindata\nGEOCAL_LONG_PATH_TEST = " << Value
+          << "\n\\begintext\n";
+    };
 
-  // Kernel with a long path
-  std::string f = (d / "test.tk").string();
-  BOOST_CHECK(f.size() > 255);
-  write_kernel(f, 42);
-  SpiceHelper::add_kernel(f);
-  BOOST_CHECK(SpiceHelper::kernel_loaded(f));
-  BOOST_CHECK_EQUAL(SpiceHelper::kernel_data_double("GEOCAL_LONG_PATH_TEST"),
-                    42);
+    // Kernel with a long path
+    std::string f = (d / "test.tk").string();
+    BOOST_CHECK(f.size() > 255);
+    write_kernel(f, 42);
+    SpiceHelper::add_kernel(f);
+    BOOST_CHECK(SpiceHelper::kernel_loaded(f));
+    BOOST_CHECK_EQUAL(SpiceHelper::kernel_data_double("GEOCAL_LONG_PATH_TEST"),
+                      42);
 
-  // Meta-kernel with a short path, but long PATH_VALUES. Strings in a
-  // text kernel are limited to 80 characters, so use the "+" continuation.
-  write_kernel(d / "test2.tk", 43);
-  std::string meta = (base / "test.ker").string();
-  {
-    std::ofstream out(meta);
-    out << "\\begindata\nPATH_VALUES = (\n";
-    std::string ds = d.string();
-    for(size_t i = 0; i < ds.size(); i += 60)
-      out << "  '" << ds.substr(i, 60) << (i + 60 < ds.size() ? "+'\n" : "'\n");
-    out << ")\nPATH_SYMBOLS = ( 'A' )\n"
-        << "KERNELS_TO_LOAD = ( '$A/test2.tk' )\n\\begintext\n";
-  }
-  SpiceHelper::add_kernel(meta);
-  BOOST_CHECK(SpiceHelper::kernel_loaded(meta));
-  BOOST_CHECK_EQUAL(SpiceHelper::kernel_data_double("GEOCAL_LONG_PATH_TEST"),
-                    43);
+    // Meta-kernel with a short path, but long PATH_VALUES. Strings in a
+    // text kernel are limited to 80 characters, so use the "+" continuation.
+    write_kernel(d / "test2.tk", 43);
+    std::string meta = (base / "test.ker").string();
+    {
+      std::ofstream out(meta);
+      out << "\\begindata\nPATH_VALUES = (\n";
+      std::string ds = d.string();
+      for(size_t i = 0; i < ds.size(); i += 60)
+        out << "  '" << ds.substr(i, 60)
+            << (i + 60 < ds.size() ? "+'\n" : "'\n");
+      out << ")\nPATH_SYMBOLS = ( 'A' )\n"
+          << "KERNELS_TO_LOAD = ( '$A/test2.tk' )\n\\begintext\n";
+    }
+    SpiceHelper::add_kernel(meta);
+    BOOST_CHECK(SpiceHelper::kernel_loaded(meta));
+    BOOST_CHECK_EQUAL(SpiceHelper::kernel_data_double("GEOCAL_LONG_PATH_TEST"),
+                      43);
+  });
 }
 
 BOOST_AUTO_TEST_CASE(relative_meta_kernel)
@@ -455,41 +480,37 @@ BOOST_AUTO_TEST_CASE(relative_meta_kernel)
   // current directory (it gives SPICE a copy with absolute names).
   if(!have_spice_or_warn())
     return;
-  struct Reset {
-    Reset() = default;
-    Reset(const Reset&) = delete;
-    Reset& operator=(const Reset&) = delete;
-    ~Reset() { SpiceHelper::spice_setup("geocal.ker", true); }
-  } reset;
-  std::filesystem::path base =
-      std::filesystem::absolute("test_out/spice_relative");
-  std::filesystem::create_directories(base / "sub" / "deeper");
-  auto write_kernel = [](const std::filesystem::path& Fname,
-                         const std::string& Name, int Value) {
-    std::ofstream out(Fname);
-    out << "KPL/PCK\n\\begindata\n"
-        << Name << " = " << Value << "\n\\begintext\n";
-  };
-  write_kernel(base / "sub" / "a.tk", "GEOCAL_RELATIVE_A", 1);
-  write_kernel(base / "b.tk", "GEOCAL_RELATIVE_B", 2);
-  write_kernel(base / "sub" / "deeper" / "c.tk", "GEOCAL_RELATIVE_C", 3);
-  {
-    std::ofstream out(base / "test.ker");
-    out << "KPL/MK\n\\begindata\n"
-        << "PATH_VALUES = ( 'sub' )\n"
-        << "PATH_SYMBOLS = ( 'S' )\n"
-        << "KERNELS_TO_LOAD = ( 'sub/a.tk' )\n"
-        << "KERNELS_TO_LOAD += ( 'b.tk',\n"
-        << "                     '$S/deeper/c.tk' )\n"
-        << "\\begintext\n";
-  }
-  std::filesystem::path cwd = std::filesystem::current_path();
-  SpiceHelper::add_kernel("test_out/spice_relative/test.ker");
-  BOOST_CHECK(std::filesystem::current_path() == cwd);
-  BOOST_CHECK(SpiceHelper::kernel_loaded("test_out/spice_relative/test.ker"));
-  BOOST_CHECK_EQUAL(SpiceHelper::kernel_data_int("GEOCAL_RELATIVE_A"), 1);
-  BOOST_CHECK_EQUAL(SpiceHelper::kernel_data_int("GEOCAL_RELATIVE_B"), 2);
-  BOOST_CHECK_EQUAL(SpiceHelper::kernel_data_int("GEOCAL_RELATIVE_C"), 3);
+  with_kernel_reset([&] {
+    std::filesystem::path base =
+        std::filesystem::absolute("test_out/spice_relative");
+    std::filesystem::create_directories(base / "sub" / "deeper");
+    auto write_kernel = [](const std::filesystem::path& Fname,
+                           const std::string& Name, int Value) {
+      std::ofstream out(Fname);
+      out << "KPL/PCK\n\\begindata\n"
+          << Name << " = " << Value << "\n\\begintext\n";
+    };
+    write_kernel(base / "sub" / "a.tk", "GEOCAL_RELATIVE_A", 1);
+    write_kernel(base / "b.tk", "GEOCAL_RELATIVE_B", 2);
+    write_kernel(base / "sub" / "deeper" / "c.tk", "GEOCAL_RELATIVE_C", 3);
+    {
+      std::ofstream out(base / "test.ker");
+      out << "KPL/MK\n\\begindata\n"
+          << "PATH_VALUES = ( 'sub' )\n"
+          << "PATH_SYMBOLS = ( 'S' )\n"
+          << "KERNELS_TO_LOAD = ( 'sub/a.tk' )\n"
+          << "KERNELS_TO_LOAD += ( 'b.tk',\n"
+          << "                     '$S/deeper/c.tk' )\n"
+          << "\\begintext\n";
+    }
+    std::filesystem::path cwd = std::filesystem::current_path();
+    SpiceHelper::add_kernel("test_out/spice_relative/test.ker");
+    BOOST_CHECK(std::filesystem::current_path() == cwd);
+    BOOST_CHECK(SpiceHelper::kernel_loaded("test_out/spice_relative/test.ker"));
+    BOOST_CHECK_EQUAL(SpiceHelper::kernel_data_int("GEOCAL_RELATIVE_A"), 1);
+    BOOST_CHECK_EQUAL(SpiceHelper::kernel_data_int("GEOCAL_RELATIVE_B"), 2);
+    BOOST_CHECK_EQUAL(SpiceHelper::kernel_data_int("GEOCAL_RELATIVE_C"), 3);
+  });
 }
 
 BOOST_AUTO_TEST_CASE(fork_child_uses_spice)
@@ -502,10 +523,11 @@ BOOST_AUTO_TEST_CASE(fork_child_uses_spice)
   Time t = Time::parse_time("2003-01-01T10:30:00Z");
   double et_expect = t.et();
   std::atomic<bool> done{false};
-  std::thread busy([&] {
+  ThreadErrors errs;
+  std::thread busy(errs.wrap([&] {
     while(!done)
       (void)t.et();
-  });
+  }));
   pid_t pid = fork();
   if(pid == 0) {
     // Child: only async signal safe calls are strictly allowed after a
@@ -521,6 +543,7 @@ BOOST_AUTO_TEST_CASE(fork_child_uses_spice)
   }
   done = true;
   busy.join();
+  errs.rethrow();
   BOOST_REQUIRE(pid > 0);
   // Wait at most 60 seconds, so a hang fails rather than blocking.
   int status = 0;
@@ -545,32 +568,28 @@ BOOST_AUTO_TEST_CASE(nested_relative_meta_kernel)
   // we can't parse is an error too.
   if(!have_spice_or_warn())
     return;
-  struct Reset {
-    Reset() = default;
-    Reset(const Reset&) = delete;
-    Reset& operator=(const Reset&) = delete;
-    ~Reset() { SpiceHelper::spice_setup("geocal.ker", true); }
-  } reset;
-  std::filesystem::path base =
-      std::filesystem::absolute("test_out/spice_nested");
-  std::filesystem::create_directories(base);
-  {
-    std::ofstream out(base / "inner.ker");
-    out << "KPL/MK\n\\begindata\nKERNELS_TO_LOAD = ( 'a.tk' )\n\\begintext\n";
-  }
-  {
-    std::ofstream out(base / "outer.ker");
-    out << "KPL/MK\n\\begindata\nKERNELS_TO_LOAD = ( 'inner.ker' )\n"
-        << "\\begintext\n";
-  }
-  BOOST_CHECK_THROW(SpiceHelper::add_kernel((base / "outer.ker").string()),
-                    Exception);
-  {
-    std::ofstream out(base / "bad.ker");
-    out << "KPL/MK\n\\begindata\nKERNELS_TO_LOAD = 'a.tk\n\\begintext\n";
-  }
-  BOOST_CHECK_THROW(SpiceHelper::add_kernel((base / "bad.ker").string()),
-                    Exception);
+  with_kernel_reset([&] {
+    std::filesystem::path base =
+        std::filesystem::absolute("test_out/spice_nested");
+    std::filesystem::create_directories(base);
+    {
+      std::ofstream out(base / "inner.ker");
+      out << "KPL/MK\n\\begindata\nKERNELS_TO_LOAD = ( 'a.tk' )\n\\begintext\n";
+    }
+    {
+      std::ofstream out(base / "outer.ker");
+      out << "KPL/MK\n\\begindata\nKERNELS_TO_LOAD = ( 'inner.ker' )\n"
+          << "\\begintext\n";
+    }
+    BOOST_CHECK_THROW(SpiceHelper::add_kernel((base / "outer.ker").string()),
+                      Exception);
+    {
+      std::ofstream out(base / "bad.ker");
+      out << "KPL/MK\n\\begindata\nKERNELS_TO_LOAD = 'a.tk\n\\begintext\n";
+    }
+    BOOST_CHECK_THROW(SpiceHelper::add_kernel((base / "bad.ker").string()),
+                      Exception);
+  });
 }
 
 BOOST_AUTO_TEST_CASE(threads)

@@ -200,3 +200,9 @@ ThreadSanitizer reports (`TSAN_OPTIONS=halt_on_error=1:second_deadlock_stack=1:s
 `build-tsan-mspi/tsan_<suite>.log`). Caveat: TSan only sees threads the tests start; I did not check which of these
 suites run code from several threads, and the python-side AirMSPI use is not covered (no bindings in this build).
 Remaining: brief item 5 (1.28 vs 2.0 pipelines; `build-swig-final` has no env, no 1.28 install), and the rechecks (7) that wait on fixes.
+
+## Brief item 5 (1.28 against 2.0): still not run (2026-11-30)
+Already done in Phase 10: swig-final against nanobind, 24 program runs, 0 differ (`bug_hunt_findings_rifle.md`, F12 item 5).
+A real 1.28 would need more: `build-1.28-mspi/inst` exists (python 3.13, dist-info says geocal **1.26.1**), but its source
+worktree `/ldata/smyth/geocal-1.28-wt` is gone (no `python/bin` programs) and `py128.sh` defaults point at frenchpeas paths
+(`GEOCAL_128_INSTALL/ENV/SRC`) and needs a python 3.13 pixi env. So it needs a 1.28 checkout and rebuild: a maintainer decision.

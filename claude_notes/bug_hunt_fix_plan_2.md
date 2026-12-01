@@ -1245,3 +1245,15 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   against 2.0 differs by the intended full range fit grid (both 1e-6 px); `copernicus_dem/near_dateline` expected
   value 2.5585 (D2). Pipelines 1.28 against 2.0: two differences for P16 (§10). MAIA and OCO-3 stay on
   `maintain_1.28` for now (maintainer).
+
+* **206/208 edge follow-up done (2026-11-30, an Opus sub-agent; `30c676a12`; `43a11d6de` formats D5's
+  `rational_fit` files, which failed `format-check`).** `RsmGrid` shifts its window inside the grid at the edges
+  (an axis with too few nodes uses all of them); NaN nodes still fall back. Where the window has no NaN, geocal and
+  the independent evaluator agree to 5e-12 px (case 4) and 1.2e-10 px (case 5), edge cells and past the last node
+  included. Fitted grids, edge cells only, change by about 1e-5 px (real RPC 35x35 RMS 1.15e-4 to 5.2e-5); old
+  archives in edge cells 0.13 px (was 0.18). `mars_rsm` style 3 node axis works. Checks: `check_all.sh` ok,
+  installcheck 2470 / 288 / 32, mypy clean. Still different: NGA case 4's points outside the domain (1.09 px): its
+  planes have their own extents, padded with NaN in geocal.
+  **Decided 2026-11-30 (maintainer):** a plane's extent counts as an edge (shift the window inside each plane, as
+  the evaluator does); and, for D5, **a default maximum fit error of 1 px** for `generate_rpc` and the RSM fits
+  (None turns it off). Both in the next batch.

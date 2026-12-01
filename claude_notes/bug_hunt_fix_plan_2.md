@@ -593,6 +593,15 @@ Adding them is fix work (P18), the maintainer deciding which.
 * Not findings, kept for later: the GDAL 3.11 against 3.13 `gdalwarp` difference (F14 T3); one lock in the VICAR
   RTL shared by geocal and the plugin (findings §4); the dead code under `#ifndef HAVE_SPICE` (K24); the
   `PhaseCorrelationMatcher` acceptance test that doesn't exist (F4b).
+* **Env update from rifle's December session (maintainer, 2026-11-30: do it, after the other work unless needed
+  sooner).** Rifle updated its build-pixi env only (`claude_notes/rifle_session_dec2026.md`, on branch `rifle`):
+  `vicar-gdalplugin` `hac6b8dd_0` to `hb0f4dca_3` (the destructor exception fix behind `test_f84_gdal_vicar_write_error`'s
+  abort), and `expat >=2.11.0,<3` added (the old plugin was the only thing pulling it in; `gdal.pc` links `-lexpat`).
+  Put both in `env/linux/pixi.toml` and the committed lock, following the env update procedure (gotchas 9 and 11:
+  keep the old env, release notes, compare; rifle's like for like `env_compare` showed only the plugin differs).
+* **P16 candidates from rifle's 1.28 against 2.0 pipeline run (maintainer, 2026-11-30: trace at P16):**
+  `tp_collect` finds 96 tie points in 1.28 and 98 in 2.0 (perhaps P4's `CcorrMatcher` change), and `dem_generate`
+  heights are 3 cm higher in 2.0, systematic (min, max and mean). `script/bug_hunt/pipeline_compare.py`.
 
 ## 11. The plan's session's review (2026-11-29, geocal-repo-8a, Opus)
 

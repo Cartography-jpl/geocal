@@ -19,6 +19,7 @@
 #include <cstdint>
 #include <iomanip>
 #include <string_view>
+#include <vector>
 #endif
 using namespace GeoCal;
 
@@ -27,6 +28,66 @@ namespace {
 VicarOgr vlogr;
 } // namespace
 #endif
+
+namespace {
+//-----------------------------------------------------------------------
+// The GEOTIFF labels are parsed as VicarFile and vicar_ogr.cc do, with
+// parse_int and parse_double, which refuse a value that isn't a number.
+// They were read with >> and the stream never looked at: a value that
+// wasn't a number was 0 and the ones after it memory never set (finding
+// 77).
+//-----------------------------------------------------------------------
+
+// The code at the start of a GeoKey label, e.g. 2 in
+// "2(ModelTypeGeographic)".
+int geokey_code(const std::string& V, const std::string& Key,
+                const std::string& Fname)
+{
+  try {
+    return parse_int(V.c_str());
+  } catch(const Exception&) {
+    throw Exception("VICAR file {} has GEOTIFF label {} '{}', which doesn't "
+                    "start with a number",
+                    Fname, Key, V);
+  }
+}
+
+// The first N numbers of a GeoTIFF tag label, e.g. "(0.5,0.25,0)". Values
+// after the first N (a second tie point, say) aren't read, as before.
+std::vector<double> tag_values(const std::string& V, std::size_t N,
+                               const std::string& Tag, const std::string& Fname)
+{
+  std::string t = V;
+  for(char& c : t)
+    if(c == '(' || c == ')' || c == ',')
+      c = ' ';
+  std::vector<double> res;
+  const char* p = t.c_str();
+  while(res.size() < N) {
+    while(*p == ' ')
+      ++p;
+    if(*p == '\0')
+      throw Exception("VICAR file {} has GEOTIFF label {} '{}' with {} "
+                      "values, {} are needed",
+                      Fname, Tag, V, res.size(), N);
+    const char* end = p;
+    double v;
+    try {
+      v = parse_double(p, &end);
+    } catch(const Exception&) {
+      v = 0;
+      end = p;
+    }
+    if(end == p || (*end != ' ' && *end != '\0'))
+      throw Exception("VICAR file {} has GEOTIFF label {} '{}': value {} "
+                      "isn't a number",
+                      Fname, Tag, V, res.size() + 1);
+    res.push_back(v);
+    p = end;
+  }
+  return res;
+}
+} // namespace
 
 #ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
 template<class Archive>
@@ -447,9 +508,8 @@ bool VicarLiteFile::raster_is_point() const
 {
   if(force_area_pixel_ || !has_label("GEOTIFF GTRASTERTYPEGEOKEY"))
     return false;
-  std::istringstream ise(label<std::string>("GTRASTERTYPEGEOKEY", "GEOTIFF"));
-  int rt_id = 0;
-  ise >> rt_id;
+  int rt_id = geokey_code(label<std::string>("GTRASTERTYPEGEOKEY", "GEOTIFF"),
+                          "GTRASTERTYPEGEOKEY", fname_.description());
   return rt_id == 2; // RasterPixelIsPoint
 }
 
@@ -463,9 +523,8 @@ MapInfo VicarLiteFile::map_info() const
   if(property().count("GEOTIFF") != 1)
     throw Exception("File " + fname_.description() +
                     " doesn't contain the GEOTIFF property needed for MapInfo");
-  std::istringstream isp(label<string>("GTMODELTYPEGEOKEY", "GEOTIFF"));
-  int projection_id;
-  isp >> projection_id;
+  int projection_id = geokey_code(label<string>("GTMODELTYPEGEOKEY", "GEOTIFF"),
+                                  "GTMODELTYPEGEOKEY", fname_.description());
   if(projection_id != 2)
 #ifdef USE_VICAR_OGR
     return vlogr.from_vicar(*this);
@@ -476,9 +535,9 @@ MapInfo VicarLiteFile::map_info() const
         label<string>("GTMODELTYPEGEOKEY", "GEOTIFF"));
 #endif
   if(has_label("GEOTIFF GEOGELLIPSOIDGEOKEY")) {
-    std::istringstream ise(label<string>("GEOGELLIPSOIDGEOKEY", "GEOTIFF"));
-    int ellipsoid_id;
-    ise >> ellipsoid_id;
+    int ellipsoid_id =
+        geokey_code(label<string>("GEOGELLIPSOIDGEOKEY", "GEOTIFF"),
+                    "GEOGELLIPSOIDGEOKEY", fname_.description());
     if(ellipsoid_id != 7030)
 #ifdef USE_VICAR_OGR
       return vlogr.from_vicar(*this);
@@ -489,9 +548,8 @@ MapInfo VicarLiteFile::map_info() const
           label<string>("GTMODELTYPEGEOKEY", "GEOTIFF"));
 #endif
   } else if(has_label("GEOTIFF GEOGRAPHICTYPEGEOKEY")) {
-    std::istringstream ise(label<string>("GEOGRAPHICTYPEGEOKEY", "GEOTIFF"));
-    int geo_id;
-    ise >> geo_id;
+    int geo_id = geokey_code(label<string>("GEOGRAPHICTYPEGEOKEY", "GEOTIFF"),
+                             "GEOGRAPHICTYPEGEOKEY", fname_.description());
     if(geo_id != 4326)
 #ifdef USE_VICAR_OGR
       return vlogr.from_vicar(*this);
@@ -507,15 +565,14 @@ MapInfo VicarLiteFile::map_info() const
         fname_.description());
   }
   if(has_label("GEOTIFF MODELTRANSFORMATIONTAG")) {
-    string t1 = label<string>("MODELTRANSFORMATIONTAG", "GEOTIFF");
-    for(char& c : t1)
-      if(c == '(' || c == ')' || c == ',')
-        c = ' ';
-    std::istringstream is1(t1);
+    std::vector<double> t1 =
+        tag_values(label<string>("MODELTRANSFORMATIONTAG", "GEOTIFF"), 16,
+                   "MODELTRANSFORMATIONTAG", fname_.description());
     std::array<std::array<double, 4>, 4> a{};
+    std::size_t k = 0;
     for(auto& row : a)
       for(double& v : row)
-        is1 >> v;
+        v = t1[k++];
     if(fabs(a[0][2]) > 1e-8 || fabs(a[1][2]) > 1e-8 || fabs(a[2][0]) > 1e-8 ||
        fabs(a[2][1]) > 1e-8 || fabs(a[2][2]) > 1e-8 || fabs(a[2][3]) > 1e-8 ||
        fabs(a[3][0]) > 1e-8 || fabs(a[3][1]) > 1e-8 || fabs(a[3][2]) > 1e-8)
@@ -536,23 +593,18 @@ MapInfo VicarLiteFile::map_info() const
                 param, number_sample(), number_line(), is_point);
     return res;
   }
-  string t1 = label<string>("MODELTIEPOINTTAG", "GEOTIFF");
-  for(char& c : t1)
-    if(c == '(' || c == ')' || c == ',')
-      c = ' ';
-  std::istringstream is1(t1);
-  double samp, line, h1, lon, lat, h2;
-  is1 >> samp >> line >> h1 >> lon >> lat >> h2;
+  std::vector<double> t1 =
+      tag_values(label<string>("MODELTIEPOINTTAG", "GEOTIFF"), 6,
+                 "MODELTIEPOINTTAG", fname_.description());
+  const double samp = t1[0], line = t1[1], h1 = t1[2], h2 = t1[5];
+  double lon = t1[3], lat = t1[4];
   if(fabs(h1) > 1e-8 || fabs(h2) > 1e-8)
     throw Exception("We don't work with 3-D data for file " +
                     fname_.description());
-  string t2 = label<string>("MODELPIXELSCALETAG", "GEOTIFF");
-  for(char& c : t2)
-    if(c == '(' || c == ')' || c == ',')
-      c = ' ';
-  std::istringstream is2(t2);
-  double lon_scale, lat_scale;
-  is2 >> lon_scale >> lat_scale;
+  std::vector<double> t2 =
+      tag_values(label<string>("MODELPIXELSCALETAG", "GEOTIFF"), 2,
+                 "MODELPIXELSCALETAG", fname_.description());
+  double lon_scale = t2[0], lat_scale = t2[1];
   lat_scale *= -1; // Convention of lat_scale in GeoTiff
   // is opposite of ours.
   lon -= lon_scale * samp;

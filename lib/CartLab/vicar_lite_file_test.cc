@@ -1001,6 +1001,63 @@ BOOST_AUTO_TEST_CASE(synthetic_map_info)
   }
 }
 
+// Finding 77: a GeoTIFF label value that isn't a number (or a tag with too
+// few values) is refused, naming the file and the label. Read with >>, the
+// first bad value was 0 and the rest memory never set.
+BOOST_AUTO_TEST_CASE(synthetic_map_info_not_a_number)
+{
+  make_test_out();
+  SynthVicar sv;
+  const std::string ell = "GEOGELLIPSOIDGEOKEY='7030(ELLIPSE_WGS84)'  ";
+  const std::string model = "GTMODELTYPEGEOKEY='2(MODELTYPEGEOGRAPHIC)'  ";
+  const std::string tp = "MODELTIEPOINTTAG='(0,0,0,10,20,0)'  ";
+  const std::string ps = "MODELPIXELSCALETAG='(0.5,0.25,0)'  ";
+  struct Case {
+    std::string tags, label;
+  };
+  const std::array cases = {
+      Case{model + ell + "MODELTIEPOINTTAG='(0,0,0,A,20,0)'  " + ps,
+           "MODELTIEPOINTTAG"},
+      Case{model + ell + "MODELTIEPOINTTAG='(0,0,0,10)'  " + ps,
+           "MODELTIEPOINTTAG"},
+      Case{model + ell + tp + "MODELPIXELSCALETAG='(0.5,B,0)'  ",
+           "MODELPIXELSCALETAG"},
+      Case{model + ell + tp + "MODELPIXELSCALETAG='(0.5x,0.25,0)'  ",
+           "MODELPIXELSCALETAG"},
+      Case{model + ell +
+               "MODELTRANSFORMATIONTAG='(0.5,0,0,X,0,-0.25,0,20,0,0,0,0,0,0,"
+               "0,1)'  ",
+           "MODELTRANSFORMATIONTAG"},
+      Case{"GTMODELTYPEGEOKEY='(MODELTYPEGEOGRAPHIC)'  " + ell + tp + ps,
+           "GTMODELTYPEGEOKEY"},
+      Case{model + "GEOGELLIPSOIDGEOKEY='WGS84'  " + tp + ps,
+           "GEOGELLIPSOIDGEOKEY"},
+      Case{model + "GEOGRAPHICTYPEGEOKEY='GCS'  " + tp + ps,
+           "GEOGRAPHICTYPEGEOKEY"},
+      Case{model + ell + tp + ps + "GTRASTERTYPEGEOKEY='POINT'  ",
+           "GTRASTERTYPEGEOKEY"}};
+  for(const Case& c : cases) {
+    sv.extra = geotiff_extra(c.tags);
+    sv.write("test_out/synth_nan.img");
+    VicarLiteFile f("test_out/synth_nan.img");
+    try {
+      f.map_info();
+      BOOST_ERROR("Should have thrown for " + c.tags);
+    } catch(const Exception& e) {
+      std::string msg = e.what();
+      BOOST_CHECK_MESSAGE(
+          msg.contains(c.label) && msg.contains("synth_nan.img"), msg);
+    }
+    BOOST_CHECK(!f.has_map_info());
+  }
+  // A second tie point after the first is still ignored
+  sv.extra = geotiff_extra(
+      model + ell + "MODELTIEPOINTTAG='(0,0,0,10,20,0,1,1,0,11,19,0)'  " + ps);
+  sv.write("test_out/synth_nan.img");
+  BOOST_CHECK_CLOSE(VicarLiteFile("test_out/synth_nan.img").map_info().ulc_x(),
+                    10.0, 1e-8);
+}
+
 BOOST_AUTO_TEST_CASE(synthetic_raster_image)
 {
   // Multiple bands, tile sizes, and write through a raster image

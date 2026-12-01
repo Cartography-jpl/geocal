@@ -145,10 +145,6 @@ def write_vicar(fname, prop):
         "MODELTIEPOINTTAG='(0,0,0,10,20,0)'  MODELPIXELSCALETAG='(0.5,B,0)'",
     ],
 )
-@pytest.mark.xfail(
-    strict=True,
-    reason="finding 77: a non number GeoTIFF tag gives a MapInfo from stack",
-)
 def test_f77_lite_geotiff_tag_not_a_number(isolated_dir, tags):
     write_vicar("t.img", GEO.format(tags=tags))
     # Lite must refuse it, not make a map from memory
@@ -156,9 +152,6 @@ def test_f77_lite_geotiff_tag_not_a_number(isolated_dir, tags):
         geocal.VicarLiteRasterImage("t.img").map_info  # noqa: B018
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 77: the transformation matrix tag isn't checked"
-)
 def test_f77_lite_transformation_tag_not_a_number(isolated_dir):
     tag = "MODELTRANSFORMATIONTAG='(0.5,0,0,X,0,-0.25,0,20,0,0,0,0,0,0,0,1)'"
     write_vicar("t.img", GEO.format(tags=tag))

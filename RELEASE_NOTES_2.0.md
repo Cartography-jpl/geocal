@@ -2852,6 +2852,14 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     BIP) is refused when `VicarFile` (so `VicarRasterImage`) opens it**:
     a larger `RECSIZE` made the VICAR library write past geocal's line
     buffer (a crash). `VicarLiteFile` and GDAL read such files as before.
+  - `VicarLiteFile.map_info` (so `VicarLiteRasterImage` and `VicarLiteDem`)
+    refuses a GeoTIFF label that isn't a number (`MODELTIEPOINTTAG`,
+    `MODELPIXELSCALETAG`, `MODELTRANSFORMATIONTAG`, and the codes of
+    `GTMODELTYPEGEOKEY`, `GTRASTERTYPEGEOKEY`, `GEOGELLIPSOIDGEOKEY`,
+    `GEOGRAPHICTYPEGEOKEY`) or a tag with too few values: a value that
+    wasn't a number gave a map made from memory never set, with no error.
+    `has_map_info` is then false, as for other bad map labels. A
+    `GTRASTERTYPEGEOKEY` that isn't a number was read as pixel is area.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

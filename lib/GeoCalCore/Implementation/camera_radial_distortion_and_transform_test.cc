@@ -165,4 +165,30 @@ BOOST_AUTO_TEST_CASE(serialization)
     BOOST_CHECK_SMALL(s1.look_vector[i] - s2.look_vector[i], 1e-10);
 }
 
+BOOST_AUTO_TEST_CASE(array_shapes)
+{
+  // Bug hunt finding 56: the six arrays weren't checked, and arrays of
+  // one element read past their end.
+  blitz::Array<double, 1> one(1);
+  one = 0;
+  blitz::Array<double, 2> m1(1, 1);
+  m1 = 0;
+  boost::math::quaternion<double> q(1, 0, 0, 0);
+  auto mk = [&](const blitz::Array<double, 1>& Off,
+                const blitz::Array<double, 2>& M, int Bin) {
+    return CameraRadialDistortionAndTransform(q, k, 1000, 2000, 0.01, 0.01,
+                                              100.0, Bin, Off, ccd_cen, t_off,
+                                              M, tinv_off, tinv_m);
+  };
+  BOOST_CHECK_NO_THROW(mk(ccd_off, t_m, 1));
+  BOOST_CHECK_THROW(mk(one, t_m, 1), Exception);
+  BOOST_CHECK_THROW(mk(ccd_off, m1, 1), Exception);
+  BOOST_CHECK_THROW(mk(ccd_off, t_m, 0), Exception);
+  BOOST_CHECK_THROW(CameraRadialDistortionAndTransform(
+                        q, k, 1000, 2000, 0.01, 0.01, 100.0, 1, ccd_off,
+                        ccd_cen, t_off, t_m, one, tinv_m),
+                    Exception);
+  BOOST_CHECK_THROW(camera(1)->bin_mode(0), Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

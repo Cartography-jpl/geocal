@@ -307,6 +307,7 @@ private:
   std::shared_ptr<std::fstream> f_;
   std::map<std::string, std::string> label_;
   bool raster_is_point() const;
+  void check_read_block(int B, int L, int S, int Nb, int Nl, int Ns) const;
   std::string read_label(int& lblsize);
   void process_label(const std::string& label);
   void initialize(const ArchivePath& Fname, access_type Access = READ,
@@ -728,12 +729,33 @@ inline double VicarLiteFile::read_double(int B, int L, int S) const
 }
 
 //-----------------------------------------------------------------------
+/// Check a block read is inside the file (the reads index the memory
+/// map directly).
+//-----------------------------------------------------------------------
+
+inline void VicarLiteFile::check_read_block(int B, int L, int S, int Nb, int Nl,
+                                            int Ns) const
+{
+  if(Nb < 0 || Nl < 0 || Ns < 0 || B < 0 || L < 0 || S < 0 ||
+     B + Nb > number_band() || L + Nl > number_line() ||
+     S + Ns > number_sample()) {
+    Exception e;
+    e << "Read of " << Nb << " x " << Nl << " x " << Ns << " pixels at (band "
+      << B << ", line " << L << ", sample " << S << ") is outside the VICAR "
+      << "file " << file_name() << " (" << number_band() << " x "
+      << number_line() << " x " << number_sample() << ")";
+    throw e;
+  }
+}
+
+//-----------------------------------------------------------------------
 /// Read data as an int.
 //-----------------------------------------------------------------------
 
 inline void VicarLiteFile::read_int(int B, int L, int S, int Nb, int Nl, int Ns,
                                     int* Res) const
 {
+  check_read_block(B, L, S, Nb, Nl, Ns);
   if(is_compressed_)
     throw Exception("Can't use VicarLiteFile to read a compressed file");
   if(swap_needed_)
@@ -825,6 +847,7 @@ inline void VicarLiteFile::read_int(int B, int L, int S, int Nb, int Nl, int Ns,
 inline void VicarLiteFile::read_double(int B, int L, int S, int Nb, int Nl,
                                        int Ns, double* Res) const
 {
+  check_read_block(B, L, S, Nb, Nl, Ns);
   if(is_compressed_)
     throw Exception("Can't use VicarLiteFile to read a compressed file");
   if(swap_needed_)

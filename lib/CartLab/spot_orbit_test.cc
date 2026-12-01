@@ -249,4 +249,18 @@ BOOST_AUTO_TEST_CASE(derivative_sc_look2)
   BOOST_CHECK_MATRIX_CLOSE_TOL(jac_fd, jac_calc, 0.1);
 }
 
+BOOST_AUTO_TEST_CASE(too_few_points)
+{
+  // Bug hunt finding 56: no points aborted (front() of an empty vector).
+  std::vector<Time> none;
+  BOOST_CHECK_THROW(
+      SpotOrbit(none, Array<double, 2>(0, 6), none, Array<double, 2>(0, 3)),
+      Exception);
+  std::vector<Time> one = {tr[0]};
+  Array<double, 2> eph(1, 6), ypr(1, 3);
+  eph = 0;
+  ypr = 0;
+  BOOST_CHECK_THROW(SpotOrbit(one, eph, one, ypr), Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

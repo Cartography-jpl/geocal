@@ -357,6 +357,15 @@ GdalRasterImage::GdalRasterImage(const std::string& Fname,
                                  int Band_id, int Number_tile,
                                  int Tile_number_line, int Tile_number_sample)
 {
+  // Check before the copy is written.
+  int nband = Source.data_set()->GetRasterCount();
+  if(Band_id < 1 || Band_id > nband) {
+    Exception e;
+    e << "GdalRasterImage copy of " << Source.data_set()->GetDescription()
+      << " to " << Fname << ": band " << Band_id << " isn't there (the "
+      << "source has " << nband << " bands, numbered from 1)";
+    throw e;
+  }
   std::shared_ptr<GDALDataset> ds = gdal_create_copy(
       Fname, Driver_name, *Source.data_set(), Options, Log_progress);
   switch(ds->GetRasterBand(Band_id)->GetRasterDataType()) {

@@ -1309,4 +1309,22 @@ BOOST_AUTO_TEST_CASE(synthetic_serialization)
   BOOST_CHECK_EQUAL((*rr)(2, 3), synth_value("FULL", 1, 2, 3));
 }
 
+BOOST_AUTO_TEST_CASE(read_outside)
+{
+  // Bug hunt finding 45: a block read wasn't checked against the file's
+  // size (it read the memory map past the image).
+  VicarLiteRasterImage img(fname);
+  int nl = img.number_line(), ns = img.number_sample();
+  BOOST_CHECK_NO_THROW(img.read_double(nl - 1, ns - 1, 1, 1));
+  BOOST_CHECK_THROW(img.read_double(nl, 0, 1, 1), Exception);
+  BOOST_CHECK_THROW(img.read_double(0, ns, 1, 1), Exception);
+  BOOST_CHECK_THROW(img.read_double(-1, 0, 1, 1), Exception);
+  BOOST_CHECK_THROW(img.read_double(0, 0, nl + 1, 1), Exception);
+  std::array<int, 4> buf{};
+  BOOST_CHECK_THROW(img.file().read_int(0, nl - 1, 0, 1, 2, 2, buf.data()),
+                    Exception);
+  BOOST_CHECK_THROW(img.file().read_int(1, 0, 0, 1, 1, 1, buf.data()),
+                    Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

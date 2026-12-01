@@ -100,9 +100,6 @@ def test_f42_spice_kepler_orbit_range(isolated_dir, unit_test_data):
 # --- 45: SubRasterImage and VicarLiteRasterImage reads unchecked ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 45: SubRasterImage reads outside its size"
-)
 @pytest.mark.parametrize("args", [(4, 0, 1, 1), (-1, -1, 1, 1), (0, 4, 1, 1)])
 def test_f45_sub_raster_image_read_outside(args):
     m = geocal.MemoryRasterImage(20, 20)
@@ -115,9 +112,6 @@ def test_f45_sub_raster_image_read_outside(args):
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True, reason="finding 45: VicarLiteRasterImage reads outside its size"
-)
 def test_f45_vicar_lite_read_outside(isolated_dir):
     f = geocal.VicarRasterImage("v.img", "BYTE", 10, 10)
     f.write(0, 0, np.zeros((10, 10), dtype=np.int32))
@@ -132,24 +126,17 @@ def test_f45_vicar_lite_read_outside(isolated_dir):
 # --- 56: the six confirmed sizes and shapes ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 56: SubRasterImage with a negative size"
-)
 def test_f56_sub_raster_image_negative_size():
     m = geocal.MemoryRasterImage(20, 20)
     with pytest.raises(RuntimeError):
         geocal.SubRasterImage(m, 5, 5, -3, 4)
 
 
-@pytest.mark.xfail(strict=True, reason="finding 56: SpotOrbit with no points aborts")
 def test_f56_spot_orbit_no_points():
     r = run_py(raises_code("SpotOrbit([], np.zeros((0, 6)), [], np.zeros((0, 3)))"))
     assert_raises_cleanly(r)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 56: OrbitArray with no points is a segfault"
-)
 def test_f56_orbit_array_no_points():
     r = run_py(
         raises_code(
@@ -162,9 +149,6 @@ def test_f56_orbit_array_no_points():
 
 
 @require_vicar
-@pytest.mark.xfail(
-    strict=True, reason="finding 56: GdalRasterImage copy of a band that isn't there"
-)
 def test_f56_gdal_copy_missing_band(isolated_dir, unit_test_data):
     r = run_py(
         raises_code(

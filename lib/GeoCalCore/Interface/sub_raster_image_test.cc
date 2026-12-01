@@ -346,4 +346,33 @@ BOOST_AUTO_TEST_CASE(multi_band)
   BOOST_CHECK_THROW(sub.write(0, 3, w), Exception);
 }
 
+BOOST_AUTO_TEST_CASE(read_double_outside)
+{
+  // Bug hunt finding 45: read_double wasn't checked against the
+  // subset's size, so it returned the underlying image's pixels.
+  auto m = std::make_shared<MemoryRasterImage>(20, 20);
+  for(int i = 0; i < 20; ++i)
+    for(int j = 0; j < 20; ++j)
+      m->write(i, j, i * 20 + j);
+  SubRasterImage s(m, 5, 5, 4, 4);
+  BOOST_CHECK_EQUAL(s.read_double(3, 3, 1, 1)(0, 0), 8 * 20 + 8);
+  BOOST_CHECK_EQUAL(s.read_double(0, 0, 4, 4).rows(), 4);
+  BOOST_CHECK_THROW(s.read_double(4, 0, 1, 1), Exception);
+  BOOST_CHECK_THROW(s.read_double(-1, -1, 1, 1), Exception);
+  BOOST_CHECK_THROW(s.read_double(0, 4, 1, 1), Exception);
+  BOOST_CHECK_THROW(s.read_double(0, 0, 5, 1), Exception);
+  BOOST_CHECK_THROW(s.read_double(0, 0, -1, 1), Exception);
+  BOOST_CHECK_THROW(s.read(4, 0, 1, 1), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(negative_size)
+{
+  // Bug hunt finding 56: a negative size only widened the start's range,
+  // and made an image with a negative number of lines.
+  auto m = std::make_shared<MemoryRasterImage>(20, 20);
+  BOOST_CHECK_THROW(SubRasterImage(m, 5, 5, -3, 4), Exception);
+  BOOST_CHECK_THROW(SubRasterImage(m, 5, 5, 4, -3), Exception);
+  BOOST_CHECK_NO_THROW(SubRasterImage(m, 5, 5, 0, 4));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

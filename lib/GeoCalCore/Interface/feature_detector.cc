@@ -62,6 +62,10 @@ FeatureDetector::ip_grid(const RasterImage& Img, const GroundMask* M, int i,
     eline = Img.number_line() - Border;
   if(esamp > Img.number_sample() - Border)
     esamp = Img.number_sample() - Border;
+  // A border over half the image (or a grid finer than the image) leaves
+  // this cell empty: no interest point.
+  if(eline <= sline || esamp <= ssamp)
+    return std::shared_ptr<ImageCoordinate>();
   if(M && M->region_masked(
               *Img.ground_coordinate(ImageCoordinate(sline, ssamp)),
               *Img.ground_coordinate(ImageCoordinate(eline - 1, esamp - 1))))

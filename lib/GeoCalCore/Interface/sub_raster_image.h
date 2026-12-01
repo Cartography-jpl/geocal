@@ -79,6 +79,11 @@ public:
   blitz::Array<double, 2> read_double(int Lstart, int Sstart, int Number_line,
                                       int Number_sample) const override
   {
+    // The same checks as read: the underlying image only checks its own
+    // size, which is larger.
+    check_read_size(Number_line, Number_sample);
+    range_check(Lstart, 0, number_line() - Number_line + 1);
+    range_check(Sstart, 0, number_sample() - Number_sample + 1);
     return data_->read_double(Lstart + start_line_, Sstart + start_sample_,
                               Number_line, Number_sample);
   }

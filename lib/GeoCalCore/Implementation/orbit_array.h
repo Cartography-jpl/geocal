@@ -114,6 +114,9 @@ inline void OrbitArray<PositionType, TimeCreatorType>::init(
     throw Exception("Need to have the same size data for time, and attitude");
   if(Att_quat.cols() != 4)
     throw Exception("Quaternion needs to have 4 columns");
+  if(pos_map.empty() || Att_time.rows() == 0)
+    throw Exception("OrbitArray needs at least one position and one attitude "
+                    "point");
   // Do lazy evaluation of orbit data, since orbit file may be much
   // bigger than the times we are interested (e.g., a full day).
   std::shared_ptr<QuaternionOrbitData> null;

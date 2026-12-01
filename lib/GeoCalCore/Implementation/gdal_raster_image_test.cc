@@ -8,6 +8,7 @@
 #include "geodetic.h"
 #include <memory>
 #include <fstream>
+#include <filesystem>
 #include <array>
 using namespace GeoCal;
 
@@ -1006,6 +1007,25 @@ BOOST_AUTO_TEST_CASE(tile_size_arguments)
                       GdalRasterImage::Byte, "", 4, 8, 16);
   BOOST_CHECK_EQUAL(out.number_tile_line(), 8);
   BOOST_CHECK_EQUAL(out.number_tile_sample(), 16);
+}
+
+BOOST_AUTO_TEST_CASE(copy_missing_band)
+{
+  // Bug hunt finding 56: a band the source doesn't have was a
+  // segmentation fault, after writing the copy.
+  GdalRasterImage src(test_data_dir() + "cib_sample.img");
+  std::filesystem::create_directories("test_out");
+  std::filesystem::remove("test_out/copy_missing_band.tif");
+  BOOST_CHECK_THROW(GdalRasterImage("test_out/copy_missing_band.tif", "GTiff",
+                                    src, "", false, 5),
+                    Exception);
+  BOOST_CHECK_THROW(GdalRasterImage("test_out/copy_missing_band.tif", "GTiff",
+                                    src, "", false, 0),
+                    Exception);
+  BOOST_CHECK(!std::filesystem::exists("test_out/copy_missing_band.tif"));
+  GdalRasterImage c("test_out/copy_missing_band.tif", "GTiff", src, "", false,
+                    1);
+  BOOST_CHECK_EQUAL(c.read(10, 10), src.read(10, 10));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

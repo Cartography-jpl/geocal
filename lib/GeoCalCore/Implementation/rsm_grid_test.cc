@@ -694,12 +694,57 @@ BOOST_AUTO_TEST_CASE(interpolation_order_exact)
 
 BOOST_AUTO_TEST_CASE(interpolation_order_edge_and_nan)
 {
-  // In the cell next to the edge of the grid, or next to a missing node,
-  // the order 3 interpolation falls back to the 3 nodes it has: a
-  // quadratic is still exact there, the value is never NaN.
+  // At the edges of the grid the window is shifted back inside it (as
+  // the independent evaluator does), so a polynomial of the grid's
+  // order is still exact in the cells at the edges, and past the last
+  // node (extrapolated with the last window's polynomial), for the
+  // value and the jacobian.
   RsmGrid& r = *rg_from_rpc;
   Array<double, 3> ln = r.line_grid();
   const int nx = ln.rows(), ny = ln.cols(), nz = ln.depth();
+  for(int order = 1; order <= 3; ++order) {
+    r.interpolation_order(order);
+    const int deg = order;
+    for(int i = 0; i < nx; ++i)
+      for(int j = 0; j < ny; ++j)
+        for(int k = 0; k < nz; ++k)
+          ln(i, j, k) =
+              100 * poly1(i, deg, 1) * poly1(j, deg, 0.7) * poly1(k, deg, 2);
+    double max_err = 0, max_jac_err = 0;
+    for(double u : {0.0, 0.2, 0.4, 0.7, 1.4, nx - 2.6, nx - 1.6, nx - 1.3,
+                    nx - 1.0, nx - 0.6})
+      for(double v : {0.1, 0.6, ny - 1.5, ny - 0.3})
+        for(double w : {0.0, 0.2, 0.5, 0.8, nz - 1.5, nz - 1.2, nz - 0.4}) {
+          double x = r.x_start() + r.x_delta() * u;
+          double y = r.y_start() + r.y_delta() * v;
+          double z = r.z_start() + r.z_delta() * w;
+          ImageCoordinate ic = r.image_coordinate(x, y, z);
+          double expect =
+              100 * poly1(u, deg, 1) * poly1(v, deg, 0.7) * poly1(w, deg, 2);
+          max_err = std::max(max_err, std::abs((ic.line - expect) / expect));
+          Array<double, 2> jac = r.image_coordinate_jacobian(x, y, z);
+          std::array<double, 3> jl = {
+              100 * dpoly1(u, deg, 1) * poly1(v, deg, 0.7) * poly1(w, deg, 2) /
+                  r.x_delta(),
+              100 * poly1(u, deg, 1) * dpoly1(v, deg, 0.7) * poly1(w, deg, 2) /
+                  r.y_delta(),
+              100 * poly1(u, deg, 1) * poly1(v, deg, 0.7) * dpoly1(w, deg, 2) /
+                  r.z_delta()};
+          for(std::size_t c = 0; c < 3; ++c)
+            max_jac_err = std::max(
+                max_jac_err, std::abs(jac(0, static_cast<int>(c)) - jl[c]) /
+                                 std::abs(jl[c]));
+        }
+    BOOST_CHECK_MESSAGE(max_err < 1e-11,
+                        "order " << order << " edge error " << max_err);
+    BOOST_CHECK_MESSAGE(max_jac_err < 1e-8, "order " << order
+                                                     << " edge jacobian error "
+                                                     << max_jac_err);
+  }
+  // Next to a missing node, the order 3 interpolation falls back to the
+  // run of nodes it has (the evaluator has no missing nodes): a
+  // quadratic is still exact with 3 of them, and the value is never NaN.
+  r.interpolation_order(3);
   for(int i = 0; i < nx; ++i)
     for(int j = 0; j < ny; ++j)
       for(int k = 0; k < nz; ++k)
@@ -711,8 +756,6 @@ BOOST_AUTO_TEST_CASE(interpolation_order_edge_and_nan)
     double expect = 100 * poly1(u, 2, 1) * poly1(v, 2, 0.7) * poly1(w, 2, 2);
     BOOST_CHECK_SMALL((ic.line - expect) / expect, 1e-11);
   };
-  check(0.4, 0.7, 0.2);
-  check(nx - 1.6, ny - 1.3, nz - 1.5);
   ln(5, 5, 1) = std::numeric_limits<double>::quiet_NaN();
   // Cell 6 to 7 along x: the window 5..8 lost node 5
   check(6.5, 5, 1);
@@ -723,6 +766,38 @@ BOOST_AUTO_TEST_CASE(interpolation_order_edge_and_nan)
                                           r.y_start() + r.y_delta() * 5,
                                           r.z_start() + r.z_delta() * 1);
   BOOST_CHECK(!std::isnan(ic.line));
+  // A missing node at the edge: the shifted window 0..3 lost node 0, so
+  // the first cell is interpolated with nodes 1..3 (a quadratic, exact)
+  ln(0, 5, 1) = std::numeric_limits<double>::quiet_NaN();
+  check(0.5, 5, 1);
+}
+
+BOOST_AUTO_TEST_CASE(interpolation_order_few_nodes)
+{
+  // An axis with fewer nodes than the order needs (mars_rsm's
+  // correction grids have 3 in x) uses all of them: order 3 on 3 nodes
+  // is a quadratic, exact for a quadratic everywhere along the axis.
+  RsmGrid r(3, 6, 2);
+  r.fit(*igc, *cconv, rpc.height_offset - rpc.height_scale,
+        rpc.height_offset + rpc.height_scale, 0,
+        static_cast<int>(rpc.line_offset * 2), 0,
+        static_cast<int>(rpc.sample_offset * 2));
+  BOOST_CHECK_EQUAL(r.interpolation_order(), 3);
+  Array<double, 3> ln = r.line_grid();
+  for(int i = 0; i < 3; ++i)
+    for(int j = 0; j < 6; ++j)
+      for(int k = 0; k < 2; ++k)
+        ln(i, j, k) = 100 * poly1(i, 2, 1) * poly1(j, 3, 0.7) * poly1(k, 1, 2);
+  for(double u : {0.0, 0.3, 1.0, 1.6, 2.0, 2.5})
+    for(double v : {0.0, 0.4, 2.5, 4.7})
+      for(double w : {0.0, 0.3, 1.0}) {
+        ImageCoordinate ic = r.image_coordinate(r.x_start() + r.x_delta() * u,
+                                                r.y_start() + r.y_delta() * v,
+                                                r.z_start() + r.z_delta() * w);
+        double expect =
+            100 * poly1(u, 2, 1) * poly1(v, 3, 0.7) * poly1(w, 1, 2);
+        BOOST_CHECK_SMALL((ic.line - expect) / expect, 1e-11);
+      }
 }
 
 BOOST_AUTO_TEST_CASE(interpolation_order_tre)

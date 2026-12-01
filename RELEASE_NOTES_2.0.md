@@ -2525,8 +2525,12 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     constructor argument `Interpolation_order`, default 3, and a property),
     used for Lagrange interpolation along each axis, for the value and the
     jacobian: orders 1 and 3 take the 2 or 4 nodes around the point, order
-    2 the 3 nodes centred on the nearest node. Near a missing node or the
-    edge of the grid it falls back to the nodes there are (a lower order).
+    2 the 3 nodes centred on the nearest node. At the edges of the grid
+    those nodes are shifted back inside it, so the full order is kept (a
+    point past the last node extrapolates with the last window's
+    polynomial), and an axis with fewer nodes than the order needs uses
+    all of them. Near a missing (NaN) node it falls back to the nodes
+    there are (a lower order).
     `tre_string` writes the order, `read_tre_string` uses the one in the
     TRE and refuses an order other than 1 to 3 (0) with an error naming
     it. **Numbers change:** a grid fitted by geocal is interpolated with 4
@@ -2538,13 +2542,22 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     `interpolation_order` on the grid read. NGA's order 3 grids (sample
     cases 4 and 5) now agree with an independent evaluation inside their
     domain (to 7e-5 pixel; case 4 was 0.17 pixel off its forward table
-    and 0.31 off the inverse one). The archive format is version 3 (the
+    and 0.31 off the inverse one), and wherever the nodes used are in the
+    grid's planes, edge cells included (1e-10 pixel). Their planes have
+    different offsets and sizes, which geocal holds padded with missing
+    nodes, so next to a plane's edge (where the forward table's points
+    outside the domain are, up to 1.09 pixel) geocal falls back to a lower
+    order where the evaluator shifts the window inside the plane. The
+    shift at the grid's edges changes the numbers only in the cells at the
+    edges and past the last node, by little on grids geocal fits (1e-4
+    pixel or less on the test cases). The archive format is version 3 (the
     order is saved); older archives load as order 2, close to what they
     were evaluated with, but not the same where the point is past the
     middle of a cell (up to 0.001 pixel inside the golden archive's grid,
-    0.18 pixel in its cells at the grid's edge). `mars_rsm`'s correction
-    grids (3 nodes in x) are interpolated with 3 points in x and 4 in y
-    and z. Golden archives remade: `RsmGrid`, `RsmRpPlusGrid`.
+    0.13 pixel in its cells at the grid's edge). `mars_rsm`'s correction
+    grids (3 nodes in x) are interpolated with 3 points in x (order 2,
+    past the last node too) and 4 in y and z. Golden archives remade:
+    `RsmGrid`, `RsmRpPlusGrid`.
 - Phase 11, fix plan 2, step P8: files and readers.
   - A planetocentric map (`PlanetocentricConverter`) is written to GDAL
     files: the coordinate system got the flattening where GDAL takes the

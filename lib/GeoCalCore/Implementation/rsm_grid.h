@@ -16,9 +16,9 @@ class CoordinateConverter;
 
   This can contain missing data, either because it is outside of the
   image or because the initial ImageGroundConnection failed for a
-  particular point. We record these as NaNs. Near a missing node (or the
-  edge of the grid) the interpolation falls back to a lower order, see
-  image_coordinate.
+  particular point. We record these as NaNs. Near a missing node the
+  interpolation falls back to a lower order (at the edges of the grid
+  the nodes used are shifted inside it instead), see image_coordinate.
 
   Right now this just carries through, we should probably add some
   kind of a status for image_coordinate.

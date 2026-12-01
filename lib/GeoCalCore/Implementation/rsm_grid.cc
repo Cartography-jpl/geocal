@@ -130,8 +130,10 @@ inline double value_of(const AutoDerivative<double>& V)
 }
 
 //-----------------------------------------------------------------------
-// The first node of the Lagrange window of Order + 1 nodes, for a point
-// Delta (0 <= Delta < 1, or a round off outside) past node I.
+// The Lagrange window along one axis of N_node nodes, for a point Delta
+// (0 <= Delta < 1, or a round off outside; up to 1 past the last node)
+// past node I: its first node (Start) and its number of nodes (N, which
+// is Order + 1, or N_node if the axis has fewer nodes).
 //
 // STDI-0002 App. U (RSMGGA, INTORD) asks for Lagrange interpolation of
 // the given order but we couldn't find its wording on which nodes, so
@@ -139,19 +141,29 @@ inline double value_of(const AutoDerivative<double>& V)
 // (window() in script/bug_hunt/rsm_samples_independent.py): for an odd
 // order the Order + 1 nodes around the cell (I - (Order - 1) / 2 on),
 // for an even order the Order + 1 nodes centred on the nearest node.
-// At the edges of the grid the evaluator shifts its window inside the
-// grid, where this falls back to a lower order (see lagrange_nan). NGA's
-// order 3 sample grids (cases 4 and 5) agree with the evaluator away
-// from the edges. Which window MSP
-// uses (for order 2 especially) is to be checked on rifle (fix plan 2,
-// section 16).
+// As the evaluator does, a window that would run past either end of the
+// grid is shifted back inside it, so the cells at the edges keep the
+// full order, and a point past the last node extrapolates with the
+// polynomial of the last window. An axis with fewer than Order + 1 nodes
+// uses all of them (the highest order it can). NGA's order 3 sample
+// grids (cases 4 and 5) agree with the evaluator. Which window MSP uses
+// (for order 2 especially, and at the edges) is to be checked on rifle
+// (fix plan 2, section 16).
 //-----------------------------------------------------------------------
 
-inline int window_start(int I, double Delta, int Order)
+struct Window {
+  int start;
+  int n;
+};
+
+inline Window window(int I, double Delta, int Order, int N_node)
 {
-  if(Order % 2 == 1)
-    return I - (Order - 1) / 2;
-  return (Delta >= 0.5 ? I + 1 : I) - Order / 2;
+  if(N_node < Order + 1)
+    return Window{.start = 0, .n = std::max(N_node, 1)};
+  int s = (Order % 2 == 1) ? I - (Order - 1) / 2
+                           : (Delta >= 0.5 ? I + 1 : I) - Order / 2;
+  s = std::clamp(s, 0, N_node - Order - 1);
+  return Window{.start = s, .n = Order + 1};
 }
 
 //-----------------------------------------------------------------------
@@ -159,14 +171,15 @@ inline int window_start(int I, double Delta, int Order)
 // nodes of the window, node m at Start + m relative to the node I of
 // the point's cell, and the point is at Delta past I.
 //
-// Missing (NaN) nodes, including those outside of the grid, make this
-// fall back to a lower order: the nodes used are the run of nodes with
-// a value in the window that holds node I (or, if I has none, node
-// I + 1 when the point is past I), so a cell at the edge of the grid or
+// Missing (NaN) nodes make this fall back to a lower order: the nodes
+// used are the run of nodes with a value in the window that holds node
+// I (or, if I has none, node I + 1 when the point is past I), so a cell
 // next to a missing node is interpolated with the nodes it has (linear
-// with 2, constant with 1; a run that ends at I extrapolates, as the 3
-// point interpolation of geocal 1.x did). If neither node has a value,
-// the result is NaN.
+// with 2, constant with 1; a run that ends at I extrapolates). If
+// neither node has a value, the result is NaN. The independent
+// evaluator has no missing nodes, so there is nothing to follow here.
+// (The grid's edges don't come here: window() shifts the window inside
+// the grid.)
 //-----------------------------------------------------------------------
 
 template<class V, class D>
@@ -221,24 +234,25 @@ auto grid_interpolate(const blitz::Array<double, 3>& A, int Order, int I, int J,
     -> decltype(double() * Di)
 {
   using R = decltype(double() * Di);
-  const int n = Order + 1;
-  const int si = window_start(I, value_of(Di), Order) - I;
-  const int sj = window_start(J, value_of(Dj), Order) - J;
-  const int sk = window_start(K, value_of(Dk), Order) - K;
+  const Window wi = window(I, value_of(Di), Order, A.rows());
+  const Window wj = window(J, value_of(Dj), Order, A.cols());
+  const Window wk = window(K, value_of(Dk), Order, A.depth());
+  const int si = wi.start - I, sj = wj.start - J, sk = wk.start - K;
   std::array<std::array<R, 4>, 4> xinter{};
-  for(int b = 0; b < n; ++b)
-    for(int c = 0; c < n; ++c) {
+  for(int b = 0; b < wj.n; ++b)
+    for(int c = 0; c < wk.n; ++c) {
       std::array<double, 4> v{};
-      for(int a = 0; a < n; ++a)
+      for(int a = 0; a < wi.n; ++a)
         v[static_cast<std::size_t>(a)] =
             value_or_nan(A, I + si + a, J + sj + b, K + sk + c);
       xinter[static_cast<std::size_t>(c)][static_cast<std::size_t>(b)] =
-          lagrange_nan(v, n, si, Di);
+          lagrange_nan(v, wi.n, si, Di);
     }
   std::array<R, 4> yinter{};
-  for(std::size_t c = 0; c < static_cast<std::size_t>(n); ++c)
-    yinter[c] = lagrange_nan(xinter[c], n, sj, Dj);
-  return lagrange_nan(yinter, n, sk, Dk);
+  for(int c = 0; c < wk.n; ++c)
+    yinter[static_cast<std::size_t>(c)] =
+        lagrange_nan(xinter[static_cast<std::size_t>(c)], wj.n, sj, Dj);
+  return lagrange_nan(yinter, wk.n, sk, Dk);
 }
 } // namespace
 
@@ -249,8 +263,11 @@ auto grid_interpolate(const blitz::Array<double, 3>& A, int Order, int I, int J,
 /// axis. The nodes used along an axis: for order 1 and 3 the 2 or 4
 /// nodes around the point (i, i + 1 or i - 1 to i + 2, where i is the
 /// node at or below it), for order 2 the 3 nodes centred on the nearest
-/// node. Where some of those nodes are missing (NaN, or past the edge
-/// of the grid) the interpolation falls back to the run of nodes that
+/// node. At the edges of the grid those nodes are shifted back inside
+/// it (the full order is kept, and a point past the last node
+/// extrapolates with the last window's polynomial); an axis with fewer
+/// than order + 1 nodes uses all of them. Where some of the nodes are
+/// missing (NaN) the interpolation falls back to the run of nodes that
 /// have a value next to the point's cell, so a lower order.
 //-----------------------------------------------------------------------
 

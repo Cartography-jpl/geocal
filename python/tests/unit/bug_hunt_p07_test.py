@@ -819,10 +819,15 @@ def _independent():
 def test_f208_nga_order3_grids_agree_with_independent(case):
     # NGA's order 3 grids (case 4 from Case4_parsed.txt, its NITF is
     # damaged; case 5 i_6130e) evaluated by geocal and by the independent
-    # numpy evaluator of the TREs, at points whose 4 node windows are all
-    # in the plane (at the edges geocal falls back to a lower order, the
-    # evaluator shifts its window). geocal was a 3 point interpolation
-    # (0.17 pixel off on case 4).
+    # numpy evaluator of the TREs, at points anywhere in the grid, the
+    # cells at its edges and past its last node included (geocal shifts
+    # its window back inside the grid there, as the evaluator does).
+    # Left out: points whose window has nodes outside of their plane (the
+    # planes have per plane offsets and sizes, which geocal holds padded
+    # with NaN, so it falls back to a lower order there; the evaluator
+    # shifts the window inside each plane). That is where the forward
+    # table's points outside the RSM domain are. geocal was a 3 point
+    # interpolation (0.17 pixel off on case 4).
     ind = _independent()
     if case == 4:
         tres = ind.read_tres_parsed(nga_sample("Case4_parsed.txt"))
@@ -830,6 +835,7 @@ def test_f208_nga_order3_grids_agree_with_independent(case):
         tres = ind.read_tres(nga_sample("i_6130e.ntf"))
     rng = np.random.default_rng(case)
     nchecked = 0
+    nedge = 0
     worst = 0.0
     for tag, s in tres:
         if tag != "RSMGGA":
@@ -840,15 +846,20 @@ def test_f208_nga_order3_grids_agree_with_independent(case):
         assert g.interpolation_order == 3
         lg = np.array(g.line_grid)
         nx, ny, nz = lg.shape
-        for _ in range(300):
+        for _ in range(600):
             u, v, w = (
-                rng.uniform(1, nx - 3),
-                rng.uniform(1, ny - 3),
-                rng.uniform(1, nz - 3),
+                rng.uniform(0, nx - 0.1),
+                rng.uniform(0, ny - 0.1),
+                rng.uniform(0, nz - 0.1),
             )
-            i, j, k = int(u), int(v), int(w)
-            if np.isnan(lg[i - 1 : i + 3, j - 1 : j + 3, k - 1 : k + 3]).any():
+            win = np.ix_(
+                ind.window(u, 3, nx), ind.window(v, 3, ny), ind.window(w, 3, nz)
+            )
+            if np.isnan(lg[win]).any():
                 continue
+            i, j, k = int(u), int(v), int(w)
+            if min(i, j, k) < 1 or i > nx - 3 or j > ny - 3 or k > nz - 3:
+                nedge += 1
             x = g.x_start + g.x_delta * u
             y = g.y_start + g.y_delta * v
             z = g.z_start + g.z_delta * w
@@ -856,5 +867,6 @@ def test_f208_nga_order3_grids_agree_with_independent(case):
             r, c = ig(x, y, z)
             worst = max(worst, abs(ic.line - r), abs(ic.sample - c))
             nchecked += 1
-    assert nchecked > 100
+    assert nchecked > 300
+    assert nedge > 50
     assert worst < 1e-6

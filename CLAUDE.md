@@ -279,7 +279,7 @@ matching path from this table. The skeleton repository was renamed on 2026-11-06
 | cxx-python-skeleton scratch build | `/home/smyth/Local/cxx-python-skeleton-build/build-pixi` | `/data2/smythdata/cxx-python-skeleton-build/build` |
 | framework | `/home/smyth/Local/framework` | `/data2/smythdata/framework` |
 | maia-misc-tools | `/home/smyth/Local/maia-misc-tools` | not on frenchpeas |
-| MSPI-Shared build (the AirMSPI classes in `lib/Mspi`, `--with-mspi-shared`) | `/ldata/smyth/geocal-build/build-mspi-shared` (`--with-msp --with-mspi-shared=/home/smyth/Local/MSPI-Shared/install`, added 2026-11-14; installed in its own `inst/`, so run Python tests there with `PYTHONPATH=$PWD/inst/lib/python3.14/site-packages LD_PRELOAD=$PWD/inst/lib/libgeocal.so.0`; ISIS does not work in this one, see below) | not built |
+| MSPI-Shared build (the AirMSPI classes in `lib/Mspi`, `--with-mspi-shared`) | `/ldata/smyth/geocal-build/build-mspi-shared` (`--with-msp --with-mspi-shared=/home/smyth/Local/MSPI-Shared/install`, added 2026-11-14; installed in its own `inst/`, so run Python tests there with `PYTHONPATH=$PWD/inst/lib/python3.14/site-packages LD_PRELOAD=$PWD/inst/lib/libgeocal.so.0`; ISIS does not work in this one, see below) | `/data2/smythdata/geocal-build/build-mspi-shared`, against an MSPI-Shared install in a scratch directory (since 2026-12-01; how to rebuild it: `claude_notes/mspi_shared_frenchpeas_build.md`) |
 | ecostress-level1 (for `ecostress_archive_check`; configure finds it at `../ecostress-level1`) | `/ldata/smyth/ecostress-level1`, linked as `/ssdata/smyth/ecostress-level1` (the test needs the `geocal_2.0` branch, pulled from frenchpeas on 2026-11-15) | `/data2/smythdata/ecostress-level1`, on branch `geocal_2.0` (made 2026-11-14 from `master` `27fabc7`; rifle pulls it from here) |
 
 ### Two test environments on rifle (ISIS and MSPI-Shared)
@@ -304,8 +304,8 @@ Both environments need `liblzma-devel` (in `env/linux/pixi.toml`) to link agains
 - Build directory and pixi env: `/data2/smythdata/geocal-build/build-pixi`, created with `env/Makefile` (default `ENV_DIR`). The install prefix is the pixi env itself (`$CONDA_PREFIX`), configured with `--enable-maintainer-mode --enable-python-editable-mode` (see `../build_pixi.sh` in the build directory). Work inside `pixi shell` from that directory.
 - C++ tests: `make -j 12 check` in the build directory (about 20 s; `./geocal_test_all` alone, serially, about 55 s). Python tests: `cd python; pytest -n 10 tests`.
 - All dependencies come from the pixi env, including AFIDS/`vicarb`, the GDAL VICAR plugin and `SPICEDATA`.
-- Not installed (expected skips): MSP, ISIS, MSPI-Shared (so the AirMSPI classes and their tests; the source is in
-  `/data2/smythdata/MSPI-Shared`, not built), Mars SPICE kernels, `/raid` and other JPL test data.
+- Not installed (expected skips): MSP, ISIS, MSPI-Shared in `build-pixi` (so the AirMSPI classes and their tests;
+  a separate `build-mspi-shared` has them, see the table), Mars SPICE kernels, `/raid` and other JPL test data.
 - Work reaches rifle by a `git pull` run on rifle from frenchpeas, not a push from frenchpeas: JPL's firewall
   allows ssh out, not in.
 - The git remote is `github.com:Cartography-jpl/geocal` (public GitHub), not github.jpl.nasa.gov. `gh` is installed at the system level (`/usr/bin/gh`), not in the pixi env.

@@ -750,7 +750,17 @@ what needs rifle is collected for one rifle session when it can run again:
   the corner pixels it takes IGEOLO to be (outer corners, as afids and geocal after 122, or centres, as GDAL); mind
   CSM's own image coordinate convention and what `IgcMsp` converts. From rifle's December session (after `24cf26889` and D5): `rsm_fit_msp_compare.py` again (the grid should go from 0.158 m to about 4 mm against MSP; degree 3 `rp3`/`ms_rp3`, refused for a pole at `cf253627c`, should now fit; compare with MSP), `0206_intord.py`, and after the grid edge follow-up the NGA cases with MSP at the edges. From 124: build-mspi-shared compiles the Mspi connections' new `notify_change` binding lines (not compiled on frenchpeas), and `AirMspiIgc` notifies through its Ipi. From P11: `AirMspiOrbit` (132) against real AirMSPI data in
   build-mspi-shared; 186's `msp_model_list` null check on `findPlugin` (MSP). From 206/208: which window MSP uses
-  for an RSMGGA order 2 grid (geocal's nodes i-1, i, i+1 or the 3 centred on the nearest node).
+  for an RSMGGA order 2 grid (geocal's nodes i-1, i, i+1 or the 3 centred on the nearest node). From P15 before rifle
+  (`e418137ee`): build-pixi: `0214_071_subset.py` on the HiRISE, LRO NAC and CTX cubes (time about 0, ground well
+  under a metre for line and line+sample subsets; HiRISE line+sample no longer raises); 157 with
+  `read_kernel_from_isis` on every `/bigdata/smyth/IsisTestCubes/*.cub` (each has `pck00009`; `0215` reads only the
+  label and still prints "(dropped)"), and isis_to_igc results unchanged by the added `pck00009.tpc`;
+  `pytest --run-manual` on `isis_to_igc_test.py`, `isis_support_test.py`, `mars_igc_test.py`, `bug_hunt_p15_test.py`.
+  build-mspi-shared: `check_all.sh --clean` (golden with the AirMspi archives remade on frenchpeas, lint);
+  `0212_139_airmspi.py`, `0212_139_band.py`, `0213_airmspi_band_range.py` (real `l1b1_file_name`; a band change
+  changes `number_line`, the time table and the Ipi's time range where rows differ; out of range bands raise; a
+  row not in the file raises "Row number not assigned"); 138 on a real master config with
+  `extra_initial_camera_model` against a one-file camera with the merged values.
 
 **206/208 decided 2026-11-30 (maintainer): implement RSMGGA interpolation orders 1 to 3, honour the field on read,
 write 3 by default.** Measured first (plan's session, `scratchpad/regfit/gridorder.py`): for grids geocal fits, order
@@ -1326,3 +1336,39 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   Seen, not fixed (P16's list): `CameraRadialDistortionAndTransform` keeps `ccd_off_`/`ccd_cen_` by reference;
   `OrbitArray` doesn't check the position and attitude ranges overlap; two debug `print`s in
   `_bad_pixel_detection_python`; `kernel_data_array_long` test doesn't reset its kernel.
+
+* **P15 before rifle done (2026-12-01, an Opus sub-agent; `553a46a25` to `e418137ee`, 6 commits).** 71 and 157
+  (`isis_to_igc.py`): HiRISE and LRO NAC subsets start at their first line's time (`tstart += sline * tspace`); CTX,
+  LRO NAC and HiRISE subsets start at their first sample (new `_subset_camera`: the camera itself for a full width
+  subset, else a `SubCamera`; out of range raises); LRO NAC no longer ignores the subset's samples, a HiRISE sample
+  subset works (raised), GLAS focal lengths from the full camera; `mars_igc.py` uses all four subset values.
+  157 (`isis_support.py`): `read_kernel_from_isis` skips only "Table" entries (new exported
+  `kernel_list_from_isis_label`); `find_isis_kernel_file` uses `curl -fsSL`, a failed download removes the partial
+  file and raises. Stand-in tests `bug_hunt_p15_test.py` (15; 13 fail on the old python, checked by the plan's
+  session). 137: documentation only, as decided ("Start zenith angle", the azimuth convention stated), the unit test
+  checks signed ENU components for two azimuths and both signs. 138: new
+  `MspiParaxialTransform(const MspiConfigFile&, file_name)`, `MspiCamera::read_config_file` builds it from the
+  merged configuration. 139: `l1b1_file_name` is the time table's; `band(B)` range checks, switches the L1B1 row
+  (file resizes, keeps `max_l1b1_line`: `AirMspiL1b1File` class version 1, 0 loads), the time table rereads, the
+  image is remade, and the Ipi's time range is set (new public `Ipi::time_range(Tmin, Tmax)`, bound); `AirMspiOrbit`
+  has a `gimbal` getter/setter and now notifies its own observers on a gimbal change; `AirMspiIgc`'s second
+  constructor and `AirMspiIgcCollection::set_gimbal` set the orbit's gimbal (**side effect: changes the orbit the
+  caller passed**, documented). Golden AirMspi archives remade.
+  **MSPI compiled on frenchpeas for the first time** (`claude_notes/mspi_shared_frenchpeas_build.md`; the MSPI-Shared
+  install is in the scratchpad, so it goes if `/tmp` is cleaned): `build-mspi-shared` check 225/225 with every MSPI
+  suite, clang-tidy clean on the MSPI files; python with the preload 2509 passed, 23 failed (all preload
+  subprocess failures), 273 skipped. The test L1B1 file's rows all have the same times, so the time table part of
+  139 is checked only on rifle.
+  **Intended number changes:** ISIS HiRISE and LRO NAC line subsets move by `sline*tspace` (rifle: 832 m, 3374 m);
+  CTX and LRO NAC sample subsets by the first sample (CTX 1105 m), an LRO NAC subset is `subset[3]` wide; kernel lists
+  gain `pck00009.tpc` (loads before `mars_iau2000`, rifle confirms no move); `MspiCamera` with an extra file setting
+  Y0 or coefficients; `AirMspiIgc` after `band = B`; a different gimbal given to `AirMspiIgc` or the collection; an
+  `AirMspiOrbit` gimbal parameter change now reaches the Ipi caches (results after a gimbal fit may change where
+  they were stale).
+  Checks: `check_all.sh` ok (225/225), installcheck 2517 passed, 288 skipped, 2 xfailed, mypy and ruff clean.
+  Downstream: EMIT and ECOSTRESS use none of these; ECOSTRESS builds against the new `ipi.h`, archive 9 ok.
+  Seen, not fixed (P16's list): `HrscIsisToIgc` is a copy of the CTX handler (MRO clock, `ctx_camera`, "TODO");
+  `LroWacIsisToIgc` ignores the subset's samples; the HiRISE handler calls `hirise_camera(ccd)` without the
+  summing mode, so a binned image raises; `AirMspiL1b1File::read_tile` always reads field "I" (a Q or U row after a
+  band change can't be read); an `AirMspiL1b1` made earlier from a shared file keeps its old size after a row
+  change (documented); doxygen warnings in `ifstream_cs.cc`. (LRO NAC `SpatialSumming` timing is K53.)

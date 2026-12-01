@@ -1390,3 +1390,16 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   `tie_point_collect_picmtch_test.py` (real picmtch5) passes. **Intended number changes:** image to image picmtch
   tie points when the two given surface images are on different maps (EMIT uses the reference image mode, index
   by scene, unchanged). Installcheck 2525 passed, 288 skipped, 2 xfailed; mypy, ruff clean. Rifle: K17's offline message on a PDS conversion, if convenient.
+
+* **P16 (part), the `ThreadErrors` sweep, done (2026-12-01, an Opus sub-agent; `8da7b6c67`, `7f893bbe5`).** Every
+  `std::thread` body in 23 C++ test files goes through `errs.wrap` with `errs.rethrow()` after the join; where
+  threads wait on each other (latches, flags in `ogr_coordinate`, `per_thread`, `shared_tile_cache`,
+  `geocal_thread_pool`), a failing thread releases the others first, so a failure can't hang. Left alone: the three
+  `catch(...)` counting sites (`tle_orbit`, `spice_helper:623`, `rsm_id`), the seven P14 sites, ThreadPool task
+  lambdas (the pool rethrows on `wait_tasks_finish`); no OpenMP or `std::async` in the tests. No test checks
+  anything different. Demonstrated with temporary throws in three bodies (fails with the message, no abort or hang;
+  `scratchpad/p16a/demo.log`). `check_all.sh` ok, 225/225; the two `lib/Mspi` edits compiled and their suites pass
+  in frenchpeas's build-mspi-shared (checked by the plan's session).
+  Seen, not fixed (P16's list): the three `catch(...)` sites throw the message away; a throw on the main thread
+  between start and join would still terminate (`~thread`); several pool tests restore `number_thread` by hand,
+  so a throw skips the restore (ipi and igc_map_projected use RAII).

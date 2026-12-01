@@ -18,8 +18,10 @@ On rifle, `git pull` `develop_2_0` from frenchpeas (as before; the firewall only
 * P15 before rifle (`553a46a25` to `e418137ee`): 71 and 157 (ISIS subsets, the kernel list, curl), plus 137, 138 and
   139 (MSPI).
 
-The env is unchanged: the VICAR plugin update (`hb0f4dca_3`) is not in `env/linux/pixi.toml` yet, so
-`test_f84_gdal_vicar_write_error` still fails on rifle (item B of the first session). That is expected.
+**Env first:** the committed lock now has `expat` (`bb4700aab`) and already had the plugin `hb0f4dca_3`; rifle's
+build-pixi has both from its own `pixi update`/`pixi add`. Make it match the lock (`make -C <src>/env update-env` in the
+build dir's parent as usual, or copy `env/linux/pixi.{toml,lock}` with the channel path and `pixi install`), then
+`make install` (gotcha 9). `test_f84_gdal_vicar_write_error` should pass. Also K15/K17 (`2952647fc`) landed.
 
 ## Steps, in order
 

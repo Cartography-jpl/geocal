@@ -2836,6 +2836,14 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     or 1), and a time step that isn't greater than 0. An interpolation
     type of 5 or 9 used to make an object whose `pos_vel` returned memory
     never set.
+  - `RsmMultiSection.read_tre_string` refuses a section size (RSSIZ,
+    CSSIZ) that isn't positive or whose image size doesn't fit an `int`
+    (4e+12 was undefined behaviour), and no sections (RNIS or CNIS 0).
+    `RsmGrid.read_tre_string` refuses 0 digits for the nodes (TNUMRD,
+    TNUMCD), a plane with more nodes than the TRE has characters for, and
+    plane offsets (GRDXO, GRDYO) that spread the planes over a grid of
+    more than 10 times the nodes the TRE gives (and more than a million):
+    these asked for any amount of memory, 3.2 GB in one fuzzed TRE.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

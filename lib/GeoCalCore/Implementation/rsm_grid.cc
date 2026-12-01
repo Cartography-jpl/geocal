@@ -9,6 +9,7 @@
 #include "simple_dem.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <format>
 #include <vector>
 
@@ -1008,6 +1009,12 @@ std::shared_ptr<RsmGrid> RsmGrid::read_tre_string(const std::string& Tre_in)
   res->total_number_col_digit_ = read_size<int>(in, 2);
   res->number_fractional_row_digit_ = read_size<int>(in, 1);
   res->number_fractional_col_digit_ = read_size<int>(in, 1);
+  // A node of no digits costs no characters, so the planes could ask for
+  // any amount of memory (finding 92)
+  if(res->total_number_row_digit_ < 1 || res->total_number_col_digit_ < 1)
+    throw Exception("RSMGGA field TNUMRD or TNUMCD isn't at least 1 (TNUMRD "
+                    "{}, TNUMCD {})",
+                    res->total_number_row_digit_, res->total_number_col_digit_);
   // The image range isn't in the RSMGGA: for a single section grid
   // it is in the RSMIDA (Rsm::rsm_base sets it from the RsmId), for a
   // section of a multi-section grid the RsmMultiSection has it. Until
@@ -1038,6 +1045,13 @@ std::shared_ptr<RsmGrid> RsmGrid::read_tre_string(const std::string& Tre_in)
   for(std::size_t i = 0; i < static_cast<std::size_t>(num_z); ++i) {
     int num_x = read_count(in, 3, "number of x points");
     int num_y = read_count(in, 3, "number of y points");
+    check_characters_left(
+        in,
+        static_cast<std::uintmax_t>(num_x) *
+            static_cast<std::uintmax_t>(num_y) *
+            static_cast<std::uintmax_t>(res->total_number_row_digit_ +
+                                        res->total_number_col_digit_),
+        "RSMGGA grid nodes");
     blitz::Array<double, 2> ln(num_x, num_y), smp(num_x, num_y);
     for(int i1 = 0; i1 < num_x; ++i1)
       for(int i2 = 0; i2 < num_y; ++i2) {
@@ -1052,11 +1066,26 @@ std::shared_ptr<RsmGrid> RsmGrid::read_tre_string(const std::string& Tre_in)
     psample.push_back(smp);
   }
   int xmin = 0, xmax = 0, ymin = 0, ymax = 0;
+  std::int64_t nnode = 0;
   for(std::size_t i = 0; i < static_cast<std::size_t>(num_z); ++i) {
     xmin = std::min(xmin, xoff[i]);
     ymin = std::min(ymin, yoff[i]);
     xmax = std::max(xmax, xoff[i] + pline[i].rows());
     ymax = std::max(ymax, yoff[i] + pline[i].cols());
+    nnode += static_cast<std::int64_t>(pline[i].size());
+  }
+  // Planes offset far from each other make an array that is almost all
+  // padding, a size unrelated to the TRE's (one fuzzed TRE asked for 3.2 GB,
+  // finding 92). Refuse a grid with more than 10 times the nodes the TRE
+  // gives (any grid of up to a million nodes is kept).
+  {
+    const std::int64_t nbox = static_cast<std::int64_t>(xmax - xmin) *
+                              static_cast<std::int64_t>(ymax - ymin) * num_z;
+    if(nbox > std::max<std::int64_t>(10 * nnode, 1000000))
+      throw Exception("RSMGGA plane offsets (GRDXO, GRDYO) spread the planes "
+                      "over a grid of {} nodes, more than 10 times the {} "
+                      "nodes the TRE gives",
+                      nbox, nnode);
   }
   res->line_.resize(grid_extent(xmax - xmin, ymax - ymin, num_z));
   res->sample_.resize(res->line_.shape());

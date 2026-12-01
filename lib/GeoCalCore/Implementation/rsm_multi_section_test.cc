@@ -270,6 +270,40 @@ BOOST_AUTO_TEST_CASE(identifiers_clone_print_tre)
                     Exception);
 }
 
+// Finding 92: the section sizes (RSSIZ, CSSIZ) times the counts are an
+// int; 4e+12 was undefined behaviour. No sections, a size that isn't
+// positive or one too large is refused, naming the field.
+BOOST_AUTO_TEST_CASE(tre_section_size_refused)
+{
+  RsmRationalPolynomial rp(3, 3, 3, 3, 3, 3);
+  RsmMultiSection r(256, 256, 2, 2, rp);
+  const std::string t = r.tre_string();
+  const std::size_t n = t.size();
+  BOOST_REQUIRE_EQUAL(t.substr(n - 51),
+                      "002002004+1.28000000000000E+02+1.28000000000000E+02");
+  auto refused = [](const std::string& Tre, const std::string& Field) {
+    try {
+      RsmMultiSection::read_tre_string(Tre);
+      BOOST_ERROR("Should have thrown for " + Field);
+    } catch(const Exception& e) {
+      std::string msg = e.what();
+      BOOST_CHECK_MESSAGE(msg.find(Field) != std::string::npos, msg);
+    }
+  };
+  auto with = [&](std::size_t From_end, const std::string& V) {
+    std::string s = t;
+    s.replace(n - From_end, V.size(), V);
+    return s;
+  };
+  refused(with(42, "+4.00000000000000E+12"), "RSSIZ");
+  refused(with(42, "+0.00000000000000E+00"), "RSSIZ");
+  refused(with(21, "-1.28000000000000E+02"), "CSSIZ");
+  refused(with(21, "+1.20000000000000E+09"), "CSSIZ");
+  refused(with(51, "000002000"), "RNIS");
+  std::shared_ptr<RsmMultiSection> r2 = RsmMultiSection::read_tre_string(t);
+  BOOST_CHECK_EQUAL(r2->number_line(), 256);
+}
+
 BOOST_AUTO_TEST_CASE(serialize)
 {
   if(!have_serialize_supported())

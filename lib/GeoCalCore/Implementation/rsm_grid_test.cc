@@ -505,6 +505,44 @@ BOOST_AUTO_TEST_CASE(tre_field_overflow)
   BOOST_CHECK(max(abs(d)) < 1e-5);
 }
 
+// Finding 92: a TRE whose nodes have no digits, or whose plane offsets
+// spread the planes over a grid mostly padding, could ask for any amount of
+// memory. Both are refused, naming the field.
+BOOST_AUTO_TEST_CASE(tre_size_refused)
+{
+  RsmGrid& r = *rg_from_rpc;
+  const std::string t = r.tre_string();
+  BOOST_REQUIRE(r.number_z() >= 2);
+  BOOST_CHECK_EQUAL(t.substr(322, 8), "+000+000");
+  auto refused = [](const std::string& Tre, const std::string& Field) {
+    try {
+      RsmGrid::read_tre_string(Tre);
+      BOOST_ERROR("Should have thrown for " + Field);
+    } catch(const Exception& e) {
+      std::string msg = e.what();
+      BOOST_CHECK_MESSAGE(msg.find(Field) != std::string::npos, msg);
+    }
+  };
+  std::string t1 = t;
+  t1.replace(316, 2, "00");
+  refused(t1, "TNUMRD");
+  std::string t2 = t;
+  t2.replace(318, 2, "00");
+  refused(t2, "TNUMCD");
+  std::string t3 = t;
+  t3.replace(322, 8, "99999999");
+  refused(t3, "GRDXO");
+  // A plane count larger than the characters there are
+  std::string t4 = t;
+  t4.replace(322 + 8 * static_cast<std::size_t>(r.number_z() - 1), 6, "999999");
+  refused(t4, "RSMGGA grid nodes");
+  // A small offset is still read (tre_offset_and_variable_size)
+  std::string t5 = t;
+  t5.replace(322, 8, "+005+003");
+  BOOST_CHECK_EQUAL(RsmGrid::read_tre_string(t5)->number_x(0),
+                    r.number_x(0) + 5);
+}
+
 // RsmGrid::max_x/y/z are the last grid node, start + delta * (number - 1)
 // (they used to be start + delta * number).
 BOOST_AUTO_TEST_CASE(max_is_last_node)

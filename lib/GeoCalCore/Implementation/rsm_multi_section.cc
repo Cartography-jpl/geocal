@@ -5,6 +5,8 @@
 #include "geocal_serialize_support.h"
 #include "tre_support.h"
 #include "local_rectangular_coordinate.h"
+#include <cmath>
+#include <limits>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -557,6 +559,11 @@ RsmMultiSection::read_tre_string(const std::string& Tre_in)
   int nrow = read_count(in, 3, "number of rows of sections");
   int ncol = read_count(in, 3, "number of columns of sections");
   int sz = read_count(in, 3, "number of sections");
+  // No sections made section_ls index row -1
+  if(nrow < 1 || ncol < 1)
+    throw Exception("RSMPIA field RNIS or CNIS is 0 (RNIS {}, CNIS {}), there "
+                    "must be at least one section",
+                    nrow, ncol);
   if(sz != nrow * ncol) {
     Exception e;
     e << "Bad total size in TRE. We expect this to be nrow * nsize:\n"
@@ -571,6 +578,20 @@ RsmMultiSection::read_tre_string(const std::string& Tre_in)
       res->sec(i, j).reset();
   res->nline_sec = read_size<double>(in, 21);
   res->nsamp_sec = read_size<double>(in, 21);
+  // The image size, the section size times the count, is an int. Unchecked,
+  // 4e+12 there was undefined behaviour (finding 92)
+  auto check_size = [](double V, int N, const char* Field) {
+    if(!(V > 0) || !std::isfinite(V) ||
+       V * N > static_cast<double>(std::numeric_limits<int>::max())) {
+      Exception e;
+      e << "RSMPIA field " << Field << " is " << V
+        << ", it must be greater than 0 and the image size (it times the " << N
+        << " sections) must fit in an int";
+      throw e;
+    }
+  };
+  check_size(res->nline_sec, nrow, "RSSIZ");
+  check_size(res->nsamp_sec, ncol, "CSSIZ");
   res->lp.min_line(0);
   res->lp.max_line(res->number_line() - 1);
   res->lp.min_sample(0);

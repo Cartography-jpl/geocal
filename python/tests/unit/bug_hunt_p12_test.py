@@ -65,9 +65,6 @@ def test_f91_att_csattb_interpolation_type(digit):
 # --- 92: RSM TRE numbers to int, unchecked ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 92: RsmMultiSection TRE section size to int"
-)
 def test_f92_rsm_multi_section_huge_section_size():
     proto = geocal.RsmRationalPolynomial(3, 3, 3, 3, 3, 3)
     ms = geocal.RsmMultiSection(256, 256, 2, 2, proto)

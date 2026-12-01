@@ -1358,7 +1358,7 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   image is remade, and the Ipi's time range is set (new public `Ipi::time_range(Tmin, Tmax)`, bound); `AirMspiOrbit`
   has a `gimbal` getter/setter and now notifies its own observers on a gimbal change; `AirMspiIgc`'s second
   constructor and `AirMspiIgcCollection::set_gimbal` set the orbit's gimbal (**side effect: changes the orbit the
-  caller passed**, documented). Golden AirMspi archives remade.
+  caller passed**, documented; **kept, maintainer 2026-12-01**). Golden AirMspi archives remade.
   **MSPI compiled on frenchpeas for the first time** (`claude_notes/mspi_shared_frenchpeas_build.md`; the MSPI-Shared
   install is in the scratchpad, so it goes if `/tmp` is cleaned): `build-mspi-shared` check 225/225 with every MSPI
   suite, clang-tidy clean on the MSPI files; python with the preload 2509 passed, 23 failed (all preload

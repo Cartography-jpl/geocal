@@ -188,3 +188,7 @@ New dir `/ldata/smyth/geocal-build/build-tsan-mspi` (the old `build-tsan` has no
 (build-tsan's flags, `--enable-sanitizers=thread --with-msp --with-mspi-shared=/home/smyth/Local/MSPI-Shared/install
 --without-python-bindings`, run inside build-pixi's env), then `make -j 20 geocal_test_all` (`status.txt`, `make.log`). Next: run the
 suites `air_mspi_*`, `ground_mspi_*`, `mspi_camera` with `TSAN_OPTIONS=suppressions=.../script/tsan.supp:halt_on_error=1`.
+Side effect of the VICAR plugin update: the old plugin build was the only thing pulling `expat` into build-pixi, and
+`gdal.pc` has `-lexpat`, so relinking libgeocal failed (`cannot find -lexpat`; found in build-tsan-mspi). Fixed with
+`pixi add expat` in build-pixi (`expat >=2.11.0,<3` now in pixi.toml) and `make install` again. The pixi.toml/lock in
+`build-pixi` carry both changes.

@@ -328,6 +328,7 @@ public:
   bool operator==(const T& V) const { return val == V; }
   AutoDerivative<T>& operator+=(const AutoDerivative<T>& V)
   {
+    check_same_number_variable(V, "+");
     val += V.val;
     // Handling for V or self actually being a constant, which means
     // we have a zero size gradient.
@@ -346,6 +347,7 @@ public:
   }
   AutoDerivative<T>& operator-=(const AutoDerivative<T>& V)
   {
+    check_same_number_variable(V, "-");
     val -= V.val;
     // Handling for V or self actually being a constant, which means
     // we have a zero size gradient.
@@ -366,6 +368,7 @@ public:
   }
   AutoDerivative<T>& operator*=(const AutoDerivative<T>& V)
   {
+    check_same_number_variable(V, "*");
     // Handling for V or self actually being a constant, which means
     // we have a zero size gradient.
     if(!V.is_constant()) {
@@ -388,6 +391,7 @@ public:
   }
   AutoDerivative<T>& operator/=(const AutoDerivative<T>& V)
   {
+    check_same_number_variable(V, "/");
     // Handling for V or self actually being a constant, which means
     // we have a zero size gradient.
     if(!V.is_constant()) {
@@ -499,6 +503,23 @@ public:
     return r;
   }
 private:
+  //-----------------------------------------------------------------------
+  /// Two AutoDerivative that both have a gradient must have the same
+  /// number of variables (a constant, with no gradient, goes with
+  /// anything). blitz doesn't check the sizes, so without this the
+  /// shorter gradient is read past its end, or the longer one is cut.
+  //-----------------------------------------------------------------------
+
+  void check_same_number_variable(const AutoDerivative<T>& V,
+                                  const char* Op) const
+  {
+    if(is_constant() || V.is_constant() || grad.rows() == V.grad.rows())
+      return;
+    Exception e;
+    e << "AutoDerivative " << Op << " of gradients with different numbers "
+      << "of variables (" << grad.rows() << " and " << V.grad.rows() << ")";
+    throw e;
+  }
   T val;
   blitz::Array<T, 1> grad;
   GEOCAL_SERIALIZABLE();
@@ -519,6 +540,26 @@ template<class T> void swap(AutoDerivative<T>& A, AutoDerivative<T>& B) noexcept
 }
 
 //-----------------------------------------------------------------------
+/// Every element of an array of AutoDerivative that has a gradient must
+/// have the same number of variables, for the Jacobian (used by the
+/// jacobian functions below).
+//-----------------------------------------------------------------------
+
+template<class T, int D>
+inline void
+jacobian_check_number_variable(const blitz::Array<AutoDerivative<T>, D>& Ad,
+                               int Nvar)
+{
+  for(const AutoDerivative<T>& v : Ad)
+    if(!v.is_constant() && v.number_variable() != Nvar) {
+      Exception e;
+      e << "Array of AutoDerivative with different numbers of variables ("
+        << Nvar << " and " << v.number_variable() << ")";
+      throw e;
+    }
+}
+
+//-----------------------------------------------------------------------
 /// Utility function to extract the Jacobian as a separate matrix from
 /// an array of AutoDerivative.
 //-----------------------------------------------------------------------
@@ -532,6 +573,7 @@ inline blitz::Array<T, 2> jacobian(const blitz::Array<AutoDerivative<T>, 1>& Ad)
       nvar = v.number_variable();
       break;
     }
+  jacobian_check_number_variable(Ad, nvar);
   blitz::Array<T, 2> res(Ad.rows(), nvar);
   if(nvar > 0) {
     for(int i = 0; i < Ad.rows(); ++i)
@@ -552,6 +594,7 @@ inline blitz::Array<T, 3> jacobian(const blitz::Array<AutoDerivative<T>, 2>& Ad)
       nvar = v.number_variable();
       break;
     }
+  jacobian_check_number_variable(Ad, nvar);
   blitz::Array<T, 3> res(Ad.rows(), Ad.cols(), nvar);
   if(nvar > 0) {
     for(int i = 0; i < Ad.rows(); ++i)
@@ -573,6 +616,7 @@ inline blitz::Array<T, 4> jacobian(const blitz::Array<AutoDerivative<T>, 3>& Ad)
       nvar = v.number_variable();
       break;
     }
+  jacobian_check_number_variable(Ad, nvar);
   blitz::Array<T, 4> res(Ad.rows(), Ad.cols(), Ad.depth(), nvar);
   if(nvar > 0) {
     for(int i = 0; i < Ad.rows(); ++i)
@@ -595,6 +639,7 @@ inline blitz::Array<T, 5> jacobian(const blitz::Array<AutoDerivative<T>, 4>& Ad)
       nvar = v.number_variable();
       break;
     }
+  jacobian_check_number_variable(Ad, nvar);
   blitz::Array<T, 5> res(Ad.rows(), Ad.cols(), Ad.depth(),
                          Ad.extent(blitz::fourthDim), nvar);
   if(nvar > 0) {

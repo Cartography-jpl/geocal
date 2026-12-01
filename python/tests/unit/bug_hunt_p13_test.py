@@ -185,9 +185,6 @@ AD_CASES = {
 }
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 156: AutoDerivative of mixed sizes isn't checked"
-)
 @pytest.mark.parametrize("case", sorted(AD_CASES))
 def test_f156_mixed_variable_counts(case):
     r = run_py(raises_code(AD_CASES[case], setup="AD = AutoDerivativeDouble\n"))

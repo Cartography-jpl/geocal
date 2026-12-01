@@ -665,4 +665,28 @@ BOOST_AUTO_TEST_CASE(derivative_helper_detects_error,
       p, 1e-6, 1e-6, "deliberately wrong");
 }
 
+BOOST_AUTO_TEST_CASE(different_number_variable)
+{
+  // Bug hunt finding 156: two gradients of different sizes were combined
+  // with no error (blitz doesn't check), reading past the shorter one or
+  // cutting the longer one. A constant still goes with anything.
+  AutoDerivative<double> x2(1.0, 0, 2), x3(2.0, 2, 3), c(3.0);
+  BOOST_CHECK_THROW(x2 + x3, Exception);
+  BOOST_CHECK_THROW(x3 + x2, Exception);
+  BOOST_CHECK_THROW(x3 - x2, Exception);
+  BOOST_CHECK_THROW(x3 * x2, Exception);
+  BOOST_CHECK_THROW(x3 / x2, Exception);
+  AutoDerivative<double> y = x3;
+  BOOST_CHECK_THROW(y += x2, Exception);
+  // Unchanged by the failed operation
+  BOOST_CHECK_EQUAL(y.value(), 2.0);
+  BOOST_CHECK_EQUAL((x2 + c).number_variable(), 2);
+  BOOST_CHECK_EQUAL((c * x3).number_variable(), 3);
+  blitz::Array<AutoDerivative<double>, 1> a(3);
+  a = x2, x3, c;
+  BOOST_CHECK_THROW(jacobian(a), Exception);
+  a = c, x3, x3;
+  BOOST_CHECK_EQUAL(jacobian(a).cols(), 3);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

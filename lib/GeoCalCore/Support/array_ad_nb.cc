@@ -45,23 +45,6 @@ void init_array_ad(nb::module_& m)
             return std::make_shared<ArrayAd<double, 1>>(n1, nvar);
           }),
           "n1"_a, "nvar"_a);
-    c.def(nb::new_([](int n1, int n2, int nvar) {
-            return std::make_shared<ArrayAd<double, 1>>(n1, n2, nvar);
-          }),
-          "n1"_a, "n2"_a, "nvar"_a);
-    c.def(nb::new_([](int n1, int n2, int n3, int nvar) {
-            return std::make_shared<ArrayAd<double, 1>>(n1, n2, n3, nvar);
-          }),
-          "n1"_a, "n2"_a, "n3"_a, "nvar"_a);
-    c.def(nb::new_([](int n1, int n2, int n3, int n4, int nvar) {
-            return std::make_shared<ArrayAd<double, 1>>(n1, n2, n3, n4, nvar);
-          }),
-          "n1"_a, "n2"_a, "n3"_a, "n4"_a, "nvar"_a);
-    c.def(nb::new_([](int n1, int n2, int n3, int n4, int n5, int nvar) {
-            return std::make_shared<ArrayAd<double, 1>>(n1, n2, n3, n4, n5,
-                                                        nvar);
-          }),
-          "n1"_a, "n2"_a, "n3"_a, "n4"_a, "n5"_a, "nvar"_a);
     c.def(nb::new_([](const blitz::Array<double, 1>& arg0,
                       const blitz::Array<double, 2>& arg1, bool Is_const) {
             return std::make_shared<ArrayAd<double, 1>>(arg0, arg1, Is_const);
@@ -75,20 +58,6 @@ void init_array_ad(nb::module_& m)
           "nvar"_a, doc("resize_number_variable"));
     c.def("resize", nb::overload_cast<int, int>(&ArrayAd<double, 1>::resize),
           "n1"_a, "nvar"_a, doc("resize"));
-    c.def("resize",
-          nb::overload_cast<int, int, int>(&ArrayAd<double, 1>::resize), "n1"_a,
-          "n2"_a, "nvar"_a, doc("resize"));
-    c.def("resize",
-          nb::overload_cast<int, int, int, int>(&ArrayAd<double, 1>::resize),
-          "n1"_a, "n2"_a, "n3"_a, "nvar"_a, doc("resize"));
-    c.def(
-        "resize",
-        nb::overload_cast<int, int, int, int, int>(&ArrayAd<double, 1>::resize),
-        "n1"_a, "n2"_a, "n3"_a, "n4"_a, "nvar"_a, doc("resize"));
-    c.def("resize",
-          nb::overload_cast<int, int, int, int, int, int>(
-              &ArrayAd<double, 1>::resize),
-          "n1"_a, "n2"_a, "n3"_a, "n4"_a, "n5"_a, "nvar"_a, doc("resize"));
     c.def("reference", &ArrayAd<double, 1>::reference, "V"_a, doc("reference"));
     c.def("copy", &ArrayAd<double, 1>::copy, doc("copy"));
     c.def_prop_ro("value",
@@ -139,27 +108,10 @@ void init_array_ad(nb::module_& m)
             return std::make_shared<ArrayAd<double, 2>>(V);
           }),
           "V"_a);
-    c.def(nb::new_([](int n1, int nvar) {
-            return std::make_shared<ArrayAd<double, 2>>(n1, nvar);
-          }),
-          "n1"_a, "nvar"_a);
     c.def(nb::new_([](int n1, int n2, int nvar) {
             return std::make_shared<ArrayAd<double, 2>>(n1, n2, nvar);
           }),
           "n1"_a, "n2"_a, "nvar"_a);
-    c.def(nb::new_([](int n1, int n2, int n3, int nvar) {
-            return std::make_shared<ArrayAd<double, 2>>(n1, n2, n3, nvar);
-          }),
-          "n1"_a, "n2"_a, "n3"_a, "nvar"_a);
-    c.def(nb::new_([](int n1, int n2, int n3, int n4, int nvar) {
-            return std::make_shared<ArrayAd<double, 2>>(n1, n2, n3, n4, nvar);
-          }),
-          "n1"_a, "n2"_a, "n3"_a, "n4"_a, "nvar"_a);
-    c.def(nb::new_([](int n1, int n2, int n3, int n4, int n5, int nvar) {
-            return std::make_shared<ArrayAd<double, 2>>(n1, n2, n3, n4, n5,
-                                                        nvar);
-          }),
-          "n1"_a, "n2"_a, "n3"_a, "n4"_a, "n5"_a, "nvar"_a);
     c.def(nb::new_([](const blitz::Array<double, 2>& arg0,
                       const blitz::Array<double, 3>& arg1, bool Is_const) {
             return std::make_shared<ArrayAd<double, 2>>(arg0, arg1, Is_const);
@@ -171,22 +123,9 @@ void init_array_ad(nb::module_& m)
           "arg0"_a);
     c.def("resize_number_variable", &ArrayAd<double, 2>::resize_number_variable,
           "nvar"_a, doc("resize_number_variable"));
-    c.def("resize", nb::overload_cast<int, int>(&ArrayAd<double, 2>::resize),
-          "n1"_a, "nvar"_a, doc("resize"));
     c.def("resize",
           nb::overload_cast<int, int, int>(&ArrayAd<double, 2>::resize), "n1"_a,
           "n2"_a, "nvar"_a, doc("resize"));
-    c.def("resize",
-          nb::overload_cast<int, int, int, int>(&ArrayAd<double, 2>::resize),
-          "n1"_a, "n2"_a, "n3"_a, "nvar"_a, doc("resize"));
-    c.def(
-        "resize",
-        nb::overload_cast<int, int, int, int, int>(&ArrayAd<double, 2>::resize),
-        "n1"_a, "n2"_a, "n3"_a, "n4"_a, "nvar"_a, doc("resize"));
-    c.def("resize",
-          nb::overload_cast<int, int, int, int, int, int>(
-              &ArrayAd<double, 2>::resize),
-          "n1"_a, "n2"_a, "n3"_a, "n4"_a, "n5"_a, "nvar"_a, doc("resize"));
     c.def("reference", &ArrayAd<double, 2>::reference, "V"_a, doc("reference"));
     c.def("copy", &ArrayAd<double, 2>::copy, doc("copy"));
     c.def_prop_ro("value",
@@ -241,27 +180,10 @@ void init_array_ad(nb::module_& m)
             return std::make_shared<ArrayAd<double, 3>>(V);
           }),
           "V"_a);
-    c.def(nb::new_([](int n1, int nvar) {
-            return std::make_shared<ArrayAd<double, 3>>(n1, nvar);
-          }),
-          "n1"_a, "nvar"_a);
-    c.def(nb::new_([](int n1, int n2, int nvar) {
-            return std::make_shared<ArrayAd<double, 3>>(n1, n2, nvar);
-          }),
-          "n1"_a, "n2"_a, "nvar"_a);
     c.def(nb::new_([](int n1, int n2, int n3, int nvar) {
             return std::make_shared<ArrayAd<double, 3>>(n1, n2, n3, nvar);
           }),
           "n1"_a, "n2"_a, "n3"_a, "nvar"_a);
-    c.def(nb::new_([](int n1, int n2, int n3, int n4, int nvar) {
-            return std::make_shared<ArrayAd<double, 3>>(n1, n2, n3, n4, nvar);
-          }),
-          "n1"_a, "n2"_a, "n3"_a, "n4"_a, "nvar"_a);
-    c.def(nb::new_([](int n1, int n2, int n3, int n4, int n5, int nvar) {
-            return std::make_shared<ArrayAd<double, 3>>(n1, n2, n3, n4, n5,
-                                                        nvar);
-          }),
-          "n1"_a, "n2"_a, "n3"_a, "n4"_a, "n5"_a, "nvar"_a);
     c.def(nb::new_([](const blitz::Array<double, 3>& arg0,
                       const blitz::Array<double, 4>& arg1, bool Is_const) {
             return std::make_shared<ArrayAd<double, 3>>(arg0, arg1, Is_const);
@@ -273,22 +195,9 @@ void init_array_ad(nb::module_& m)
           "arg0"_a);
     c.def("resize_number_variable", &ArrayAd<double, 3>::resize_number_variable,
           "nvar"_a, doc("resize_number_variable"));
-    c.def("resize", nb::overload_cast<int, int>(&ArrayAd<double, 3>::resize),
-          "n1"_a, "nvar"_a, doc("resize"));
-    c.def("resize",
-          nb::overload_cast<int, int, int>(&ArrayAd<double, 3>::resize), "n1"_a,
-          "n2"_a, "nvar"_a, doc("resize"));
     c.def("resize",
           nb::overload_cast<int, int, int, int>(&ArrayAd<double, 3>::resize),
           "n1"_a, "n2"_a, "n3"_a, "nvar"_a, doc("resize"));
-    c.def(
-        "resize",
-        nb::overload_cast<int, int, int, int, int>(&ArrayAd<double, 3>::resize),
-        "n1"_a, "n2"_a, "n3"_a, "n4"_a, "nvar"_a, doc("resize"));
-    c.def("resize",
-          nb::overload_cast<int, int, int, int, int, int>(
-              &ArrayAd<double, 3>::resize),
-          "n1"_a, "n2"_a, "n3"_a, "n4"_a, "n5"_a, "nvar"_a, doc("resize"));
     c.def("reference", &ArrayAd<double, 3>::reference, "V"_a, doc("reference"));
     c.def("copy", &ArrayAd<double, 3>::copy, doc("copy"));
     c.def_prop_ro("value",
@@ -344,27 +253,10 @@ void init_array_ad(nb::module_& m)
             return std::make_shared<ArrayAd<double, 4>>(V);
           }),
           "V"_a);
-    c.def(nb::new_([](int n1, int nvar) {
-            return std::make_shared<ArrayAd<double, 4>>(n1, nvar);
-          }),
-          "n1"_a, "nvar"_a);
-    c.def(nb::new_([](int n1, int n2, int nvar) {
-            return std::make_shared<ArrayAd<double, 4>>(n1, n2, nvar);
-          }),
-          "n1"_a, "n2"_a, "nvar"_a);
-    c.def(nb::new_([](int n1, int n2, int n3, int nvar) {
-            return std::make_shared<ArrayAd<double, 4>>(n1, n2, n3, nvar);
-          }),
-          "n1"_a, "n2"_a, "n3"_a, "nvar"_a);
     c.def(nb::new_([](int n1, int n2, int n3, int n4, int nvar) {
             return std::make_shared<ArrayAd<double, 4>>(n1, n2, n3, n4, nvar);
           }),
           "n1"_a, "n2"_a, "n3"_a, "n4"_a, "nvar"_a);
-    c.def(nb::new_([](int n1, int n2, int n3, int n4, int n5, int nvar) {
-            return std::make_shared<ArrayAd<double, 4>>(n1, n2, n3, n4, n5,
-                                                        nvar);
-          }),
-          "n1"_a, "n2"_a, "n3"_a, "n4"_a, "n5"_a, "nvar"_a);
     c.def(nb::new_([](const blitz::Array<double, 4>& arg0,
                       const blitz::Array<double, 5>& arg1, bool Is_const) {
             return std::make_shared<ArrayAd<double, 4>>(arg0, arg1, Is_const);
@@ -376,22 +268,10 @@ void init_array_ad(nb::module_& m)
           "arg0"_a);
     c.def("resize_number_variable", &ArrayAd<double, 4>::resize_number_variable,
           "nvar"_a, doc("resize_number_variable"));
-    c.def("resize", nb::overload_cast<int, int>(&ArrayAd<double, 4>::resize),
-          "n1"_a, "nvar"_a, doc("resize"));
-    c.def("resize",
-          nb::overload_cast<int, int, int>(&ArrayAd<double, 4>::resize), "n1"_a,
-          "n2"_a, "nvar"_a, doc("resize"));
-    c.def("resize",
-          nb::overload_cast<int, int, int, int>(&ArrayAd<double, 4>::resize),
-          "n1"_a, "n2"_a, "n3"_a, "nvar"_a, doc("resize"));
     c.def(
         "resize",
         nb::overload_cast<int, int, int, int, int>(&ArrayAd<double, 4>::resize),
         "n1"_a, "n2"_a, "n3"_a, "n4"_a, "nvar"_a, doc("resize"));
-    c.def("resize",
-          nb::overload_cast<int, int, int, int, int, int>(
-              &ArrayAd<double, 4>::resize),
-          "n1"_a, "n2"_a, "n3"_a, "n4"_a, "n5"_a, "nvar"_a, doc("resize"));
     c.def("reference", &ArrayAd<double, 4>::reference, "V"_a, doc("reference"));
     c.def("copy", &ArrayAd<double, 4>::copy, doc("copy"));
     c.def_prop_ro("value",

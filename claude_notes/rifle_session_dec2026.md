@@ -250,3 +250,13 @@ when MAIA is ported to 2.0. Until then the 1.28 environment (`build-1.28`, above
 The other programs of F12 item 5 (`sba`, `igc_project`, `dem_generate`, tie points) are not in `bin_compare.py`; not run in 1.28.
 1.28 here has no AirMSPI classes (no MSPI-Shared; see above), so the AirMSPI and MSP paths are not compared.
 `build-mspi-shared` pytest rerun (`p16b_pytest.log`) was still running at the time of writing (one `F` near the start).
+
+**`igc_to_rpc` difference explained (2026-11-30): an intended change in 2.0, not a regression.** The igc itself agrees: the
+ground points of the corners and centre at heights 0 and 2000 m are identical to 1e-9 degree in 1.28 and 2.0
+(`/tmp/igc_probe.py`), and offsets and the pixel/height scales agree (1024, 1024, 1000). `Rpc::generate_rpc` differs
+(`lib/GeoCalCore/Interface/geocal_rpc.cc`, `git diff maintain_1.28 develop_2_0`): 1.28's fit grid is
+`(number_line / Nln) * i` clamped to the last line (integer division, and heights `offset + scale*(ih*2/Nheight - 1)`, which
+never reaches Max_height), while 2.0 spans first to last line and sample and Min_height to Max_height inclusive, then
+checks the denominators for poles. So the fitted RPC's longitude/latitude scales (extent of the grid) differ: 0.4034/0.8076 (1.28)
+against 0.405/0.8119 (2.0), 2.0 covering the full image and height range. Not compared: the RPC's error against the igc on a
+fine grid (would show 2.0 is at least as good); not done.

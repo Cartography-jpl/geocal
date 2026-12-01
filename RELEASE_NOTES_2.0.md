@@ -2992,6 +2992,11 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     image's, as before. `Rpc.generate_rpc` refuses an image of no lines or
     samples with a clear error (it was "linear_least_squares was given a
     NaN or infinite value").
+  - **`IgcMsp.number_line` and `number_sample` are the NITF image
+    subheader's NROWS and NCOLS** (read through GDAL's NITF driver; new
+    `geocal.igc_msp.nitf_image_size`). They were the CSM model's image
+    size, which for MSP's GENERIC_RPC is offset + scale (4390 x 6030 for a
+    3744 x 5616 file). A file that isn't a NITF still gives the model's.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

@@ -2,7 +2,7 @@ import pytest
 from fixtures.require_check import require_msp
 
 from geocal import GdalRasterImage, IgcMsp, ImageCoordinate, SimpleDem, Time, distance
-from geocal.igc_msp import have_msp
+from geocal.igc_msp import have_msp, nitf_image_size
 
 
 @pytest.mark.skipif(have_msp, reason="checks the case without MSP")
@@ -89,3 +89,24 @@ def test_msp_model_list_unknown_plugin():
 
     with pytest.raises(RuntimeError, match="NoSuchPlugin"):
         Msp.msp_model_list("NoSuchPlugin")
+
+
+def test_nitf_image_size(unit_test_data):
+    """Finding 211: IgcMsp takes its size from the NITF image subheader."""
+    assert nitf_image_size(unit_test_data / "rpc.ntf") == (10, 10)
+    img = GdalRasterImage(str(unit_test_data / "rpc.ntf"))
+    assert nitf_image_size(str(unit_test_data / "rpc.ntf"), 0) == (
+        img.number_line,
+        img.number_sample,
+    )
+    # Not a NITF file, or no such image segment
+    assert nitf_image_size(unit_test_data / "mspi_camera_test.config") is None
+    assert nitf_image_size(unit_test_data / "rpc.ntf", 5) is None
+
+
+@require_msp
+def test_igc_msp_size(unit_test_data):
+    """Finding 211: the size is NROWS x NCOLS, not the CSM model's image
+    size (MSP's GENERIC_RPC gives offset + scale)."""
+    igc = IgcMsp(unit_test_data / "rpc.ntf")
+    assert (igc.number_line, igc.number_sample) == (10, 10)

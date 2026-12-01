@@ -11,6 +11,7 @@ from geocal_cxx import (
     CartesianFixedLookVector,
     Dem,
     Ecr,
+    GdalRasterImage,
     Geodetic,
     GroundCoordinate,
     ImageCoordinate,
@@ -41,6 +42,20 @@ class classproperty:
         return self.fget(owner)
 
 
+def nitf_image_size(
+    fname: str | os.PathLike[str], image_index: int = 0
+) -> tuple[int, int] | None:
+    """Return the number of lines and samples (NROWS and NCOLS of the
+    image subheader) of image segment image_index (0 based) of a NITF
+    file, or None if the file isn't a NITF file GDAL can open. This reads
+    the headers only (through GDAL's NITF driver)."""
+    try:
+        img = GdalRasterImage(f"NITF_IM:{image_index}:{os.fspath(fname)}")
+    except RuntimeError:
+        return None
+    return img.number_line, img.number_sample
+
+
 class IgcMsp(ImageGroundConnection):
     def __init__(
         self,
@@ -57,15 +72,23 @@ class IgcMsp(ImageGroundConnection):
             plugin_name if plugin_name is not None else "",
             model_name if model_name is not None else "",
         )
+        # The image size is the NITF image subheader's (NROWS, NCOLS).
+        # The CSM model's image size isn't always the file's: MSP's
+        # GENERIC_RPC gives offset + scale (finding 211). Only for a file
+        # that isn't a NITF do we fall back to the model's size.
+        self._image_size = nitf_image_size(fname, image_index)
+        if self._image_size is None:
+            sz = self._msp.image_size()
+            self._image_size = (int(sz[0]), int(sz[1]))
 
     def desc(self) -> str:
         return "IgcMsp"
 
     def _v_number_line(self) -> int:
-        return int(self._msp.image_size()[0])
+        return self._image_size[0]
 
     def _v_number_sample(self) -> int:
-        return int(self._msp.image_size()[1])
+        return self._image_size[1]
 
     def sensor_velocity(self, ic: ImageCoordinate) -> np.ndarray:
         """Return sensor velocity. I think this is m/s, but I'm not sure"""
@@ -345,4 +368,4 @@ class IgcMsp(ImageGroundConnection):
             return False
 
 
-__all__ = ["IgcMsp", "have_msp"]
+__all__ = ["IgcMsp", "have_msp", "nitf_image_size"]

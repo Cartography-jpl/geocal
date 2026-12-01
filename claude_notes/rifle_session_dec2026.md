@@ -235,3 +235,18 @@ when MAIA is ported to 2.0. Until then the 1.28 environment (`build-1.28`, above
   `GEOCAL_BUILD_ROOT=/ldata/smyth/geocal-build GEOCAL_128_ENV=... GEOCAL_128_INSTALL=... GEOCAL_128_SRC=/ldata/smyth/geocal-1.28
   BH_BIN=$GEOCAL_128_SRC/python/bin ./py128.sh $PWD/bin_compare.py OUT.json` (first argument is a script path; it runs `python "$@"`).
   Then `bin_compare.py --compare`.
+
+## Brief item 5 result, real 1.28 (maintain_1.28 `8c1797a9f`, python 3.13) against 2.0 at `cf253627c`+ (2026-11-30)
+`py128.sh` now also sets `SPICEDATA=$BH_REPO/unit_test_data/spice` (1.28 failed with "latest_leapseconds.tls not found" without it).
+`bin_compare.py`, 24 program runs (`/ldata/smyth/geocal-build/bug_hunt/rifle128/bin_128.json`, `bin_20.json`): **20 same, 4 differ**:
+* `img_mb` (`shelve_image --multi-band`): **1.28 fails** (`RuntimeError: unregistered class - derived class not registered or
+  exported` in `geocal_swig.serialize_write` of a `GdalMultiBand`); 2.0 works. A 1.28 limitation, 2.0 is better.
+* `dem_file`, `dem_file_outside`: `GdalDem` heights differ at 1e-8 to 2e-8 m (e.g. 133.0838331671 vs 133.0838331839), so 6e-9
+  relative: float noise (different GDAL/Boost/compiler builds), not a behaviour change.
+* `igc_to_rpc` (`igc_refraction_gfm.xml`): the fitted RPC differs: printed "Longitude scale" **0.4034 vs 0.405 degrees (0.4 %)**, all
+  other printed numbers (8 numeric fields in the summary) agree to the printed digits. **Not explained yet**: could be the
+  new fit (GSL to Eigen levenberg-marquardt, 2.0) or refraction handling; worth a closer comparison of the whole RPC (all 90
+  coefficients) and its error against the igc over a grid. Not done.
+The other programs of F12 item 5 (`sba`, `igc_project`, `dem_generate`, tie points) are not in `bin_compare.py`; not run in 1.28.
+1.28 here has no AirMSPI classes (no MSPI-Shared; see above), so the AirMSPI and MSP paths are not compared.
+`build-mspi-shared` pytest rerun (`p16b_pytest.log`) was still running at the time of writing (one `F` near the start).

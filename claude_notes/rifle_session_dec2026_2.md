@@ -20,7 +20,9 @@ Maintainer's decisions (2026-12-01), for frenchpeas to carry out:
 * **No reports outside JPL** (NGA's damaged `i_6130d`, MSP's 208, 209, 211). (Also: `i_6130d.zip` on rifle is damaged
   too, "missing 3 bytes", so there is no clean copy here.)
 * **The untraced 1.28/2.0 differences** (`tp_collect` 96/98 tie points, `dem_generate` 3 cm): **accepted**, not traced.
-* **`-Wshadow` in `orbit_array_test.cc:177`** (from `d56ab2ddd`): rename the local `t0` in `orbit_array/no_points`.
+* **`-Wshadow` in `orbit_array_test.cc:177`** (from `d56ab2ddd`): **done on rifle** (maintainer approved): the local
+  `t0` in `orbit_array/no_points` renamed `t_empty`, clang-formatted; build-mspi-shared rebuilt with no warnings
+  (`p17r_wshadow.log`), `orbit_array` suite passes.
 
 ## Steps
 0. [x] Env: build-pixi updated from the committed lock

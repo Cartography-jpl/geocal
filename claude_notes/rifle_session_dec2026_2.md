@@ -4,14 +4,16 @@ Started 2026-12-01 at `d3080e15a` (branch `rifle_dec2`), Opus with Sonnet subage
 `rifle_brief_dec2026_2.md`. Logs in `<build>/p17r_*.log`. Update after each step.
 
 ## WHERE TO RESUME
-Env updated from the lock (below). Step 1 done, all green. Steps 2 (MSP, `build-pixi/p17r_msp/`), 3 (ISIS,
-`build-pixi/p17r_isis/`) and 4 (build-mspi-shared, reconfigured for cspice, `build-mspi-shared/p17r_*`) running in parallel
-(Sonnet subagents; new reproducers numbered 0216-0229 MSP, 0230-0239 ISIS, 0240-0249 MSPI). Step 5 done (below).
+Env updated from the lock (below). Steps 0 to 5 done (Sonnet subagents ran 2 to 5 in parallel). New findings 207 to 211 in `bug_hunt_findings_rifle.md`,
+186 confirmed as a segfault. For frenchpeas: the `-Wshadow` warning in `orbit_array_test.cc:177` (step 4) makes
+`check_all.sh` fail. Open: step 6 (optional items), and the decisions below.
+Decisions for the maintainer: 207 (should old-format AirMSPI camera configs load?), 208 (MSP's order 2 y window: document
+or match?), 209 (write RSMGGA planes in ascending order), 210, 211.
 
 ## Steps
 0. [x] Env: build-pixi updated from the committed lock
 1. [x] build-pixi: configure, all, check 225/225, install ok, installcheck 0 failures
-2. [ ] MSP rechecks
+2. [x] MSP rechecks (as expected; findings 208 to 211, 186 a crash)
 3. [x] ISIS (all as expected)
 4. [x] build-mspi-shared (all pass; 1 new warning, finding 207)
 5. [x] Real-scene checks (as far as geocal classes allow; no findings)
@@ -107,3 +109,36 @@ the real camera configs (`/bigdata/smyth/raid26/MSPI/ANC/AirMSPI/camera/ops/`).
   setter compiles.
 * Notes: `py_mspi.sh` imports sometimes fail once with `undefined symbol PyErr_SetRaisedException` and work on a retry (not
   investigated); `py_mspi.sh` needs `GEOCAL_BUILD_ROOT` and an absolute script path.
+
+## Step 2: MSP rechecks (logs `build-pixi/p17r_msp/`; reproducers `findings_rifle/0216` to `0224`)
+* **Fit compare, Dallas RPC** (`fit.log`), geocal against MSP forward / inverse: rp3 and rp2 3.97 mm / 3.1e-7 px, **grid
+  4.49 mm / 0.0063 px (was 0.158 m / 0.249 px)**, ms_rp3 and ms_rp2 3.53 mm / 3.2e-7, rp_grid 4.37 mm / 0.0035. **rp3 and
+  ms_rp3 now fit** (refused at `cf253627c`) and MSP agrees to 4 mm. As expected.
+* **`0206_intord.py`** (`intord.log`): INTORD now written 3. Patched to 1, 2, 3: MSP against geocal 0.166 m, 4.6 mm, 2.6 mm
+  (order 1 differing is expected: geocal honours the patched value only on read).
+* **`rsm_samples_compare.py`**, all cases (`samples.log`): cases 1-3, 5-7 forward 1.4 to 5.2 mm, inverse up to 7.3e-7 px, case
+  5 3.1e-4 px (was 6.7e-4). Case 4 still the damaged file (clear error; MSP refuses too). So the ragged-plane edge checks
+  (grid edges, plane edges, outside) couldn't be done on NGA data; edges were checked on a geocal grid (next item).
+* **Order 2 window** (`0216`-`0218`, `0223`, `0224`; `order2*.log`, `yweights.log`, `edgew.log`): in x and z MSP uses the 3 nodes
+  centred on the nearest node and shifts inside the grid at edges, as geocal. **In y it doesn't (finding 208)**: below
+  fraction 0.5 weights [0.5f, -2f, 1+1.5f] on i-2..i, and it extrapolates at the top cells. Order 2: up to 0.095 m / 0.115 px
+  against geocal; orders 1 and 3: 5 mm.
+* **`rpc_msp_compare.py`** (`rpc.log`): forward 4.29 mm, inverse 3.1e-7 px, no failures (unchanged).
+* **D5 on real data** (`0221`, `d5.log`): no refusals. `check_zero_crossing` False for NGA a, b, c, e, f, g and MSP's own fit;
+  `generate_rpc` with the 1 px default passes on the Dallas RPC; with each NGA RSM as source, `generate_rpc`,
+  `RsmRationalPolynomial` degree 3 and 2 and `RsmGrid.fit` pass. (`generate_rpc` needs a raster attached: finding 210.)
+* **MSP reading geocal-written RSMs** (`0222`, `readsgc.log`, 147 points each): rp2 with and without FULLR 3.97 mm / 3.1e-7 px;
+  rp degree 1 4.6 mm; rp 3/1 4.0 mm; ms degree 1 19.7 mm / 0.036 px (a poor fit, not MSP); grid 30x30x4 incl. 20 px outside
+  5.6 mm / 0.0068 px. Not tested: no ground domain (geocal refuses to write the TRE, so nothing for MSP), and trimmed planes
+  or x/y offsets in a geocal-written RSMGGA (the fit gave no NaN nodes). **`i_6130e` rewritten by geocal: MSP differs from MSP
+  on the original by up to 0.31 m (finding 209: plane TRE order).**
+* **RPC/IGEOLO convention vote** (`0220`, `conv.log`): **MSP puts RPC (0, 0) at the pixel centre**, as geocal and GDAL (not
+  afids `rpcfwd`): at (0, 0), the last pixel and the middle MSP equals geocal's RPC to 0.1-0.3 mm (a 0.5 px shift would be
+  0.4 m, GSD 0.58 m). `IgcMsp`/`msp.cc` pass line and sample to CSM unchanged. **IGEOLO: no vote**: MSP ignores it for an RPC
+  NITF (overwritten, 0.0 m change); not tested on an RSM NITF.
+* **186** (`0219`): `msp_model_list("NoSuchPlugin")` segfaults (null `findPlugin` result, `msp.cc:177`). Recorded in the
+  settled table.
+* Also: MSP's GENERIC_RPC image size is offset + scale (finding 211). The "fullr number is out of range" messages are MSP's
+  own RSMIDA warnings (finding 107).
+* The env's `geocal` module was intermittently missing during the run (the concurrent `make installcheck`, editable
+  install); runs were retried; all numbers are from complete runs.

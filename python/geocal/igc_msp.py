@@ -76,10 +76,11 @@ class IgcMsp(ImageGroundConnection):
         # The CSM model's image size isn't always the file's: MSP's
         # GENERIC_RPC gives offset + scale (finding 211). Only for a file
         # that isn't a NITF do we fall back to the model's size.
-        self._image_size = nitf_image_size(fname, image_index)
-        if self._image_size is None:
-            sz = self._msp.image_size()
-            self._image_size = (int(sz[0]), int(sz[1]))
+        sz = nitf_image_size(fname, image_index)
+        if sz is None:
+            msz = self._msp.image_size()
+            sz = (int(msz[0]), int(msz[1]))
+        self._image_size: tuple[int, int] = sz
 
     def desc(self) -> str:
         return "IgcMsp"

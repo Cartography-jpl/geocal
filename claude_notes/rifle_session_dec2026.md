@@ -217,3 +217,9 @@ configures (`--prefix=build-1.28/inst`, msp, mspi-shared), makes and installs: s
 Also running: `build-pixi/run_final.sh` (installcheck in build-pixi, then `build-mspi-shared` install and pytest with the new
 plugin; status `build-pixi/p16b_status.txt`, `build-mspi-shared/p16b_status.txt`... both write `build-pixi/p16b_status.txt` first,
 then `build-mspi-shared` part overwrites it with "install"/"pytest" lines).
+
+## MAIA and OCO-3: stay on geocal `maintain_1.28` for now (maintainer decision, 2026-11-30)
+MAIA (`maia-misc-tools`) and OCO-3 (`oco3-level1`) are not moved to geocal 2.0 yet; for now they use the `maintain_1.28`
+branch. MAIA does need the move later (at least MAIA; its env also lacks netCDF4/xarray/earthaccess/cartopy for a 2.0 env,
+see Step 5), but that is a later task. So "MAIA and OCO-3 not run" (open item 6 above) is deferred, not dropped: revisit
+when MAIA is ported to 2.0. Until then the 1.28 environment (`build-1.28`, above) is the one to test them with.

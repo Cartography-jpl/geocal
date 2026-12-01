@@ -2979,6 +2979,11 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
   - `Msp.msp_model_list` (`msp_cxx`, so `IgcMsp.model_dict`) with a plugin
     MSP doesn't know raises "Could not find the MSP plugin" (it was a
     segmentation fault).
+  - `MspiCamera` reads the current camera model format only (documented):
+    the older AirMSPI files with `origin<row>` lines in place of
+    `row_numbers`, `X0` and `Y0` (such as the operations area's
+    `AIRMSPI_CONFIG_CAMERA_MODEL_0005` and `_0006`) don't load, and the
+    error now says the file may be in that old format.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

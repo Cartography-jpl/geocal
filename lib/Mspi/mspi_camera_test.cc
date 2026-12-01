@@ -462,4 +462,28 @@ BOOST_AUTO_TEST_CASE(extra_config_paraxial_transform)
   BOOST_CHECK(cam_main.paraxial_transform()->y0() != y0_expect);
 }
 
+BOOST_AUTO_TEST_CASE(old_format_message)
+{
+  // Finding 207: a camera model file in the old format (origin<row>
+  // lines, no row_numbers) gives an error that says so.
+  std::filesystem::create_directories("test_out");
+  {
+    std::ifstream in(test_data_dir() + "mspi_camera_test.config");
+    std::ofstream out("test_out/old_format.config");
+    std::string ln;
+    while(std::getline(in, ln))
+      if(!ln.contains(": row_numbers"))
+        out << ln << "\n";
+    out << "0.0 0.0 : origin32\n";
+  }
+  try {
+    MspiCamera cam("test_out/old_format.config");
+    BOOST_FAIL("Should have thrown");
+  } catch(const Exception& e) {
+    std::string msg = e.what();
+    BOOST_CHECK(msg.contains("'row_numbers'"));
+    BOOST_CHECK(msg.contains("old camera model format"));
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()

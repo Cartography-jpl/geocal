@@ -180,9 +180,19 @@ inline double value_of(const AutoDerivative<double>& V)
 // uses all of them (the highest order it can). Along x and y the axis is
 // the plane's extent (RsmGrid::plane_extent), not the whole grid: I is
 // then relative to the plane's first node and can be outside of it. NGA's
-// order 3 sample grids (cases 4 and 5) agree with the evaluator. Which window MSP uses
-// (for order 2 especially, and at the edges) is to be checked on rifle
-// (fix plan 2, section 16).
+// order 3 sample grids (cases 4 and 5) agree with the evaluator.
+//
+// MSP (checked on rifle, finding 208): in x and z MSP uses this same
+// window, 3 nodes centred on the nearest node for order 2 and shifted
+// inside the grid at the edges. In y (latitude) MSP's order 2 window is
+// one node low and jumps at the cell midpoint (below a fraction of 0.5
+// its weights aren't those of any quadratic Lagrange window; at the
+// top cells it extrapolates), where this window is continuous
+// (script/bug_hunt/findings_rifle/0225_order2_continuity.py). So for
+// order 2 grids MSP and geocal differ by up to about 0.1 m or 0.1 pixel
+// between nodes (they agree at the nodes); for orders 1 and 3 they
+// agree. geocal writes order 3 by default. This is MSP's behaviour, so
+// geocal is left as it is.
 //-----------------------------------------------------------------------
 
 struct Window {

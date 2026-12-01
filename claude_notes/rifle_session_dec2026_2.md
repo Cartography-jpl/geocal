@@ -7,8 +7,20 @@ Started 2026-12-01 at `d3080e15a` (branch `rifle_dec2`), Opus with Sonnet subage
 Env updated from the lock (below). Steps 0 to 5 done (Sonnet subagents ran 2 to 5 in parallel). New findings 207 to 211 in `bug_hunt_findings_rifle.md`,
 186 confirmed as a segfault. For frenchpeas: the `-Wshadow` warning in `orbit_array_test.cc:177` (step 4) makes
 `check_all.sh` fail. Nothing left to run; the decisions below remain.
-Decisions for the maintainer: 207 (should old-format AirMSPI camera configs load?), 208 (MSP's order 2 y window: document
-or match?), 209 (write RSMGGA planes in ascending order), 210, 211.
+Maintainer's decisions (2026-12-01), for frenchpeas to carry out:
+* **186: fix** (null check of `findPlugin` in `msp_model_list`, `msp.cc:177`, as the constructor does at `:26`).
+* **207: document only** (`MspiCamera` reads the current format; the old `origin<row>` ops configs don't load).
+* **208: no change in geocal.** Checked that geocal isn't the one wrong (`0225_order2_continuity.py`): in x geocal equals
+  MSP; in y geocal is continuous across the cell midpoint and MSP jumps 0.1 line, with a window one node low. MSP's y is
+  wrong; small, and only for order 2 grids. Maybe a line in `RsmGrid`'s comment (the "to be checked on rifle" one at
+  `rsm_grid.cc:183` can now say what MSP does). STDI-0002 App. U's wording on the window was not found on rifle either.
+* **209: fix**: write the RSMGGA planes in ascending plane order.
+* **210: option b**: `RsmImageGroundConnection` takes its size from the RSM when no raster is given.
+* **211: option b**: `IgcMsp` takes `number_line`/`number_sample` from the NITF image subheader, not CSM's image size.
+* **No reports outside JPL** (NGA's damaged `i_6130d`, MSP's 208, 209, 211). (Also: `i_6130d.zip` on rifle is damaged
+  too, "missing 3 bytes", so there is no clean copy here.)
+* **The untraced 1.28/2.0 differences** (`tp_collect` 96/98 tie points, `dem_generate` 3 cm): **accepted**, not traced.
+* **`-Wshadow` in `orbit_array_test.cc:177`** (from `d56ab2ddd`): rename the local `t0` in `orbit_array/no_points`.
 
 ## Steps
 0. [x] Env: build-pixi updated from the committed lock

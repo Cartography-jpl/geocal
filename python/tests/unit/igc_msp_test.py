@@ -79,3 +79,13 @@ def test_igc_msp_ground_coordinate_dem(unit_test_data):
     assert distance(gp, igc.ground_coordinate(ic)) > 1
     # Without a DEM, igc.dem as before
     assert distance(igc.ground_coordinate(ic), rpc.ground_coordinate(ic, 0)) < 0.01
+
+
+@require_msp
+def test_msp_model_list_unknown_plugin():
+    """Finding 186: msp_model_list with a plugin MSP doesn't know
+    crashed (a null findPlugin result was used)."""
+    from msp_cxx import Msp
+
+    with pytest.raises(RuntimeError, match="NoSuchPlugin"):
+        Msp.msp_model_list("NoSuchPlugin")

@@ -25,7 +25,7 @@ Msp::Msp(const std::string& Fname, int Image_index,
     else {
       const csm::Plugin* t = csm::Plugin::findPlugin(plugin_name_);
       if(!t)
-        throw Exception("Could not file plugin '" + plugin_name_ + "'");
+        throw Exception("Could not find the MSP plugin '" + plugin_name_ + "'");
       std::list<csm::Warning> msg2;
       bool can_do = t->canISDBeConvertedToModelState(*isd, model_name_, &msg2);
       if(can_do)
@@ -175,6 +175,10 @@ std::vector<std::string> Msp::msp_model_list(const std::string& Plugin)
         std::make_shared<MSP::SMS::SensorModelService>();
 
     const csm::Plugin* t = csm::Plugin::findPlugin(Plugin);
+    // findPlugin returns a null pointer for a plugin that isn't
+    // registered (this used to crash, finding 186)
+    if(!t)
+      throw Exception("Could not find the MSP plugin '" + Plugin + "'");
     std::vector<std::string> res;
     for(int i = 0; i < (int)t->getNumModels(); ++i)
       res.push_back(t->getModelName(i));

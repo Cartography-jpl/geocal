@@ -2975,6 +2975,10 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     even visible cube, and an ISIS file given as the PDS file) resolve when
     the output isn't in the current directory (their relative targets were
     taken from the link's directory).
+- Phase 11, fix plan 2, step P15 (after rifle): MSP and RSM.
+  - `Msp.msp_model_list` (`msp_cxx`, so `IgcMsp.model_dict`) with a plugin
+    MSP doesn't know raises "Could not find the MSP plugin" (it was a
+    segmentation fault).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

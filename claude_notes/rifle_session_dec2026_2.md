@@ -5,8 +5,8 @@ Started 2026-12-01 at `d3080e15a` (branch `rifle_dec2`), Opus with Sonnet subage
 
 ## WHERE TO RESUME
 Env updated from the lock (below). Steps 0 to 5 done (Sonnet subagents ran 2 to 5 in parallel). New findings 207 to 211 in `bug_hunt_findings_rifle.md`,
-186 confirmed as a segfault. For frenchpeas: the `-Wshadow` warning in `orbit_array_test.cc:177` (step 4) makes
-`check_all.sh` fail. Nothing left to run; the decisions below remain.
+186 confirmed as a segfault. **Session finished (2026-12-01): nothing left to run on rifle.** Branch `rifle_dec2` is
+ready for frenchpeas to fetch and merge. The fixes below (186, 207 docs, 208 comment, 209, 210, 211) are for frenchpeas.
 Maintainer's decisions (2026-12-01), for frenchpeas to carry out:
 * **186: fix** (null check of `findPlugin` in `msp_model_list`, `msp.cc:177`, as the constructor does at `:26`).
 * **207: document only** (`MspiCamera` reads the current format; the old `origin<row>` ops configs don't load).

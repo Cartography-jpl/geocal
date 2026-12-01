@@ -36,6 +36,7 @@ from geocal import (
     FrameCoordinate,
     GdalRasterImage,
     Geodetic,
+    GeodeticRadianConverter,
     GlasGfmCamera,
     IgcArray,
     IgcMsp,
@@ -1929,3 +1930,64 @@ def test_rsm_igc_size_nga(rsm_sample_data):
     assert rigc.number_sample == r.rsm_base.max_sample + 1
     Rpc.generate_rpc(rigc, r.rsm_base.min_z, r.rsm_base.max_z)
 
+
+def _pynitf_keeps_tre_order() -> bool:
+    """pynitf 1.17 and later keep the order of the TREs when some overflow
+    into a TRE_OVERFLOW DES (finding 209)."""
+    try:
+        from pynitf.version import __version__
+    except ImportError:
+        return False
+    return tuple(int(v) for v in __version__.split(".")[:2]) >= (1, 17)
+
+
+@require_pynitf
+@pytest.mark.xfail(
+    not _pynitf_keeps_tre_order(),
+    strict=True,
+    reason="finding 209: pynitf 1.16 and earlier reorder TREs that overflow",
+)
+def test_rsm_grid_plane_tre_order(isolated_dir, igc_rpc):
+    """Finding 209: the TREs of a multi-section grid are written in
+    ascending section order, in the file's byte order (what MSP reads) and
+    as pynitf reads them back. Each section is big enough that they don't
+    all fit in IXSHD: pynitf 1.16 put a later section in UDID, which comes
+    before IXSHD in the file (NGA's i_6130e came out 3, 1, 2)."""
+    rg = RsmGrid(45, 45, 2)
+    rg.total_number_row_digit = 8
+    rg.total_number_col_digit = 8
+    ms = RsmMultiSection(igc_rpc.number_line, igc_rpc.number_sample, 3, 1, rg)
+    hmin = igc_rpc.rpc.height_offset - igc_rpc.rpc.height_scale
+    hmax = igc_rpc.rpc.height_offset + igc_rpc.rpc.height_scale
+    ms.fit(
+        igc_rpc,
+        GeodeticRadianConverter(),
+        hmin,
+        hmax,
+        0,
+        igc_rpc.number_line,
+        0,
+        igc_rpc.number_sample,
+    )
+    r = Rsm(ms, GeodeticRadianConverter())
+    r.fill_in_ground_domain_vertex(igc_rpc, hmin, hmax)
+    f = pynitf.NitfFile()
+    create_image_seg(f)
+    f.image_segment[0].rsm = r
+    f.write("nitf_rsm.ntf")
+    expect = [(1, 1), (2, 1), (3, 1)]
+    # Byte order in the file. An RSMGGA TRE is the tag, a 5 digit length,
+    # IID (80), EDITION (40), GGRSN (3) and GGCSN (3).
+    with open("nitf_rsm.ntf", "rb") as fh:
+        d = fh.read()
+    sec = []
+    i = d.find(b"RSMGGA")
+    while i >= 0:
+        o = i + 6 + 5 + 80 + 40
+        sec.append((int(d[o : o + 3]), int(d[o + 3 : o + 6])))
+        i = d.find(b"RSMGGA", i + 1)
+    assert sec == expect
+    # And as pynitf reads it
+    f2 = pynitf.NitfFile("nitf_rsm.ntf")
+    t = [x for x in f2.image_segment[0].tre_list if x.tre_tag == "RSMGGA"]
+    assert [(x.row_section_number, x.col_section_number) for x in t] == expect

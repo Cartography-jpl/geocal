@@ -2997,6 +2997,16 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     `geocal.igc_msp.nitf_image_size`). They were the CSM model's image
     size, which for MSP's GENERIC_RPC is offset + scale (4390 x 6030 for a
     3744 x 5616 file). A file that isn't a NITF still gives the model's.
+  - The order of a multi-section RSM grid's RSMGGA TREs in a written NITF
+    file depends on the pynitf version. geocal hands them to pynitf in
+    ascending section order, but pynitf 1.16 and earlier, when the TREs
+    don't all fit in the image subheader's IXSHD, put later ones in UDID
+    (before IXSHD in the file) or the overflow DES, first fit, and read
+    the DES first: NGA's `i_6130e` was rewritten with its planes as 3, 1,
+    2, and MSP's result depends on that order (up to 0.31 m). The fixed
+    pynitf (1.17) keeps the order (test
+    `test_rsm_grid_plane_tre_order`, an expected failure until the env has
+    it).
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

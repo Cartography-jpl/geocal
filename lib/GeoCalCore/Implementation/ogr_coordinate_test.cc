@@ -411,41 +411,42 @@ BOOST_AUTO_TEST_CASE(wrappers_in_threads)
   std::atomic<bool> adder_started(false);
   // A reader that fails still counts as done, and an adder that fails
   // still lets the readers start, so no thread waits forever.
-  struct SetOnExit {
-    std::atomic<bool>& b;
-    ~SetOnExit() { b = true; }
-  };
-  struct CountOnExit {
-    std::atomic<int>& n;
-    ~CountOnExit() { ++n; }
-  };
   ThreadErrors errs;
   std::vector<std::thread> threads;
   threads.reserve(5);
   for(int t = 0; t < 4; ++t)
     threads.emplace_back(errs.wrap([&bad, &readers_done, &adder_started, t]() {
-      const CountOnExit count_done{readers_done};
       while(!adder_started)
         std::this_thread::yield();
-      for(int i = 0; i < 10; ++i) {
-        auto w = OgrWrapper::from_epsg(32611 + (t % 2));
-        Geodetic g(34.0 + (0.01 * i), -117.0 - (0.01 * t), 10.0);
-        OgrCoordinate c(w, g);
-        // Boost.Test isn't thread safe, so count failures and check
-        // them afterwards.
-        if(std::abs(c.latitude() - g.latitude()) > 1e-6 ||
-           std::abs(c.longitude() - g.longitude()) > 1e-6)
-          ++bad;
+      try {
+        for(int i = 0; i < 10; ++i) {
+          auto w = OgrWrapper::from_epsg(32611 + (t % 2));
+          Geodetic g(34.0 + (0.01 * i), -117.0 - (0.01 * t), 10.0);
+          OgrCoordinate c(w, g);
+          // Boost.Test isn't thread safe, so count failures and check
+          // them afterwards.
+          if(std::abs(c.latitude() - g.latitude()) > 1e-6 ||
+             std::abs(c.longitude() - g.longitude()) > 1e-6)
+            ++bad;
+        }
+      } catch(...) {
+        ++readers_done;
+        throw;
       }
+      ++readers_done;
     }));
   threads.emplace_back(errs.wrap([&wkt, &readers_done, &adder_started]() {
-    const SetOnExit start{adder_started};
     // A new planet each time, so the tables change shape while the
     // other threads read them. Keep going until they are done.
-    for(int i = 0; i < 100000 && readers_done < 4; ++i) {
-      OgrWrapper::add_spatial_reference("test planet " + std::to_string(i),
-                                        1000000 + i, wkt);
+    try {
+      for(int i = 0; i < 100000 && readers_done < 4; ++i) {
+        OgrWrapper::add_spatial_reference("test planet " + std::to_string(i),
+                                          1000000 + i, wkt);
+        adder_started = true;
+      }
+    } catch(...) {
       adder_started = true;
+      throw;
     }
   }));
   for(auto& th : threads)

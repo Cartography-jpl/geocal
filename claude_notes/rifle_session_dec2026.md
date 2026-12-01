@@ -182,3 +182,9 @@ build-newest the old one.
   All of it is the plugin version, not GDAL/PROJ/numpy: the proj, NITF corner and numpy differences of the invalid first run are
   gone (they came from different geocal commits). Nothing else differs, so the env update is explained.
 Not run: build-newest's own test suite (not needed for the comparison).
+
+## Item 5: AirMSPI classes under TSan (started 2026-11-30)
+New dir `/ldata/smyth/geocal-build/build-tsan-mspi` (the old `build-tsan` has no MSPI-Shared): configured with `cfg.sh`
+(build-tsan's flags, `--enable-sanitizers=thread --with-msp --with-mspi-shared=/home/smyth/Local/MSPI-Shared/install
+--without-python-bindings`, run inside build-pixi's env), then `make -j 20 geocal_test_all` (`status.txt`, `make.log`). Next: run the
+suites `air_mspi_*`, `ground_mspi_*`, `mspi_camera` with `TSAN_OPTIONS=suppressions=.../script/tsan.supp:halt_on_error=1`.

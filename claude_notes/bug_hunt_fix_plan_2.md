@@ -1275,3 +1275,25 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   Seen, not fixed (P16's list): `number_x(k)`, `x_offset(k)`, `initial_guess` describe the padded box, not the
   plane; `tre_string` trims a plane to its valued nodes, so a plane with blank edge nodes shrinks on a round trip;
   after a refused RSM fit the object holds the refused coefficients (documented).
+
+* **P12 done (2026-12-01, an Opus sub-agent; `affe898aa` to `7b50a11e0`, 7 commits).** 91: `PosCsephb`/`AttCsattb`
+  `des_read` refuse codes outside the spec's (quality 0/1, interpolation 0 to 2, Lagrange order 1/3/5/7 when the type
+  is Lagrange (the values geocal's `LagrangeOrder` can hold), source 0 to 2, frame 0/1, time step > 0), naming the
+  DES and field (new `read_code` in `tre_support.h`); DES fuzz rerun: the 12,142 old failing inputs raise cleanly,
+  600 s per target (`des_pos`, `des_att`, `tre_ms`, `tre_grid`) found nothing new, coverage past F7's stop (1435 to
+  1559). 92: `RsmMultiSection` refuses RSSIZ/CSSIZ not > 0 or overflowing and RNIS/CNIS 0; `RsmGrid` refuses
+  TNUMRD/TNUMCD < 1, a plane with more nodes than characters left, and plane offsets spreading the padded box over
+  more than max(10 x nodes read, 1e6) nodes (**the agent's bound**). 56's TRE parts: already checked since P7;
+  added RSMAPB NISAP = NISAPR + NISAPC and RSMECB's original parameter count against its subgroups. 79:
+  `VicarFile::open_unit` refuses RECSIZE != NBB + NS (NB for BIP) x pixel size, freeing the unit. 77:
+  `vicar_lite_file.cc` reads GeoTIFF keys and tags with `parse_int`/`parse_double`, naming file and label; a bad one
+  means no map info (a non numeric GTRASTERTYPEGEOKEY used to read as pixel is area). 76 (D10): **rules library
+  edit**, `cxx_python_rules/lib/serialize_function.cc` checks an XML archive ends with `</geocal_object>` and
+  `</boost_serialization>` before parsing (`serialize_read_generic` reads the decompressed file into memory first);
+  bullet added to §12 of the modernization plan (copy to the skeleton, then cxx-python-rules).
+  **Intended number changes:** none for valid input.
+  Checks: `check_all.sh` ok, installcheck 2482 passed, 288 skipped, 22 xfailed (10 marks off), mypy clean. Finders
+  (`0076`, `0091` rerun by the plan's session; `damage.py` cases) raise with named fields. Downstream: EMIT and
+  ECOSTRESS use no DES or RSM class; their VICAR files are consistent; ECOSTRESS builds, archive 9 ok.
+  Seen, not fixed (P16's list): `VicarFile::open_unit`'s other throws leak the unit; `vicar_ogr.cc`'s tag loops
+  `substr(npos)` (out_of_range without the file); RSMECB's time correlation flag and NSEG unchecked (unused).

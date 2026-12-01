@@ -13,7 +13,7 @@ Env updated from the lock (below). Step 1 done, all green. Steps 2 (MSP, `build-
 1. [x] build-pixi: configure, all, check 225/225, install ok, installcheck 0 failures
 2. [ ] MSP rechecks
 3. [x] ISIS (all as expected)
-4. [ ] build-mspi-shared
+4. [x] build-mspi-shared (all pass; 1 new warning, finding 207)
 5. [x] Real-scene checks (as far as geocal classes allow; no findings)
 6. [ ] If time is left
 
@@ -75,3 +75,35 @@ every difference follows an intended fix.**
 * **pytest `--run-manual`** (`pytest.log`): 21 passed, 13 skipped (they need `--run-long`). With `--run-long` too
   (`pytest_long.log`, 30 min): `isis_to_igc_test.py` + `isis_support_test.py` 11 passed, 3 skipped (skips written into the
   tests: spiceinit fails on that dataset, needs /raid28 data, and one more).
+
+## Step 4: build-mspi-shared (logs `build-mspi-shared/p17r_*.log`, scratch `p17r_mspi/`)
+No real AirMSPI L1B1 or flight navigation files on rifle, only the chain-test data: the real-data bullets use those plus
+the real camera configs (`/bigdata/smyth/raid26/MSPI/ANC/AirMSPI/camera/ops/`).
+* Reconfigured (same arguments; `SPICE_CFLAGS` now `include/cspice`). `script/check_all.sh -j 20 --clean`
+  (`p17r_check_all.log`): build ok, **check 225 of 225**, **golden ok**, ecostress-archive 9 ok, format, engine and binding
+  names, binding sweeps, lint ok. **Exit 1 for one new warning**, not MSPI: `orbit_array_test.cc:177`, `Array<double, 1> t0(0)`
+  in `orbit_array/no_points` shadows the fixture's `t0` (`-Wshadow`), added by `d56ab2ddd` (P13, today). Not fixed here
+  (a one-word rename on frenchpeas, e.g. `t_empty`).
+* `make install` ok. pytest with the preload (`p17r_pytest.log`): 2619 passed, 187 skipped, 5 xfailed, 4 failed: the 3
+  explained ones (libtinfo under `LD_PRELOAD`) and `isis_support_test::test_find_isis_kernel`, also the preload: the child
+  `curl` dies (`undefined symbol BrotliDefaultAllocFunc`, exit 127). It passes in build-pixi. Expected for this build.
+* **124**: the `notify_change` bindings compile for `AirMspiIgc` and `GroundMspiIgc`; changing the camera, then the gimbal
+  parameters changes a live `IgcMapProjected`, which then matches a new one exactly (max diff 0) both times (`f124.py`).
+* **Real camera models**: the ops `_0005`/`_0006` configs don't load in `MspiCamera` (**finding 207**: old format). Converted
+  by hand (`master0006.config`), `AirMspiIgc` and `AirMspiIgcCollection` load with the chain-test nav and L1B1 and round trip
+  (0.002 line); gimbal 1.25, 0, 0.059 as in the file; the collection's 2 images share the gimbal. `MspiGimbal` loads the real
+  configs and the `camera_update` gimbal xml; the `AIRMSPI_CAMERA_*.xml` camera updates don't load ("class version
+  St6vector...", probably an old archive format; not pursued).
+* **132**: `AirMspiOrbit` on the chain-test `3.nav_gimbal.hdf4` (34611 rows) and the test hdf: the last intervals work,
+  `orbit_data(max_time - 1e-6)` works, exactly `max_time` raises (half open, intended) (`f132.py`).
+* **139** (`p17r_0212_139_*.log`, `p17r_0213_*.log`): `l1b1_file_name` is the real path; band 7 raises "Row number not
+  assigned to row index: 33"; -1, 100, 1000 raise "Out of range"; bands 0 to 6, 8, 9, 10 accepted, each a different ground
+  point. The file has one L1B1 row, so a band change can't show a change of `number_line`/time table/Ipi time range (not
+  checkable here, as the brief said).
+* **138** (`f138.py`): no real `extra_initial_camera_model` on rifle; with a synthetic extra (Y0, `camera_yaw`),
+  `MspiCamera(base, extra)` and the merged one-file camera agree to 8.5e-7 degree (14 bands, 5 samples); the extra moves
+  the result by 0.20 degree, so the check is real.
+* **137** `ground_mspi_orbit`, **ThreadErrors** `air_mspi_orbit` and `mspi_gimbal`: pass. **154**: the `parameter_mask`
+  setter compiles.
+* Notes: `py_mspi.sh` imports sometimes fail once with `undefined symbol PyErr_SetRaisedException` and work on a retry (not
+  investigated); `py_mspi.sh` needs `GEOCAL_BUILD_ROOT` and an absolute script path.

@@ -317,4 +317,28 @@ BOOST_AUTO_TEST_CASE(ray_cast_ground_coordinate_accuracy)
 //   std::cerr << "Hi, done.\n";
 // }
 
+BOOST_AUTO_TEST_CASE(bad_pixel_percentile_100)
+{
+  // Bug hunt finding 140: a percentile of 100 (or one that rounds to the
+  // size) was refused although the range check accepts it. It is the
+  // largest difference, as numpy's percentile gives.
+  blitz::Array<double, 2> img(40, 50);
+  for(int i = 0; i < img.rows(); ++i)
+    for(int j = 0; j < img.cols(); ++j)
+      img(i, j) = 1000 + ((i * 7 + j * 13) % 11) * 0.5;
+  img(5, 7) += 500;
+  img(20, 20) += 500;
+  for(double p : {99.98, 100.0}) {
+    blitz::Array<bool, 2> bad = linear_gradient_bad_pixel_detection(img, 7, p);
+    // The threshold is the largest difference (times 2), so nothing is
+    // over it.
+    BOOST_CHECK_EQUAL(blitz::count(bad), 0);
+  }
+  blitz::Array<bool, 2> bad = linear_gradient_bad_pixel_detection(img, 7, 90);
+  BOOST_CHECK(bad(5, 7) && bad(20, 20));
+  BOOST_CHECK_THROW(
+      linear_gradient_bad_pixel_detection(blitz::Array<double, 2>(1, 5), 7, 90),
+      Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

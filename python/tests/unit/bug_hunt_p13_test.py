@@ -162,9 +162,6 @@ def test_f56_gdal_copy_missing_band(isolated_dir, unit_test_data):
 # --- 140: a percentile of 100 ---
 
 
-@pytest.mark.xfail(
-    strict=True, reason="finding 140: bad pixel detection refuses a percentile of 100"
-)
 @pytest.mark.parametrize("percentile", [100.0, 99.98])
 def test_f140_bad_pixel_percentile_100(percentile):
     rng = np.random.default_rng(1)

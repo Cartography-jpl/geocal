@@ -21,6 +21,8 @@ public:
       data_(std::max(Number_line, 0), std::max(Number_sample, 0))
   {
     check_read_size(Number_line, Number_sample);
+    // 0, as MemoryRasterImage (this was uninitialized)
+    data_ = 0;
   }
 
   MemoryRasterImageFloat(int Number_line, int Number_sample, double Fill_value)

@@ -171,4 +171,15 @@ BOOST_AUTO_TEST_CASE(failure_paths)
               1, 1, 10, 10);
   BOOST_CHECK_THROW(dm.surface_point(mi), Exception);
 }
+BOOST_AUTO_TEST_CASE(diagnostic_zero_before_match)
+{
+  // P16 E5: the diagnostic counts were uninitialized until a match ran.
+  {
+    blitz::Array<int, 1> junk(DemMatch::MAX_DIAGNOSTIC_VALUE + 2);
+    junk = -1479396128;
+  }
+  DemMatch dm(nullptr, nullptr, 1.0);
+  BOOST_CHECK_EQUAL(blitz::count(dm.diagnostic() != 0), 0);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

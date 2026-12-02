@@ -103,4 +103,17 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK_CLOSE(r->unchecked_read_double(0, 0), 0.0, 1e-10);
 }
 
+BOOST_AUTO_TEST_CASE(sized_constructor_is_zero)
+{
+  // P16 E5: the (int, int) constructor left the data uninitialized. Free a
+  // block of nonzero values of the same size first, so the allocator would
+  // likely hand it back.
+  {
+    blitz::Array<double, 2> junk(300, 200);
+    junk = -1.5e10;
+  }
+  MemoryRasterImageFloat m(300, 200);
+  BOOST_CHECK_EQUAL(blitz::count(m.data() != 0.0), 0);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

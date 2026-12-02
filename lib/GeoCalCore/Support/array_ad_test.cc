@@ -515,4 +515,20 @@ BOOST_AUTO_TEST_CASE(move_test)
   BOOST_CHECK_MATRIX_CLOSE(admove->jacobian()(1, Range::all()), grad_expect);
 }
 
+BOOST_AUTO_TEST_CASE(sized_constructor_is_zero)
+{
+  // P16 E5: the sized constructors left the value and jacobian
+  // uninitialized when there are variables.
+  {
+    blitz::Array<double, 5> junk(4, 5, 6, 7, 3);
+    junk = -1.5e10;
+  }
+  ArrayAd<double, 4> a(4, 5, 6, 7, 3);
+  BOOST_CHECK_EQUAL(blitz::count(a.value() != 0.0), 0);
+  BOOST_CHECK_EQUAL(blitz::count(a.jacobian() != 0.0), 0);
+  ArrayAd<double, 2> b(blitz::TinyVector<int, 2>(30, 40), 2);
+  BOOST_CHECK_EQUAL(blitz::count(b.value() != 0.0), 0);
+  BOOST_CHECK_EQUAL(blitz::count(b.jacobian() != 0.0), 0);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

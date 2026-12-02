@@ -111,38 +111,43 @@ public:
     : val(n1), jac(n1, std::max(nvar, 1)), is_const(nvar == 0)
   {
     static_assert(D == 1, "this constructor is for rank 1");
-    if(is_const)
-      jac = 0;
+    // Zero, not uninitialized
+    val = 0;
+    jac = 0;
   }
   ArrayAd(int n1, int n2, int nvar)
     : val(n1, n2), jac(n1, n2, std::max(nvar, 1)), is_const(nvar == 0)
   {
     static_assert(D == 2, "this constructor is for rank 2");
-    if(is_const)
-      jac = 0;
+    // Zero, not uninitialized
+    val = 0;
+    jac = 0;
   }
   ArrayAd(int n1, int n2, int n3, int nvar)
     : val(n1, n2, n3), jac(n1, n2, n3, std::max(nvar, 1)), is_const(nvar == 0)
   {
     static_assert(D == 3, "this constructor is for rank 3");
-    if(is_const)
-      jac = 0;
+    // Zero, not uninitialized
+    val = 0;
+    jac = 0;
   }
   ArrayAd(int n1, int n2, int n3, int n4, int nvar)
     : val(n1, n2, n3, n4), jac(n1, n2, n3, n4, std::max(nvar, 1)),
       is_const(nvar == 0)
   {
     static_assert(D == 4, "this constructor is for rank 4");
-    if(is_const)
-      jac = 0;
+    // Zero, not uninitialized
+    val = 0;
+    jac = 0;
   }
   ArrayAd(int n1, int n2, int n3, int n4, int n5, int nvar)
     : val(n1, n2, n3, n4, n5), jac(n1, n2, n3, n4, n5, std::max(nvar, 1)),
       is_const(nvar == 0)
   {
     static_assert(D == 5, "this constructor is for rank 5");
-    if(is_const)
-      jac = 0;
+    // Zero, not uninitialized
+    val = 0;
+    jac = 0;
   }
   ArrayAd(const blitz::TinyVector<int, D>& Shape, int nvar)
     : val(Shape), is_const(nvar == 0)
@@ -152,8 +157,8 @@ public:
       s2(static_cast<unsigned int>(i)) = Shape(static_cast<unsigned int>(i));
     s2(D) = std::max(nvar, 1);
     jac.resize(s2);
-    if(is_const)
-      jac = 0;
+    val = 0;
+    jac = 0;
   }
   void print(std::ostream& Os) const
   {

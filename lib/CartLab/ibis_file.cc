@@ -19,6 +19,12 @@ template<class Archive>
 void IbisFile::save(Archive & ar, const unsigned int version) const
 {
   GEOCAL_GENERIC_BASE(IbisFile);
+  // A file open for writing is flushed first, so the file a load opens
+  // has the data written so far, and is opened for UPDATE (geocal 2.0
+  // P16, F5's question: a load opened it for WRITE again, which made a
+  // new empty file).
+  if(access_ != READ)
+    const_cast<IbisFile*>(this)->flush();
   ar & GEOCAL_NVP_(access) & GEOCAL_NVP_(fname);
 }
 
@@ -29,9 +35,7 @@ void IbisFile::load(Archive & ar, const unsigned int version)
   ar & GEOCAL_NVP_(access) & GEOCAL_NVP_(fname);
   unit_ = -1;
   unit_ = VicarFile::file_name_to_unit(fname_);
-  unit_open();
-  read_metadata();
-  create_col();
+  open_after_unit();
 }
 
 GEOCAL_SPLIT_IMPLEMENT(IbisFile);
@@ -113,9 +117,7 @@ IbisFile::IbisFile(const std::string& Fname, access_type Access)
   unit_(-1)
 {
   unit_ = VicarFile::file_name_to_unit(Fname);
-  unit_open();
-  read_metadata();
-  create_col();
+  open_after_unit();
 }
 
 //-----------------------------------------------------------------------
@@ -147,11 +149,54 @@ IbisFile::IbisFile(const std::string& Fname, int Number_row,
   }
 
   unit_ = VicarFile::file_name_to_unit(Fname);
-  unit_open(&fmt[0], Organization.c_str());
-  read_metadata();
-  create_col();
+  open_after_unit(&fmt[0], Organization.c_str());
 #else
   throw VicarNotAvailableException();
+#endif
+}
+
+//-----------------------------------------------------------------------
+/// Open the file once the unit is made, read the metadata and make the
+/// columns. If a step throws, the IBIS handle and the unit are
+/// released (geocal 2.0 P16 S30, S31: they leaked, no destructor runs
+/// for a constructor that throws).
+//-----------------------------------------------------------------------
+
+void IbisFile::open_after_unit(const char* Format, const char* Org)
+{
+#ifdef HAVE_VICAR_RTL
+  ibis_fh_ = -1;
+  try {
+    unit_open(Format, Org);
+    read_metadata();
+    create_col();
+  } catch(...) {
+    release_after_error();
+    throw;
+  }
+#else
+  throw VicarNotAvailableException();
+#endif
+}
+
+//-----------------------------------------------------------------------
+/// Release the IBIS handle (if open) and the unit, ignoring errors:
+/// used when something already failed.
+//-----------------------------------------------------------------------
+
+void IbisFile::release_after_error()
+{
+#ifdef HAVE_VICAR_RTL
+  if(ibis_fh_ != -1) {
+    int fh = ibis_fh_;
+    ibis_fh_ = -1;
+    IBISFileClose(fh, NULL);
+  }
+  if(unit_ != -1) {
+    int u = unit_;
+    unit_ = -1;
+    v2_deactivate_a_unit(u);
+  }
 #endif
 }
 
@@ -163,23 +208,58 @@ IbisFile::IbisFile(const std::string& Fname, int Number_row,
 void IbisFile::close() 
 {
 #ifdef HAVE_VICAR_RTL
-  flush();
-  if(ibis_fh_ != -1) {
-    int status = IBISFileClose(ibis_fh_, NULL);
-    if(status != 1) {
-      VicarException e(status);
-      e << "Call to IBISFileClose failed for unit " << unit() << " file name "
-	<< file_name();
-      throw e;
+  if(unit_ == -1)
+    return;			// Already closed
+  try {
+    flush();			// This closes ibis_fh_, unless the
+				// file is open for READ
+    if(ibis_fh_ != -1) {
+      int fh = ibis_fh_;
+      ibis_fh_ = -1;
+      int status = IBISFileClose(fh, NULL);
+      if(status != 1) {
+	VicarException e(status);
+	e << "Call to IBISFileClose failed for unit " << unit() 
+	  << " file name " << file_name();
+	throw e;
+      }
     }
+  } catch(...) {
+    // A column write failed: close the IBIS handle too (geocal 2.0 P16
+    // S31: it leaked), ignoring a second error
+    if(ibis_fh_ != -1) {
+      int fh = ibis_fh_;
+      ibis_fh_ = -1;
+      IBISFileClose(fh, NULL);
+    }
+    // The file is closed even when this fails: flushing or closing it
+    // again (the destructor's close, say) writes into a closed file and
+    // crashes the VICAR library (finding 83).
+    mark_closed();
+    throw;
   }
+  mark_closed();
+#else
+  throw VicarNotAvailableException();
+#endif
+}
+
+//-----------------------------------------------------------------------
+/// Count the file as closed (used by close, also when it fails).
+//-----------------------------------------------------------------------
+
+void IbisFile::mark_closed()
+{
+#ifdef HAVE_VICAR_RTL
+  for(std::size_t i = 0; i < col.size(); ++i)
+    col[i]->update = false;
+  if(access_ == WRITE)
+    access_ = UPDATE;		// So a later flush has nothing to write
   ibis_fh_ = -1;
   if(unit_ != -1)
     v2_deactivate_a_unit(unit_); // Can't do this through IBIS close
 				// like we can for a vicar file.
   unit_ = -1;
-#else
-  throw VicarNotAvailableException();
 #endif
 }
 
@@ -268,9 +348,16 @@ void IbisFile::unit_open(const char* Format, const char* Org) const
 		   (access_ == UPDATE ? IMODE_UPDATE : IMODE_WRITE));
   int status = IBISFileOpen(unit_, &ibis_fh_, const_cast<char*>(a), ncol, nrow, 
 			    const_cast<char*>(Format), const_cast<char*>(Org));
-  if(status != 1)
+  if(status != 1) {
+    // IBISFileOpen can fail after it made the IBIS handle (its file open
+    // step): free the handle, or IBIS runs out of them (geocal 2.0 P16
+    // S31)
+    if(ibis_fh_ > 0)
+      IBISFileClose(ibis_fh_, NULL);
+    ibis_fh_ = -1;		// Not open
     throw VicarException(status, "Call to IBISFileOpen failed for file " + 
 			 fname_);
+  }
 #else
   throw VicarNotAvailableException();
 #endif
@@ -372,8 +459,15 @@ void IbisFile::flush()
     i->flush();
   }
   if(ibis_fh_ != -1) {
-    int status = IBISFileClose(ibis_fh_, NULL);
+    int fh = ibis_fh_;
+    ibis_fh_ = -1;
+    int status = IBISFileClose(fh, NULL);
     if(status != 1) {
+      // The handle is gone even when IBISFileClose fails, and the
+      // columns aren't written again into it (finding 83).
+      access_ = UPDATE;
+      BOOST_FOREACH(c_ref& i, col)
+	i->update = false;
       VicarException e(status);
       e << "Call to IBISFileClose failed for unit " << unit() << " file name "
 	<< file_name();
@@ -385,7 +479,6 @@ void IbisFile::flush()
   // an existing file.
   
   access_ = UPDATE;
-  ibis_fh_ = -1;
 #else
   throw VicarNotAvailableException();
 #endif

@@ -285,8 +285,16 @@ public:
     typedef Tile<T, D> Tl;
     BOOST_FOREACH(Tl& t, tile_) {
       if(t.changed) {
-	write_tile(t.min_index(), t.max_index(), 
-		   &t.data(t.min_index()));
+	try {
+	  write_tile(t.min_index(), t.max_index(), 
+		     &t.data(t.min_index()));
+	} catch(...) {
+	  // A tile that can't be written is dropped, so the cache
+	  // matches the file and a later flush (a destructor's, say)
+	  // doesn't try it again (finding 74).
+	  drop_tile(t);
+	  throw;
+	}
 	t.changed = false;
       }
     }
@@ -615,6 +623,14 @@ protected:
 /// performing a swap if necessary
 //-----------------------------------------------------------------------
 
+  static void drop_tile(Tile<T, D>& Til)
+  {
+    boost::array<index, D> empty;
+    for(std::size_t i = 0; i < D; ++i)
+      empty[i] = 0;
+    Til.swap(empty, empty);
+  }
+
   Tile<T, D>& swap(const boost::array<index, D>& Index) const
   {
 //-----------------------------------------------------------------------
@@ -651,8 +667,14 @@ protected:
 //-----------------------------------------------------------------------
 
     if((*next_swap_).changed) {
-      write_tile((*next_swap_).min_index(), (*next_swap_).max_index(),
-		 &(*next_swap_).data((*next_swap_).min_index()));
+      try {
+	write_tile((*next_swap_).min_index(), (*next_swap_).max_index(),
+		   &(*next_swap_).data((*next_swap_).min_index()));
+      } catch(...) {
+	// As in flush: drop the tile that can't be written.
+	drop_tile(*next_swap_);
+	throw;
+      }
       (*next_swap_).changed = false;
     }
 
@@ -665,10 +687,7 @@ protected:
       (*next_swap_).swap(min_index, max_index);
       read_tile(min_index, max_index, &(*next_swap_).data(min_index));
     } catch(...) {
-      boost::array<index, D> t;
-      for(std::size_t i = 0; i < D; ++i)
-	t[i] = 0;
-      next_swap_->swap(t, t);
+      drop_tile(*next_swap_);
       throw;
     }
 

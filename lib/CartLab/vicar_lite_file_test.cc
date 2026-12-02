@@ -398,4 +398,16 @@ BOOST_AUTO_TEST_CASE(synthetic_swapped_full_read_int)
   BOOST_CHECK_EQUAL(f.read_int(0, 2, 3), synth_value("FULL", 0, 2, 3));
 }
 
+BOOST_AUTO_TEST_CASE(read_only_write)
+{
+  // A read only file can't be written: it is mapped read only, and a
+  // write was a segmentation fault (finding 75)
+  VicarLiteFile f(fname);
+  BOOST_CHECK(f.access() == VicarLiteFile::READ);
+  double v = f.read_double(0, 1, 2);
+  BOOST_CHECK_THROW(f.write_int(0, 1, 2, 5), Exception);
+  BOOST_CHECK_THROW(f.write_double(0, 1, 2, 5.0), Exception);
+  BOOST_CHECK_EQUAL(f.read_double(0, 1, 2), v);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

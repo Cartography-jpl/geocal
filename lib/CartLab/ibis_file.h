@@ -281,6 +281,9 @@ private:
   std::map<int, std::string> u_format_;
   void unit_open(const char* Format = NULL, const char* Org = "COLUMN") const;
   void read_metadata();
+  void mark_closed();
+  void open_after_unit(const char* Format = NULL, const char* Org = "COLUMN");
+  void release_after_error();
   void create_col();
   data_type read_column_data_type(int I) const;
   int read_column_size(int I) const;

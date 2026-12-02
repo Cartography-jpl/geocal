@@ -2,6 +2,7 @@
 #include "vicar_raster_image.h"
 #include "rpc_fixture.h"
 #include "rsm_fixture.h"
+#include <unistd.h>
 
 using namespace GeoCal;
 
@@ -184,6 +185,56 @@ BOOST_AUTO_TEST_CASE(write_pixel_is_point)
 	      < 0.1);
   BOOST_CHECK(distance(*d.ground_coordinate(50,70),
 		       *d2.ground_coordinate(50,70)) < 0.1);
+}
+
+BOOST_AUTO_TEST_CASE(refused_write)
+{
+  // Finding 74: a write refused for the access is refused before the
+  // tile is changed, so the destructor has nothing to write (it used to
+  // write it again, and the exception leaving the destructor aborted).
+  if(!VicarFile::vicar_available())
+    return;
+  {
+    VicarRasterImage f("test_out/vicar_refused.img", "BYTE", 10, 10);
+    f.write(0, 0, 1);
+    f.close();
+  }
+  VicarFile::access_type acc_list[] = {VicarFile::UPDATE, VicarFile::READ};
+  for(int i = 0; i < 2; ++i) {
+    {
+      VicarRasterImage f("test_out/vicar_refused.img", 1, acc_list[i]);
+      BOOST_CHECK_THROW(f.write(0, 0, 5), Exception);
+      BOOST_CHECK_THROW(f.write(0, 0, 5.0), Exception);
+      BOOST_CHECK_EQUAL(f(0, 0), 1);
+    }
+    VicarRasterImage f("test_out/vicar_refused.img");
+    BOOST_CHECK_EQUAL(f(0, 0), 1);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(close_fails)
+{
+  // Finding 83: when closing the file fails (here every write fails, as
+  // with a full disk: the file is /dev/full), the error is raised and the
+  // file counts as closed, so the destructor doesn't close it again (that
+  // crashed the VICAR library).
+  if(!VicarFile::vicar_available() || access("/dev/full", W_OK) != 0)
+    return;
+  unlink("test_out/vicar_full.img");
+  BOOST_CHECK(symlink("/dev/full", "test_out/vicar_full.img") == 0);
+  {
+    VicarRasterImage f("test_out/vicar_full.img", "BYTE", 10, 10);
+    BOOST_CHECK_THROW(
+	{
+	  f.write(0, 0, 5);
+	  f.close();
+	},
+	Exception);
+    // Closed, so these raise rather than call the VICAR library
+    BOOST_CHECK_NO_THROW(f.close());
+    BOOST_CHECK_THROW(f.vicar_file().reopen_file(), Exception);
+  }
+  unlink("test_out/vicar_full.img");
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

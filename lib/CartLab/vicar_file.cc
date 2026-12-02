@@ -15,6 +15,7 @@
 #include "rsm_nitf.h"
 #include <string>
 #include <boost/foreach.hpp>
+#include <boost/cstdint.hpp>
 #include <boost/filesystem.hpp>
 #define BOOST_LEXICAL_CAST_ASSUME_C_LOCALE
 #include <boost/lexical_cast.hpp>
@@ -27,6 +28,39 @@
 #include <fstream>
 #include <sstream>
 #include <iomanip>
+
+#ifdef HAVE_VICAR_RTL
+// Prototype is not declared in zvproto.h
+extern "C" {
+int v2_deactivate_a_unit(int unit);
+}
+
+// Frees a VICAR unit when a constructor or open_unit throws after the
+// unit was made (geocal 2.0 P16 S30: the unit leaked, and after a few
+// thousand failed opens zvunit refused every file). Set opened after
+// zvopen succeeds, done when everything did.
+struct VicarFileUnitGuard {
+  explicit VicarFileUnitGuard(int& Unit) : unit(Unit), opened(false),
+					   done(false) {}
+  ~VicarFileUnitGuard()
+  {
+    if(done || unit == -1)
+      return;
+    int u = unit;
+    unit = -1;
+    if(opened)
+      zvclose(u, "CLOS_ACT", "FREE", NULL);
+    else
+      v2_deactivate_a_unit(u);
+  }
+  int& unit;
+  bool opened;
+  bool done;
+private:
+  VicarFileUnitGuard(const VicarFileUnitGuard&);
+  VicarFileUnitGuard& operator=(const VicarFileUnitGuard&);
+};
+#endif
 
 //-----------------------------------------------------------------------
 /// A label property name is copied into a buffer of MAX_STRING_SIZE
@@ -165,6 +199,7 @@ VicarFile::VicarFile(const std::string& Fname, int Number_line,
 #ifdef HAVE_VICAR_RTL
   check_compression_type(Type, Compress);
   unit_ = file_name_to_unit(Fname);
+  VicarFileUnitGuard guard(unit_);
   int status;
   switch(Compress) {
   case NONE:
@@ -187,7 +222,9 @@ VicarFile::VicarFile(const std::string& Fname, int Number_line,
   }    
   if(status != 1)
     throw VicarException(status, "Call to zvopen failed for file " + fname_);
+  guard.opened = true;
   set_type(Type);
+  guard.done = true;
 #else
   throw VicarNotAvailableException();
 #endif
@@ -211,6 +248,7 @@ VicarFile::VicarFile(const std::string& Fname, int Number_line,
     throw Exception("Note that BIP doesn't seem to currently work. This hasn't been worth fixing, so we'll need to fix it only if you actually need BIP");
   check_compression_type(Type, Compress);
   unit_ = file_name_to_unit(Fname);
+  VicarFileUnitGuard guard(unit_);
   int status;
   switch(Compress) {
   case NONE:
@@ -236,7 +274,9 @@ VicarFile::VicarFile(const std::string& Fname, int Number_line,
   }    
   if(status != 1)
     throw VicarException(status, "Call to zvopen failed for file " + fname_);
+  guard.opened = true;
   set_type(Type);
+  guard.done = true;
 #else
   throw VicarNotAvailableException();
 #endif
@@ -287,6 +327,7 @@ VicarFile::VicarFile(int Instance, int Number_line, int Number_sample,
   fname_ = Name + " Instance: " + boost::lexical_cast<std::string>(Instance);
   if(status != 1)
     throw VicarException(status, "Call to zvunit failed for file " + fname_);
+  VicarFileUnitGuard guard(unit_);
   switch(Compress) {
   case NONE:
     status = zvopen(unit(), "OP", "WRITE", "U_NL", Number_line, "U_NS",
@@ -315,7 +356,9 @@ VicarFile::VicarFile(int Instance, int Number_line, int Number_sample,
 
   if(status != 1)
     throw VicarException(status, "Call to zvopen failed for file " + fname_);
+  guard.opened = true;
   set_type(Type);
+  guard.done = true;
 #else
   throw VicarNotAvailableException();
 #endif
@@ -352,9 +395,11 @@ void VicarFile::open_unit()
 #ifdef HAVE_VICAR_RTL
   std::string a = (access_ == READ ? "READ" :
 		   (access_ == UPDATE ? "UPDATE" : "WRITE"));
+  VicarFileUnitGuard guard(unit_);
   int status = zvopen(unit(), "OP", a.c_str(), NULL);
   if(status != 1)
     throw VicarException(status, "Call to zvopen failed for file " + fname_);
+  guard.opened = true;
 
 // Property is a nesting of labels. Because it is convenient, we store
 // regular labels and nested labels together in label_type_ and
@@ -415,6 +460,44 @@ void VicarFile::open_unit()
   number_sample_ = label<int>("NS");
   number_band_ = label<int>("NB");
   set_type(label<std::string>("FORMAT"));
+  // zvread copies a whole record (RECSIZE bytes, less the binary prefix
+  // NBB) into a buffer geocal sizes from NS and FORMAT (NB for BIP). A
+  // label whose RECSIZE is larger made it write past the buffer (finding
+  // 79), so the label must agree with itself.
+  {
+    int pixel_size = 1;
+    switch(type_) {
+    case VICAR_BYTE:
+      pixel_size = 1;
+      break;
+    case VICAR_HALF:
+      pixel_size = 2;
+      break;
+    case VICAR_FULL:
+    case VICAR_FLOAT:
+      pixel_size = 4;
+      break;
+    case VICAR_DOUBLE:
+      pixel_size = 8;
+      break;
+    }
+    const bool bip = (label<std::string>("ORG") == "BIP");
+    const boost::int64_t n1 = (bip ? number_band_ : number_sample_);
+    const boost::int64_t nbb = label<int>("NBB");
+    const boost::int64_t recsize = label<int>("RECSIZE");
+    if(recsize != nbb + n1 * pixel_size) {
+      Exception e;
+      e << "VICAR file " << fname_ << " has RECSIZE " << recsize
+	<< ", which isn't NBB " << nbb << " plus " << (bip ? "NB " : "NS ")
+	<< n1 << " times the " << pixel_size << " bytes of a "
+	<< label<std::string>("FORMAT") << " pixel (" << nbb + n1 * pixel_size
+	<< ")";
+      // guard frees the unit: no destructor runs for a constructor
+      // that throws
+      throw e;
+    }
+  }
+  guard.done = true;
 #else
   throw VicarNotAvailableException();
 #endif
@@ -443,14 +526,18 @@ void VicarFile::close()
 {
 #ifdef HAVE_VICAR_RTL
   if(unit() != -1) {
-    int status = zvclose(unit(), "CLOS_ACT", "FREE", NULL);
+    int u = unit();
+    int status = zvclose(u, "CLOS_ACT", "FREE", NULL);
+    // The file is closed even when zvclose fails: calling zvclose again
+    // on the unit (the destructor's close, say) crashes the VICAR
+    // library (finding 83).
+    unit_ = -1;
     if(status != 1 && status != FILE_NOT_OPEN) {
       VicarException e(status);
-      e << "Call to zvclose failed for unit " << unit() << " file name " 
+      e << "Call to zvclose failed for unit " << u << " file name " 
 	<< file_name();
       throw e;
     }
-    unit_ = -1;
   }
 #else
   throw VicarNotAvailableException();
@@ -1067,10 +1154,16 @@ void VicarFile::igc_glas_gfm(const boost::shared_ptr<ImageGroundConnection>& Igc
 void VicarFile::reopen_file() const 
 {
 #ifdef HAVE_VICAR_RTL
-  int status = zvclose(unit(), NULL);
+  if(unit() == -1)
+    throw Exception("VICAR file " + fname_ + " is closed");
+  int u = unit();
+  int status = zvclose(u, NULL);
   if(status != 1 && status != FILE_NOT_OPEN) {
+    // The file counts as closed: calling zvclose again on the unit (the
+    // destructor's close, say) crashes the VICAR library (finding 83).
+    unit_ = -1;
     VicarException e(status);
-    e << "Call to zvclose failed for unit " << unit() << " file name " 
+    e << "Call to zvclose failed for unit " << u << " file name " 
       << file_name();
     throw e;
   }

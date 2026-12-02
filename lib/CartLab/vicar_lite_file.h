@@ -276,6 +276,7 @@ private:
   std::map<std::string, std::string> label_;
   std::string read_label(int& lblsize);
   void process_label(const std::string& label);
+  void check_read_block(int B, int L, int S, int Nb, int Nl, int Ns) const;
   void initialize(const std::string& Fname, access_type Access = READ,
 	    bool Force_area_pixel = false);
   friend class boost::serialization::access;
@@ -524,12 +525,33 @@ inline double VicarLiteFile::read_double(int B, int L, int S) const
 }	  
 
 //-----------------------------------------------------------------------
+/// Check a block read is inside the file (the reads index the memory
+/// map directly; finding 45).
+//-----------------------------------------------------------------------
+
+inline void VicarLiteFile::check_read_block(int B, int L, int S, int Nb,
+					    int Nl, int Ns) const
+{
+  if(Nb < 0 || Nl < 0 || Ns < 0 || B < 0 || L < 0 || S < 0 ||
+     B + Nb > number_band() || L + Nl > number_line() ||
+     S + Ns > number_sample()) {
+    Exception e;
+    e << "Read of " << Nb << " x " << Nl << " x " << Ns << " pixels at (band "
+      << B << ", line " << L << ", sample " << S << ") is outside the VICAR "
+      << "file " << file_name() << " (" << number_band() << " x "
+      << number_line() << " x " << number_sample() << ")";
+    throw e;
+  }
+}
+
+//-----------------------------------------------------------------------
 /// Read data as an int.
 //-----------------------------------------------------------------------
 
 inline void VicarLiteFile::read_int(int B, int L, int S, int Nb, int Nl, 
 			     int Ns, int* Res) const
 {
+  check_read_block(B, L, S, Nb, Nl, Ns);
   if(is_compressed_)
     throw Exception("Can't use VicarLiteFile to read a compressed file");
   if(swap_needed_)
@@ -607,6 +629,7 @@ inline void VicarLiteFile::read_int(int B, int L, int S, int Nb, int Nl,
 inline void VicarLiteFile::read_double(int B, int L, int S, int Nb, int Nl, 
 				       int Ns, double* Res) const
 {
+  check_read_block(B, L, S, Nb, Nl, Ns);
   if(is_compressed_)
     throw Exception("Can't use VicarLiteFile to read a compressed file");
   if(swap_needed_)
@@ -689,6 +712,11 @@ inline void VicarLiteFile::write_int(int B, int L, int S, int V) const
 {
   if(is_compressed_)
     throw Exception("Can't use VicarLiteFile to write a compressed file");
+  // The map of a file opened for reading is read only: a store into
+  // it is a segmentation fault (finding 75).
+  if(access_ == READ)
+    throw Exception("Can't write to " + file_name() +
+		    ": the VicarLiteFile was opened for reading");
   if(swap_needed_)
     switch(type_) {
     case VICAR_BYTE:
@@ -729,6 +757,11 @@ inline void VicarLiteFile::write_double(int B, int L, int S, double V) const
 {
   if(is_compressed_)
     throw Exception("Can't use VicarLiteFile to write a compressed file");
+  // The map of a file opened for reading is read only: a store into
+  // it is a segmentation fault (finding 75).
+  if(access_ == READ)
+    throw Exception("Can't write to " + file_name() +
+		    ": the VicarLiteFile was opened for reading");
   if(swap_needed_)
     switch(type_) {
     case VICAR_BYTE:

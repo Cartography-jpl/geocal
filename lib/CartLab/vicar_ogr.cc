@@ -9,6 +9,36 @@
 using namespace GeoCal;
 
 //-----------------------------------------------------------------------
+// The N numbers of a VICAR GEOTIFF tag label ("(1, 2, 3)"). A label
+// with fewer numbers raises, naming the tag and the file (geocal 2.0
+// P16 S33: it raised std::out_of_range from substr, naming neither).
+//-----------------------------------------------------------------------
+
+static blitz::Array<double, 1> vicar_ogr_tag_values(std::string Vs, int N,
+						    const std::string& Tag,
+						    const std::string& Fname)
+{
+  BOOST_FOREACH(char& c, Vs)
+    if(c == '(' || c == ')' || c == ',')
+      c = ' ';
+  blitz::Array<double, 1> v(N);
+  size_t iend = 0;
+  for(int i = 0; i < N; ++i) {
+    size_t istart = (iend == std::string::npos ? iend :
+		     Vs.find_first_not_of(" ", iend));
+    if(istart == std::string::npos) {
+      Exception e;
+      e << "VICAR label GEOTIFF " << Tag << " of file " << Fname << " has "
+	<< i << " values, " << N << " are needed";
+      throw e;
+    }
+    iend = Vs.find_first_of(" ", istart);
+    v(i) = c_atof(Vs.substr(istart, iend - istart).c_str());
+  }
+  return v;
+}
+
+//-----------------------------------------------------------------------
 /// Constructor. Normally we only have one of these objects around,
 /// although nothing is hurt if you create multiple copies.
 //-----------------------------------------------------------------------
@@ -66,48 +96,21 @@ template<class T> void VicarOgr::vicar_to_gtiff_template(const T& F, const char*
     }
   }
   if(F.has_label("GEOTIFF MODELPIXELSCALETAG")) {
-    std::string vs = F.label_string("MODELPIXELSCALETAG", "GEOTIFF");
-    BOOST_FOREACH(char& c, vs)
-      if(c == '(' || c == ')' || c == ',')
-	c = ' ';
-    size_t istart = 0;
-    size_t iend = 0;
-    blitz::Array<double, 1> v(3);
-    for(int i = 0; i < 3; ++i) {
-      istart = vs.find_first_not_of(" ", iend);
-      iend = vs.find_first_of(" ", istart);
-      v(i) = c_atof(vs.substr(istart, iend - istart).c_str());
-    }
+    blitz::Array<double, 1> v =
+      vicar_ogr_tag_values(F.label_string("MODELPIXELSCALETAG", "GEOTIFF"), 3,
+			   "MODELPIXELSCALETAG", F.file_name());
     g.set_tiftag(GeotiffFile::TIFFTAG_GEOPIXELSCALE, v);
   }
   if(F.has_label("GEOTIFF MODELTIEPOINTTAG")) {
-    std::string vs = F.label_string("MODELTIEPOINTTAG", "GEOTIFF");
-    BOOST_FOREACH(char& c, vs)
-      if(c == '(' || c == ')' || c == ',')
-	c = ' ';
-    size_t istart = 0;
-    size_t iend = 0;
-    blitz::Array<double, 1> v(6);
-    for(int i = 0; i < 6; ++i) {
-      istart = vs.find_first_not_of(" ", iend);
-      iend = vs.find_first_of(" ", istart);
-      v(i) = c_atof(vs.substr(istart, iend - istart).c_str());
-    }
+    blitz::Array<double, 1> v =
+      vicar_ogr_tag_values(F.label_string("MODELTIEPOINTTAG", "GEOTIFF"), 6,
+			   "MODELTIEPOINTTAG", F.file_name());
     g.set_tiftag(GeotiffFile::TIFFTAG_GEOTIEPOINTS, v);
   }
   if(F.has_label("GEOTIFF MODELTRANSFORMATIONTAG")) {
-    std::string vs = F.label_string("MODELTRANSFORMATIONTAG", "GEOTIFF");
-    BOOST_FOREACH(char& c, vs)
-      if(c == '(' || c == ')' || c == ',')
-	c = ' ';
-    size_t istart = 0;
-    size_t iend = 0;
-    blitz::Array<double, 1> v(16);
-    for(int i = 0; i < 16; ++i) {
-      istart = vs.find_first_not_of(" ", iend);
-      iend = vs.find_first_of(" ", istart);
-      v(i) = c_atof(vs.substr(istart, iend - istart).c_str());
-    }
+    blitz::Array<double, 1> v =
+      vicar_ogr_tag_values(F.label_string("MODELTRANSFORMATIONTAG", "GEOTIFF"), 16,
+			   "MODELTRANSFORMATIONTAG", F.file_name());
     g.set_tiftag(GeotiffFile::TIFFTAG_GEOTRANSMATRIX, v);
   }
 

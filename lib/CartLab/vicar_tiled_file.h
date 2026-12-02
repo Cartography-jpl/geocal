@@ -2,6 +2,7 @@
 #define VICAR_TILED_FILE_H
 #include "vicar_file.h"
 #include "tiled_file.h"
+#include <iostream>
 
 namespace GeoCal {
 /****************************************************************//**
@@ -37,7 +38,37 @@ public:
 /// Destructor.
 //-----------------------------------------------------------------------
 
-  virtual ~VicarTiledFile() {TiledFile<T, 2>::flush();}
+  virtual ~VicarTiledFile() 
+  {
+    // A destructor can't throw (that aborts), so report a failed flush.
+    try {
+      TiledFile<T, 2>::flush();
+    } catch(const std::exception& e) {
+      std::cerr << "Error flushing VICAR file in destructor: " << e.what()
+		<< "\n";
+    }
+  }
+
+//-----------------------------------------------------------------------
+/// Write a value. The access is checked first, so a refused write
+/// leaves nothing to write later (finding 74).
+//-----------------------------------------------------------------------
+
+  virtual void write_int(const boost::array<index, 2>& Index, int Val)
+  {
+    check_write_access();
+    TiledFile<T, 2>::write_int(Index, Val);
+  }
+
+//-----------------------------------------------------------------------
+/// Write a value. The access is checked first, as for write_int.
+//-----------------------------------------------------------------------
+
+  virtual void write_double(const boost::array<index, 2>& Index, double Val)
+  {
+    check_write_access();
+    TiledFile<T, 2>::write_double(Index, Val);
+  }
 
 //-----------------------------------------------------------------------
 /// True if we have map info.
@@ -119,8 +150,7 @@ protected:
 			  const boost::array<index, 2>& Max_index, 
 			  const T* V) const
   {
-    if(vicar_file().access() != VicarFile::WRITE)
-      throw Exception("As far as I can tell, file access must by WRITE, not UPDATE or READ");
+    check_write_access();
     if(Min_index[1] != 0 ||
        Max_index[1] != TiledFile<T, 2>::size()[1])
       throw Exception("Right now, we require full lines to be written. This could be relaxed by updating the code, but that hasn't happened yet.");
@@ -133,6 +163,13 @@ protected:
     }
   }
 private:
+  void check_write_access() const
+  {
+    if(vicar_file().access() != VicarFile::WRITE)
+      throw Exception("Can't write to " + vicar_file().file_name() +
+		      ": a VICAR file can be written only when opened "
+		      "with WRITE access, not UPDATE or READ");
+  }
   boost::shared_ptr<VicarFile> vicar_file_;
   int band_id;
   mutable int last_max_index;

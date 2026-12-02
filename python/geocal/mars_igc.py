@@ -441,11 +441,14 @@ def vicar_update_glas(fin, fout, orbit_updated):
     """Copy an existing VICAR file with a GLAS igc, and update the orbit
     used in the file (e.g., after doing a OrbitOffsetCorrection or something
     like that)"""
-    try:
-        os.remove(fout)
-    except FileNotFoundError:
-        pass
-    subprocess.run(["cp", fin, fout], check=True)
+    # fout the same file as fin is an update in place: no copy (removing
+    # fout first removed the input, bug hunt finding 153).
+    if not (os.path.exists(fout) and os.path.samefile(fin, fout)):
+        try:
+            os.remove(fout)
+        except FileNotFoundError:
+            pass
+        subprocess.run(["cp", fin, fout], check=True)
     f = VicarRasterImage(fout, 1, VicarFile.UPDATE)
     igc = f.igc_glas_gfm
     porb_original = igc.ipi.orbit.pos_csephb

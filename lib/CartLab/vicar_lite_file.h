@@ -218,6 +218,19 @@ public:
 
   bool is_compressed() const { return is_compressed_; }
 
+//-----------------------------------------------------------------------
+/// True if this class can read the file's data: it isn't compressed,
+/// and it isn't real data (REAL, DOUB) in the other byte order, which
+/// this class doesn't swap (every read of those raises). vicar_open
+/// uses the VICAR library for the others (bug hunt finding 135).
+//-----------------------------------------------------------------------
+
+  bool can_read_data() const
+  {
+    return !is_compressed_ &&
+      !(swap_needed_ && (type_ == VICAR_FLOAT || type_ == VICAR_DOUBLE));
+  }
+
 protected:
 //-----------------------------------------------------------------------
 /// Data in vicar file, as a memory map. This is the raw data, so it

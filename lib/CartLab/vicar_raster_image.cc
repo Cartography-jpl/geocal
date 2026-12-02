@@ -100,8 +100,10 @@ GeoCal::vicar_open(const std::string& Fname, int Band_id,
       boost::shared_ptr<VicarLiteRasterImage> 
 	f2(new VicarLiteRasterImage(Fname, Band_id, access_lite,
 				    -1, -1, Force_area_pixel));
-      if(!f2->is_compressed())  // Can only use memory mapped for
-				// uncompressed files.
+      if(f2->file().can_read_data()) // Can only use memory mapped for
+				// uncompressed files, and not for real
+				// data in the other byte order (bug hunt
+				// finding 135: every read raised).
 	res = f2;
     }
   } catch(const Exception& E) {

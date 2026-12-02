@@ -5,6 +5,7 @@
 import geocal
 from multiprocessing import get_context
 import logging
+import os
 
 version = "December 16, 2024"
 usage="""Usage: 
@@ -29,7 +30,8 @@ Options:
   --add-tp
        The default behavior is to overwrite whatever is in the
        output file. You can optionally add the TP/GCPs we 
-       generate.
+       generate. An output that doesn't exist yet is created; one
+       that can't be read is an error.
 
   --avg-level=n
        You can specify an averaging level to use. If supplied, we use
@@ -362,12 +364,11 @@ if(diag is not None):
     if(args.matching_qa_file):
         with open(args.matching_qa_file, "w") as fh:
             diag.print_report(fh=fh)
-try:
-    # Ok if this fails, it just means args.output doesn't exist yet
-    if(args.add_tp):
-        tparr.extend(geocal.read_shelve(args.output))
-except (KeyError, RuntimeError, FileNotFoundError):
-    pass
+# Only a missing output means "start fresh". A read error of an existing
+# file goes through (it used to be caught, and the file replaced by the new
+# tie points alone).
+if(args.add_tp and os.path.exists(args.output)):
+    tparr.extend(geocal.read_shelve(args.output))
 
 for i in range(len(tparr)):
     tparr[i].id = i

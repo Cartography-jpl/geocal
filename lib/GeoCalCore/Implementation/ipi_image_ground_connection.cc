@@ -13,7 +13,9 @@ void IpiImageGroundConnection::serialize(Archive & ar,
   ar & GEOCAL_NVP_(ipi) 
     & GEOCAL_NVP(res)
     & GEOCAL_NVP(max_h);
-  ipi_->camera()->add_observer(*this);
+  // Only on load, not on every save (bug hunt finding 98)
+  if(Archive::is_loading::value)
+    ipi_->camera()->add_observer(*this);
 }
 
 GEOCAL_IMPLEMENT(IpiImageGroundConnection);

@@ -134,6 +134,27 @@ BOOST_AUTO_TEST_CASE(orbit)
   BOOST_CHECK(success);
 }
 
+BOOST_AUTO_TEST_CASE(no_eph_in_name)
+{
+  // P16 S45: an ephemeris name with no ".EPH" and no attitude file used the
+  // ephemeris file as the attitude file
+  std::filesystem::copy_file(test_data_dir() +
+                                 "06JAN06033849-P1BS-005545519120_01_P001.EPH",
+                             "test_out/quickbird_eph.txt",
+                             std::filesystem::copy_options::overwrite_existing);
+  try {
+    QuickBirdOrbit o("test_out/quickbird_eph.txt");
+    BOOST_ERROR("Should have thrown");
+  } catch(const Exception& e) {
+    BOOST_CHECK(std::string(e.what()).contains("give the attitude file"));
+  }
+  // With the attitude file given it works
+  QuickBirdOrbit o2("test_out/quickbird_eph.txt",
+                    test_data_dir() +
+                        "06JAN06033849-P1BS-005545519120_01_P001.ATT");
+  BOOST_CHECK(o2.max_time() > o2.min_time());
+}
+
 BOOST_AUTO_TEST_CASE(derivative_ci)
 {
   TimeWithDerivative t2 =

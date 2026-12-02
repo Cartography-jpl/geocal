@@ -106,6 +106,13 @@ QuickBirdOrbit::QuickBirdOrbit(const std::string& Ephemeris_file,
     size_t t = atf.rfind(".EPH");
     if(t != std::string::npos && (slash == std::string::npos || t > slash))
       atf.replace(t, 4, ".ATT");
+    else {
+      // P16 S45: the ephemeris file was then read as the attitude file
+      Exception e;
+      e << "QuickBirdOrbit: the ephemeris file name " << Ephemeris_file
+        << " has no \".EPH\" to replace by \".ATT\": give the attitude file";
+      throw e;
+    }
   }
   att = std::make_shared<QuickBirdAttitude>(atf);
   min_tm = std::max(eph->min_time(), att->min_time());

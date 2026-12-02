@@ -256,7 +256,9 @@ const std::string&
 MspiConfigFile::value_string(const std::string& Keyword) const
 {
   if(!have_key(Keyword)) {
-    Exception e("The keyword is not found in the MspiConfigFile\n");
+    Exception e;
+    e << "The keyword \"" << Keyword
+      << "\" is not found in the MspiConfigFile\n";
     if(!key_to_value.contains("__file_list"))
       e << "No File\n";
     else

@@ -123,6 +123,8 @@ BOOST_AUTO_TEST_CASE(duplicate_key_and_messages)
     std::string m = e.what();
     BOOST_CHECK(m.contains("not found"));
     BOOST_CHECK(m.contains("config_a.txt"));
+    // P16 S39: the message names the keyword
+    BOOST_CHECK(m.contains("not_there"));
   }
   c.add_file("test_out/config_b.txt");
   BOOST_CHECK(c.have_key("alpha"));

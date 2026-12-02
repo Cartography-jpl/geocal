@@ -8,9 +8,10 @@ using namespace GeoCal;
 namespace GeoCal::IfstreamCsDetail {
 //-----------------------------------------------------------------------
 /// Filter that removes everything from Comment_start to the end of the
-/// line (the line break itself is kept). A line ends at '\n', '\r' or
-/// '\f'. This is what boost::iostreams::regex_filter did before with the
-/// regular expression Comment_start + ".*" and match_not_dot_newline,
+/// line (the line break itself is kept). A line ends at a newline,
+/// carriage return or form feed ('\\n', '\\r' or '\\f'). This is
+/// what boost::iostreams::regex_filter did before with the regular
+/// expression Comment_start + ".*" and match_not_dot_newline,
 /// except that Comment_start is now plain text rather than a regular
 /// expression (geocal only uses "#" and ";"). We don't use Boost.Regex:
 /// see RELEASE_NOTES_2.0.md.

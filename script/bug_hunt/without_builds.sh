@@ -17,6 +17,11 @@ declare -A OPT=(
     [nobindings]=""
 )
 j=${BH_JOBS:-4}
+# py.sh sets GDAL_PAM_ENABLED=NO (so a probe leaves no .aux.xml), but NITF
+# keeps its RPC in the .aux.xml side file, so the C++ tests need PAM:
+# gdal_raster_image/nitf_driver_round_trip failed in every build here
+# (P16 S57). These builds write only in their own directories.
+unset GDAL_PAM_ENABLED
 one() {
     n=$1
     b=$BH_WORK/without/$n

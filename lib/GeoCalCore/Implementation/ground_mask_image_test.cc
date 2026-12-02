@@ -102,9 +102,13 @@ BOOST_AUTO_TEST_CASE(outside_image)
     BOOST_CHECK(!not_masked.mask(g));
     BOOST_CHECK(masked.mask(g));
   }
-  // Regions partly outside are outside
-  BOOST_CHECK(!not_masked.region_masked(pt(*img, 1.5, 1.5), out1));
+  // Regions partly outside count as masked (P16 S15: they took the
+  // outside's answer); regions all outside take the outside's answer
+  BOOST_CHECK(not_masked.region_masked(pt(*img, 1.5, 1.5), out1));
   BOOST_CHECK(masked.region_masked(pt(*img, 1.5, 1.5), out1));
+  BOOST_CHECK(not_masked.region_masked(pt(*img, 18.5, 18.5), pt(*img, 21, 21)));
+  BOOST_CHECK(!not_masked.region_masked(out1, Geodetic(60, 30)));
+  BOOST_CHECK(masked.region_masked(out1, Geodetic(60, 30)));
   // Past the outer edge of the last pixels is outside; the last pixels
   // themselves are inside (Phase 11 decision D2)
   BOOST_CHECK(masked.mask(pt(*img, 19.6, 5.5)));

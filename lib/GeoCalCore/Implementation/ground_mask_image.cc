@@ -57,9 +57,15 @@ bool GroundMaskImage::region_masked(const GroundCoordinate& Ulc,
   double smin = std::min(ic1.sample, ic2.sample);
   double smax = std::max(ic1.sample, ic2.sample);
   // The image covers -0.5 to n - 0.5 (RasterImage's pixel convention).
+  // A region all outside is masked if outside is; a region partly outside
+  // counts as masked (GroundMask's rule, P16 S15).
+  bool all_outside =
+      lmax < -0.5 || lmin >= nl - 0.5 || smax < -0.5 || smin >= ns - 0.5;
+  if(all_outside)
+    return outside_is_masked_;
   if(!pixel_area_contains(lmin, smin, nl, ns) ||
      !pixel_area_contains(lmax, smax, nl, ns))
-    return outside_is_masked_;
+    return true;
   int i1 = static_cast<int>(floor(clamp_to_centres(lmin, nl)));
   int j1 = static_cast<int>(floor(clamp_to_centres(smin, ns)));
   int i2 = static_cast<int>(ceil(clamp_to_centres(lmax, nl)));

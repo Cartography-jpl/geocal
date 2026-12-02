@@ -33,6 +33,12 @@ namespace GeoCal {
   the corner of a region might have region search return false, while
   when you look at it pixel by pixel every point ends up being masked.
 
+  A region partly outside the mask's data counts as masked (true),
+  whatever the mask says for points outside: the mask can't say the
+  region has an unmasked part it can vouch for. A region all outside is
+  masked as the points outside are. Every GroundMask follows this
+  (CombinedGroundMask through the masks it holds).
+
   Typically a Mask has an underlying RasterImage or something similar.
   A particular GroundCoordinate probably doesn't fall exactly on a
   pixel of the Mask. How we interpolate is defined by the particular
@@ -56,6 +62,7 @@ public:
   //-----------------------------------------------------------------------
   /// Indicated if a region is all masked or not. See the discussion in
   /// the comments of GroundMask for detailed discussion of the check.
+  /// A region partly outside the mask's data counts as masked.
   //-----------------------------------------------------------------------
 
   virtual bool region_masked(const GroundCoordinate& Ulc,

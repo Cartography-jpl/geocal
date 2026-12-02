@@ -93,4 +93,21 @@ BOOST_AUTO_TEST_CASE(fit_by_section_from_data)
   BOOST_CHECK_SMALL(ic2.sample - ic_expect.sample, 0.5);
 }
 
+BOOST_AUTO_TEST_CASE(tre_huge_section)
+{
+  // Geocal 2.0 finding 92: a section size that doesn't fit an int was
+  // undefined behaviour
+  RsmRationalPolynomial rp(3,3,3,3,3,3,3,3);
+  RsmMultiSection r(igc->number_line(), igc->number_sample(), 3, 2,
+		    rp);
+  double hmin = rpc.height_offset - rpc.height_scale;
+  double hmax = rpc.height_offset + rpc.height_scale;
+  r.fit(*igc, *cconv, hmin, hmax, 0, igc->number_line() - 1, 0,
+	igc->number_sample() - 1);
+  std::string s = r.tre_string();
+  std::string bad = s.substr(0, s.size() - 42) + 
+    "+4.00000000000000E+12" + s.substr(s.size() - 21);
+  BOOST_CHECK_THROW(RsmMultiSection::read_tre_string(bad), Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

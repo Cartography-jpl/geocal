@@ -931,6 +931,15 @@ RsmGrid::read_tre_string(const std::string& Tre_in)
   res->total_number_col_digit_ = read_size<int>(in, 2);
   res->number_fractional_row_digit_ = read_size<int>(in, 1);
   res->number_fractional_col_digit_ = read_size<int>(in, 1);
+  // A node of no digits costs no characters, so the planes could ask for
+  // any amount of memory (finding 92)
+  if(res->total_number_row_digit_ < 1 || res->total_number_col_digit_ < 1) {
+    Exception e;
+    e << "RSMGGA field TNUMRD or TNUMCD isn't at least 1 (TNUMRD "
+      << res->total_number_row_digit_ << ", TNUMCD " 
+      << res->total_number_col_digit_ << ")";
+    throw e;
+  }
   // Values are set by tre, so just put in dummy values here
   res->min_line_ = 0;
   res->max_line_ = 0;
@@ -962,6 +971,14 @@ RsmGrid::read_tre_string(const std::string& Tre_in)
       num_y = num_y_new;
       // Checked: a negative count from the file went to resize as a
       // huge size.
+      range_min_check(num_x, 0);
+      range_min_check(num_y, 0);
+      // Every plane has num_x * num_y nodes: more than the TRE has
+      // characters for asked for any amount of memory (finding 92)
+      check_characters_left(in, (double) num_x * (double) num_y * num_z *
+			    (res->total_number_row_digit_ + 
+			     res->total_number_col_digit_),
+			    "RSMGGA grid nodes");
       res->line_.resize(grid_extent(num_x, num_y, num_z));
       res->sample_.resize(res->line_.shape());
     }

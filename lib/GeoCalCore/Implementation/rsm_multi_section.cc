@@ -4,6 +4,8 @@
 #include "geocal_serialize_support.h"
 #include "tre_support.h"
 #include "local_rectangular_coordinate.h"
+#include <cmath>
+#include <limits>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -515,6 +517,22 @@ std::string RsmMultiSection::tre_string() const
 }
 
 //-----------------------------------------------------------------------
+/// Check a section size read from the RSMPIA TRE (finding 92).
+//-----------------------------------------------------------------------
+
+static void rsm_check_section_size(double V, int N, const char* Field)
+{
+  if(!(V > 0) || !std::isfinite(V) ||
+     V * N > static_cast<double>(std::numeric_limits<int>::max())) {
+    Exception e;
+    e << "RSMPIA field " << Field << " is " << V
+      << ", it must be greater than 0 and the image size (it times the " << N
+      << " sections) must fit in an int";
+    throw e;
+  }
+}
+
+//-----------------------------------------------------------------------
 /// Read a TRE string. Note that the TRE does not contain all the
 /// fields we have in a RsmMultiSection. However the fields that
 /// aren't contained are ones used for fitting the RSM, so in practice
@@ -539,6 +557,13 @@ RsmMultiSection::read_tre_string(const std::string& Tre_in)
   res->lp.read_tre_string(in);
   int nrow = read_count(in, 3, "number of rows of sections");
   int ncol= read_count(in, 3, "number of columns of sections");
+  // No sections made section_ls index row -1 (finding 92)
+  if(nrow < 1 || ncol < 1) {
+    Exception e;
+    e << "RSMPIA field RNIS or CNIS is 0 (RNIS " << nrow << ", CNIS " << ncol
+      << "), there must be at least one section";
+    throw e;
+  }
   int sz = read_count(in, 3, "number of sections");
   if(sz != nrow * ncol) {
     Exception e;
@@ -554,6 +579,10 @@ RsmMultiSection::read_tre_string(const std::string& Tre_in)
       res->sec(i,j).reset();
   res->nline_sec = read_size<double>(in, 21);
   res->nsamp_sec = read_size<double>(in, 21);
+  // The image size, the section size times the count, is an int. Unchecked,
+  // 4e+12 there was undefined behaviour (finding 92)
+  rsm_check_section_size(res->nline_sec, nrow, "RSSIZ");
+  rsm_check_section_size(res->nsamp_sec, ncol, "CSSIZ");
   res->lp.min_line(0);
   res->lp.max_line((int) floor(res->nline_sec * nrow + 0.5) - 1);
   res->lp.min_sample(0);

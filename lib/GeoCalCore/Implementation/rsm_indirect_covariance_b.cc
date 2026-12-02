@@ -384,6 +384,12 @@ std::string RsmBSubgroup::tre_string() const
   return res;
 }
 
+//-----------------------------------------------------------------------
+/// Read a subgroup of the RSMECB TRE. The time correlation domain flag
+/// and the number of segments (NSEG) are kept as read, not checked:
+/// geocal reads and writes the time correlation but doesn't use it.
+//-----------------------------------------------------------------------
+
 void RsmBSubgroup::read_tre_string(std::istream& In)
 {
   int nparm = read_count(In, 2, "number of parameters");

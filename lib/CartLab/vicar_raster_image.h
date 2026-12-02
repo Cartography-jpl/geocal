@@ -9,6 +9,12 @@ namespace GeoCal {
 
   The type of T should be one we can convert to and from a int, since
   this is what a RasterImage works in.
+
+  The map info (and RPC) is read from the file when this is made and
+  kept: a change of the file's labels made through another object (the
+  VicarFile itself, or another VicarRasterImage of the same file)
+  isn't seen here. set_map_info on this object updates both. Open the
+  image again after changing the labels another way.
 *******************************************************************/
 
 class VicarRasterImage : public RasterImageTiledFile {

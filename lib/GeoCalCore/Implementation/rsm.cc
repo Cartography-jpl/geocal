@@ -745,7 +745,11 @@ void Rsm::fill_in_ground_domain_vertex(const ImageGroundConnection& Igc,
     ptind.push_back(ptind[0]);
     ptind.pop_front();
     // Might be some weird pathological case where condition never met
-    // (e.g., we have NaN or something like that).
+    // (e.g., we have NaN or something like that). A footprint rotated
+    // so that no corner is strictly below and left of its neighbours
+    // (about 45 degrees) lands here too: the domain is then the
+    // bounding box, larger than needed but still valid (it holds the
+    // footprint), so only the domain test is looser.
     if(++i > 4) {
       // Fall back to just using the bounding cube
       fill_in_ground_domain_vertex();

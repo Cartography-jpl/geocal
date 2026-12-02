@@ -30,6 +30,11 @@ namespace GeoCal {
      in US survey feet). This is what GdalDem did before the band unit
      and vertical CRS were looked at (bug hunt finding 177).
 
+  The unit is what GDAL reports, and two GDAL drivers report it wrong
+  (not fixed in geocal): ENVI reads "units=Feet" as international feet
+  whatever the coordinate system says (US survey foot, or meter), and
+  PDS ignores the label's UNIT. Give Height_scale for such files.
+
   Right now, the datum needs to be passed in. I don't believe there is
   any information available in the files to let us know which datum to
   use.

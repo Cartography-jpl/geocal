@@ -8,6 +8,13 @@ namespace GeoCal {
   This is the base for some of the Rsm support classes. This allows
   us to use a RsmRationalPolynomial, RsmMultiSection, as RsmGrid 
   together.
+
+  The section of a point is floor(line / section size) (and the same
+  for samples), and the line range a section is fitted on is truncated
+  to whole lines. A point exactly on a section edge can so go to the
+  neighbouring section; each section is fitted with a border of
+  extra lines and samples around it (Border), so the result there is
+  the same to within the fit's error.
 *******************************************************************/
 
 class RsmMultiSection : public RsmBase {

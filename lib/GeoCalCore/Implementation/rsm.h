@@ -24,6 +24,12 @@ class ImageGroundConnection; // Forward declaration.
   standard. For the Rpc, I'm *fairly* sure that it matches our
   ImageCoordinate convention - (0,0) is the center of the upper left
   corner pixel.
+
+  Precision: ground_coordinate (image to ground) is found by iterating
+  on the RSM's ground to image functions, to a tolerance; inside the
+  domain it is consistent with the ground to image functions to the mm
+  level, not to round off (MSP's image to ground of the same RSM
+  differed by 4 mm in a comparison).
 *******************************************************************/
 
 class Rsm : public WithParameterNested, public Printable<Rsm> {

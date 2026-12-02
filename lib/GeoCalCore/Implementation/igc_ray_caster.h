@@ -52,6 +52,12 @@ namespace GeoCal {
    might not be a push broom camera. We may need to generalize this
    class at some point, but for now this is the assumption made.
 
+   This doesn't observe the ImageGroundConnection (the same rule as
+   the connection wrappers, see OffsetImageGroundConnection): what it
+   computed from the connection doesn't follow a later change of the
+   connection (its orbit, camera, DEM or parameters). Make a new
+   IgcRayCaster after such a change.
+
    We determine if we are forward or aftward by looking at the first
    pixel of the first 2 lines. We do a intersection with the reference
    ellipsoid, and if the point for line 1 is farther away from the

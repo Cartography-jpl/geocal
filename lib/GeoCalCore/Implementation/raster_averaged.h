@@ -240,6 +240,12 @@ private:
   Our DEM, image and masks are set up from that connection's when we
   are made; a change of its DEM or image later doesn't change ours.
 
+  The DEM: a wrapper takes the DEM of the connection it wraps when it is
+  made, and keeps its own after that (finding 31). Set a new DEM on the
+  wrapper (its dem setter), not on the connection inside, which the
+  wrapper's ground_coordinate doesn't use. The other changes of the
+  wrapped connection (orbit, camera, parameters) are passed on.
+
   Thread safety: marked thread safe (GEOCAL_THREAD_SAFE): the const functions
   can be called from several threads at once, if the objects it
   holds can (thread_safety() checks the whole object).

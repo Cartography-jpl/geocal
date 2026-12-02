@@ -98,6 +98,12 @@ private:
   way MagnifyBilinear does.
 
   It observes the original connection, and passes its changes on.
+
+  The DEM: a wrapper takes the DEM of the connection it wraps when it is
+  made, and keeps its own after that (finding 31). Set a new DEM on the
+  wrapper (its dem setter), not on the connection inside, which the
+  wrapper's ground_coordinate doesn't use. The other changes of the
+  wrapped connection (orbit, camera, parameters) are passed on.
 *******************************************************************/
 
 class MagnifyBilinearImageGroundConnection

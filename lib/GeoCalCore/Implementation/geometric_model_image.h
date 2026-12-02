@@ -11,6 +11,12 @@ namespace GeoCal {
   such a way that it matches a first image (so for sample image 2 is
   image 1 rotated a bit and scaled - we apply the opposite to have
   image 2 match image 1).
+
+  A GeometricModel isn't observable, so this doesn't follow a change
+  of the model (a fit with new tie points, say): the values computed
+  before stay in the cache. Call clear_cache() after changing the
+  model, or make a new GeometricModelImage (the same rule as the
+  connection wrappers, see OffsetImageGroundConnection).
 *******************************************************************/
 
 class GeometricModelImage : public CalcRaster {

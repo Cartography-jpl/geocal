@@ -1484,3 +1484,19 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   granule. Seen, not fixed: the VICAR RTL's `IBISFileUnit` leaks an IBIS id for a non VICAR file (upstream, D11);
   S44's two argument ambiguity; conformance 34/17 and the SpiceKeplerOrbit tolerance; `swig_smoke_table.py`'s
   `Vector_*` could now test pickling.
+* **P16 batch B done (2026-12-02, an Opus sub-agent; `451c3d36c` to `37749d3a0`, 10 commits).** S26: `dynamic_range`
+  and `glas_gfm_covariance` are C++ members of `ImageGroundConnection` (class version 2; 16 golden archives, the
+  AirMspiIgc one and the ECOSTRESS manifest remade; the stub types the covariance `Any`, see `geocal_nb_extras.h`).
+  S25: the three connections pickle the ids, dynamic range and covariance (old pickles load). S42 (`tp_collect`), S46,
+  S57 (`without_builds.sh` unsets `GDAL_PAM_ENABLED`; not rerun), S59, S56 (`test_f110_section_fit_ignores_outside`),
+  S52 (`AirMspiL1b1File` reads the swath's field: Q, U, else I), F5 (`rpc` on a read only `GdalRasterImage` raises;
+  `IbisFile` flushes before it pickles), S50 (WAC sample subset), S51 (HiRISE summing and TDI from the label: **the
+  handler always used TDI 128, so other TDI cubes were off by (128 - TDI)/2 lines**), S49 (HRSC nadir channel:
+  registered, line times from the `LineScanTimes` table, `hrsc_camera()`, MEX orbit; other channels and summing
+  raise, geocal has no camera for them; the half line convention is unchecked against ISIS), S60's release note.
+  Checks: `check_all.sh` all ok, installcheck 2564 passed, 283 skipped, 4 xfailed, mypy and ruff clean,
+  build-mspi-shared 225/225 and its python tests 28 passed. Plan's session: the P16 tests pass (24).
+  1.28: S42, S50, S51, F5's two; not S25, S26, S52, S49 (maintainer to decide for S49 and S52), test/doc rows.
+  D13 number change: HiRISE TDI not 128. Seen, not fixed: `AirMspiIgc`, `IsisIgc`, `SpiceIgc`, `IgcMsp` pickle
+  without the GLAS/GFM values; `map_info` set on a read only `GdalRasterImage` doesn't raise; `read_tile` opens three
+  readers per tile; `make lint` doesn't see the `HAVE_MSPI_SHARED` branches.

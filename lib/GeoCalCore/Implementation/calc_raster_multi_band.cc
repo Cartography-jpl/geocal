@@ -96,6 +96,12 @@ Array<double, 3> CalcRasterMultiBand::read_double(int Lstart, int Sstart,
 						  int Nline, int Nsamp) const
 {
   RasterImage::check_read_size(Nline, Nsamp);
+  // Checked before the cache, whose initial start is -1, -1 (bug hunt
+  // finding 102, K10: a new object returned an empty array for
+  // read_double(-1, -1, 0, 0)).
+  if(Lstart < 0 || Lstart + Nline > raster_image(0).number_line() ||
+     Sstart < 0 || Sstart + Nsamp > raster_image(0).number_sample())
+    throw Exception("Data out of range in CalcRasterMultiBand::read_double");
   if(Lstart == lstart &&
      Sstart == sstart &&
      data.cols() ==Nline &&
@@ -103,9 +109,6 @@ Array<double, 3> CalcRasterMultiBand::read_double(int Lstart, int Sstart,
     return data;
   lstart = Lstart;
   sstart = Sstart;
-  if(Lstart < 0 || Lstart + Nline > raster_image(0).number_line() ||
-     Sstart < 0 || Sstart + Nsamp > raster_image(0).number_sample())
-    throw Exception("Data out of range in CalcRasterMultiBand::read_double");
   data.resize(number_band(), Nline, Nsamp);
   calc(Lstart, Sstart);
   return data;

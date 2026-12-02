@@ -56,6 +56,14 @@ void OrbitQuaternionList::interpolate_or_extrapolate_data
  boost::shared_ptr<GeoCal::QuaternionOrbitData>& Q2) const
 {
   range_check_inclusive(T, min_time(), max_time());
+  // One point: Q1 and Q2 are both it (see one_point_orbit_data)
+  if(orbit_data_map.size() == 1) {
+    time_map::iterator i = orbit_data_map.begin();
+    check_lazy_evaluation(i);
+    Q1 = i->second;
+    Q2 = i->second;
+    return;
+  }
   time_map::iterator i = orbit_data_map.lower_bound(T);
   // Special handling if we are looking past the last point. We
   // use the final two points to extrapolate.
@@ -72,11 +80,52 @@ void OrbitQuaternionList::interpolate_or_extrapolate_data
   Q1 = i->second;
 }
 
+//-----------------------------------------------------------------------
+/// The orbit data of a list of one point (Q1 and Q2 the same), which
+/// is only defined at that point's time (bug hunt finding 102, K8:
+/// this used to interpolate between the point and itself). The time T
+/// carries its gradient into the position through the velocity, as
+/// interpolating between two points would.
+//-----------------------------------------------------------------------
+
+static boost::shared_ptr<QuaternionOrbitData>
+one_point_orbit_data(const QuaternionOrbitData& Q, const TimeWithDerivative& T)
+{
+  if(T.value() - Q.time() != 0) {
+    Exception e;
+    e << "An OrbitQuaternionList of one point only has orbit data at the "
+      << "time of that point, " << Q.time() << ", not at " << T.value();
+    throw e;
+  }
+  AutoDerivative<double> dt = T - Q.time();
+  if(Q.from_cf()) {
+    boost::array<AutoDerivative<double>, 3> p = 
+      Q.position_cf_with_derivative();
+    boost::array<AutoDerivative<double>, 3> v = 
+      Q.velocity_cf_with_derivative();
+    for(int j = 0; j < 3; ++j)
+      p[j] = p[j] + v[j] * dt;
+    return boost::make_shared<QuaternionOrbitData>
+      (T, Q.position_cf(), p, v, Q.sc_to_cf_with_derivative());
+  }
+  boost::array<AutoDerivative<double>, 3> p = Q.position_ci_with_derivative();
+  boost::array<AutoDerivative<double>, 3> v = Q.velocity_ci_with_derivative();
+  for(int j = 0; j < 3; ++j)
+    p[j] = p[j] + v[j] * dt;
+  return boost::make_shared<QuaternionOrbitData>
+    (T, Q.position_ci(), p, v, Q.sc_to_ci_with_derivative());
+}
+
 // See base class for description.
 boost::shared_ptr<OrbitData> OrbitQuaternionList::orbit_data(Time T) const
 {
   boost::shared_ptr<GeoCal::QuaternionOrbitData> q1, q2;
   interpolate_or_extrapolate_data(T, q1, q2);
+  if(q1 == q2) {
+    if(T - q1->time() != 0)
+      one_point_orbit_data(*q1, TimeWithDerivative(T)); // Throws
+    return boost::make_shared<QuaternionOrbitData>(*q1);
+  }
   return QuaternionOrbitData::interpolate(*q1, *q2, T, true);
 }
 
@@ -86,6 +135,8 @@ OrbitQuaternionList::orbit_data(const TimeWithDerivative& T) const
 {
   boost::shared_ptr<GeoCal::QuaternionOrbitData> q1, q2;
   interpolate_or_extrapolate_data(T.value(), q1, q2);
+  if(q1 == q2)
+    return one_point_orbit_data(*q1, T);
   return QuaternionOrbitData::interpolate(*q1, *q2, T, true);
 }
 
@@ -93,6 +144,8 @@ boost::shared_ptr<CartesianFixed> OrbitQuaternionList::position_cf(Time T) const
 {
   boost::shared_ptr<GeoCal::QuaternionOrbitData> q1, q2;
   interpolate_or_extrapolate_data(T, q1, q2);
+  if(q1 == q2)
+    return orbit_data(T)->position_cf();
   double tspace = q2->time() - q1->time();
   double toffset = T - q1->time();
   boost::array<double, 3> pos1, pos2, vel_cf, pos_cf;
@@ -113,6 +166,10 @@ ScLookVector OrbitQuaternionList::sc_look_vector
 {
   boost::shared_ptr<GeoCal::QuaternionOrbitData> q1, q2, q;
   interpolate_or_extrapolate_data(T, q1, q2);
+  if(q1 == q2) {
+    boost::shared_ptr<OrbitData> od = orbit_data(T);
+    return od->sc_look_vector(CartesianFixedLookVector(*od->position_cf(), Pt));
+  }
   q = QuaternionOrbitData::interpolate(*q1, *q2, T, true);
   CartesianFixedLookVector lv(*q->position_cf(), Pt);
   return q->sc_look_vector(lv);

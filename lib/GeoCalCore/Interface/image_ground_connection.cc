@@ -2,6 +2,7 @@
 #include "simple_dem.h"
 #include "ostream_pad.h"
 #include "geocal_serialize_support.h"
+#include <algorithm>
 using namespace GeoCal;
 using namespace blitz;
 
@@ -453,11 +454,37 @@ ArrayAd<double, 1>
 OffsetImageGroundConnection::parameter_with_derivative() const 
 { 
   ArrayAd<double, 1> rest = ig_->parameter_with_derivative(); 
-  ArrayAd<double, 1> res(2 + rest.rows(), rest.number_variable());
-  res(0) = line_offset_;
-  res(1) = sample_offset_;
-  if(res.rows() > 2)
-    res(Range(2, toEnd)) = rest;
+  // The offsets can have more gradient variables than the inner
+  // connection (after add_identity_gradient, also when the inner
+  // connection has no parameters). Sized from the inner one alone, this
+  // raised (bug hunt finding 49). The common case is done as before.
+  int nvar = std::max(rest.number_variable(),
+		      std::max(line_offset_.number_variable(),
+			       sample_offset_.number_variable()));
+  if(nvar == rest.number_variable()) {
+    ArrayAd<double, 1> res(2 + rest.rows(), rest.number_variable());
+    res(0) = line_offset_;
+    res(1) = sample_offset_;
+    if(res.rows() > 2)
+      res(Range(2, toEnd)) = rest;
+    return res;
+  }
+  ArrayAd<double, 1> res(2 + rest.rows(), nvar);
+  res.value()(0) = line_offset_.value();
+  res.value()(1) = sample_offset_.value();
+  res.jacobian() = 0;
+  if(!line_offset_.is_constant())
+    res.jacobian()(0, Range(0, line_offset_.number_variable() - 1)) =
+      line_offset_.gradient();
+  if(!sample_offset_.is_constant())
+    res.jacobian()(1, Range(0, sample_offset_.number_variable() - 1)) =
+      sample_offset_.gradient();
+  if(rest.rows() > 0) {
+    res.value()(Range(2, toEnd)) = rest.value();
+    if(rest.number_variable() > 0)
+      res.jacobian()(Range(2, toEnd), Range(0, rest.number_variable() - 1)) =
+	rest.jacobian();
+  }
   return res;
 }
 

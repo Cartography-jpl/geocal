@@ -485,4 +485,24 @@ BOOST_AUTO_TEST_CASE(change_to_geodetic360_across_zero)
   BOOST_CHECK_SMALL(m3.ulc_x(), 1e-8);
 }
 
+BOOST_AUTO_TEST_CASE(subset_past_date_line)
+{
+  // P16 S23: a subset of a Geodetic map that starts past 180 kept the
+  // label past 180, so points east of the date line (-175) were far
+  // outside it
+  MapInfo mi(std::make_shared<GeodeticConverter>(), 170, 10, 180, 0, 100, 100);
+  MapInfo sub = mi.subset(110, 0, 20, 20);
+  BOOST_CHECK_CLOSE(sub.ulc_x(), -179.0, 1e-10);
+  double x, y;
+  sub.coordinate(Geodetic(5, -178.95), x, y);
+  BOOST_CHECK_SMALL(x, 1e-6);
+  // A subset crossing 180 is left alone (the DEM tiles extend one pixel
+  // past 180)
+  MapInfo sub2 = mi.subset(0, 0, 101, 100);
+  BOOST_CHECK_CLOSE(sub2.ulc_x(), 170.0, 1e-10);
+  BOOST_CHECK_CLOSE(sub2.lrc_x(), 180.1, 1e-10);
+  MapInfo sub3 = mi.subset(105.0, 0.0, 20, 20);
+  BOOST_CHECK_CLOSE(sub3.ulc_x(), -179.5, 1e-10);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

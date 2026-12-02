@@ -396,6 +396,12 @@ void MapInfo::print(std::ostream& Os) const
 /// ok for x_index and y_index to be outside the range of the MapInfo,
 /// so you could use this function to get a MapInfo for a larger area
 /// or an area next to this one.
+///
+/// For a Geodetic map, a subset that starts at or past 180 is labelled
+/// in -180 to 180 (shifted by 360), as a map read from a file is. A
+/// subset that crosses 180, or starts a little before -180, is left as
+/// it is (the DEM tile code extends a map half or one pixel past the
+/// date line this way).
 //-----------------------------------------------------------------------
 
 MapInfo MapInfo::subset(int x_index, int y_index, int nx_pixel,
@@ -407,6 +413,7 @@ MapInfo MapInfo::subset(int x_index, int y_index, int nx_pixel,
   res.number_y_pixel_ = ny_pixel;
   res.resolution_x_ = -1;
   res.resolution_y_ = -1;
+  res.subset_longitude_correct();
   return res;
 }
 
@@ -415,6 +422,12 @@ MapInfo MapInfo::subset(int x_index, int y_index, int nx_pixel,
 /// ok for x_index and y_index to be outside the range of the MapInfo,
 /// so you could use this function to get a MapInfo for a larger area
 /// or an area next to this one.
+///
+/// For a Geodetic map, a subset that starts at or past 180 is labelled
+/// in -180 to 180 (shifted by 360), as a map read from a file is. A
+/// subset that crosses 180, or starts a little before -180, is left as
+/// it is (the DEM tile code extends a map half or one pixel past the
+/// date line this way).
 //-----------------------------------------------------------------------
 
 MapInfo MapInfo::subset(double x_index, double y_index, int nx_pixel,
@@ -426,6 +439,7 @@ MapInfo MapInfo::subset(double x_index, double y_index, int nx_pixel,
   res.number_y_pixel_ = ny_pixel;
   res.resolution_x_ = -1;
   res.resolution_y_ = -1;
+  res.subset_longitude_correct();
   return res;
 }
 
@@ -469,6 +483,19 @@ MapInfo MapInfo::scale(double Number_x_per_pixel,
 /// as change_to_geodetic360. Without this, points east of the dateline
 /// (longitude -175) would be far outside the map.
 //-----------------------------------------------------------------------
+
+//-----------------------------------------------------------------------
+/// For subset: a Geodetic map starting at or past 180 is shifted by
+/// 360 into our convention (P16 S23).
+//-----------------------------------------------------------------------
+
+void MapInfo::subset_longitude_correct()
+{
+  if(!dynamic_cast<const GeodeticConverter*>(conv_.get()))
+    return;
+  if(param(0) >= 180)
+    param(0) -= 360;
+}
 
 void MapInfo::latitude_range_correct()
 {

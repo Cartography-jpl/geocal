@@ -328,6 +328,7 @@ private:
   mutable std::atomic<double> resolution_x_{-1}, resolution_y_{-1};
   blitz::Array<double, 1> param; ///< Affine parameters.
   void latitude_range_correct();
+  void subset_longitude_correct();
   void outer_corners_in_edge_units(const MapInfo& Mi, double& X1, double& Y1,
                                    double& X2, double& Y2, double& X3,
                                    double& Y3, double& X4, double& Y4) const;

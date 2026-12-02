@@ -30,10 +30,9 @@ class CoordinateConverter;
 *******************************************************************/
 
 class RsmGrid : public RsmBase {
-  // Could make copyable, we just haven't bothered. But put this in
-  // place so we don't accidentally try to copy
+  // The copy constructor is private: clone uses it (a deep copy).
+  // No assignment.
 public:
-  RsmGrid(const RsmGrid&) = delete;
   RsmGrid& operator=(const RsmGrid&) = delete;
   ~RsmGrid() override = default;
   RsmGrid(int N_x, int N_y, int N_z, bool Ignore_igc_error_in_fit = false,
@@ -61,13 +60,17 @@ public:
     set_full_plane_extent();
   }
   void print(std::ostream& Os) const override;
+  //-----------------------------------------------------------------------
+  /// A copy, as RsmRationalPolynomial::clone: the image identifier,
+  /// edition, section numbers, the grid and its extent are kept (P16
+  /// S19; this made a new, unfitted grid of the same shape with
+  /// section 1, 1 and edition "fake-1"). A fit of the copy replaces
+  /// its grid.
+  //-----------------------------------------------------------------------
+
   std::shared_ptr<RsmBase> clone() const override
   {
-    return std::shared_ptr<RsmBase>(new RsmGrid(
-        line_.rows(), line_.cols(), line_.depth(), ignore_igc_error_in_fit_,
-        total_number_row_digit_, total_number_col_digit_,
-        number_fractional_row_digit_, number_fractional_col_digit_, 1, 1, "",
-        "fake-1", interpolation_order_));
+    return std::shared_ptr<RsmBase>(new RsmGrid(*this));
   }
   bool check_zero_crossing(
       [[maybe_unused]] double Grid_spacing = 0.01) const override
@@ -162,6 +165,12 @@ public:
   //-----------------------------------------------------------------------
   /// Number of X values in grid. This can potentially depend on the z
   /// axis value.
+  ///
+  /// This, number_y, x_offset, y_offset and initial_guess describe the
+  /// padded box geocal keeps every plane in (the whole grid), not the
+  /// plane's own extent: a plane read from a TRE with fewer nodes, or
+  /// written trimmed, has its extent in plane_extent(Zindex), and the
+  /// nodes outside it are NaN.
   //-----------------------------------------------------------------------
 
   int number_x([[maybe_unused]] int Zindex) const { return line_.rows(); }
@@ -403,6 +412,25 @@ public:
 protected:
   RsmGrid() : have_z_range_(false) {}
 private:
+  // Deep copy (the arrays aren't shared), for clone
+  RsmGrid(const RsmGrid& G)
+    : GenericObject(G), RsmBase(G), have_z_range_(G.have_z_range_),
+      line_(G.line_.copy()), sample_(G.sample_.copy()),
+      plane_extent_(G.plane_extent_), x_start_(G.x_start_),
+      y_start_(G.y_start_), z_start_(G.z_start_), x_delta_(G.x_delta_),
+      y_delta_(G.y_delta_), z_delta_(G.z_delta_), min_line_(G.min_line_),
+      max_line_(G.max_line_), min_sample_(G.min_sample_),
+      max_sample_(G.max_sample_),
+      ignore_igc_error_in_fit_(G.ignore_igc_error_in_fit_),
+      total_number_row_digit_(G.total_number_row_digit_),
+      total_number_col_digit_(G.total_number_col_digit_),
+      number_fractional_row_digit_(G.number_fractional_row_digit_),
+      number_fractional_col_digit_(G.number_fractional_col_digit_),
+      row_section_number_(G.row_section_number_),
+      col_section_number_(G.col_section_number_),
+      interpolation_order_(G.interpolation_order_)
+  {
+  }
   PlaneExtent node_box(int Zindex) const;
   void set_full_plane_extent()
   {

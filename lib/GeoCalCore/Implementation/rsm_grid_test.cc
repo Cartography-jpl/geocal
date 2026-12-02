@@ -329,14 +329,22 @@ BOOST_AUTO_TEST_CASE(misc_accessors)
   BOOST_CHECK_EQUAL(r.col_section_number(), 3);
   r.ignore_igc_error_in_fit(true);
   BOOST_CHECK(r.ignore_igc_error_in_fit());
+  r.image_identifier("img_id");
+  r.rsm_support_data_edition("ed-2");
   std::shared_ptr<RsmBase> c = r.clone();
-  // clone gives an unfitted RsmGrid with the same shape and settings
+  // clone is a copy, as RsmRationalPolynomial's (P16 S19: it was a new
+  // grid with section 1, 1, no identifier and edition "fake-1")
   std::shared_ptr<RsmGrid> cg = std::dynamic_pointer_cast<RsmGrid>(c);
   BOOST_REQUIRE(cg);
   BOOST_CHECK_EQUAL(cg->number_x(0), 40);
   BOOST_CHECK_EQUAL(cg->number_z(), 4);
   BOOST_CHECK_EQUAL(cg->total_number_row_digit(), 8);
   BOOST_CHECK_EQUAL(cg->number_fractional_col_digit(), 3);
+  BOOST_CHECK_EQUAL(cg->row_section_number(), 2);
+  BOOST_CHECK_EQUAL(cg->col_section_number(), 3);
+  BOOST_CHECK_EQUAL(cg->image_identifier(), "img_id");
+  BOOST_CHECK_EQUAL(cg->rsm_support_data_edition(), "ed-2");
+  BOOST_CHECK(cg->ignore_igc_error_in_fit());
   std::ostringstream os;
   os << r;
   BOOST_CHECK(os.str().contains("Number x: 40"));
@@ -1050,10 +1058,19 @@ BOOST_AUTO_TEST_CASE(ragged_plane_extent)
     BOOST_CHECK_EQUAL(rs->plane_extent(1).nx, nx);
     BOOST_CHECK_EQUAL(rs->plane_extent(1).ny, ny);
   }
-  // A clone is a new grid of the same shape, with whole planes
+  // A clone is a copy: the same planes and values (P16 S19)
   auto cl = std::dynamic_pointer_cast<RsmGrid>(rr->clone());
-  BOOST_CHECK_EQUAL(cl->plane_extent(3).x0, 0);
-  BOOST_CHECK_EQUAL(cl->plane_extent(3).nx, nx);
+  for(int k = 0; k < rr->number_z(); ++k) {
+    BOOST_CHECK_EQUAL(cl->plane_extent(k).x0, rr->plane_extent(k).x0);
+    BOOST_CHECK_EQUAL(cl->plane_extent(k).nx, rr->plane_extent(k).nx);
+  }
+  {
+    double x = rr->x_start() + rr->x_delta() * 11.5;
+    double y = rr->y_start() + rr->y_delta() * 10;
+    double z = rr->z_start() + rr->z_delta() * 1;
+    BOOST_CHECK_CLOSE(cl->image_coordinate(x, y, z).line,
+                      rr->image_coordinate(x, y, z).line, 1e-12);
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

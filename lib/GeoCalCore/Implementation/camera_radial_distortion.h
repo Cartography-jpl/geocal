@@ -46,8 +46,7 @@ public:
     k_distort_(K_distort.copy()),
     max_r2_filled_in(false)
   {
-    if(k_distort_.rows() > 4)
-      throw Exception("Right now, only support k_distort.rows <= 4");
+    check_k_distort();
   }
   CameraRadialDistortion(boost::math::quaternion<double> Frame_to_sc_q, 
 			  const blitz::Array<double, 1>& K_distort,
@@ -66,8 +65,7 @@ public:
     k_distort_(K_distort.copy()),
     max_r2_filled_in(false)
   {
-    if(k_distort_.rows() > 4)
-      throw Exception("Right now, only support k_distort.rows <= 4");
+    check_k_distort();
   }
   virtual void print(std::ostream& Os) const;
   void dcs_to_focal_plane
@@ -92,8 +90,23 @@ protected:
   CameraRadialDistortion() : max_r2_filled_in(false) {}
 private:
   blitz::Array<double, 1> k_distort_;
+  // 1 to 4 coefficients. Bug hunt finding 160: 0, 1 and 2 were accepted
+  // here and refused at every use.
+  void check_k_distort() const
+  {
+    if(k_distort_.rows() < 1 || k_distort_.rows() > 4) {
+      Exception e;
+      e << "CameraRadialDistortion needs 1 to 4 k_distort coefficients, got "
+	<< k_distort_.rows();
+      throw e;
+    }
+  }
   double dr_over_r_calc(double r2) const
-  { if(k_distort_.rows() == 3)
+  { if(k_distort_.rows() == 1)
+      return k_distort_(0);
+    if(k_distort_.rows() == 2)
+      return k_distort_(0) + r2 * k_distort_(1);
+    if(k_distort_.rows() == 3)
       return k_distort_(0) + r2 * (k_distort_(1) + r2 * k_distort_(2));
     if(k_distort_.rows() == 4)
       return k_distort_(0) + r2 * (k_distort_(1) + r2 * (k_distort_(2) + r2 * k_distort_(3)));

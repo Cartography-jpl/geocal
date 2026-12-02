@@ -239,6 +239,16 @@ BOOST_AUTO_TEST_CASE(date_line_and_poles)
     }
     BOOST_CHECK(std::abs(d.undulation(Geodetic(90, 10)) - 13.61) < 0.3);
     BOOST_CHECK(std::abs(d.undulation(Geodetic(-90, 10)) + 29.53) < 0.3);
+    // P16 E4: each pole is one value, whatever the longitude (the south
+    // pole varied by 0.11 m), and the value near the pole goes to it
+    for(double lat : {90.0, -90.0}) {
+      double u = d.undulation(Geodetic(lat, 0));
+      for(int i = 0; i <= 48; ++i)
+        BOOST_CHECK_CLOSE(d.undulation(Geodetic(lat, -180 + 7.5 * i)), u,
+                          1e-10);
+    }
+    BOOST_CHECK(std::abs(d.undulation(Geodetic(-89.999, 100)) -
+                         d.undulation(Geodetic(-90, 0))) < 0.01);
   } catch(const Exception&) {
     BOOST_WARN_MESSAGE(false, "Skipping DatumGeoid96 test, data wasn't found");
   }

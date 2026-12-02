@@ -55,8 +55,14 @@ private:
   {
     return lite_ ? static_cast<const RasterImage&>(*lite_) : *rtl_;
   }
+  // The undulation at each pole (the mean of the grid line nearest it) and
+  // the pole's line in the grid; set by open. A pole that isn't past the
+  // grid's edge line has pole_line_ NaN.
+  double north_pole_{0}, south_pole_{0};
+  double north_pole_line_{0}, south_pole_line_{0};
   void open(const std::string& Fname);
   double undulation_at(const ImageCoordinate& Ic) const;
+  double edge_undulation(const ImageCoordinate& Ic) const;
   GEOCAL_SERIALIZABLE_SPLIT();
 };
 

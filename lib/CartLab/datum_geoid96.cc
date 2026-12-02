@@ -1,8 +1,10 @@
 #include "datum_geoid96.h"
 #include "geocal_serialize_support.h"
+#include "geodetic.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <limits>
 #include <memory>
 using namespace GeoCal;
 
@@ -76,6 +78,32 @@ void DatumGeoid96::open(const std::string& Fname)
   }
   if(!lite_)
     rtl_ = std::make_shared<VicarRasterImage>(Fname);
+  // Each pole is one point, so one value: the mean of the grid line
+  // nearest it. undulation_at goes from the edge line's value to it
+  // between the edge line's centre and the pole (the south pole varied
+  // with longitude by 0.11 m, the edge line's spread).
+  const RasterImage& d = data();
+  int nl = d.number_line();
+  int ns = d.number_sample();
+  auto line_mean = [&](int ln) {
+    double sum = 0;
+    for(int j = 0; j < ns; ++j)
+      sum += d.unchecked_read_double(ln, j);
+    return sum / ns * 0.01;
+  };
+  north_pole_ = line_mean(0);
+  south_pole_ = line_mean(nl - 1);
+  north_pole_line_ = d.coordinate(Geodetic(90, 0)).line;
+  south_pole_line_ = d.coordinate(Geodetic(-90, 0)).line;
+  // The grid could run either way, or reach a pole with its edge line
+  if(north_pole_line_ > south_pole_line_) {
+    std::swap(north_pole_, south_pole_);
+    std::swap(north_pole_line_, south_pole_line_);
+  }
+  if(!(north_pole_line_ < 0))
+    north_pole_line_ = std::numeric_limits<double>::quiet_NaN();
+  if(!(south_pole_line_ > nl - 1))
+    south_pole_line_ = std::numeric_limits<double>::quiet_NaN();
 }
 
 //-----------------------------------------------------------------------
@@ -84,10 +112,32 @@ void DatumGeoid96::open(const std::string& Fname)
 /// sample number_sample() - 0.5, and between the last sample and the
 /// first the value is interpolated across the wrap), and the lines are
 /// clamped at the poles (the half pixel between the first or last
-/// line's centre and the pole takes that line's value).
+/// line's centre and the pole goes from that line's value to the
+/// pole's, the mean of that line, so each pole has one value).
 //-----------------------------------------------------------------------
 
 double DatumGeoid96::undulation_at(const ImageCoordinate& Ic) const
+{
+  double v = edge_undulation(Ic);
+  int nl = data().number_line();
+  if(Ic.line < 0 && !std::isnan(north_pole_line_)) {
+    double f = std::min(Ic.line / north_pole_line_, 1.0);
+    return v + (north_pole_ - v) * f;
+  }
+  if(Ic.line > nl - 1 && !std::isnan(south_pole_line_)) {
+    double f =
+        std::min((Ic.line - (nl - 1)) / (south_pole_line_ - (nl - 1)), 1.0);
+    return v + (south_pole_ - v) * f;
+  }
+  return v;
+}
+
+//-----------------------------------------------------------------------
+/// The undulation_at, with the lines clamped at the first and last
+/// line's centre.
+//-----------------------------------------------------------------------
+
+double DatumGeoid96::edge_undulation(const ImageCoordinate& Ic) const
 {
   const RasterImage& d = data();
   int nl = d.number_line();

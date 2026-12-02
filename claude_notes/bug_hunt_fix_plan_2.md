@@ -1515,3 +1515,23 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   versions, too different for 1.28), and §8's "doesn't go" rows. Tests: `python/tests/unit/bug_hunt_backport2_test.py`
   (24) and C++ cases; gcc 15.2 and gcc 11.2 both C++ no errors, python 237 passed, 81 skipped (batch 6: 186/81); no
   new warnings. Plan's session: spot checked the commits and 145's guard.
+* **P17 part 2 done (2026-12-02, an Opus sub-agent; `maintain_1.28` `cfd9c21fd` to `5e0855587`, 17 commits, not
+  pushed): §8's P10 to P13, 159's two old siblings, the P15 and P16 1.28 lists, under D13.** Ported: P10 32, 74, 75,
+  83, 127, 151, 155, 170, 116's python `extend`; P11 82, 86, 150, 132, 146, 147, 160 (C++), 102 K8 and K10, 185's
+  QuickBird `.ATT` name; P12 91, 92 (TNUMRD/TNUMCD and length checks; 1.28 already refuses plane offsets), 56's TRE
+  parts, 79, 77, 76; P13 33, 35, 42, 45, 56's six sizes, 140, 156 (AutoDerivative), 185 (doc), 186 (MaterialDetect);
+  159's `Rpc::fit` and SBA sigmas; P15 157 (download), 137 (comments), 207, 186 (`msp_model_list`, not compiled
+  here: rifle), 210's `generate_rpc` check; P16 E5, S5, S16, S30/S31, S33, S37, S38, S39, S43, S45, F5's `IbisFile`
+  part. Held for D13: 156 OgrWrapper (EPSG:4732 Mars becomes Earth); 185's `kernel_data_array_double` (over 1000
+  values), `TiePointCollection.data_array`, `#` in quoted MSPI config values; P15 71 (ISIS subsets move, up to
+  3374 m), 157's kernel list, 138, 139, 210's RSM connection size, 211 (IgcMsp size), K15; P16 S7, S8, S19, S23, S50
+  (the plan listed it for 1.28, but it moves WAC ground positions), F5's `set_rpc` (1.28 with PAM stores the RPC in
+  `.aux.xml`, which works), and E3, E4, S1, S15, S51. Not ported: 102 K11 (stops writing the diagnostic files: a
+  behaviour change), 156's `ArrayAd` `static_assert`s (break the SWIG instantiation), K17 (changes the exception
+  type), 208 (no RSMGGA orders in 1.28), 209 (pynitf), E1 (174's regression, not in 1.28), S42 (1.28's output may be
+  `file:key` in a shelve, so the existence check would stop `--add-tp`), §8's "doesn't go" rows; S49 and S52 await
+  the maintainer. Seen: 1.28's `CalcRasterMultiBand::read_double` updated its cache key before its range check
+  (stale data after a failed read; K10's reorder fixes it); `GdalBase::raster_band_` was uninitialized until
+  `initialize()`. Tests: 73 more python cases (97 in `bug_hunt_backport2_test.py`) and C++ cases; gcc 15.2 and 11.2
+  both C++ no errors, python 309 passed, 81 skipped; no new warnings. Recorded as batch 8 in the progress log's
+  "Backports to `maintain_1.28`". **P17 done; the held list waits for the maintainer (D13).**

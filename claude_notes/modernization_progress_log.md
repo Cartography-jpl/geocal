@@ -1210,6 +1210,22 @@ review pass (plan §5); a bug fixed on `develop_2_0` gets a line here in the sam
   `change_to_geodetic` (port them only if asked). By decision 5 of the re-review: its §5 rows other than the three
   in batch 5 (the same).
 
+**Done: batch 8, 2026-12-02** (frenchpeas; `maintain_1.28` `1d41dbb4e` to `5e0855587`, 33 commits on `8c1797a9f`,
+nothing pushed; Phase 11 step P17, fix plan 2 §8 plus the P15 and P16 1.28 lists):
+* **Rule D13 (maintainer): no silent number changes into 1.28.** Only fixes that change no result for valid input
+  were ported (crashes and errors become exceptions, missing checks, leaks, messages, comments). About 90 fixes that
+  change a number or a result are **held** for the maintainer; the full list, ported / held / not ported, is in
+  `bug_hunt_fix_plan_2.md` §18 ("P17 part 1", "P17 part 2").
+* Differences from 2.0: 145 (`KeplerOrbit` at perigee) uses the singularity free form only where the old one is
+  0/0, so no other velocity changes. 92: 1.28 already refuses plane offsets. 76 is in 1.28's own
+  `swig_rules/lib/serialize_function.cc`. Python additions in `%pythoncode` use docstrings (SWIG reads `#` as a
+  directive). Write error tests use ENVI: the 1.28 env's VICAR GDAL plugin aborts the process on a write error.
+* Tests: `python/tests/unit/bug_hunt_backport2_test.py` (97 cases) and C++ cases beside the classes (the QuickBird,
+  SpotOrbit and atan2 ones are C++ because SWIG 1.28 can't make those objects from python).
+* gcc 15.2 and 11.2: the C++ suite passes; python 309 passed, 81 skipped (batch 6: 186/81). No new compiler
+  warnings. Regenerated SWIG wrappers that differed only in comments or the SWIG runtime were restored; those with
+  docstring changes are committed. Build scripts `bp8.sh` and `p2.sh` in both 1.28 build directories.
+
 **Done: batch 6, 2026-11-20** (frenchpeas; `maintain_1.28` `b3e5c188`, nothing pushed; Phase 10 fix plan 1, decision
 D8):
 * The fixes of findings 3 to 11a, 13 to 16 and 20 (`bug_hunt_fix_plan_1.md`). Finding 9 only rejects the

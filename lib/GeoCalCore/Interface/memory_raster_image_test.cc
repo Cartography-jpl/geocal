@@ -2,6 +2,7 @@
 #include "memory_raster_image.h"
 #include "raster_image_multi_band_variable.h"
 #include "memory_multi_band.h"
+#include "memory_raster_image_float.h"
 #include <memory>
 
 using namespace GeoCal;
@@ -187,6 +188,39 @@ BOOST_AUTO_TEST_CASE(memory_multi_band_band_outlives_parent)
   BOOST_CHECK_EQUAL(band->number_sample(), 30);
   BOOST_CHECK_EQUAL(band->read(0, 0), 7);
   BOOST_CHECK_EQUAL(band->read(19, 29), 100 + 19 + 29);
+}
+
+BOOST_AUTO_TEST_CASE(memory_multi_band_real_source)
+{
+  // P16 S1: MemoryMultiBand kept every source as int, truncating real
+  // values. The storage now follows the source.
+  std::vector<std::shared_ptr<RasterImage>> rlist, ilist;
+  for(int b = 0; b < 2; ++b) {
+    auto m = std::make_shared<MemoryRasterImageFloat>(4, 5);
+    m->data() = 1.25 + b;
+    rlist.push_back(m);
+    ilist.push_back(std::make_shared<MemoryRasterImage>(4, 5, 3));
+  }
+  MemoryMultiBand mb{RasterImageMultiBandVariable(rlist)};
+  BOOST_CHECK(mb.is_real());
+  BOOST_CHECK(mb.copy_needs_double());
+  BOOST_CHECK_CLOSE(mb.raster_image(1).read_double(2, 3, 1, 1)(0, 0), 2.25,
+                    1e-12);
+  BOOST_CHECK_CLOSE(mb.data_double()(0, 3, 4), 1.25, 1e-12);
+  BOOST_CHECK_THROW(mb.data(), Exception);
+  MemoryMultiBand mbi{RasterImageMultiBandVariable(ilist)};
+  BOOST_CHECK(!mbi.is_real());
+  BOOST_CHECK_EQUAL(mbi.data()(1, 2, 2), 3);
+  BOOST_CHECK_CLOSE(mbi.data_double()(1, 2, 2), 3.0, 1e-12);
+  if(!have_serialize_supported())
+    return;
+  auto mbp =
+      std::make_shared<MemoryMultiBand>(RasterImageMultiBandVariable(rlist));
+  std::shared_ptr<MemoryMultiBand> mbr =
+      serialize_read_string<MemoryMultiBand>(serialize_write_string(mbp));
+  BOOST_CHECK(mbr->is_real());
+  BOOST_CHECK_CLOSE(mbr->raster_image(0).read_double(0, 0, 1, 1)(0, 0), 1.25,
+                    1e-12);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

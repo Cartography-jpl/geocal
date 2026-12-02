@@ -18,9 +18,20 @@ void init_memory_multi_band(nb::module_& m)
             return std::make_shared<MemoryMultiBand>(R);
           }),
           "R"_a);
-    c.def_prop_ro("data",
-                  nb::overload_cast<>(&MemoryMultiBand::data, nb::const_),
-                  doc("data"));
+    // The data in the type it is kept in: int for an integer source,
+    // double for a real one (P16 S1)
+    c.def_prop_ro(
+        "data",
+        [](const MemoryMultiBand& M) -> nb::object {
+          if(M.is_real())
+            return nb::cast(M.data_double());
+          return nb::cast(M.data());
+        },
+        nb::for_getter(nb::sig("def data(self, /) -> numpy.typing.NDArray")),
+        doc("data"));
+    c.def_prop_ro("data_double", &MemoryMultiBand::data_double,
+                  doc("data_double"));
+    c.def_prop_ro("is_real", &MemoryMultiBand::is_real, doc("is_real"));
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::register_type<MemoryMultiBand>();
   }

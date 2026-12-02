@@ -2,7 +2,7 @@
 <!DOCTYPE boost_serialization>
 <boost_serialization signature="serialization::archive" version="20">
 <geocal_object class_id="0" tracking_level="0" version="1">
-	<px class_id="2" class_name="GeoCal::MemoryMultiBand" tracking_level="1" version="0" object_id="_0">
+	<px class_id="2" class_name="GeoCal::MemoryMultiBand" tracking_level="1" version="1" object_id="_0">
 		<data class_id="3" tracking_level="0" version="0">
 			<rows>2</rows>
 			<cols>12</cols>
@@ -250,6 +250,12 @@
 				<item>124</item>
 			</data>
 		</data>
+		<is_real>0</is_real>
+		<data_double class_id="4" tracking_level="0" version="0">
+			<rows>0</rows>
+			<cols>0</cols>
+			<depth>0</depth>
+		</data_double>
 	</px>
 </geocal_object>
 </boost_serialization>

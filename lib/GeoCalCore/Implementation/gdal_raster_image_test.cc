@@ -642,6 +642,18 @@ BOOST_AUTO_TEST_CASE(create_copy_and_overview)
   // Nearest neighbor: overview pixel is every other pixel
   ov = src.overview(100);
   BOOST_CHECK_EQUAL((*ov)(10, 20), src(20, 40));
+  // P16 S16: setting the map or the RPC through an overview would write
+  // the overview's values as the full image's: it raises
+  {
+    GdalRasterImage srcu("test_out/gdal_ov_src.tif", 1, "GTiff", "", "", 4,
+                         true);
+    auto ovg = std::dynamic_pointer_cast<GdalRasterImage>(srcu.overview(100));
+    BOOST_REQUIRE(ovg);
+    MapInfo mi(std::make_shared<GeodeticConverter>(), 10, 50, 12, 48, 150, 128);
+    BOOST_CHECK_THROW(ovg->set_map_info(mi), Exception);
+    Rpc r;
+    BOOST_CHECK_THROW(ovg->set_rpc(r), Exception);
+  }
   // Copy constructor, with a different driver
   GdalRasterImage cp("test_out/gdal_ov_copy.img", "HFA", src);
   BOOST_CHECK_EQUAL(cp.number_line(), 256);

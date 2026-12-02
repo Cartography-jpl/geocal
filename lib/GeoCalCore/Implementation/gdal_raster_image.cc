@@ -450,6 +450,13 @@ GdalRasterImage::GdalRasterImage(const std::shared_ptr<GDALDataset>& Data_set,
 
 //-----------------------------------------------------------------------
 /// Set the map info. This overwrites whatever was previously set.
+///
+/// The map is set on the file and on this object. Another
+/// GdalRasterImage of the same file (another band opened separately,
+/// say) keeps the map it read when it was opened: open the other band
+/// objects after setting the map. (GdalMultiBand::set_map_info sets
+/// it on all of its bands.) This throws for an overview (a reduced
+/// size band) of the file.
 //-----------------------------------------------------------------------
 
 void GdalRasterImage::set_map_info(const MapInfo& Mi)
@@ -548,6 +555,9 @@ GdalRasterImage::map_info_from_nitf_corner(bool Approx_ok) const
 
 //-----------------------------------------------------------------------
 /// Set the RPC info. This overwrites whatever was previously set.
+///
+/// As set_map_info: other band objects of the same file keep what they
+/// read, and this throws for an overview of the file.
 //-----------------------------------------------------------------------
 
 void GdalRasterImage::set_rpc(const Rpc& R)

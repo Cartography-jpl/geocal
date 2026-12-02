@@ -300,7 +300,11 @@ public:
   virtual bool has_map_info() const;
   virtual bool has_rpc() const { return gdal_has_rpc(*data_set()); }
   virtual MapInfo map_info() const;
-  virtual void map_info(const MapInfo& M) { gdal_map_info(*data_set(), M); }
+  virtual void map_info(const MapInfo& M)
+  {
+    check_not_reduced("map_info");
+    gdal_map_info(*data_set(), M);
+  }
   std::string linear_unit_name() const;
   double linear_unit_scale() const;
   std::optional<double> vertical_linear_unit_scale() const;
@@ -398,7 +402,31 @@ public:
   {
     if(is_closed())
       throw Exception("File has already been closed");
+    check_not_reduced("rpc");
     gdal_rpc(*data_set(), R);
+  }
+
+  //-----------------------------------------------------------------------
+  /// Throw if the band is an overview (a reduced size band) of the
+  /// dataset: the dataset's metadata is for the full size, and the
+  /// readers scale it to the band, so a set through an overview would
+  /// write the overview's values as the full size's (P16 S16).
+  //-----------------------------------------------------------------------
+
+  void check_not_reduced(const std::string& What) const
+  {
+    if(!raster_band_)
+      return;
+    if(raster_band_->GetXSize() != data_set_->GetRasterXSize() ||
+       raster_band_->GetYSize() != data_set_->GetRasterYSize()) {
+      Exception e;
+      e << "Can't set the " << What << " through an overview (a band of "
+        << raster_band_->GetYSize() << " x " << raster_band_->GetXSize()
+        << " in a dataset of " << data_set_->GetRasterYSize() << " x "
+        << data_set_->GetRasterXSize()
+        << "): set it on the full resolution image";
+      throw e;
+    }
   }
   virtual void print(std::ostream& Os) const;
 protected:

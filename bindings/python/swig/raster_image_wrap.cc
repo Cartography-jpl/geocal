@@ -8898,7 +8898,7 @@ SWIGINTERN PyObject *_wrap_RasterImage_read__SWIG_1(PyObject *self, Py_ssize_t n
   }
   {
     // Treat as pointer for the purposes of the macro
-    /*@SWIG:/ssdata/smyth/geocal-repo/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
+    /*@SWIG:/data2/smythdata/geocal-1.28/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
     // Copy out dimensions and stride from blitz array
     npy_intp dims[2], stride[2];
     for(int i = 0; i < 2; ++i) {
@@ -9011,7 +9011,7 @@ SWIGINTERN PyObject *_wrap_RasterImage_read_with_pad__SWIG_0(PyObject *self, Py_
   }
   {
     // Treat as pointer for the purposes of the macro
-    /*@SWIG:/ssdata/smyth/geocal-repo/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
+    /*@SWIG:/data2/smythdata/geocal-1.28/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
     // Copy out dimensions and stride from blitz array
     npy_intp dims[2], stride[2];
     for(int i = 0; i < 2; ++i) {
@@ -9116,7 +9116,7 @@ SWIGINTERN PyObject *_wrap_RasterImage_read_with_pad__SWIG_1(PyObject *self, Py_
   }
   {
     // Treat as pointer for the purposes of the macro
-    /*@SWIG:/ssdata/smyth/geocal-repo/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
+    /*@SWIG:/data2/smythdata/geocal-1.28/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
     // Copy out dimensions and stride from blitz array
     npy_intp dims[2], stride[2];
     for(int i = 0; i < 2; ++i) {
@@ -9250,7 +9250,7 @@ SWIGINTERN PyObject *_wrap_RasterImage_read_double(PyObject *self, PyObject *arg
   }
   {
     // Treat as pointer for the purposes of the macro
-    /*@SWIG:/ssdata/smyth/geocal-repo/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
+    /*@SWIG:/data2/smythdata/geocal-1.28/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
     // Copy out dimensions and stride from blitz array
     npy_intp dims[2], stride[2];
     for(int i = 0; i < 2; ++i) {
@@ -9363,7 +9363,7 @@ SWIGINTERN PyObject *_wrap_RasterImage_read_double_with_pad__SWIG_0(PyObject *se
   }
   {
     // Treat as pointer for the purposes of the macro
-    /*@SWIG:/ssdata/smyth/geocal-repo/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
+    /*@SWIG:/data2/smythdata/geocal-1.28/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
     // Copy out dimensions and stride from blitz array
     npy_intp dims[2], stride[2];
     for(int i = 0; i < 2; ++i) {
@@ -9468,7 +9468,7 @@ SWIGINTERN PyObject *_wrap_RasterImage_read_double_with_pad__SWIG_1(PyObject *se
   }
   {
     // Treat as pointer for the purposes of the macro
-    /*@SWIG:/ssdata/smyth/geocal-repo/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
+    /*@SWIG:/data2/smythdata/geocal-1.28/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
     // Copy out dimensions and stride from blitz array
     npy_intp dims[2], stride[2];
     for(int i = 0; i < 2; ++i) {
@@ -9598,7 +9598,7 @@ SWIGINTERN PyObject *_wrap_RasterImage_read__SWIG_2(PyObject *self, Py_ssize_t n
   }
   {
     // Treat as pointer for the purposes of the macro
-    /*@SWIG:/ssdata/smyth/geocal-repo/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
+    /*@SWIG:/data2/smythdata/geocal-1.28/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
     // Copy out dimensions and stride from blitz array
     npy_intp dims[2], stride[2];
     for(int i = 0; i < 2; ++i) {
@@ -10710,7 +10710,7 @@ SWIGINTERN PyObject *_wrap_RasterImage_coordinate__SWIG_1(PyObject *self, Py_ssi
   }
   {
     // Treat as pointer for the purposes of the macro
-    /*@SWIG:/ssdata/smyth/geocal-repo/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
+    /*@SWIG:/data2/smythdata/geocal-1.28/./swig_rules/include/swig_array.i,195,%blitz_to_numpy@*/
     // Copy out dimensions and stride from blitz array
     npy_intp dims[2], stride[2];
     for(int i = 0; i < 2; ++i) {
@@ -15096,6 +15096,11 @@ static PyMethodDef SwigMethods[] = {
 		"know that in the copy command. This function indicates if we need a double or\n"
 		"not.  \n"
 		"\n"
+		"The int reads (read, operator(), read_ptr) always give int, truncated; values\n"
+		"outside the range of int (a UInt32 above 2^31 - 1, a large float) don't fit\n"
+		"there and come out wrong with no error: use read_double for those (bug hunt\n"
+		"finding 51).  \n"
+		"\n"
 		""},
 	 { "RasterImage__v_number_line", _wrap_RasterImage__v_number_line, METH_O, "\n"
 		"RasterImage__v_number_line(RasterImage self) -> int\n"
@@ -15519,6 +15524,11 @@ static PyMethodDef SwigMethods_proxydocs[] = {
 		"That is true of many images. But we actually need to use double, then we need to\n"
 		"know that in the copy command. This function indicates if we need a double or\n"
 		"not.  \n"
+		"\n"
+		"The int reads (read, operator(), read_ptr) always give int, truncated; values\n"
+		"outside the range of int (a UInt32 above 2^31 - 1, a large float) don't fit\n"
+		"there and come out wrong with no error: use read_double for those (bug hunt\n"
+		"finding 51).  \n"
 		"\n"
 		""},
 	 { "RasterImage__v_number_line", _wrap_RasterImage__v_number_line, METH_O, "\n"

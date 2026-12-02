@@ -158,7 +158,9 @@ public:
   virtual int number_tile_sample() const {return number_sample();}
 
 //-----------------------------------------------------------------------
-/// Return pixel value at given line and sample.
+/// Return pixel value at given line and sample, as an int (truncated;
+/// a value outside the range of int, e.g. a UInt32 above 2^31 - 1,
+/// comes out wrong with no error: use read_double for those).
 //-----------------------------------------------------------------------
 
   int operator()(int Line, int Sample) const
@@ -182,6 +184,11 @@ public:
 /// represented as a int. That is true of many images. But we actually
 /// need to use double, then we need to know that in the copy command.
 /// This function indicates if we need a double or not.
+///
+/// The int reads (read, operator(), read_ptr) always give int,
+/// truncated; values outside the range of int (a UInt32 above
+/// 2^31 - 1, a large float) don't fit there and come out wrong with no
+/// error: use read_double for those (bug hunt finding 51).
 //-----------------------------------------------------------------------
 
   virtual bool copy_needs_double() const {return false;}

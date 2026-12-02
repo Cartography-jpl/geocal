@@ -208,6 +208,33 @@ AirMspiL1b1File::field_names([[maybe_unused]] int Row_index) const
 }
 
 //-----------------------------------------------------------------------
+/// The field a row's data is read from: the one the swath name ends
+/// with ("I" for "660-I", "Q" for "865-Q", "U" for "865-U"), or "I" if
+/// the row has no such field. A row with neither raises. (Before P16
+/// S52 the data was always read from "I", which the Q and U rows don't
+/// have, so they couldn't be read.)
+//-----------------------------------------------------------------------
+
+std::string AirMspiL1b1File::field_name(int Row_index) const
+{
+  std::vector<std::string> fields = field_names(Row_index);
+  std::string swath = swath_name(Row_index);
+  std::string::size_type p = swath.rfind('-');
+  if(p != std::string::npos) {
+    std::string f = swath.substr(p + 1);
+    if(std::ranges::find(fields, f) != fields.end())
+      return f;
+  }
+  if(std::ranges::find(fields, "I") != fields.end())
+    return "I";
+  Exception e;
+  e << "Row index " << Row_index << " (swath " << swath
+    << ") has no field named by its swath and no \"I\" field in file "
+    << fname.description();
+  throw e;
+}
+
+//-----------------------------------------------------------------------
 /// Return the granule id.
 //-----------------------------------------------------------------------
 
@@ -226,9 +253,10 @@ void AirMspiL1b1File::read_tile(
     [[maybe_unused]] float* Res) const
 {
 #ifdef HAVE_MSPI_SHARED
-  boost::multi_array<float, 2> d = l1b1_reader()->read_data(
-      row_number_to_use(), "I", static_cast<int>(Min_index[0] + min_l1b1_line),
-      static_cast<int>(Max_index[0] - Min_index[0]));
+  boost::multi_array<float, 2> d =
+      l1b1_reader()->read_data(row_number_to_use(), field_to_use(),
+                               static_cast<int>(Min_index[0] + min_l1b1_line),
+                               static_cast<int>(Max_index[0] - Min_index[0]));
   for(boost::multi_array<float, 2>::index i = 0;
       i < static_cast<boost::multi_array<float, 2>::index>(d.shape()[0]); ++i)
     for(auto j = Min_index[1]; j < Max_index[1]; ++j, ++Res)

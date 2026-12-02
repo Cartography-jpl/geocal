@@ -58,6 +58,15 @@ public:
 
   std::string swath_to_use() const { return swath_name(row_index_to_use_); }
 
+  std::string field_name(int Row_index) const;
+
+  //-----------------------------------------------------------------------
+  /// The field of the row we use that the data is read from (see
+  /// field_name).
+  //-----------------------------------------------------------------------
+
+  std::string field_to_use() const { return field_name(row_index_to_use_); }
+
   //-----------------------------------------------------------------------
   /// Row index to use. Setting it changes the row the data and time()
   /// come from, and the file's size() to that row's number of frames

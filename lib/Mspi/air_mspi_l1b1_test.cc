@@ -58,6 +58,32 @@ BOOST_AUTO_TEST_CASE(air_mspi_l1b1)
 #endif
 }
 
+BOOST_AUTO_TEST_CASE(q_and_u_rows)
+{
+#ifdef HAVE_MSPI_SHARED
+  // P16 S52: a Q or U row is read from its own field (it was always "I",
+  // which these rows don't have, so reading them raised)
+  auto f =
+      std::make_shared<AirMspiL1b1File>(mspi_test_data_dir() + "3.l1b1.hdf5");
+  BOOST_CHECK_EQUAL(f->field_to_use(), "I");
+  BOOST_CHECK_EQUAL(f->field_name(2), "Q");
+  BOOST_CHECK_EQUAL(f->field_name(1), "U");
+  BOOST_CHECK_EQUAL(f->field_name(0), "I");
+  // Expected values read from the file with h5py (865-Q/Q, 865-U/U)
+  f->row_index_to_use(2);
+  AirMspiL1b1 q(f);
+  BOOST_CHECK_CLOSE(q.read_double(5, 700, 1, 1)(0, 0), 0.0019867532, 1e-4);
+  BOOST_CHECK_CLOSE(q.read_double(0, 0, 1, 1)(0, 0), 0.0038240459, 1e-4);
+  f->row_index_to_use(1);
+  AirMspiL1b1 u(f);
+  BOOST_CHECK_CLOSE(u.read_double(5, 700, 1, 1)(0, 0), -0.0016101439, 1e-4);
+  BOOST_CHECK_CLOSE(u.read_double(0, 0, 1, 1)(0, 0), 0.004663177, 1e-4);
+#else
+  BOOST_WARN_MESSAGE(false, "Skipping AirMspiL1b1 test, because we haven't "
+                            "build with MSPI_SHARED support");
+#endif
+}
+
 BOOST_AUTO_TEST_CASE(serialization)
 {
 #ifdef HAVE_MSPI_SHARED

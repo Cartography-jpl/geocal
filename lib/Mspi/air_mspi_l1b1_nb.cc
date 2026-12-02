@@ -28,6 +28,10 @@ void init_air_mspi_l1b1(nb::module_& m)
         "Tile_number_sample"_a = -1, "Number_tile"_a = 4);
     c.def("field_names", &AirMspiL1b1File::field_names, "Row_index"_a,
           doc("field_names"));
+    c.def("field_name", &AirMspiL1b1File::field_name, "Row_index"_a,
+          doc("field_name"));
+    c.def_prop_ro("field_to_use", &AirMspiL1b1File::field_to_use,
+                  doc("field_to_use"));
     c.def("wavelength", &AirMspiL1b1File::wavelength, "Row_index"_a,
           doc("wavelength"));
     c.def("polarization_angle", &AirMspiL1b1File::polarization_angle,

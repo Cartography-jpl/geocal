@@ -142,7 +142,7 @@ class ImageCoordinate(geocal_swig.generic_object.GenericObject):
     This describes an image coordinate.  
 
     We also define the print operator <<, and equality operator ==. Two image
-    coordinates are considers equal if they are within 0.01 in the line and sample.  
+    coordinates are considered equal if they are within 0.02 in the line and sample.  
 
     The convention used throughout GeoCal is that an integer value of the
     ImageCoordinate line or sample refers to the center of a pixel. This means the

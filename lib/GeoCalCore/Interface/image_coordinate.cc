@@ -55,7 +55,7 @@ void ImageCoordinateWithDerivative::print(std::ostream& Os) const
 //-----------------------------------------------------------------------
 /// \ingroup Miscellaneous
 /// Test for the equality between two ImageCoordinates. This is done
-/// with a tolerance, if the line and sample are with 0.01 of each
+/// with a tolerance, if the line and sample are within 0.02 of each
 /// other than we consider the ImageCoordinates as equal.
 //-----------------------------------------------------------------------
 
@@ -78,7 +78,7 @@ void VicarImageCoordinate::print(std::ostream& Os) const
 //-----------------------------------------------------------------------
 /// \ingroup Miscellaneous
 /// Test for the equality between two VicarImageCoordinates. This is done
-/// with a tolerance, if the line and sample are with 0.01 of each
+/// with a tolerance, if the line and sample are within 0.02 of each
 /// other than we consider the VicarImageCoordinates as equal.
 //-----------------------------------------------------------------------
 

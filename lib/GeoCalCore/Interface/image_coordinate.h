@@ -11,7 +11,7 @@ namespace GeoCal {
     This describes an image coordinate.
 
     We also define the print operator <<, and equality operator ==.
-    Two image coordinates are considers equal if they are within 0.01
+    Two image coordinates are considered equal if they are within 0.02
     in the line and sample.
 
     The convention used throughout GeoCal is that an integer value of
@@ -65,7 +65,7 @@ bool operator==(const ImageCoordinate& C1, const ImageCoordinate& C2);
 //-----------------------------------------------------------------------
 /// \ingroup Miscellaneous
 /// Test for the inequality between two ImageCoordinates. This is done
-/// with a tolerance, if the line and sample are with 0.01 of each
+/// with a tolerance, if the line and sample are within 0.02 of each
 /// other than we consider the ImageCoordinates as equal.
 //-----------------------------------------------------------------------
 
@@ -126,7 +126,7 @@ bool operator==(const VicarImageCoordinate& C1, const VicarImageCoordinate& C2);
 //-----------------------------------------------------------------------
 /// \ingroup Miscellaneous
 /// Test for the inequality between two VicarImageCoordinates. This is done
-/// with a tolerance, if the line and sample are with 0.01 of each
+/// with a tolerance, if the line and sample are within 0.02 of each
 /// other than we consider the VicarImageCoordinates as equal.
 //-----------------------------------------------------------------------
 

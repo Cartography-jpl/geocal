@@ -144,6 +144,13 @@ blitz::Array<double, 2> TiePoint::ic_sigma() const
 blitz::Array<double, 2> TiePoint::ic_pred
 (const IgcCollection& Igccol) const
 {
+  // Finding 155: this used to dereference a null ground location
+  if(!ground_location()) {
+    Exception e;
+    e << "TiePoint " << id() << " has no ground location, which ic_pred "
+      << "and ic_diff need";
+    throw e;
+  }
   blitz::Array<double, 2> res(2, number_image());
   double nanv = nan("");
   for(int i = 0; i < number_image(); ++i)

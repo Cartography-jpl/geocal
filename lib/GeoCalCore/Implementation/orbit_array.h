@@ -135,6 +135,16 @@ inline void OrbitArray<PositionType, TimeCreatorType>::init(
   }
   min_tm = std::max(att_map.begin()->first, pos_map.begin()->first);
   max_tm = std::min(att_map.rbegin()->first, pos_map.rbegin()->first);
+  // The orbit is where both have data (P16 S37: ranges that didn't
+  // overlap gave an orbit whose every time raised later)
+  if(max_tm < min_tm) {
+    Exception e;
+    e << "OrbitArray: the ephemeris (" << pos_map.begin()->first << " to "
+      << pos_map.rbegin()->first << ") and the attitude ("
+      << att_map.begin()->first << " to " << att_map.rbegin()->first
+      << ") don't overlap";
+    throw e;
+  }
   orbit_data_map[min_tm] = nullptr;
   orbit_data_map[max_tm] = nullptr;
   double tdelta = (max_tm - min_tm) / Att_time.rows();

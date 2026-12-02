@@ -140,6 +140,16 @@ BOOST_AUTO_TEST_CASE(bad_arguments)
   BOOST_CHECK_THROW(
       OrbitArray_Eci_TimePgs(eph_time, eph_pos, eph_vel, att_time, bad_quat),
       Exception);
+  // P16 S37: ephemeris and attitude ranges that don't overlap are refused
+  // when the orbit is made (every orbit_data raised later)
+  Array<double, 1> late_att(att_time.copy());
+  late_att += 1e6;
+  try {
+    OrbitArray_Eci_TimePgs o(eph_time, eph_pos, eph_vel, late_att, att_quat);
+    BOOST_ERROR("Should have thrown");
+  } catch(const Exception& e) {
+    BOOST_CHECK(std::string(e.what()).contains("don't overlap"));
+  }
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

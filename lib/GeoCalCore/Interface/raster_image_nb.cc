@@ -221,8 +221,11 @@ void init_raster_image(nb::module_& m)
   m.def("fill_image", &fill_image, "Img"_a, "Fill_value"_a = 0,
         "diagnostic"_a = false, "Tile_nline"_a = -1, "Tile_nsamp"_a = -1,
         cxx_python_rules_nb::doc("GeoCal::fill_image"));
-  cxx_python_rules_nb::unhashable(
-      nb::bind_vector<std::vector<std::shared_ptr<RasterImage>>>(
-          m, "Vector_RasterImage", nb::dynamic_attr(),
-          nb::is_weak_referenceable()));
+  {
+    auto c = cxx_python_rules_nb::unhashable(
+        nb::bind_vector<std::vector<std::shared_ptr<RasterImage>>>(
+            m, "Vector_RasterImage", nb::dynamic_attr(),
+            nb::is_weak_referenceable()));
+    cxx_python_rules_nb::pickle_vector(c);
+  }
 }

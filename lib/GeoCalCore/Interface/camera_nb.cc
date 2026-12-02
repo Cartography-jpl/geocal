@@ -444,7 +444,11 @@ void init_camera(nb::module_& m)
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<SimpleCamera>();
   }
-  cxx_python_rules_nb::unhashable(
-      nb::bind_vector<std::vector<std::shared_ptr<Camera>>>(
-          m, "Vector_Camera", nb::dynamic_attr(), nb::is_weak_referenceable()));
+  {
+    auto c = cxx_python_rules_nb::unhashable(
+        nb::bind_vector<std::vector<std::shared_ptr<Camera>>>(
+            m, "Vector_Camera", nb::dynamic_attr(),
+            nb::is_weak_referenceable()));
+    cxx_python_rules_nb::pickle_vector(c);
+  }
 }

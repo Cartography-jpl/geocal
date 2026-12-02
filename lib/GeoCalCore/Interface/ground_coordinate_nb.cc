@@ -288,8 +288,11 @@ void init_ground_coordinate(nb::module_& m)
       },
       "T"_a, "Ci"_a, "Ci_with_der"_a, "Vel_ci"_a,
       cxx_python_rules_nb::doc("GeoCal::convert_position_and_velocity"));
-  cxx_python_rules_nb::unhashable(
-      nb::bind_vector<std::vector<std::shared_ptr<GroundCoordinate>>>(
-          m, "Vector_GroundCoordinate", nb::dynamic_attr(),
-          nb::is_weak_referenceable()));
+  {
+    auto c = cxx_python_rules_nb::unhashable(
+        nb::bind_vector<std::vector<std::shared_ptr<GroundCoordinate>>>(
+            m, "Vector_GroundCoordinate", nb::dynamic_attr(),
+            nb::is_weak_referenceable()));
+    cxx_python_rules_nb::pickle_vector(c);
+  }
 }

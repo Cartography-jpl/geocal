@@ -71,11 +71,18 @@ void init_image_coordinate(nb::module_& m)
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<ImageCoordinateWithDerivative>();
   }
-  cxx_python_rules_nb::unhashable(nb::bind_vector<std::vector<ImageCoordinate>>(
-      m, "Vector_ImageCoordinate", nb::dynamic_attr(),
-      nb::is_weak_referenceable()));
-  cxx_python_rules_nb::unhashable(
-      nb::bind_vector<std::vector<std::shared_ptr<ImageCoordinate>>>(
-          m, "Vector_ImageCoordinatePtr", nb::dynamic_attr(),
-          nb::is_weak_referenceable()));
+  {
+    auto c = cxx_python_rules_nb::unhashable(
+        nb::bind_vector<std::vector<ImageCoordinate>>(
+            m, "Vector_ImageCoordinate", nb::dynamic_attr(),
+            nb::is_weak_referenceable()));
+    cxx_python_rules_nb::pickle_vector(c);
+  }
+  {
+    auto c = cxx_python_rules_nb::unhashable(
+        nb::bind_vector<std::vector<std::shared_ptr<ImageCoordinate>>>(
+            m, "Vector_ImageCoordinatePtr", nb::dynamic_attr(),
+            nb::is_weak_referenceable()));
+    cxx_python_rules_nb::pickle_vector(c);
+  }
 }

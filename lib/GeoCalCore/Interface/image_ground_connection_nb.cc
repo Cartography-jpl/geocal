@@ -1283,8 +1283,11 @@ void init_image_ground_connection(nb::module_& m)
     geocal_nb::igc_extras(c);
     cxx_python_rules_nb::register_type<ImageGroundConnectionCopy>();
   }
-  cxx_python_rules_nb::unhashable(
-      nb::bind_vector<std::vector<std::shared_ptr<ImageGroundConnection>>>(
-          m, "Vector_ImageGroundConnection", nb::dynamic_attr(),
-          nb::is_weak_referenceable()));
+  {
+    auto c = cxx_python_rules_nb::unhashable(
+        nb::bind_vector<std::vector<std::shared_ptr<ImageGroundConnection>>>(
+            m, "Vector_ImageGroundConnection", nb::dynamic_attr(),
+            nb::is_weak_referenceable()));
+    cxx_python_rules_nb::pickle_vector(c);
+  }
 }

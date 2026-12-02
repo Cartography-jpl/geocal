@@ -63,7 +63,11 @@ void init_feature_detector(nb::module_& m)
     cxx_python_rules_nb::printable(c);
     cxx_python_rules_nb::register_type<FeatureDetector>();
   }
-  cxx_python_rules_nb::unhashable(nb::bind_vector<std::vector<InterestPoint>>(
-      m, "Vector_InterestPoint", nb::dynamic_attr(),
-      nb::is_weak_referenceable()));
+  {
+    auto c = cxx_python_rules_nb::unhashable(
+        nb::bind_vector<std::vector<InterestPoint>>(
+            m, "Vector_InterestPoint", nb::dynamic_attr(),
+            nb::is_weak_referenceable()));
+    cxx_python_rules_nb::pickle_vector(c);
+  }
 }

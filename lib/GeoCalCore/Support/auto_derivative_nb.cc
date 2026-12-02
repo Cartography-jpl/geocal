@@ -206,8 +206,11 @@ void init_auto_derivative(nb::module_& m)
         static_cast<AutoDerivative<double> (*)(const AutoDerivative<double>&)>(
             &std::atan),
         "x"_a, cxx_python_rules_nb::doc("GeoCal::atan"));
-  cxx_python_rules_nb::unhashable(
-      nb::bind_vector<std::vector<AutoDerivative<double>>>(
-          m, "vector_auto_derivative", nb::dynamic_attr(),
-          nb::is_weak_referenceable()));
+  {
+    auto c = cxx_python_rules_nb::unhashable(
+        nb::bind_vector<std::vector<AutoDerivative<double>>>(
+            m, "vector_auto_derivative", nb::dynamic_attr(),
+            nb::is_weak_referenceable()));
+    cxx_python_rules_nb::pickle_vector(c);
+  }
 }

@@ -16,7 +16,11 @@ void init_geocal_time_include(nb::module_& m)
         m, "Vector_Time", nb::dynamic_attr(), nb::is_weak_referenceable()));
     cxx_python_rules_nb::pickle_vector(c);
   }
-  cxx_python_rules_nb::unhashable(
-      nb::bind_vector<std::vector<std::shared_ptr<Time>>>(
-          m, "Vector_Time2", nb::dynamic_attr(), nb::is_weak_referenceable()));
+  {
+    auto c = cxx_python_rules_nb::unhashable(
+        nb::bind_vector<std::vector<std::shared_ptr<Time>>>(
+            m, "Vector_Time2", nb::dynamic_attr(),
+            nb::is_weak_referenceable()));
+    cxx_python_rules_nb::pickle_vector(c);
+  }
 }

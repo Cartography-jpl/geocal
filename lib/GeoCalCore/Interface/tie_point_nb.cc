@@ -75,10 +75,13 @@ void init_tie_point(nb::module_& m)
     cxx_python_rules_nb::pickle_serialization(c);
     cxx_python_rules_nb::register_type<TiePoint>();
   }
-  cxx_python_rules_nb::unhashable(
-      nb::bind_vector<std::vector<std::shared_ptr<TiePoint>>>(
-          m, "TiePointVector", nb::dynamic_attr(),
-          nb::is_weak_referenceable()));
+  {
+    auto c = cxx_python_rules_nb::unhashable(
+        nb::bind_vector<std::vector<std::shared_ptr<TiePoint>>>(
+            m, "TiePointVector", nb::dynamic_attr(),
+            nb::is_weak_referenceable()));
+    cxx_python_rules_nb::pickle_vector(c);
+  }
   {
     // Not nanobind bases (nanobind allows one, never a virtual one): std::vector<std::shared_ptr<TiePoint>>; their methods are bound here.
     const auto doc = cxx_python_rules_nb::docs("GeoCal::TiePointCollection");

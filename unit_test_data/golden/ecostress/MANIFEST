@@ -13,7 +13,7 @@
 #         file:NAME       the bytes of NAME (what geocal 1.28 wrote)
 #         fnv:HASH:SIZE   64 bit FNV-1a hash and size (what geocal 1.28 wrote)
 c2_38184_tpcol_sba.xml.gz GeoCal::TiePointCollection geocal same
-c2_38184_igccol_sba.xml.gz Ecostress::EcostressIgcCollection ecostress+data fnv:b19e4ef082b67ba2:72343097
+c2_38184_igccol_sba.xml.gz Ecostress::EcostressIgcCollection ecostress+data fnv:d957ffee8a6750c9:72344097
 c3_11779_scene_1_scan_mirror.xml.gz Ecostress::EcostressScanMirror ecostress same
 c3_11779_scene_1_time_table.xml.gz Ecostress::EcostressTimeTable ecostress same
 c3_unit_03663_scene_1_time_table.xml.gz Ecostress::EcostressTimeTable ecostress same

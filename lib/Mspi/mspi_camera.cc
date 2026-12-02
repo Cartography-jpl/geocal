@@ -46,6 +46,27 @@ void MspiCamera::read_config_file(const std::string& File_name,
     config.add_file(Extra_config_file);
 
 //-------------------------------------------------------
+// Only the current camera model format is read. Say so if a
+// keyword it needs is missing, rather than only naming the
+// keyword (geocal 2.0 finding 207: the older AirMSPI files have
+// origin<row> lines and no row_numbers, X0 or Y0).
+//-------------------------------------------------------
+
+  const char* needed_key[] = {"sample_pitch", "row_numbers", "X0", "Y0"};
+  for(int i = 0; i < 4; ++i)
+    if(!config.have_key(needed_key[i])) {
+      Exception e;
+      e << "The MSPI camera model file " << File_name;
+      if(Extra_config_file != "")
+	e << " (with " << Extra_config_file << ")";
+      e << " has no '" << needed_key[i] << "' keyword. It may be in the old "
+	<< "camera model format (origin<row> lines in place of row_numbers, "
+	<< "X0 and Y0), which MspiCamera doesn't read: convert it to the "
+	<< "current format first.";
+      throw e;
+    }
+
+//-------------------------------------------------------
 // Get camera mode
 // 0 = MSPI/AirMspi; 1 = AirMSPI2
 //-------------------------------------------------------

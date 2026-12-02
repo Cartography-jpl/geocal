@@ -8,6 +8,9 @@ namespace GeoCal {
 
 /****************************************************************//**
   This is an ImageGroundConnection for GroundMspi.
+
+  Start_elevation_angle is a zenith angle, see GroundMspiOrbit for
+  the convention.
 *******************************************************************/
 
 class GroundMspiIgc : public virtual IpiImageGroundConnection {

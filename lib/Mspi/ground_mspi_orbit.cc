@@ -18,7 +18,9 @@ GEOCAL_IMPLEMENT(GroundMspiOrbit);
 #endif
 
 //-----------------------------------------------------------------------
-/// Constructor. The azimuth and zenith angles should be in degrees.
+/// Orbit data at time T. The zenith angle is
+/// start_elevation_angle() + (T - start_time()) * rotation_rate() (a
+/// zenith angle despite the name, see the class comment).
 //-----------------------------------------------------------------------
 
 boost::shared_ptr<OrbitData> 

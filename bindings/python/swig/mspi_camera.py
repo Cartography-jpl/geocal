@@ -147,6 +147,14 @@ class MspiCamera(geocal_swig.quaternion_camera.QuaternionCamera):
 
     This is the MSPI camera model.  
 
+    This reads the current camera model configuration format, with row_numbers, X0
+    and Y0 keywords and b<row> terms that include Y0. The older AirMSPI format (for
+    example the operations area's AIRMSPI_CONFIG_CAMERA_MODEL_0005 and _0006 files),
+    with origin<row> lines in place of row_numbers, X0 and Y0 and b<row> terms
+    without Y0 folded in, isn't read: such a file gives an error saying it may be in
+    the old format. Convert it first (origin<row> to row_numbers, X0 and Y0, and Y0
+    folded into the b<row> terms).  
+
     References: [1] Veljko Jovanovic, "Algorithm Theoretical Basis and
     processing software design consideration for GroundMSPI L1B2
     process", Rev A.1, April 4, 2012.  

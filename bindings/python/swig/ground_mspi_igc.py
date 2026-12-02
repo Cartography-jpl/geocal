@@ -148,6 +148,8 @@ class GroundMspiIgc(geocal_swig.ipi_image_ground_connection.IpiImageGroundConnec
 
     This is an ImageGroundConnection for GroundMspi.  
 
+    Start_elevation_angle is a zenith angle, see GroundMspiOrbit for the convention.  
+
     C++ includes: ground_mspi_igc.h
 
     """

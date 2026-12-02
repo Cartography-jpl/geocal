@@ -173,6 +173,10 @@ std::vector<std::string> Msp::msp_model_list(const std::string& Plugin)
       boost::make_shared<MSP::SMS::SensorModelService>();
 
     const csm::Plugin* t = csm::Plugin::findPlugin(Plugin);
+    // findPlugin returns a null pointer for a plugin that isn't
+    // registered (this used to crash, geocal 2.0 finding 186)
+    if(!t)
+      throw Exception("Could not find the MSP plugin '" + Plugin + "'");
     std::vector<std::string> res;
     for(int i = 0; i < (int) t->getNumModels(); ++i)
       res.push_back(t->getModelName(i));

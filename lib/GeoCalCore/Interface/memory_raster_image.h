@@ -125,6 +125,21 @@ public:
     }
 
 //-----------------------------------------------------------------------
+/// Variation of constructor that shares the data of a blitz array
+/// (a reference, counted by blitz, so the data lives as long as this
+/// object does, whatever happens to the array it came from). The
+/// array must be contiguous in C order.
+//-----------------------------------------------------------------------
+
+  explicit MemoryRasterImageRef(const blitz::Array<T, 2>& Data)
+    : RasterImageVariable(Data.rows(), Data.cols()),
+      data_(const_cast<T*>(check_contiguous(Data)),
+	    boost::extents[Data.rows()][Data.cols()]),
+      blitz_data_(Data)
+    {
+    }
+
+//-----------------------------------------------------------------------
 /// Variation of constructor that takes ownership of an underlying
 /// vector with the data. This can give a simpler interface in
 /// instances where we don't want to maintain ownership outside of
@@ -207,8 +222,17 @@ public:
 	 << number_sample() << " all in memory\n";
   }
  private:
+  static const T* check_contiguous(const blitz::Array<T, 2>& Data)
+  {
+    if(Data.cols() > 0 && Data.rows() > 0 &&
+       (Data.stride(1) != 1 || Data.stride(0) != Data.cols()))
+      throw Exception("MemoryRasterImageRef needs a contiguous array in C order");
+    return Data.data();
+  }
   boost::multi_array_ref<T, 2> data_; ///< Underlying data.
   boost::shared_ptr<std::vector<T> > raw_data_;
+  blitz::Array<T, 2> blitz_data_; ///< Shared data, if from a blitz array
+
 };
 
 }

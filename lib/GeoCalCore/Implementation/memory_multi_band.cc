@@ -25,9 +25,12 @@ MemoryMultiBand::MemoryMultiBand(const RasterImageMultiBand& R)
   data_.resize(R.number_band(), nl, ns);
   for(int i = 0; i < R.number_band(); ++i) {
     R.raster_image(i).read_ptr(0, 0, nl, ns, &data_(i, 0, 0));
+    // The bands share data_ (blitz counts the references), so a band
+    // keeps its data when the MemoryMultiBand is gone (finding 32; this
+    // was a plain pointer into data_).
     raster_image_.push_back(boost::shared_ptr<RasterImage>
-			    (new MemoryRasterImageRef<int>(&data_(i, 0, 0), nl,
-							   ns)));
+      (new MemoryRasterImageRef<int>(data_(i, blitz::Range::all(),
+					   blitz::Range::all()))));
   }
 }
 

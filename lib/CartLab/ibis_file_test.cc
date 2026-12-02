@@ -51,6 +51,57 @@ BOOST_AUTO_TEST_CASE(ibis_file_create)
   BOOST_CHECK_EQUAL(f2.column<std::string>(5).data[1], "abcdefghij");
 }
 
+// set_column_type updates column_data_type, and the type survives a
+// flush (which closes the IBIS file) (bug hunt finding 131)
+BOOST_AUTO_TEST_CASE(set_column_type_and_flush)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  std::vector<std::string> fmt(2);
+  fmt[0] = "HALF";
+  fmt[1] = "FULL";
+  {
+    IbisFile f("test_out/ibis_settype_flush.img", 3, fmt);
+    for(int i = 0; i < 3; ++i) {
+      f.data<VicarHalf>(i, 0) = (VicarHalf) (100 + i);
+      f.data<VicarFull>(i, 1) = 200 + i;
+    }
+  }
+  {
+    IbisFile f("test_out/ibis_settype_flush.img", IbisFile::UPDATE);
+    f.set_column_type(0, IbisFile::VICAR_DOUBLE);
+    BOOST_CHECK_EQUAL(f.column_data_type(0), IbisFile::VICAR_DOUBLE);
+    BOOST_CHECK_CLOSE(f.data<VicarDouble>(1, 0), 101.0, 1e-8);
+    f.data<VicarDouble>(0, 0) = 7;
+    f.mark_updated(0);
+    f.flush();
+    f.data<VicarDouble>(1, 0) = 8;
+    f.mark_updated(0);
+  }
+  IbisFile g("test_out/ibis_settype_flush.img");
+  BOOST_CHECK_EQUAL(g.data<VicarHalf>(0, 0), 7);
+  BOOST_CHECK_EQUAL(g.data<VicarHalf>(1, 0), 8);
+  BOOST_CHECK_EQUAL(g.data<VicarHalf>(2, 0), 102);
+  BOOST_CHECK_EQUAL(g.data<VicarFull>(2, 1), 202);
+}
+
+// data_get and data_set (what python indexes through) check the row,
+// rather than reading past the column's buffer (bug hunt finding 69)
+BOOST_AUTO_TEST_CASE(data_get_range_check)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  std::vector<std::string> fmt(1, "FULL");
+  IbisFile f("test_out/ibis_range.img", 3, fmt);
+  IbisColumn<VicarFull>& c = f.column<VicarFull>(0);
+  c.data_set(2, 12);
+  BOOST_CHECK_EQUAL(c.data_get(2), 12);
+  BOOST_CHECK_THROW(c.data_get(3), Exception);
+  BOOST_CHECK_THROW(c.data_get(-1), Exception);
+  BOOST_CHECK_THROW(c.data_set(3, 1), Exception);
+  BOOST_CHECK_THROW(c.data_set(-1, 1), Exception);
+}
+
 BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!VicarFile::vicar_available())

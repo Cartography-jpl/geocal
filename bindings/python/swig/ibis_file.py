@@ -183,11 +183,26 @@ class IbisColumn_byte(object):
 
     update = property(_ibis_file.IbisColumn_byte_update_get, _ibis_file.IbisColumn_byte_update_set, doc=r"""update : bool""")
 
+    def _column_index(self, i):
+      """Python's index rules: a negative index counts from the end, and an
+      index out of range raises IndexError, which also ends a for loop
+      over the column (bug hunt finding 69)."""
+      n = self.data_size
+      j = int(i)
+      if j < 0:
+        j += n
+      if j < 0 or j >= n:
+        raise IndexError("IbisColumn index %d out of range for size %d" % (i, n))
+      return j
+
+    def __len__(self):
+      return self.data_size
+
     def __getitem__(self, i):
       if isinstance(i, slice):
          return [self.data_get(j) for j in range(*i.indices(self.data_size)) ]
       else:
-         return self.data_get(i)
+         return self.data_get(self._column_index(i))
 
     def __setitem__(self, i, v):
       self.update = True
@@ -195,7 +210,7 @@ class IbisColumn_byte(object):
         for j,k in enumerate(range(*i.indices(self.data_size))):
            self.data_set(k, v[j])
       else:
-        self.data_set(i,v)
+        self.data_set(self._column_index(i),v)
 
     __swig_destroy__ = _ibis_file.delete_IbisColumn_byte
 
@@ -244,11 +259,26 @@ class IbisColumn_half(object):
 
     update = property(_ibis_file.IbisColumn_half_update_get, _ibis_file.IbisColumn_half_update_set, doc=r"""update : bool""")
 
+    def _column_index(self, i):
+      """Python's index rules: a negative index counts from the end, and an
+      index out of range raises IndexError, which also ends a for loop
+      over the column (bug hunt finding 69)."""
+      n = self.data_size
+      j = int(i)
+      if j < 0:
+        j += n
+      if j < 0 or j >= n:
+        raise IndexError("IbisColumn index %d out of range for size %d" % (i, n))
+      return j
+
+    def __len__(self):
+      return self.data_size
+
     def __getitem__(self, i):
       if isinstance(i, slice):
          return [self.data_get(j) for j in range(*i.indices(self.data_size)) ]
       else:
-         return self.data_get(i)
+         return self.data_get(self._column_index(i))
 
     def __setitem__(self, i, v):
       self.update = True
@@ -256,7 +286,7 @@ class IbisColumn_half(object):
         for j,k in enumerate(range(*i.indices(self.data_size))):
            self.data_set(k, v[j])
       else:
-        self.data_set(i,v)
+        self.data_set(self._column_index(i),v)
 
     __swig_destroy__ = _ibis_file.delete_IbisColumn_half
 
@@ -305,11 +335,26 @@ class IbisColumn_full(object):
 
     update = property(_ibis_file.IbisColumn_full_update_get, _ibis_file.IbisColumn_full_update_set, doc=r"""update : bool""")
 
+    def _column_index(self, i):
+      """Python's index rules: a negative index counts from the end, and an
+      index out of range raises IndexError, which also ends a for loop
+      over the column (bug hunt finding 69)."""
+      n = self.data_size
+      j = int(i)
+      if j < 0:
+        j += n
+      if j < 0 or j >= n:
+        raise IndexError("IbisColumn index %d out of range for size %d" % (i, n))
+      return j
+
+    def __len__(self):
+      return self.data_size
+
     def __getitem__(self, i):
       if isinstance(i, slice):
          return [self.data_get(j) for j in range(*i.indices(self.data_size)) ]
       else:
-         return self.data_get(i)
+         return self.data_get(self._column_index(i))
 
     def __setitem__(self, i, v):
       self.update = True
@@ -317,7 +362,7 @@ class IbisColumn_full(object):
         for j,k in enumerate(range(*i.indices(self.data_size))):
            self.data_set(k, v[j])
       else:
-        self.data_set(i,v)
+        self.data_set(self._column_index(i),v)
 
     __swig_destroy__ = _ibis_file.delete_IbisColumn_full
 
@@ -366,11 +411,26 @@ class IbisColumn_float(object):
 
     update = property(_ibis_file.IbisColumn_float_update_get, _ibis_file.IbisColumn_float_update_set, doc=r"""update : bool""")
 
+    def _column_index(self, i):
+      """Python's index rules: a negative index counts from the end, and an
+      index out of range raises IndexError, which also ends a for loop
+      over the column (bug hunt finding 69)."""
+      n = self.data_size
+      j = int(i)
+      if j < 0:
+        j += n
+      if j < 0 or j >= n:
+        raise IndexError("IbisColumn index %d out of range for size %d" % (i, n))
+      return j
+
+    def __len__(self):
+      return self.data_size
+
     def __getitem__(self, i):
       if isinstance(i, slice):
          return [self.data_get(j) for j in range(*i.indices(self.data_size)) ]
       else:
-         return self.data_get(i)
+         return self.data_get(self._column_index(i))
 
     def __setitem__(self, i, v):
       self.update = True
@@ -378,7 +438,7 @@ class IbisColumn_float(object):
         for j,k in enumerate(range(*i.indices(self.data_size))):
            self.data_set(k, v[j])
       else:
-        self.data_set(i,v)
+        self.data_set(self._column_index(i),v)
 
     __swig_destroy__ = _ibis_file.delete_IbisColumn_float
 
@@ -427,11 +487,26 @@ class IbisColumn_double(object):
 
     update = property(_ibis_file.IbisColumn_double_update_get, _ibis_file.IbisColumn_double_update_set, doc=r"""update : bool""")
 
+    def _column_index(self, i):
+      """Python's index rules: a negative index counts from the end, and an
+      index out of range raises IndexError, which also ends a for loop
+      over the column (bug hunt finding 69)."""
+      n = self.data_size
+      j = int(i)
+      if j < 0:
+        j += n
+      if j < 0 or j >= n:
+        raise IndexError("IbisColumn index %d out of range for size %d" % (i, n))
+      return j
+
+    def __len__(self):
+      return self.data_size
+
     def __getitem__(self, i):
       if isinstance(i, slice):
          return [self.data_get(j) for j in range(*i.indices(self.data_size)) ]
       else:
-         return self.data_get(i)
+         return self.data_get(self._column_index(i))
 
     def __setitem__(self, i, v):
       self.update = True
@@ -439,7 +514,7 @@ class IbisColumn_double(object):
         for j,k in enumerate(range(*i.indices(self.data_size))):
            self.data_set(k, v[j])
       else:
-        self.data_set(i,v)
+        self.data_set(self._column_index(i),v)
 
     __swig_destroy__ = _ibis_file.delete_IbisColumn_double
 
@@ -488,11 +563,26 @@ class IbisColumn_string(object):
 
     update = property(_ibis_file.IbisColumn_string_update_get, _ibis_file.IbisColumn_string_update_set, doc=r"""update : bool""")
 
+    def _column_index(self, i):
+      """Python's index rules: a negative index counts from the end, and an
+      index out of range raises IndexError, which also ends a for loop
+      over the column (bug hunt finding 69)."""
+      n = self.data_size
+      j = int(i)
+      if j < 0:
+        j += n
+      if j < 0 or j >= n:
+        raise IndexError("IbisColumn index %d out of range for size %d" % (i, n))
+      return j
+
+    def __len__(self):
+      return self.data_size
+
     def __getitem__(self, i):
       if isinstance(i, slice):
          return [self.data_get(j) for j in range(*i.indices(self.data_size)) ]
       else:
-         return self.data_get(i)
+         return self.data_get(self._column_index(i))
 
     def __setitem__(self, i, v):
       self.update = True
@@ -500,7 +590,7 @@ class IbisColumn_string(object):
         for j,k in enumerate(range(*i.indices(self.data_size))):
            self.data_set(k, v[j])
       else:
-        self.data_set(i,v)
+        self.data_set(self._column_index(i),v)
 
     __swig_destroy__ = _ibis_file.delete_IbisColumn_string
 

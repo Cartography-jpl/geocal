@@ -2,6 +2,7 @@
 #define IBIS_FILE_H
 #include "vicar_file.h"
 #include <boost/type_index.hpp>
+#include <map>
 
 namespace GeoCal {
   class IbisFile;
@@ -73,8 +74,11 @@ public:
   virtual void flush();
   std::vector<T> data;
   virtual void print(std::ostream& Os) const;
-  T data_get(int i) const { return data[i]; }
-  void data_set(int i, const T& V) { data[i] = V; }
+  // The row is checked (bug hunt finding 69: an index out of range
+  // read and wrote past the column's buffer)
+  T data_get(int i) const { range_check(i, 0, data_size()); return data[i]; }
+  void data_set(int i, const T& V)
+  { range_check(i, 0, data_size()); data[i] = V; }
   int data_size() const { return (int) data.size(); }
 private:
   // Only IbisFile can call this.
@@ -272,6 +276,9 @@ private:
   int ncol;
   std::vector<boost::shared_ptr<IbisColumnBase> > col;
   std::vector<data_type> col_type;
+  // The U_FORMAT set by set_column_type, by column. IBIS forgets it when
+  // the file is closed (flush), so it is set again when it is opened.
+  std::map<int, std::string> u_format_;
   void unit_open(const char* Format = NULL, const char* Org = "COLUMN") const;
   void read_metadata();
   void create_col();

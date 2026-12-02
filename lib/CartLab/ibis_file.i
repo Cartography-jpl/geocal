@@ -22,11 +22,26 @@ public:
   %python_attribute(data_size, int)
   bool update;
   %pythoncode {
+def _column_index(self, i):
+  """Python's index rules: a negative index counts from the end, and an
+  index out of range raises IndexError, which also ends a for loop
+  over the column (bug hunt finding 69)."""
+  n = self.data_size
+  j = int(i)
+  if j < 0:
+    j += n
+  if j < 0 or j >= n:
+    raise IndexError("IbisColumn index %d out of range for size %d" % (i, n))
+  return j
+
+def __len__(self):
+  return self.data_size
+
 def __getitem__(self, i):
   if isinstance(i, slice):
      return [self.data_get(j) for j in range(*i.indices(self.data_size)) ]
   else:
-     return self.data_get(i)
+     return self.data_get(self._column_index(i))
 
 def __setitem__(self, i, v):
   self.update = True
@@ -34,7 +49,7 @@ def __setitem__(self, i, v):
     for j,k in enumerate(range(*i.indices(self.data_size))):
        self.data_set(k, v[j])
   else:
-    self.data_set(i,v)
+    self.data_set(self._column_index(i),v)
   }
 private:
   IbisColumn(const IbisColumn<T>&);

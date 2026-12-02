@@ -1500,3 +1500,18 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   D13 number change: HiRISE TDI not 128. Seen, not fixed: `AirMspiIgc`, `IsisIgc`, `SpiceIgc`, `IgcMsp` pickle
   without the GLAS/GFM values; `map_info` set on a read only `GdalRasterImage` doesn't raise; `read_tile` opens three
   readers per tile; `make lint` doesn't see the `HAVE_MSPI_SHARED` branches.
+* **P17 part 1 done (2026-12-02, an Opus sub-agent; on `maintain_1.28`, `1d41dbb4e` to `656f96b64`, 16 commits, not
+  pushed): §8's P2 to P9, under D13 (only fixes that change no result for valid input).** Ported: 51 (comment), 46
+  (NaN gradient becomes 0), 145 (guarded: the singularity free form only where the old one is 0/0, so no other
+  velocity changes, unlike 2.0), 49 (only the case that raised), 98, 103, 104, 105, 109 (round off tolerance; snap
+  only where it was NaN), 140, 163, 99, 133 and 56's `DidDatum` part (out of range inputs only), 135 (lite reads fall
+  back to the RTL), 121, 89, 84 (ENVI test: the 1.28 env's VICAR plugin aborts on a write error, `terminate` through
+  GDAL), 85's read error, 131's `U_FORMAT` part, 69, 55 (`GdalMultiBand` serialization), 153. Held for D13 (number
+  changes, maintainer to decide): P2/D6 52, 53, 118, 136, 152; P4 60, 95, 96, 100, 58, 119, 156, 90, 123, 102, 63,
+  120, 48's date line, 61 (`to_utm(180)`), 101; P5 36, 37, 39, 40, 41, 43, 50, 57, 62, 141, 143, 144, 149, 154, 59's
+  callers; P6 31, 64, 65, 66, 142, 124, 126, 128, 131's f197 part; P7 68, 72, 158, 106, 107, 108, 110, 109's z range;
+  P8 129, 130, 134, 125, 85's gimbal keys, 135's VAX part; P9 67, 70, 97, 148. Not ported: 111 (SWIG 1.28 doesn't bind
+  `add_image`, so the NPART check would make every python RSMDCA `tre_string` raise), 54 (C++ id members and archive
+  versions, too different for 1.28), and §8's "doesn't go" rows. Tests: `python/tests/unit/bug_hunt_backport2_test.py`
+  (24) and C++ cases; gcc 15.2 and gcc 11.2 both C++ no errors, python 237 passed, 81 skipped (batch 6: 186/81); no
+  new warnings. Plan's session: spot checked the commits and 145's guard.

@@ -462,8 +462,68 @@ def test_f110_rational_polynomial_section_fit():
     data = rsm.generate_data(igc, h0, h1, 20, 20, 20, 20, l0, l1, s0, s1)
     b = rp()
     b.fit_data(data, l0, l1, s0, s1)
-    # fit is said to be the same algorithm as fit_data(generate_data)
+    # fit is said to be the same algorithm as fit_data(generate_data). Since
+    # D5's fit (P7) both are about 0.0012 pixel here, so this no longer tells
+    # the old fit from the new: test_f110_section_fit_ignores_outside does
+    # (P16 S56).
     assert err(a, l0, l1, s0, s1) < 2 * err(b, l0, l1, s0, s1) + 1e-3
+
+
+class _WrongOutsideSection(geocal.ImageGroundConnection):
+    """A connection that is push_broom_igc inside lines l0 to l1, and moves
+    every image coordinate outside them 40 lines further away. A section fit
+    over l0 to l1 that uses only points in the section doesn't see the
+    difference; one that keeps points from outside it (finding 110) fits
+    the wrong lines too."""
+
+    def __init__(self, igc, l0, l1):
+        super().__init__(igc.dem, igc.image, None, "wrong outside", None, None)
+        self.igc = igc
+        self.l0 = l0
+        self.l1 = l1
+
+    def ground_coordinate_dem(self, ic, dem):
+        return self.igc.ground_coordinate_dem(ic, dem)
+
+    def ground_coordinate_approx_height(self, ic, h):
+        return self.igc.ground_coordinate_approx_height(ic, h)
+
+    def image_coordinate(self, gc):
+        ic = self.igc.image_coordinate(gc)
+        if ic.line < self.l0:
+            ic.line -= 40
+        elif ic.line > self.l1:
+            ic.line += 40
+        return ic
+
+
+def test_f110_section_fit_ignores_outside():
+    """S56: a case that tells the section fit of finding 110 from the old
+    one. The old fit kept the second pass points outside the section, here
+    40 lines wrong, and was off by pixels; the fit of the section alone
+    is as good as the one of the plain connection."""
+    l0, l1, s0, s1 = 100, 160, 0, 255
+    pb = push_broom_igc(257, 256)
+    igc = _WrongOutsideSection(pb, l0, l1)
+    conv = geocal.GeodeticRadianConverter()
+    # The second pass grid has points outside the section (lines from
+    # about 99 to 161), which the fit must leave out
+    p = geocal.RsmRationalPolynomial(3, 3, 3, 1, 1, 1, 3, 1)
+    p.fit(igc, conv, 0.0, 1000.0, l0, l1, s0, s1)
+    pref = geocal.RsmRationalPolynomial(3, 3, 3, 1, 1, 1, 3, 1)
+    pref.fit(pb, conv, 0.0, 1000.0, l0, l1, s0, s1)
+    worst = 0.0
+    for ln in np.linspace(l0 + 0.37, l1 - 0.41, 9):
+        for smp in np.linspace(s0 + 0.29, s1 - 0.33, 9):
+            for h in (1.0, 503.3, 999.0):
+                gp = pb.ground_coordinate_approx_height(ImageCoordinate(ln, smp), h)
+                x, y, z = conv.convert_to_coordinate(gp)
+                ic = p.image_coordinate(x, y, z)
+                icref = pref.image_coordinate(x, y, z)
+                worst = max(
+                    worst, abs(ic.line - icref.line), abs(ic.sample - icref.sample)
+                )
+    assert worst < 1e-6
 
 
 # --- 111: RsmDirectCovarianceA and NPART ---

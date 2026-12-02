@@ -41,8 +41,10 @@ public:
   void time(const ImageCoordinate& Ic, Time& T,
             FrameCoordinate& F) const override
   {
-    range_check(Ic.line, static_cast<double>(min_line()),
-                static_cast<double>(max_line()) + 1.0);
+    // As the other time tables, one line beyond each end, so the outer
+    // half of the edge pixels (RasterImage's pixel convention) is inside.
+    range_check_inclusive(Ic.line, static_cast<double>(min_line()) - 1.0,
+                          static_cast<double>(max_line()) + 1.0);
     T = min_time() + Ic.line * tspace;
     F = FrameCoordinate(Ic.line, Ic.sample);
   }
@@ -50,8 +52,9 @@ public:
                             TimeWithDerivative& T,
                             FrameCoordinateWithDerivative& F) const override
   {
-    range_check(Ic.line.value(), static_cast<double>(min_line()),
-                static_cast<double>(max_line()) + 1.0);
+    range_check_inclusive(Ic.line.value(),
+                          static_cast<double>(min_line()) - 1.0,
+                          static_cast<double>(max_line()) + 1.0);
     T = TimeWithDerivative(min_time()) + Ic.line * tspace;
     F = FrameCoordinateWithDerivative(Ic.line, Ic.sample);
   }

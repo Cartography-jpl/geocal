@@ -809,19 +809,6 @@ constexpr std::string_view szformat = "{:03d}{:03d}";
 } // namespace
 
 //-----------------------------------------------------------------------
-/// Write to TRE string.
-///
-/// Note also that the TRE has a fixed precision which is less than
-/// the machine precision. Writing a RsmGrid and then
-/// reading it from a TRE does *not* in general give the exact same
-/// RsmGrid, rather just one that is close.
-///
-/// Note that this is all the fields *except* the CETAG and CEL (the
-/// front two). It is convenient to treat those special. (We can
-/// revisit this in the future if we need to).
-//-----------------------------------------------------------------------
-
-//-----------------------------------------------------------------------
 /// The nodes of plane Zindex that have a value (the bounding box of
 /// them), or the whole plane if none has. This is what tre_string
 /// writes for the plane.
@@ -853,6 +840,25 @@ RsmGrid::PlaneExtent RsmGrid::node_box(int Zindex) const
   }
   return res;
 }
+
+//-----------------------------------------------------------------------
+/// Write to TRE string.
+///
+/// Note also that the TRE has a fixed precision which is less than
+/// the machine precision. Writing a RsmGrid and then
+/// reading it from a TRE does *not* in general give the exact same
+/// RsmGrid, rather just one that is close.
+///
+/// Note that this is all the fields *except* the CETAG and CEL (the
+/// front two). It is convenient to treat those special. (We can
+/// revisit this in the future if we need to).
+///
+/// Each plane is written trimmed to its nodes that have a value (the
+/// bounding box of them, with the x and y offsets of the plane). The
+/// values round trip; the plane's size may not: a plane with blank
+/// (NaN) nodes at its edges reads back smaller, and read_tre_string
+/// fills the rest of the grid with NaN.
+//-----------------------------------------------------------------------
 
 std::string RsmGrid::tre_string() const
 {

@@ -249,17 +249,28 @@ def _footprint_geometry(
     The corners are the outer corners of the corner pixels, image
     coordinates -0.5 and number - 0.5 (pixel i covers i - 0.5 to i + 0.5,
     see RasterImage). The size is the connection's, so it doesn't need an
-    image."""
+    image.
+
+    A connection can refuse the outer half pixel, for example one whose
+    orbit or time table ends at the first or last line's time. For such a
+    corner the corner pixel's centre (0 or number - 1) is used instead, so
+    the footprint is then up to half a pixel smaller on that side."""
     corners = []
-    nl = self.number_line - 0.5
-    ns = self.number_sample - 0.5
-    for pt in [
-        geocal_cxx.ImageCoordinate(-0.5, -0.5),
-        geocal_cxx.ImageCoordinate(nl, -0.5),
-        geocal_cxx.ImageCoordinate(nl, ns),
-        geocal_cxx.ImageCoordinate(-0.5, ns),
+    nl = self.number_line
+    ns = self.number_sample
+    for (ln, smp), (ln_c, smp_c) in [
+        ((-0.5, -0.5), (0, 0)),
+        ((nl - 0.5, -0.5), (nl - 1, 0)),
+        ((nl - 0.5, ns - 0.5), (nl - 1, ns - 1)),
+        ((-0.5, ns - 0.5), (0, ns - 1)),
     ]:
-        x, y, _z = cconver.convert_to_coordinate(self.ground_coordinate(pt))
+        try:
+            gc = self.ground_coordinate(geocal_cxx.ImageCoordinate(ln, smp))
+        except RuntimeError:
+            # ImageGroundConnectionFailed, or a time table or orbit range
+            # error; a second failure is raised.
+            gc = self.ground_coordinate(geocal_cxx.ImageCoordinate(ln_c, smp_c))
+        x, y, _z = cconver.convert_to_coordinate(gc)
         corners.append((x, y))
     # ShapeLayer exists only with the GDAL python bindings (osgeo), which a
     # pip install of the geocal wheel may not have; this is only added to

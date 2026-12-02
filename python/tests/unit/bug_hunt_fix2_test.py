@@ -4,6 +4,7 @@
 # finder's programs are in script/bug_hunt/findings/.
 import io
 import os
+import re
 
 import numpy as np
 import pytest
@@ -437,3 +438,54 @@ def test_docstring_from_cc(f, text):
     # Not just the signature
     assert len(doc.splitlines()) > 1
     assert text in " ".join(doc.split())
+
+
+def _commented_cc_definitions(fname, cls):
+    """The methods of cls defined in fname with a doxygen comment block
+    (//--- /// ... //---) right before the definition."""
+    lines = fname.read_text().splitlines()
+    res = set()
+    for i, ln in enumerate(lines):
+        m = re.match(rf"^[\w:<>,&\* ]*\b{cls}::(\w+)\(", ln)
+        if not m or m.group(1) == cls:
+            continue
+        j = i - 1
+        while j >= 0 and lines[j].strip() == "":
+            j -= 1
+        if j >= 1 and lines[j].startswith("//---") and lines[j - 1].startswith("///"):
+            res.add(m.group(1))
+    return res
+
+
+@pytest.mark.parametrize(
+    "cls,cc",
+    [
+        ("RsmGrid", "GeoCalCore/Implementation/rsm_grid.cc"),
+        (
+            "RsmRationalPolynomial",
+            "GeoCalCore/Implementation/rsm_rational_polynomial.cc",
+        ),
+        (
+            "RsmAdjustableParameterA",
+            "GeoCalCore/Implementation/rsm_adjustable_parameter_a.cc",
+        ),
+        ("MaterialDetect", "CartLab/material_detect.cc"),
+    ],
+)
+def test_docstring_from_cc_every_method(unit_test_data, cls, cc):
+    """P16 E2: every bound method of cls with a comment at its definition in
+    the .cc has that comment as its docstring. (Code put between a comment
+    and its definition took RsmGrid.tre_string's docstring.)"""
+    fname = unit_test_data.parent / "lib" / cc
+    names = _commented_cc_definitions(fname, cls)
+    assert names
+    pycls = getattr(geocal, cls)
+    checked = 0
+    for name in sorted(names):
+        f = getattr(pycls, name, None)
+        if f is None:
+            continue
+        doc = f.__doc__ or ""
+        assert len(doc.splitlines()) > 1, f"{cls}.{name} has no docstring"
+        checked += 1
+    assert checked > 0

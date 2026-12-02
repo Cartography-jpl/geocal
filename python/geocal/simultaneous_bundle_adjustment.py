@@ -144,6 +144,17 @@ class SimultaneousBundleAdjustment(object):
         finite difference instead of the true jacobian calculation in some
         cases.
         """
+        # The equations are divided by the sigmas (finding 159's
+        # sibling: a sigma of 0 gave an infinite weight)
+        for name, v in (
+            ("dem_sigma", dem_sigma),
+            ("gcp_sigma", gcp_sigma),
+            ("tp_sigma", tp_sigma),
+        ):
+            if v is not None and not v > 0:
+                raise ValueError(f"{name} must be greater than 0, got {v}")
+        if psigma is not None and not np.all(np.asarray(psigma) > 0):
+            raise ValueError("psigma must be greater than 0")
         self.igc_coll = igc_coll
         self.tpcol = tpcol
         self.dem = dem

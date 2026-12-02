@@ -64,6 +64,17 @@ Rpc Rpc::generate_rpc(const ImageGroundConnection& Igc,
 		      int Nln, int Nsmp, int Nheight, bool Skip_masked_point,
 		      bool Ignore_error)
 {
+  // The fit grid covers the image, so an empty image leaves nothing to
+  // fit (geocal 2.0 finding 210: this gave a NaN or infinite value in
+  // the fit)
+  if(Igc.number_line() < 1 || Igc.number_sample() < 1) {
+    Exception e;
+    e << "Rpc::generate_rpc: the ImageGroundConnection's image is "
+      << Igc.number_line() << " x " << Igc.number_sample()
+      << " (number_line x number_sample), so there is nothing to fit. "
+      << "Give the ImageGroundConnection an image (or a size).";
+    throw e;
+  }
   Rpc rpc;
   rpc.error_bias = 0;		// We don't calculate these right now
   rpc.error_random = 0;
@@ -494,6 +505,16 @@ void Rpc::fit(const std::vector<boost::shared_ptr<GroundCoordinate> >& Gc,
      Gc.size() != Line_sigma.size() ||
      Gc.size() != Sample_sigma.size())
     throw Exception("Gc, Ic, Line_sigma, and Sample_sigma all need to be the same length");
+  // The weights are 1 / sigma (finding 159's sibling: a sigma of 0 gave
+  // an infinite weight)
+  for(std::size_t i = 0; i < Line_sigma.size(); ++i)
+    if(!(Line_sigma[i] > 0) || !(Sample_sigma[i] > 0)) {
+      Exception e;
+      e << "Rpc::fit needs sigmas greater than 0, got line sigma "
+	<< Line_sigma[i] << " and sample sigma " << Sample_sigma[i] 
+	<< " at " << i;
+      throw e;
+    }
 
 
 //-----------------------------------------------------------------------

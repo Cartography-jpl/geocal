@@ -5,6 +5,8 @@
 #include <boost/lexical_cast.hpp>
 #include <boost/algorithm/string/trim.hpp>
 #include <boost/optional.hpp>
+#include <algorithm>
+#include <initializer_list>
 #include <istream>
 #include <string>
 #include <vector>
@@ -121,6 +123,32 @@ inline int read_count(std::istream& In, int size, const char* Name)
   if(res < 0) {
     Exception e;
     e << "Negative " << Name << " in TRE: " << res;
+    throw e;
+  }
+  return res;
+}
+
+//-----------------------------------------------------------------------
+// Read a field that holds one of a fixed set of codes (an enum written as
+// digits). A value not in Allowed is an Exception naming the field and the
+// value (unchecked, a CSEPHB or CSATTB interpolation type of 5 was stored
+// as an enum outside its values, and nothing was then computed: finding
+// 91). From geocal 2.0.
+//-----------------------------------------------------------------------
+
+inline int read_code(std::istream& In, int size, const char* Name,
+		     std::initializer_list<int> Allowed)
+{
+  int res = read_size<int>(In, size);
+  if(std::find(Allowed.begin(), Allowed.end(), res) == Allowed.end()) {
+    Exception e;
+    e << Name << " is " << res << ", not one of";
+    const char* sep = " ";
+    for(std::initializer_list<int>::const_iterator i = Allowed.begin();
+	i != Allowed.end(); ++i) {
+      e << sep << *i;
+      sep = ", ";
+    }
     throw e;
   }
   return res;

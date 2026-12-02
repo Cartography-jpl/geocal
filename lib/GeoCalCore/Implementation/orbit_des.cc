@@ -7,6 +7,7 @@
 #include "tre_support.h"
 #include "nitf_support.h"
 #include <boost/make_shared.hpp>
+#include <cmath>
 #include <boost/algorithm/string.hpp>
 #include <boost/foreach.hpp>
 #include <boost/regex.hpp>
@@ -201,10 +202,18 @@ boost::math::quaternion<double> AttCsattb::att_q(const Time& T) const
   int i = (int) floor((T - min_time_) / tstep_);
   if(i >= att.rows() - 1)
     --i;
+  // One record (a step longer than the orbit, or a DES of one record):
+  // the attitude is that record, whatever the interpolation (finding 170;
+  // the others read row -1).
+  InterpolationType itype = itype_;
+  if(att.rows() == 1) {
+    i = 0;
+    itype = NEAREST_NEIGHBOR;
+  }
   blitz::Array<double, 1> res(4);
-  if(itype_ == NEAREST_NEIGHBOR)
+  if(itype == NEAREST_NEIGHBOR)
     res = att(i, ra);
-  if(itype_ == LINEAR) {
+  if(itype == LINEAR) {
     double f = (T - min_time_) / tstep_ - i;
     blitz::Array<double, 1> a1 = att(i+1, ra).copy();
     blitz::Array<double, 1> a0 = att(i, ra).copy();
@@ -213,7 +222,7 @@ boost::math::quaternion<double> AttCsattb::att_q(const Time& T) const
       a1 *= -1;
     res = f * a1 + (1 - f) * a0;
   }
-  if(itype_ == LAGRANGE) {
+  if(itype == LAGRANGE) {
     int d = (lagrange_order_ - 1) / 2;
     int istart = std::max(0, i - d);
     int iend = std::min(i + d + 2, att.rows());
@@ -246,6 +255,7 @@ blitz::Array<double, 1> PosCsephb::pos_vel(const Time& T) const
   blitz::Range ra = blitz::Range::all();
   range_check_inclusive(T, min_time_, max_time());
   int i = (int) floor((T - min_time_) / tstep_);
+  check_two_records();
   if(i >= pos.rows() - 1)
     --i;
   blitz::Array<double, 1> res(6);
@@ -304,6 +314,7 @@ blitz::Array<AutoDerivative<double>, 1> PosCsephb::pos_vel
   blitz::Range ra = blitz::Range::all();
   range_check_inclusive(T.value(), min_time_, max_time());
   int i = (int) floor((T.value() - min_time_) / tstep_);
+  check_two_records();
   if(i >= pos.rows() - 1)
     --i;
   blitz::Array<AutoDerivative<double>, 1> res(6);
@@ -358,10 +369,18 @@ boost::math::quaternion<AutoDerivative<double> > AttCsattb::att_q
   int i = (int) floor((T.value() - min_time_) / tstep_);
   if(i >= att.rows() - 1)
     --i;
+  // One record (a step longer than the orbit, or a DES of one record):
+  // the attitude is that record, whatever the interpolation (finding 170;
+  // the others read row -1).
+  InterpolationType itype = itype_;
+  if(att.rows() == 1) {
+    i = 0;
+    itype = NEAREST_NEIGHBOR;
+  }
   blitz::Array<AutoDerivative<double>, 1> res(4);
-  if(itype_ == NEAREST_NEIGHBOR)
+  if(itype == NEAREST_NEIGHBOR)
     res = att(i, ra);
-  if(itype_ == LINEAR) {
+  if(itype == LINEAR) {
     AutoDerivative<double> f = (T - min_time_) / tstep_ - i;
     blitz::Array<double, 1> a1 = att(i+1, ra).copy();
     blitz::Array<double, 1> a0 = att(i, ra).copy();
@@ -370,7 +389,7 @@ boost::math::quaternion<AutoDerivative<double> > AttCsattb::att_q
       a1 *= -1;
     res = f * a1 + (1 - f) * a0;
   }
-  if(itype_ == LAGRANGE) {
+  if(itype == LAGRANGE) {
     int d = (lagrange_order_ - 1) / 2;
     int istart = std::max(0, i - d);
     int iend = std::min(i + d + 2, att.rows());
@@ -455,15 +474,27 @@ void PosCsephb::des_write(std::ostream& Os) const
 boost::shared_ptr<PosCsephb> PosCsephb::des_read(std::istream& In)
 {
   boost::shared_ptr<PosCsephb> res(new PosCsephb());
-  res->e_quality_ = EphemerisDataQuality(read_size<int>(In, 1));
-  res->itype_ = InterpolationType(read_size<int>(In, 1));
+  // The codes are checked: one outside its enum's values was stored as it
+  // was, and then no interpolation was done (finding 91)
+  res->e_quality_ = EphemerisDataQuality
+    (read_code(In, 1, "CSEPHB DES field QUAL_FLAG_EPH", {0, 1}));
+  res->itype_ = InterpolationType
+    (read_code(In, 1, "CSEPHB DES field INTERP_TYPE_EPH", {0, 1, 2}));
   res->lagrange_order_ = NO_LAGRANGE;	
   if(res->itype_ == LAGRANGE)
-    res->lagrange_order_ = LagrangeOrder(read_size<int> (In, 1));
-  res->e_source_ = EphemerisSource(read_size<int>(In, 1));
-  int coor_frame = read_size<int>(In, 1);
+    res->lagrange_order_ = LagrangeOrder
+      (read_code(In, 1, "CSEPHB DES field INTERP_ORDER_EPH", {1, 3, 5, 7}));
+  res->e_source_ = EphemerisSource
+    (read_code(In, 1, "CSEPHB DES field EPHEM_FLAG", {0, 1, 2}));
+  int coor_frame = read_code(In, 1, "CSEPHB DES field ECI_ECF_EPHEM", {0, 1});
   res->is_cf_ = (coor_frame == 1);
   res->tstep_ = read_size<double>(In,13);
+  if(!(res->tstep_ > 0) || !std::isfinite(res->tstep_)) {
+    Exception e;
+    e << "CSEPHB DES field DT_EPHEM is " << res->tstep_ 
+      << ", it must be greater than 0";
+    throw e;
+  }
   std::string d_mtime = read_size<std::string>(In, 8);
   std::string t_mtime = read_size<std::string>(In, 16);
   // Add "-" and ":"
@@ -661,15 +692,27 @@ void AttCsattb::des_write(std::ostream& Os) const
 boost::shared_ptr<AttCsattb> AttCsattb::des_read(std::istream& In)
 {
   boost::shared_ptr<AttCsattb> res(new AttCsattb());
-  res->a_quality_ = AttitudeDataQuality(read_size<int>(In, 1));
-  res->itype_ = InterpolationType(read_size<int>(In, 1));
+  // The codes are checked: one outside its enum's values was stored as it
+  // was, and then no interpolation was done (finding 91)
+  res->a_quality_ = AttitudeDataQuality
+    (read_code(In, 1, "CSATTB DES field QUAL_FLAG_ATT", {0, 1}));
+  res->itype_ = InterpolationType
+    (read_code(In, 1, "CSATTB DES field INTERP_TYPE_ATT", {0, 1, 2}));
   res->lagrange_order_ = NO_LAGRANGE;	
   if(res->itype_ == LAGRANGE)
-    res->lagrange_order_ = LagrangeOrder(read_size<int> (In, 1));
-  res->a_source_ = AttitudeSource(read_size<int>(In, 1));
-  int coor_frame = read_size<int>(In, 1);
+    res->lagrange_order_ = LagrangeOrder
+      (read_code(In, 1, "CSATTB DES field INTERP_ORDER_ATT", {1, 3, 5, 7}));
+  res->a_source_ = AttitudeSource
+    (read_code(In, 1, "CSATTB DES field ATT_TYPE", {0, 1, 2}));
+  int coor_frame = read_code(In, 1, "CSATTB DES field ECI_ECF_ATT", {0, 1});
   res->is_cf_ = (coor_frame == 1);
   res->tstep_ = read_size<double>(In,13);
+  if(!(res->tstep_ > 0) || !std::isfinite(res->tstep_)) {
+    Exception e;
+    e << "CSATTB DES field DT_ATT is " << res->tstep_ 
+      << ", it must be greater than 0";
+    throw e;
+  }
   std::string d_mtime = read_size<std::string>(In, 8);
   std::string t_mtime = read_size<std::string>(In, 16);
   // Add "-" and ":"
@@ -795,6 +838,41 @@ void OrbitDes::print(std::ostream& Os) const
 }
 
 //-----------------------------------------------------------------------
+/// The orbit data used to convert a sample at time T between
+/// CartesianFixed and CartesianInertial. Only the rotation between the
+/// two at T matters, and that depends on the time alone, so for a
+/// sample outside the orbit's range (the attitude DES may have samples
+/// past the position DES's, or the other way around) we take the
+/// position, velocity and attitude at the nearest end of the range and
+/// give them time T (bug hunt finding 147: the conversion failed). A
+/// sample inside the range gets the orbit data at T, as before.
+//-----------------------------------------------------------------------
+
+static boost::shared_ptr<QuaternionOrbitData>
+orbit_data_for_conversion(const OrbitDes& orb, const Time& T)
+{
+  bool inside = true;
+  Time tc = T;
+  if(T < orb.min_time()) {
+    tc = orb.min_time();
+    inside = false;
+  }
+  if(T > orb.max_time()) {
+    tc = orb.max_time();
+    inside = false;
+  }
+  boost::shared_ptr<QuaternionOrbitData> od = 
+    boost::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(tc));
+  if(inside)
+    return od;
+  if(od->from_cf())
+    return boost::make_shared<QuaternionOrbitData>
+      (T, od->position_cf(), od->velocity_cf(), od->sc_to_cf());
+  return boost::make_shared<QuaternionOrbitData>
+    (T, od->position_ci(), od->velocity_ci(), od->sc_to_ci());
+}
+
+//-----------------------------------------------------------------------
 /// Switch from CartesianInertial to CartesianFixed or vice versa.
 //-----------------------------------------------------------------------
 
@@ -805,7 +883,7 @@ void AttCsattb::convert_cf_and_ci(const OrbitDes& orb)
   for(int i = 0; i < att.rows(); ++i) {
     Time t = min_time_ + tstep_ * i;
     boost::shared_ptr<QuaternionOrbitData> od =
-      boost::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t));
+      orbit_data_for_conversion(orb, t);
     boost::math::quaternion<double> attq = nitf_to_quaternion(att(i, ra));
     normalize(attq);
     if(is_cf_) {
@@ -837,7 +915,7 @@ void PosCsephb::convert_cf_and_ci(const OrbitDes& orb)
   for(int i = 0; i < pos.rows(); ++i) {
     Time t = min_time_ + tstep_ * i;
     boost::shared_ptr<QuaternionOrbitData> od =
-      boost::dynamic_pointer_cast<QuaternionOrbitData>(orb.orbit_data(t));
+      orbit_data_for_conversion(orb, t);
     boost::array<double, 3> p;
     p[0] = pos(i,0);
     p[1] = pos(i,1);

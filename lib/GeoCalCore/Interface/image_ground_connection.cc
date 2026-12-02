@@ -20,6 +20,9 @@ void ImageGroundConnection::serialize(Archive& ar, const unsigned int version)
   if(version > 0)
     ar& GEOCAL_NVP_(platform_id) & GEOCAL_NVP_(payload_id) &
         GEOCAL_NVP_(sensor_id);
+  // Version 2: the GLAS/GFM dynamic range and covariance (P16 S26)
+  if(version > 1)
+    ar& GEOCAL_NVP_(dynamic_range) & GEOCAL_NVP_(glas_gfm_covariance_des);
 }
 
 template<class Archive>

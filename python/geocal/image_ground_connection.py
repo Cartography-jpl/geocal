@@ -33,6 +33,32 @@ def _new_from_init(cls: Any, version: int, *args: Any) -> Any:
     return inst
 
 
+_IGC_EXTRA_STATE = (
+    "platform_id",
+    "payload_id",
+    "sensor_id",
+    "dynamic_range",
+    "glas_gfm_covariance_des",
+)
+
+
+def _igc_extra_state(igc: geocal_cxx.ImageGroundConnection) -> dict[str, Any]:
+    """The ImageGroundConnection values that a pickle of the constructor
+    arguments leaves out: the GLAS/GFM ids, dynamic range and covariance.
+    Used as the pickle state of GdalImageGroundConnection,
+    VicarImageGroundConnection and MapInfoImageGroundConnection."""
+    return {k: getattr(igc, k) for k in _IGC_EXTRA_STATE}
+
+
+def _igc_set_extra_state(
+    igc: geocal_cxx.ImageGroundConnection, state: dict[str, Any]
+) -> None:
+    """Set the values of _igc_extra_state (the keys it has)."""
+    for k in _IGC_EXTRA_STATE:
+        if k in state:
+            setattr(igc, k, state[k])
+
+
 class GdalImageGroundConnection(geocal_cxx.RpcImageGroundConnection):
     """This is a convenience class that both reads a GDAL image, and
     creates a RPC based ground connection. Note that you can edit
@@ -75,17 +101,24 @@ class GdalImageGroundConnection(geocal_cxx.RpcImageGroundConnection):
         """Base class RpcImageGroundConnection can be pickled, but the
         init function for this class is different. Give a simple reduce
         to handle this."""
-        return _new_from_init, (
-            self.__class__,
-            self.__class__.pickle_format_version(),
-            self._fname_path.save_name(),
-            self.dem,
-            self.rpc,
-            self.title,
-            self.image_mask,
-            self.ground_mask,
-            self.fit_height_offset,
+        return (
+            _new_from_init,
+            (
+                self.__class__,
+                self.__class__.pickle_format_version(),
+                self._fname_path.save_name(),
+                self.dem,
+                self.rpc,
+                self.title,
+                self.image_mask,
+                self.ground_mask,
+                self.fit_height_offset,
+            ),
+            _igc_extra_state(self),
         )
+
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        _igc_set_extra_state(self, state)
 
 
 class VicarImageGroundConnection(geocal_cxx.RpcImageGroundConnection):
@@ -153,17 +186,24 @@ class VicarImageGroundConnection(geocal_cxx.RpcImageGroundConnection):
         """Base class RpcImageGroundConnection can be pickled, but the
         init function for this class is different. Give a simple reduce
         to handle this."""
-        return _new_from_init, (
-            self.__class__,
-            self.__class__.pickle_format_version(),
-            self._fname_path.save_name(),
-            self.dem,
-            self.rpc,
-            self.title,
-            self.image_mask,
-            self.ground_mask,
-            self.fit_height_offset,
+        return (
+            _new_from_init,
+            (
+                self.__class__,
+                self.__class__.pickle_format_version(),
+                self._fname_path.save_name(),
+                self.dem,
+                self.rpc,
+                self.title,
+                self.image_mask,
+                self.ground_mask,
+                self.fit_height_offset,
+            ),
+            _igc_extra_state(self),
         )
+
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        _igc_set_extra_state(self, state)
 
 
 def _view_angle(

@@ -90,10 +90,8 @@ class GlasGfm:
         lost). A ValueError is raised if one is empty. Look at the unit test
         for an example.
 
-        It isn't clear exactly how to handle the GlasGfmCovariance. This
-        sort of belongs in the igc, but we don't really have the
-        infrastructure in place for that. For now, if
-        igc.glas_gfm_covariance exists then we use that to populate the
+        If igc.glas_gfm_covariance (an ImageGroundConnection property,
+        saved with it) isn't None then we use that to populate the
         covariance. Otherwise we create an empty one that can then be
         populated.
 
@@ -170,9 +168,8 @@ class GlasGfm:
 
         # If we have glas_gfm_covariance use that, otherwise create a
         # empty one
-        if hasattr(igc, "glas_gfm_covariance") and igc.glas_gfm_covariance is not None:
-            cov = igc.glas_gfm_covariance
-        else:
+        cov = igc.glas_gfm_covariance
+        if cov is None:
             cov = GlasGfmCovariance()
 
         # Get position, attitude, camera and cov DES if already in file,
@@ -273,13 +270,13 @@ class GlasGfm:
             )
         else:
             raise RuntimeError("Unrecognized tre_csexrb sensor type")
-        # Add some useful metadata (the ids are ImageGroundConnection
-        # properties, the rest python attributes)
+        # Add some useful metadata (ImageGroundConnection properties,
+        # saved with it)
         igc.platform_id = self.tre_csexrb.platform_id
         igc.payload_id = self.tre_csexrb.payload_id
         igc.sensor_id = self.tre_csexrb.sensor_id
-        igc.dynamic_range = self.tre_csexrb.dynamic_range  # type: ignore[union-attr]
-        igc.glas_gfm_covariance = self.glas_gfm_covariance  # type: ignore[union-attr]
+        igc.dynamic_range = self.tre_csexrb.dynamic_range
+        igc.glas_gfm_covariance = self.glas_gfm_covariance
         if include_image:
             mb = self.iseg.raster_image_multi_band
             if mb.number_band == 1:

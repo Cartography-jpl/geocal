@@ -52,8 +52,26 @@ void init_map_info_image_ground_connection(nb::module_& m)
               &MapInfoImageGroundConnection::image_coordinate, nb::const_),
           "Gc"_a, doc("image_coordinate"));
     cxx_python_rules_nb::printable(c);
-    cxx_python_rules_nb::pickle_init(
-        c, 2, {"image", "image_multi_band", "dem", "title"});
+    // Pickled as the constructor arguments, as pickle_init does, plus the
+    // values these leave out (the GLAS/GFM ids, dynamic range and
+    // covariance, P16 S25) as the pickle state.
+    c.def_static("pickle_format_version", []() { return 2; });
+    c.def("__reduce__", [](nb::handle self) {
+      nb::list args;
+      args.append(self.type());
+      args.append(2);
+      for(const char* a : {"image", "image_multi_band", "dem", "title"})
+        args.append(self.attr(a));
+      return nb::make_tuple(
+          cxx_python_rules_nb::support().attr("_new_from_init"),
+          nb::tuple(args),
+          nb::module_::import_("geocal.image_ground_connection")
+              .attr("_igc_extra_state")(self));
+    });
+    c.def("__setstate__", [](nb::handle self, nb::handle state) {
+      nb::module_::import_("geocal.image_ground_connection")
+          .attr("_igc_set_extra_state")(self, state);
+    });
     cxx_python_rules_nb::register_type<MapInfoImageGroundConnection>();
   }
 }

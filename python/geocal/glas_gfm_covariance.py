@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import io
 import textwrap
 import warnings
 from typing import Any
@@ -954,6 +955,24 @@ def _glas_gfm_covariance_set(
         glas_gfm_cov.id = d.id
         f.des_segment.append(pynitf.NitfDesSegment(d))
     d.add_display_level(iseg.idlvl)
+
+
+def _covariance_from_des_data(data: str) -> GlasGfmCovariance:
+    """The GlasGfmCovariance of the data of a CSCSDB DES (the
+    ImageGroundConnection keeps its glas_gfm_covariance this way)."""
+    d = pynitf.DesCSCSDB()
+    d.read_from_file(io.BytesIO(data.encode("ascii")))
+    return GlasGfmCovariance.read_des(d)
+
+
+def _covariance_to_des_data(cov: GlasGfmCovariance) -> str:
+    """The data of the CSCSDB DES of a GlasGfmCovariance (see
+    _covariance_from_des_data)."""
+    if not isinstance(cov, GlasGfmCovariance):
+        raise TypeError(f"Expected a GlasGfmCovariance, got {type(cov).__name__}")
+    fh = io.BytesIO()
+    cov.create_des().write_to_file(fh)
+    return fh.getvalue().decode("ascii")
 
 
 if have_pynitf:

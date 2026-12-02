@@ -371,6 +371,32 @@ public:
   void sensor_id(const std::string& V) { sensor_id_ = V; }
 
   //-----------------------------------------------------------------------
+  /// Dynamic range of the image, as in the CSEXRB TRE of a GLAS/GFM
+  /// NITF file. -1 if not known (python None). GlasGfm.igc sets this,
+  /// and it is saved with the object (it was a python attribute).
+  //-----------------------------------------------------------------------
+
+  int dynamic_range() const { return dynamic_range_; }
+  void dynamic_range(int V) { dynamic_range_ = V; }
+
+  //-----------------------------------------------------------------------
+  /// The GLAS/GFM covariance of the image, as the data of its CSCSDB
+  /// DES (the NITF fields, ASCII), empty if there is none. Python reads
+  /// and sets it as a GlasGfmCovariance (the glas_gfm_covariance
+  /// property); GlasGfm.igc sets it and GlasGfm.create writes it. It is
+  /// saved with the object (it was a python attribute).
+  //-----------------------------------------------------------------------
+
+  const std::string& glas_gfm_covariance_des() const
+  {
+    return glas_gfm_covariance_des_;
+  }
+  void glas_gfm_covariance_des(const std::string& V)
+  {
+    glas_gfm_covariance_des_ = V;
+  }
+
+  //-----------------------------------------------------------------------
   /// Return image coordinate that goes with a particular
   /// GroundCoordinate.
   ///
@@ -622,6 +648,10 @@ protected:
   std::shared_ptr<GroundMask> ground_mask_;
   /// GLAS/GFM ids (see platform_id), empty if not known.
   std::string platform_id_, payload_id_, sensor_id_;
+  /// GLAS/GFM dynamic range, -1 if not known.
+  int dynamic_range_ = -1;
+  /// GLAS/GFM covariance as CSCSDB DES data, empty if none.
+  std::string glas_gfm_covariance_des_;
 private:
   // Guards the observer list (Observable isn't thread safe). Recursive:
   // an observer may add or remove observers here while it is notified
@@ -1021,7 +1051,7 @@ private:
 }
 
 GEOCAL_EXPORT_KEY(ImageGroundConnection);
-GEOCAL_CLASS_VERSION(ImageGroundConnection, 1);
+GEOCAL_CLASS_VERSION(ImageGroundConnection, 2);
 GEOCAL_CLASS_VERSION(OffsetImageGroundConnection, 1);
 GEOCAL_EXPORT_KEY(OffsetImageGroundConnection);
 GEOCAL_EXPORT_KEY(ImageGroundConnectionCopy);

@@ -56,7 +56,7 @@
 		<IgcMapProjectedBase class_id="19" tracking_level="1" version="0" object_id="_5">
 			<igc_original class_id="20" tracking_level="0" version="1">
 				<px class_id="21" class_name="GeoCal::ImageGroundConnectionCopy" tracking_level="1" version="0" object_id="_6">
-					<ImageGroundConnection class_id="22" tracking_level="0" version="1">
+					<ImageGroundConnection class_id="22" tracking_level="0" version="2">
 						<dem class_id="23" tracking_level="0" version="1">
 							<px class_id="24" class_name="GeoCal::SimpleDem" tracking_level="1" version="0" object_id="_7">
 								<h>1.00000000000000000e+02</h>
@@ -400,6 +400,8 @@
 						<platform_id></platform_id>
 						<payload_id></payload_id>
 						<sensor_id></sensor_id>
+						<dynamic_range>-1</dynamic_range>
+						<glas_gfm_covariance_des></glas_gfm_covariance_des>
 					</ImageGroundConnection>
 					<original_image_ground_connection>
 						<px class_id="35" class_name="GeoCal::OrbitDataImageGroundConnection" tracking_level="1" version="1" object_id="_14">
@@ -423,6 +425,8 @@
 								<platform_id></platform_id>
 								<payload_id></payload_id>
 								<sensor_id></sensor_id>
+								<dynamic_range>-1</dynamic_range>
+								<glas_gfm_covariance_des></glas_gfm_covariance_des>
 							</ImageGroundConnection>
 							<orb class_id="36" tracking_level="0" version="1">
 								<px class_id="-1"></px>

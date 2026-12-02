@@ -7,6 +7,8 @@
 #include "image_ground_connection.h"
 #include "igc_collection.h"
 #include <nanobind/stl/pair.h>
+#include <nanobind/stl/optional.h>
+#include <optional>
 #include <type_traits>
 
 namespace geocal_nb {
@@ -79,6 +81,63 @@ template<class C> void igc_extras(C& c)
       },
       "Sensor id of the image (CSEXRB TRE of a GLAS/GFM), empty if not "
       "known.");
+  // The GLAS/GFM dynamic range and covariance (P16 S26), python
+  // attributes before, now saved with the object like the ids.
+  c.def_prop_rw(
+      "dynamic_range",
+      [](const T& self) -> std::optional<int> {
+        int v = self.ImageGroundConnection::dynamic_range();
+        if(v < 0)
+          return std::nullopt;
+        return v;
+      },
+      [](T& self, std::optional<int> V) {
+        self.ImageGroundConnection::dynamic_range(V ? *V : -1);
+      },
+      "Dynamic range of the image (CSEXRB TRE of a GLAS/GFM), None if not "
+      "known.");
+  c.def_prop_rw(
+      "glas_gfm_covariance_des",
+      [](const T& self) {
+        return self.ImageGroundConnection::glas_gfm_covariance_des();
+      },
+      [](T& self, const std::string& V) {
+        self.ImageGroundConnection::glas_gfm_covariance_des(V);
+      },
+      "The GLAS/GFM covariance as the data of its CSCSDB DES, empty if "
+      "there is none (glas_gfm_covariance is the same as a "
+      "GlasGfmCovariance).");
+  c.def_prop_rw(
+      "glas_gfm_covariance",
+      [](const T& self) -> nb::object {
+        const std::string& d =
+            self.ImageGroundConnection::glas_gfm_covariance_des();
+        if(d.empty())
+          return nb::none();
+        return nb::module_::import_("geocal.glas_gfm_covariance")
+            .attr("_covariance_from_des_data")(nb::str(d.c_str(), d.size()));
+      },
+      [](T& self, nb::handle V) {
+        if(V.is_none())
+          self.ImageGroundConnection::glas_gfm_covariance_des("");
+        else
+          self.ImageGroundConnection::glas_gfm_covariance_des(
+              nb::cast<std::string>(
+                  nb::module_::import_("geocal.glas_gfm_covariance")
+                      .attr("_covariance_to_des_data")(V)));
+      },
+      // typing.Any, not GlasGfmCovariance: a geocal name in a signature
+      // makes nanobind's stubgen import geocal, whose python then adds
+      // properties to the classes (GdalRasterImage's TRE ones) that it
+      // writes into the stub as broken entries.
+      nb::for_getter(nb::sig("def glas_gfm_covariance(self, /) -> typing.Any")),
+      nb::for_setter("V"_a.none()),
+      nb::for_setter(
+          nb::sig("def glas_gfm_covariance(self, arg: typing.Any, /) -> None")),
+      "GLAS/GFM covariance of the image (a GlasGfmCovariance), None if "
+      "there is none. It is kept as its CSCSDB DES data "
+      "(glas_gfm_covariance_des), so each read gives a new object: change "
+      "it and set it back.");
 }
 
 //-----------------------------------------------------------------------

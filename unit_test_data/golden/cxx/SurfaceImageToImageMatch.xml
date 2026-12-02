@@ -8,7 +8,7 @@
 		</ImageToImageMatch>
 		<igc1 class_id="4" tracking_level="0" version="1">
 			<px class_id="5" class_name="GeoCal::OrbitDataImageGroundConnection" tracking_level="1" version="1" object_id="_1">
-				<ImageGroundConnection class_id="6" tracking_level="0" version="1">
+				<ImageGroundConnection class_id="6" tracking_level="0" version="2">
 					<dem class_id="7" tracking_level="0" version="1">
 						<px class_id="8" class_name="GeoCal::SimpleDem" tracking_level="1" version="0" object_id="_2">
 							<h>1.00000000000000000e+02</h>
@@ -57,6 +57,8 @@
 					<platform_id></platform_id>
 					<payload_id></payload_id>
 					<sensor_id></sensor_id>
+					<dynamic_range>-1</dynamic_range>
+					<glas_gfm_covariance_des></glas_gfm_covariance_des>
 				</ImageGroundConnection>
 				<orb class_id="25" tracking_level="0" version="1">
 					<px class_id="-1"></px>
@@ -357,6 +359,8 @@
 					<platform_id></platform_id>
 					<payload_id></payload_id>
 					<sensor_id></sensor_id>
+					<dynamic_range>-1</dynamic_range>
+					<glas_gfm_covariance_des></glas_gfm_covariance_des>
 				</ImageGroundConnection>
 				<orb>
 					<px class_id="-1"></px>

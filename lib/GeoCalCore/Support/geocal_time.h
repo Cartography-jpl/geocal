@@ -47,6 +47,12 @@ namespace GeoCal {
   As an implementation detail, we use PGS time, which has an epoch of
   1993-01-01.
 
+  Precision: the PGS time is a double, so a Time resolves about 1e-7 s
+  in the 2020s (5e-7 s near 2100). Something timed finer than that is
+  limited by it: a rolling shutter with 1e-5 s lines, for example,
+  gets its line from a time to about 0.01 line. A finer clock needs a
+  different time type.
+
   Note there is a subtle difference between time used for Terrestrial
   uses (such as UTC) and for planetary use. There are two ways used
   for measuring time - International atomic time (TAI) and Barycentric
@@ -242,8 +248,8 @@ public:
 
   std::time_t unix_time() const
   {
-    return (static_cast<std::time_t>(static_cast<int>(round(time_pgs_)))) +
-           725846400;
+    // Straight to time_t: a cast through int overflowed after 2061
+    return static_cast<std::time_t>(round(time_pgs_)) + 725846400;
   }
 
   //-----------------------------------------------------------------------

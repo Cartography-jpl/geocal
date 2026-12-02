@@ -294,4 +294,16 @@ BOOST_AUTO_TEST_CASE(serialization_time_with_derivative)
   BOOST_CHECK_CLOSE(tmr->value().pgs(), 100.0, 1e-6);
 }
 
+BOOST_AUTO_TEST_CASE(unix_time_after_2061)
+{
+  // P16 S5: unix_time went through int, which overflows 2^31 s after
+  // 1993 (2061)
+  Time t = Time::parse_time("2100-01-01T00:00:00Z");
+  BOOST_CHECK_EQUAL(static_cast<double>(t.unix_time()),
+                    round(t.unix_time_double()));
+  BOOST_CHECK(t.unix_time() > 4000000000LL);
+  Time t2 = Time::time_unix(1000000000.0);
+  BOOST_CHECK_EQUAL(static_cast<long long>(t2.unix_time()), 1000000000LL);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

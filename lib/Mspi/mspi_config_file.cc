@@ -1,6 +1,7 @@
 #include "mspi_config_file.h"
 #include "ifstream_cs.h"
 #include <sstream>
+#include <iterator>
 #include <set>
 #include <boost/foreach.hpp>
 #include <boost/filesystem.hpp>
@@ -81,13 +82,22 @@ MspiConfigFile::add_file_skip_base_version(const std::string& Fname)
   IfstreamCs in(Fname);
   if(!in.good())
     throw Exception("Trouble reading file " + Fname);
-  std::stringstream buf;
-  buf << in.rdbuf();
-  if(!in.good())
+  // Read through the stream buffer directly, so a read error reaches us
+  // as an exception. (Bug hunt finding 85: "buf << in.rdbuf()" catches
+  // the error and sets failbit on buf, not in, so a file whose read
+  // failed gave an empty configuration, and its values were taken as
+  // 0.)
+  std::string s;
+  try {
+    s.assign(std::istreambuf_iterator<char>(in),
+	     std::istreambuf_iterator<char>());
+  } catch(const std::exception& e) {
+    throw Exception("Trouble reading file " + Fname + ": " + e.what());
+  }
+  if(in.bad())
     throw Exception("Trouble reading file " + Fname);
 
   // Now break up into keyword/value pairs
-  std::string s = buf.str();
   boost::sregex_iterator i(s.begin(), s.end(), 
 			   boost::regex("^((?:\".*\")?(?:[^:]|\\n)*):\\s*([[:word:]\\-\\.]+)\\s*$"));
   boost::sregex_iterator iend;

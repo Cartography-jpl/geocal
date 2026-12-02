@@ -1443,3 +1443,24 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   **Rifle (next visit):** build-pixi `make -j 20 all`, `make install`; `tests/unit/igc_msp_test.py` (6 tests run);
   `0219_msp_model_list_unknown.py NoSuchPlugin` prints RAISED; `p17r_msp/sz.py` gives 3744 x 5616 for the Dallas RPC;
   `geocal_nitf_rsm_test.py` on `/bigdata`.
+* **P16 end checks run (2026-12-01, an Opus sub-agent, at `052643f71`; outputs `geocal-build/bug_hunt_fix2/p16_*`).**
+  `check_all.sh --clean` over the six builds all ok (warnings 0 new, golden, ECOSTRESS 9 ok, lint, binding sweeps 8
+  accepted). installcheck in pixi, asan and clang identical: 2535 passed, 283 skipped, 4 xfailed (the NGA samples now
+  found here: `test_rsm_sample_file_e` xfails on pynitf; the two 84 GTiff tests; 209's plane order). mypy clean.
+  `compare_pytest` against plan 1's C7: all changes explained (Fftw to Fft2d rename, 113's test id, new tests).
+  `api_compare` and `expected_changes` (`8de848d2b..`): nothing unrecorded. Typed probe (asan, plain and
+  `BH_DROP_ROOT=1`) identical, no lifetime crash; D5's fits are very slow under asan (not a defect). fptrap: `rsm`
+  stopped trapping; two new traps are Phase 11 tests feeding NaN on purpose (`gdal_dem/nan_no_data`,
+  `simple_dem/intersect_resolution`), accepted. Conformance failures 38 to 6. DES fuzz 0 failures; `fault.py` 641
+  experiments, 0 crash (many before), 0 hang. The load ran high once (a judging sub-agent started its own oracle run
+  and fuzz build beside a `-j 12` build); rerun one heavy job at a time.
+  **Found:** a regression from 174 (`footprint_geometry` raises on time table connections: it asks for line -0.5);
+  finding 30 regressed (`RsmGrid.tre_string` lost its docstring, `08e9aced2`); 179 was never put in a step; the
+  DatumGeoid96 south pole varies with longitude (0.11 m, 166's clamp); `MemoryRasterImageFloat(int, int)`
+  uninitialized; a possible `MspiCamera` round trip problem (f171); D7a/D7d rows missing from
+  `conform_accepted.tsv`. All go to P16 fix batch A (E1 to E7). Finder programs out of date with recorded changes
+  (f102, f107, f132, ...) left as they are.
+* **P16 "seen, not fixed" (2026-12-01):** `bug_hunt_p16_seen_not_fixed.md` (65 items, `dfe9c39bf`); the maintainer's
+  decisions in `bug_hunt_p16_decisions.md` (`990be5f04`; S49, S51, S52 confirmed "fix", not refuse). Two fix batches:
+  A (C++ rows, documentation rows, E1 to E7), then B (python, ISIS, MSPI, pickles). **Rifle (maintainer): one session
+  after both batches**, with the P15 checks above, rifle's own end-check run, and B's real data checks.

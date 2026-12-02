@@ -17,3 +17,5 @@ WorldView2CloudMask	.	read	finding 32 (bands of a MemoryMultiBand that is gone)
 RsmImageGroundConnection	.	.	test object whose DEM (0 m) is outside the RSM's valid heights (383 to 1651 m)
 VicarCartLabMultifileSetup	.	tile size	a setup object with no tiles yet
 ArgusOrbit	.	velocity_ci against finite difference	aircraft test file: within 10 ms of the last row the interpolated position and velocity part (65 m/s); elsewhere they agree to 0.006 m/s
+Geodetic	the class	Geocentric latitude property is the geodetic latitude|Geocentric height_reference_surface is the Geodetic height	decision D7a (finding 47, fix plan 2 §14): Geocentric keeps its geocentric latitude and height; the interface comment was corrected instead
+Time	the class	unix epoch is 1970-01-01	decision D7d (finding 44, fix plan 2 §14): unix_time and time_unix are PGS plus a fixed offset (no leap seconds), so 18 s from POSIX time at the unix epoch; documented, not changed in 2.0

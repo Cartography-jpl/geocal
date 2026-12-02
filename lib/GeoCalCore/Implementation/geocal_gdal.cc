@@ -6,6 +6,7 @@
 #include "simple_dem.h"
 #include <gdal_priv.h>
 #include <boost/lexical_cast.hpp>
+#include <algorithm>
 using namespace GeoCal;
 
 //-----------------------------------------------------------------------
@@ -192,7 +193,11 @@ void GeoCal::gdal_map_info(GDALDataset& D, const MapInfo& M)
     int status = ogr.SetGeogCS(gcs_name.c_str(), datum_name.c_str(),
 			       name.c_str(),
 			       PlanetConstant::a(conv->naif_code()),
-			       PlanetConstant::flattening(conv->naif_code()),
+			       // SetGeogCS takes the inverse flattening
+			       // (bug hunt finding 121: it was given the
+			       // flattening, PROJ refused the ellipsoid
+			       // and the file got no projection).
+			       PlanetConstant::inverse_flattening(conv->naif_code()),
 			       "Reference_Meridian");
     if(status != OGRERR_NONE)
       throw Exception("SetGeogCS failed");
@@ -224,10 +229,15 @@ void GeoCal::gdal_map_info(GDALDataset& D, const MapInfo& M)
     ogr = ogrconv->ogr().ogr();
   else
     throw Exception("Unrecognized coordinate converter in MapInfo");
-  char* d;
+  char* d = 0;
   ogr.exportToWkt(&d);
-  int status = D.SetProjection(d);
+  // An empty WKT would write a file with no projection and no error.
+  std::string wkt = (d ? d : "");
   CPLFree(d);
+  if(wkt.empty())
+    throw Exception("Can't write the coordinate system of the MapInfo to the "
+		    "GDAL file (no WKT for it)");
+  int status = D.SetProjection(wkt.c_str());
   if(status ==CE_Failure)
     throw Exception("SetProjection failed");
   status = D.SetGeoTransform(M.transform().data());
@@ -739,11 +749,101 @@ inline std::string to_s2(double x)
 
 //-----------------------------------------------------------------------
 /// \ingroup Gdal
+/// Throw if Status (what a GDAL write, FlushCache or Close returned)
+/// is a failure, with GDAL's message and the file name. GDAL itself
+/// only prints the error (a full disk, say), so without this a program
+/// ended with status 0 and a damaged file (bug hunt finding 84).
+//-----------------------------------------------------------------------
+
+void GeoCal::gdal_check_write(CPLErr Status, const std::string& What,
+			      const std::string& Fname)
+{
+  if(Status != CE_Failure && Status != CE_Fatal)
+    return;
+  Exception e;
+  e << What << " failed for GDAL file " << Fname;
+  const char* msg = CPLGetLastErrorMsg();
+  if(msg && *msg)
+    e << ": " << msg;
+  throw e;
+}
+
+//-----------------------------------------------------------------------
+/// \ingroup Gdal
+/// Write a dataset's cached blocks to its file (FlushCache), throwing
+/// if that fails.
+//-----------------------------------------------------------------------
+
+void GeoCal::gdal_flush_dataset(GDALDataset& D)
+{
+  // Some drivers report a failed write only as an error message, so
+  // look at the last error too.
+  CPLErrorReset();
+#if GDAL_VERSION_NUM >= GDAL_COMPUTE_VERSION(3, 7, 0)
+  CPLErr status = D.FlushCache();
+#else
+  D.FlushCache();
+  CPLErr status = CE_None;
+#endif
+  gdal_check_write(std::max(status, CPLGetLastErrorType()), "Writing",
+		   D.GetDescription());
+}
+
+//-----------------------------------------------------------------------
+/// \ingroup Gdal
+/// Drop our reference to a dataset (D is null afterwards). If it was
+/// the last one and the dataset is open for update, it is closed here,
+/// and a failure to write the file then (a driver writes its headers
+/// and the rest of the data on close) throws, after D is released. A
+/// dataset open read only, or still used elsewhere, is just released.
+//-----------------------------------------------------------------------
+
+void GeoCal::gdal_close_dataset(boost::shared_ptr<GDALDataset>& D)
+{
+  if(!D)
+    return;
+  CPLErr status = CE_None;
+  std::string fname;
+  if(D.use_count() == 1 && D->GetAccess() == GA_Update) {
+    fname = D->GetDescription();
+    CPLErrorReset();
+#if GDAL_VERSION_NUM >= GDAL_COMPUTE_VERSION(3, 7, 0)
+    status = D->Close();
+#else
+    D->FlushCache();
+#endif
+    status = std::max(status, CPLGetLastErrorType());
+  }
+  D.reset();
+  gdal_check_write(status, "Closing", fname);
+}
+
+//-----------------------------------------------------------------------
+/// \ingroup Gdal
 /// This writes the Rpc for the given data.
 //-----------------------------------------------------------------------
 
 void GeoCal::gdal_rpc(GDALDataset& D, const Rpc& R)
 {
+  // Most drivers keep the RPC metadata only in the auxiliary .aux.xml
+  // file (GDAL's PAM). With GDAL_PAM_ENABLED=NO that file isn't
+  // written, and the RPC was lost with no error (bug hunt finding 89).
+  // GTiff, COG, VICAR (the JPL plugin, in the label) and TileDB keep it
+  // in the file, MEM and VRT in the dataset itself (every driver of
+  // GDAL 3.13.3 that can create a file was checked with PAM off).
+  if(!CPLTestBool(CPLGetConfigOption("GDAL_PAM_ENABLED", "YES"))) {
+    std::string drv = (D.GetDriver() ? D.GetDriver()->GetDescription() : "");
+    if(drv != "GTiff" && drv != "COG" && drv != "VICAR" && drv != "TileDB" &&
+       drv != "MEM" && drv != "VRT") {
+      Exception e;
+      e << "Can't write an RPC to the " << (drv.empty() ? "unknown" : drv)
+	<< " file " << D.GetDescription()
+	<< " with GDAL_PAM_ENABLED=NO: this driver keeps the RPC only in the "
+	<< ".aux.xml file, which GDAL then doesn't write. Use GTiff or "
+	<< "VICAR, or enable GDAL's auxiliary files";
+      throw e;
+    }
+  }
   if(R.rpc_type == Rpc::RPC_A)
     D.SetMetadataItem("NITF_CETAG", "RPC00A");
   else

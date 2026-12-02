@@ -81,6 +81,10 @@ bool gdal_has_rpc(const GDALDataset& D);
 Rpc gdal_rpc(const std::string& Fname);
 Rpc gdal_rpc(const GDALDataset& D);
 void gdal_rpc(GDALDataset& D, const Rpc& R);
+void gdal_check_write(CPLErr Status, const std::string& What,
+		      const std::string& Fname);
+void gdal_flush_dataset(GDALDataset& D);
+void gdal_close_dataset(boost::shared_ptr<GDALDataset>& D);
 // No RSM support yet
 void gdal_map_info(GDALDataset& D, const MapInfo& M);
 boost::shared_ptr<GDALDataset> gdal_create_dataset(const std::string& Fname, 
@@ -123,7 +127,9 @@ public:
 
   inline void close() { 
     if(!is_closed()) {
-      data_set_.reset((GDALDataset*) 0);
+      // Throws if this was the last reference and GDAL failed to write
+      // the file (we are closed either way; bug hunt finding 84)
+      gdal_close_dataset(data_set_);
     }
   }
 
@@ -147,7 +153,7 @@ public:
   void flush() const 
   { 
     if(!is_closed())
-      data_set_->FlushCache(); 
+      gdal_flush_dataset(*data_set_); 
   }
 
   std::vector<std::string> file_names() const;
@@ -411,7 +417,7 @@ public:
   virtual void flush() const {
     if(!is_closed()) {
       TiledFile<T, 2>::flush();
-      data_set_->FlushCache();
+      gdal_flush_dataset(*data_set_);
     }
   }
 
@@ -543,7 +549,7 @@ protected:
 			     (GDALDataType) GdalType::gdal_data_type<T>(), 
 			     0, 0);
     if(status ==CE_Failure)
-      throw Exception("Read failed for GDAL");
+      gdal_check_write(status, "Writing", data_set_->GetDescription());
   }
 };
 

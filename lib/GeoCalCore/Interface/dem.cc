@@ -1,5 +1,6 @@
 #include "dem.h"
 #include "geocal_matrix.h"
+#include <cmath>
 #include "geocal_serialize_support.h"
 
 using namespace GeoCal;
@@ -59,6 +60,14 @@ Dem::intersect_start_length
  const CartesianFixedLookVector& Lv, 
  double Resolution, double Start_length) const
 {
+  // The search steps by Resolution: 0 (or NaN) never moves, and never
+  // ends (finding 35).
+  if(!(Resolution > 0) || !std::isfinite(Resolution)) {
+    Exception e;
+    e << "Dem::intersect: Resolution must be a finite number > 0 (meters), "
+      << "not " << Resolution;
+    throw e;
+  }
   boost::array<double, 3> ldir(Lv.direction());
   boost::shared_ptr<CartesianFixed> cf2 = Cf.create(Cf.position);
   for(int i = 0; i < 3; ++i)

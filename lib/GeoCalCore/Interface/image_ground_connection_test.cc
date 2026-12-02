@@ -130,6 +130,26 @@ public:
   }
 };
 
+// ToyIgc whose parameters can carry gradients
+class ToyIgcAd : public ToyIgc {
+public:
+  ArrayAd<double, 1> pad{Array<double, 1>(2)};
+  ToyIgcAd() { pad.value() = 0; }
+  void parameter(const Array<double, 1>& P) override
+  {
+    ToyIgc::parameter(P);
+    // Plain values have no gradient
+    pad.reference(ArrayAd<double, 1>(P.copy()));
+  }
+  using ToyIgc::parameter;
+  ArrayAd<double, 1> parameter_with_derivative() const override { return pad; }
+  void parameter_with_derivative(const ArrayAd<double, 1>& P) override
+  {
+    ToyIgc::parameter(P.value());
+    pad.reference(P.copy());
+  }
+};
+
 BOOST_FIXTURE_TEST_SUITE(image_ground_connection, GlobalFixture)
 
 // The wrappers forward the size and time of the connection they wrap
@@ -432,6 +452,27 @@ BOOST_AUTO_TEST_CASE(jacobian_parameter)
   p = igc.parameter();
   BOOST_CHECK_EQUAL(p(0), 1.0);
   BOOST_CHECK_EQUAL(p(1), -2.0);
+}
+
+BOOST_AUTO_TEST_CASE(jacobian_parameter_keeps_gradient)
+{
+  // P16 S7: image_coordinate_jac_parm_fd put the parameters back as plain
+  // values, dropping their gradients
+  ToyIgcAd igc;
+  ArrayAd<double, 1> p(2, 2);
+  p.value() = 1.0, -2.0;
+  p.jacobian() = 1, 0, 0, 1;
+  igc.parameter_with_derivative(p);
+  Geodetic g(10 - 0.020, 20.030, 50.0);
+  Array<double, 1> eps(2);
+  eps = 0.01, 0.02;
+  Array<double, 2> j = igc.image_coordinate_jac_parm_fd(g, eps);
+  BOOST_CHECK_CLOSE(j(0, 0), 1.0, 1e-5);
+  ArrayAd<double, 1> p2 = igc.parameter_with_derivative();
+  BOOST_CHECK_EQUAL(p2.value()(0), 1.0);
+  BOOST_CHECK_EQUAL(p2.value()(1), -2.0);
+  BOOST_REQUIRE_EQUAL(p2.number_variable(), 2);
+  BOOST_CHECK_MATRIX_CLOSE(p2.jacobian(), p.jacobian());
 }
 
 BOOST_AUTO_TEST_CASE(resolution)
@@ -814,6 +855,22 @@ BOOST_AUTO_TEST_CASE(serialize)
       serialize_read_string<OffsetImageGroundConnection>(d);
   BOOST_CHECK_EQUAL(oir->line_offset(), 1.0);
   BOOST_CHECK_EQUAL(oir->sample_offset(), 2.0);
+  // P16 S8: a subset of a connection with no image keeps the size it was
+  // given, also through serialization (archive version 1)
+  std::shared_ptr<ImageGroundConnection> igc_noimg(
+      new OrbitDataImageGroundConnection(od, cam, dem, nullptr));
+  auto sub =
+      std::make_shared<OffsetImageGroundConnection>(igc_noimg, 5, 6, 7, 8);
+  BOOST_CHECK_EQUAL(sub->number_line(), 7);
+  BOOST_CHECK_EQUAL(sub->number_sample(), 8);
+  std::shared_ptr<OffsetImageGroundConnection> subr =
+      serialize_read_string<OffsetImageGroundConnection>(
+          serialize_write_string(sub));
+  BOOST_CHECK_EQUAL(subr->number_line(), 7);
+  BOOST_CHECK_EQUAL(subr->number_sample(), 8);
+  // The offset constructor still has the original's size
+  OffsetImageGroundConnection off(igc_noimg, 1.0, 2.0);
+  BOOST_CHECK_EQUAL(off.number_line(), igc_noimg->number_line());
 }
 
 // The setters that change the results notify the observers, and the

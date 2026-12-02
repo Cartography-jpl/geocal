@@ -28,6 +28,9 @@ blitz::Array<double, 2> IgcCollection::image_coordinate_jac_parm_fd(
     const blitz::Array<double, 1>& Pstep)
 {
   blitz::Array<double, 1> p0 = parameter_subset();
+  // The parameters with their gradients, put back at the end (a set of
+  // plain values drops the gradients, P16 S7)
+  ArrayAd<double, 1> p0_ad = parameter_with_derivative();
   if(p0.rows() != Pstep.rows())
     throw Exception("Pstep needs to be the size of parameter_subset");
   ImageCoordinate ic0 = image_coordinate(Image_index, Gc);
@@ -42,9 +45,9 @@ blitz::Array<double, 2> IgcCollection::image_coordinate_jac_parm_fd(
       res(1, i) = (ic.sample - ic0.sample) / Pstep(i);
     }
   } catch(...) {
-    parameter_subset(p0);
+    restore_parameter(*this, p0, p0_ad);
     throw;
   }
-  parameter_subset(p0);
+  restore_parameter(*this, p0, p0_ad);
   return res;
 }

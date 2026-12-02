@@ -109,6 +109,24 @@ private:
   GEOCAL_SERIALIZABLE();
 };
 
+//-----------------------------------------------------------------------
+/// Put back parameters saved before a change: P_subset from
+/// parameter_subset(), P_full from parameter_with_derivative(). The
+/// values go back through parameter_subset; if the object has
+/// parameters with gradients, those go back too (a set of plain values
+/// drops them). Used by the finite difference jacobians.
+//-----------------------------------------------------------------------
+
+inline void restore_parameter(WithParameter& Obj,
+                              const blitz::Array<double, 1>& P_subset,
+                              const ArrayAd<double, 1>& P_full)
+{
+  Obj.parameter_subset(P_subset);
+  if(!P_full.is_constant() && P_full.number_variable() > 0 &&
+     P_full.rows() == Obj.parameter().rows())
+    Obj.parameter_with_derivative(P_full);
+}
+
 /****************************************************************/ /**
   It is common for a class WithParameter to be made up of subobjects
   an just string them together (e.g., a OrbitDataImageGroundConnection 

@@ -637,6 +637,12 @@ private:
   subsetted image.
 
   It observes the original connection, and passes its changes on.
+
+  The DEM: a wrapper takes the DEM of the connection it wraps when it is
+  made, and keeps its own after that (finding 31). Set a new DEM on the
+  wrapper (its dem setter), not on the connection inside, which the
+  wrapper's ground_coordinate doesn't use. The other changes of the
+  wrapped connection (orbit, camera, parameters) are passed on.
 *******************************************************************/
 
 class OffsetImageGroundConnection : public virtual ImageGroundConnection,
@@ -672,7 +678,8 @@ public:
                             Ig_original->image_multi_band(),
                             Ig_original->title(), Ig_original->image_mask(),
                             Ig_original->ground_mask()),
-      ig_(Ig_original), line_offset_(-Lstart), sample_offset_(-Sstart)
+      ig_(Ig_original), line_offset_(-Lstart), sample_offset_(-Sstart),
+      number_line_(Number_line), number_sample_(Number_sample)
   {
     ig_->add_observer(*this);
     if(image_mask_)
@@ -753,22 +760,26 @@ public:
   }
 
   //-----------------------------------------------------------------------
-  /// The size of our image, or with no image the size of the original
-  /// connection (which may have one from its camera, an Ipi for
-  /// example). The subsetting constructor gives us a subsetted image;
-  /// without an image the size is the original's.
+  /// The size of our image. With no image, the size given to the
+  /// subsetting constructor, or (the offset constructor) the size of
+  /// the original connection (which may have one from its camera, an
+  /// Ipi for example).
   //-----------------------------------------------------------------------
 
   int number_line() const override
   {
     if(image() || image_multi_band())
       return ImageGroundConnection::number_line();
+    if(number_line_ >= 0)
+      return number_line_;
     return ig_->number_line();
   }
   int number_sample() const override
   {
     if(image() || image_multi_band())
       return ImageGroundConnection::number_sample();
+    if(number_sample_ >= 0)
+      return number_sample_;
     return ig_->number_sample();
   }
   int number_band() const override
@@ -834,6 +845,9 @@ private:
   std::shared_ptr<ImageGroundConnection> ig_;
   AutoDerivative<double> line_offset_;
   AutoDerivative<double> sample_offset_;
+  // The size given to the subsetting constructor, or -1 (the original's)
+  int number_line_{-1};
+  int number_sample_{-1};
   GEOCAL_SERIALIZABLE();
 };
 
@@ -1008,5 +1022,6 @@ private:
 
 GEOCAL_EXPORT_KEY(ImageGroundConnection);
 GEOCAL_CLASS_VERSION(ImageGroundConnection, 1);
+GEOCAL_CLASS_VERSION(OffsetImageGroundConnection, 1);
 GEOCAL_EXPORT_KEY(OffsetImageGroundConnection);
 GEOCAL_EXPORT_KEY(ImageGroundConnectionCopy);

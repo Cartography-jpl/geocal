@@ -24,11 +24,15 @@ void ImageGroundConnection::serialize(Archive& ar, const unsigned int version)
 
 template<class Archive>
 void OffsetImageGroundConnection::serialize(Archive& ar,
-                                            const unsigned int UNUSED(version))
+                                            const unsigned int version)
 {
   ar& GEOCAL_BASE_OBJECT_NVP(ImageGroundConnection);
   ar& GEOCAL_NVP2("original_image_ground_connection", ig_) &
       GEOCAL_NVP_(line_offset) & GEOCAL_NVP_(sample_offset);
+  // Version 1 has the size of a subset (P16 S8); version 0 is the
+  // original's (-1)
+  if(version > 0)
+    ar& GEOCAL_NVP_(number_line) & GEOCAL_NVP_(number_sample);
   // Observers aren't saved: observe the original again after a load.
   if constexpr(Archive::is_loading::value)
     ig_->add_observer(*this);
@@ -256,6 +260,13 @@ void ImageGroundConnection::compare_igc(
 /// optionally adding a boundary in map pixels.  Depending on the
 /// actual warping involved, this may or may not fully cover the edges
 /// of the image.
+///
+/// The corners are the centres of the corner pixels (0 and number - 1),
+/// not the outer corners of RasterImage's pixel convention, so the
+/// cover can miss up to half an image pixel at the edges: that is what
+/// Boundary is for. The centres are used because a connection can
+/// refuse the outer half pixel (an orbit that ends at the first or last
+/// line's time, for example).
 //-----------------------------------------------------------------------
 
 MapInfo ImageGroundConnection::cover(const MapInfo& Mi, int Boundary) const
@@ -357,6 +368,9 @@ blitz::Array<double, 2> ImageGroundConnection::image_coordinate_jac_parm_fd(
     const GroundCoordinate& Gc, const blitz::Array<double, 1>& Eps)
 {
   Array<double, 1> p0(parameter_subset());
+  // The parameters with their gradients, put back at the end (a set of
+  // plain values drops the gradients, P16 S7)
+  ArrayAd<double, 1> p0_ad = parameter_with_derivative();
   Array<double, 2> jac_fd(2, p0.rows());
   if(Eps.rows() != p0.rows()) {
     Exception e;
@@ -379,10 +393,10 @@ blitz::Array<double, 2> ImageGroundConnection::image_coordinate_jac_parm_fd(
       jac_fd(1, i) = (ic.sample - ic0.sample) / Eps(i);
     }
   } catch(...) {
-    parameter_subset(p0);
+    restore_parameter(*this, p0, p0_ad);
     throw;
   }
-  parameter_subset(p0);
+  restore_parameter(*this, p0, p0_ad);
   return jac_fd;
 }
 

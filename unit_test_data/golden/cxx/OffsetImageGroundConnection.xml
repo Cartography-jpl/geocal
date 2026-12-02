@@ -2,7 +2,7 @@
 <!DOCTYPE boost_serialization>
 <boost_serialization signature="serialization::archive" version="20">
 <geocal_object class_id="0" tracking_level="0" version="1">
-	<px class_id="2" class_name="GeoCal::OffsetImageGroundConnection" tracking_level="1" version="0" object_id="_0">
+	<px class_id="2" class_name="GeoCal::OffsetImageGroundConnection" tracking_level="1" version="1" object_id="_0">
 		<ImageGroundConnection class_id="3" tracking_level="0" version="1">
 			<dem class_id="4" tracking_level="0" version="1">
 				<px class_id="5" class_name="GeoCal::SimpleDem" tracking_level="1" version="0" object_id="_1">
@@ -342,6 +342,8 @@
 				<size>0</size>
 			</grad>
 		</sample_offset>
+		<number_line>-1</number_line>
+		<number_sample>-1</number_sample>
 	</px>
 </geocal_object>
 </boost_serialization>

@@ -58,6 +58,7 @@ template<class T> inline blitz::Array<T, 1> cross2
 // See base class for description
 boost::shared_ptr<OrbitData> SpiceKeplerOrbit::orbit_data(Time T) const
 {
+  range_check_inclusive(T, min_time(), max_time());
   blitz::Array<double, 1> sv = SpiceKeplerOrbit::spice_conics(elements_, T);
   blitz::Array<double, 1> p(3), v(3);
   p(0) = sv(0) * 1000;

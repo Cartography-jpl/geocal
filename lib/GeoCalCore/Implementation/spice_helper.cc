@@ -17,6 +17,7 @@
 #include <sstream>
 #include <map>
 #include <cerrno>
+#include <cmath>
 #include <cstring>
 #include <cstdlib>
 #include <sys/types.h>
@@ -487,10 +488,8 @@ void SpiceHelper::add_kernel(const std::string& Kernel, bool Skip_save)
 #ifdef HAVE_SPICE
   //std::cerr << "Adding kernel: " << Kernel << "\n";
   boost::filesystem::path p(Kernel);
-  if(!Skip_save) {
+  if(!Skip_save)
     spice_setup();
-    SpiceHelper::kernel_list.push_back(boost::filesystem::absolute(p));
-  }
   std::string dir = p.parent_path().string();
   std::string fname = p.filename().string();
   std::string full_path = boost::filesystem::absolute(p).string();
@@ -502,6 +501,10 @@ void SpiceHelper::add_kernel(const std::string& Kernel, bool Skip_save)
   DirChange d(dir);
   furnsh_c(spice_name.c_str());
   spice_error_check();
+  // Only a kernel that loaded goes in the list a forked child reloads
+  // (bug hunt finding 150: a failed one stopped the child's reload).
+  if(!Skip_save)
+    SpiceHelper::kernel_list.push_back(boost::filesystem::absolute(p));
 #else 
   throw SpiceNotAvailableException();
 #endif
@@ -557,8 +560,21 @@ void SpiceHelper::spice_setup
     if(!getenv("SPICEDATA"))
       throw Exception("Must have environment variable SPICEDATA set to use SPICE library");
     add_kernel(std::string(getenv("SPICEDATA")) + "/" + Kernel, true);
-    BOOST_FOREACH(boost::filesystem::path& p, kernel_list)
-      add_kernel(p.string(), true);
+    // Load every kernel of the list, even if one fails now (e.g. it was
+    // removed after the parent loaded it), then report the first
+    // failure (bug hunt finding 150).
+    std::string first_error;
+    BOOST_FOREACH(boost::filesystem::path& p, kernel_list) {
+      try {
+	add_kernel(p.string(), true);
+      } catch(const std::exception& E) {
+	if(first_error.empty())
+	  first_error = "Reloading the SPICE kernel " + p.string() +
+	    " in a new process failed:\n" + E.what();
+      }
+    }
+    if(!first_error.empty())
+      throw Exception(first_error);
   }
 #else
   throw SpiceNotAvailableException();
@@ -823,6 +839,16 @@ void SpiceHelper::state_vector
 	   fixed_frame_name(Body_id).c_str(), Abcorr.c_str(), 
 	   body_name(Body_id).c_str(), state, &lt);
   spice_error_check();
+  // A failed read of a binary kernel can give a state of NaN with no
+  // SPICE error (bug hunt finding 86, CSPICE's I/O library): refuse it.
+  for(int i = 0; i < 6; ++i)
+    if(!std::isfinite(state[i])) {
+      Exception e;
+      e << "SPICE returned a state that isn't finite for " << Target_name
+	<< " at " << T
+	<< " (spkezr_c gave no error; perhaps a kernel couldn't be read)";
+      throw e;
+    }
   for(int i = 0; i < 3; ++i) {
     Pos[i] = state[i] * 1000.0;
     Vel[i] = state[i + 3] * 1000.0;

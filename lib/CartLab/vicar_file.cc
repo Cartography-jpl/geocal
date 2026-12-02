@@ -24,6 +24,39 @@
 #include <zvproto.h>
 #include <errdefs.h>
 #include <defines.h>
+// Prototype is not declared in zvproto.h
+extern "C" {
+int v2_deactivate_a_unit(int unit);
+}
+
+namespace {
+//-----------------------------------------------------------------------
+/// Frees a VICAR unit when a constructor or open_unit throws after the
+/// unit was made (P16 S30: the unit leaked, and after a few thousand
+/// failed opens zvunit refused every file). Set opened after zvopen
+/// succeeds, done when everything did.
+//-----------------------------------------------------------------------
+
+struct VicarUnitGuard {
+  explicit VicarUnitGuard(int& Unit) : unit(Unit) {}
+  VicarUnitGuard(const VicarUnitGuard&) = delete;
+  VicarUnitGuard& operator=(const VicarUnitGuard&) = delete;
+  ~VicarUnitGuard()
+  {
+    if(done || unit == -1)
+      return;
+    int u = unit;
+    unit = -1;
+    if(opened)
+      zvclose(u, "CLOS_ACT", "FREE", NULL);
+    else
+      v2_deactivate_a_unit(u);
+  }
+  int& unit;
+  bool opened = false;
+  bool done = false;
+};
+} // namespace
 #endif
 #include <fstream>
 #include <sstream>
@@ -192,6 +225,7 @@ VicarFile::VicarFile(const std::string& Fname, int Number_line,
 #ifdef HAVE_VICAR_RTL
   check_compression_type(Type, Compress);
   unit_ = file_name_to_unit(fname_.resolved());
+  VicarUnitGuard guard(unit_);
   int status;
   switch(Compress) {
   case NONE:
@@ -215,7 +249,9 @@ VicarFile::VicarFile(const std::string& Fname, int Number_line,
   if(status != 1)
     throw VicarException(status, "Call to zvopen failed for file " +
                                      fname_.description());
+  guard.opened = true;
   set_type(Type);
+  guard.done = true;
 #else
   throw VicarNotAvailableException();
 #endif
@@ -240,6 +276,7 @@ VicarFile::VicarFile(const std::string& Fname, int Number_line,
         "fixing, so we'll need to fix it only if you actually need BIP");
   check_compression_type(Type, Compress);
   unit_ = file_name_to_unit(fname_.resolved());
+  VicarUnitGuard guard(unit_);
   int status;
   switch(Compress) {
   case NONE:
@@ -265,7 +302,9 @@ VicarFile::VicarFile(const std::string& Fname, int Number_line,
   if(status != 1)
     throw VicarException(status, "Call to zvopen failed for file " +
                                      fname_.description());
+  guard.opened = true;
   set_type(Type);
+  guard.done = true;
 #else
   throw VicarNotAvailableException();
 #endif
@@ -317,6 +356,7 @@ VicarFile::VicarFile(int Instance, int Number_line, int Number_sample,
   if(status != 1)
     throw VicarException(status, "Call to zvunit failed for file " +
                                      fname_.description());
+  VicarUnitGuard guard(unit_);
   switch(Compress) {
   case NONE:
     status =
@@ -343,7 +383,9 @@ VicarFile::VicarFile(int Instance, int Number_line, int Number_sample,
   if(status != 1)
     throw VicarException(status, "Call to zvopen failed for file " +
                                      fname_.description());
+  guard.opened = true;
   set_type(Type);
+  guard.done = true;
 #else
   throw VicarNotAvailableException();
 #endif
@@ -383,10 +425,12 @@ void VicarFile::open_unit()
 #ifdef HAVE_VICAR_RTL
   std::string a =
       (access_ == READ ? "READ" : (access_ == UPDATE ? "UPDATE" : "WRITE"));
+  VicarUnitGuard guard(unit_);
   int status = zvopen(unit(), "OP", a.c_str(), NULL);
   if(status != 1)
     throw VicarException(status, "Call to zvopen failed for file " +
                                      fname_.description());
+  guard.opened = true;
 
   // Property is a nesting of labels. Because it is convenient, we store
   // regular labels and nested labels together in label_type_ and
@@ -484,13 +528,12 @@ void VicarFile::open_unit()
         << n1 << " times the " << pixel_size << " bytes of a "
         << label<std::string>("FORMAT") << " pixel (" << nbb + n1 * pixel_size
         << ")";
-      // Free the unit: no destructor runs for a constructor that throws
-      int u = unit();
-      unit_ = -1;
-      zvclose(u, "CLOS_ACT", "FREE", NULL);
+      // guard frees the unit: no destructor runs for a constructor
+      // that throws
       throw e;
     }
   }
+  guard.done = true;
 #else
   throw VicarNotAvailableException();
 #endif

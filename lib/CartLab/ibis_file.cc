@@ -36,9 +36,7 @@ void IbisFile::load(Archive& ar, [[maybe_unused]] const unsigned int version)
   fname_ = ArchivePath(fname, true);
   unit_ = -1;
   unit_ = VicarFile::file_name_to_unit(fname_.resolved());
-  unit_open();
-  read_metadata();
-  create_col();
+  open_after_unit();
 }
 
 GEOCAL_SPLIT_IMPLEMENT(IbisFile);
@@ -117,9 +115,52 @@ IbisFile::IbisFile(const std::string& Fname, access_type Access)
   : access_(Access), fname_(Fname, true), unit_(-1)
 {
   unit_ = VicarFile::file_name_to_unit(fname_.resolved());
-  unit_open();
-  read_metadata();
-  create_col();
+  open_after_unit();
+}
+
+//-----------------------------------------------------------------------
+/// Open the file once the unit is made, read the metadata and make the
+/// columns. If a step throws, the IBIS handle and the unit are
+/// released (P16 S30, S31: they leaked, no destructor runs for a
+/// constructor that throws).
+//-----------------------------------------------------------------------
+
+void IbisFile::open_after_unit(const char* Format, const char* Org)
+{
+#ifdef HAVE_VICAR_RTL
+  ibis_fh_ = -1;
+  try {
+    unit_open(Format, Org);
+    read_metadata();
+    create_col();
+  } catch(...) {
+    release_after_error();
+    throw;
+  }
+#else
+  throw VicarNotAvailableException();
+#endif
+}
+
+//-----------------------------------------------------------------------
+/// Release the IBIS handle (if open) and the unit, ignoring errors:
+/// used when something already failed.
+//-----------------------------------------------------------------------
+
+void IbisFile::release_after_error() noexcept
+{
+#ifdef HAVE_VICAR_RTL
+  if(ibis_fh_ != -1) {
+    int fh = ibis_fh_;
+    ibis_fh_ = -1;
+    IBISFileClose(fh, nullptr);
+  }
+  if(unit_ != -1) {
+    int u = unit_;
+    unit_ = -1;
+    v2_deactivate_a_unit(u);
+  }
+#endif
 }
 
 //-----------------------------------------------------------------------
@@ -153,9 +194,7 @@ IbisFile::IbisFile(const std::string& Fname, int Number_row,
   }
 
   unit_ = VicarFile::file_name_to_unit(fname_.resolved());
-  unit_open(&fmt[0], Organization.c_str());
-  read_metadata();
-  create_col();
+  open_after_unit(&fmt[0], Organization.c_str());
 #else
   throw VicarNotAvailableException();
 #endif
@@ -164,6 +203,11 @@ IbisFile::IbisFile(const std::string& Fname, int Number_row,
 //-----------------------------------------------------------------------
 /// Close a file. You don't normally need to call this directly, it
 /// is done by the destructor. But it is useful to have for use by python.
+///
+/// The file counts as closed even when this throws. Reading a column
+/// that wasn't read yet afterwards then fails in the VICAR library with
+/// its own message ("Undefined unit" for unit -1), not a crash: open
+/// the file again to read it.
 //-----------------------------------------------------------------------
 
 void IbisFile::close()
@@ -196,6 +240,13 @@ void IbisFile::close()
                                          " file name " + file_name());
     }
   } catch(...) {
+    // A column write failed: close the IBIS handle too (P16 S31: it
+    // leaked), ignoring a second error
+    if(ibis_fh_ != -1) {
+      int fh = ibis_fh_;
+      ibis_fh_ = -1;
+      IBISFileClose(fh, nullptr);
+    }
     mark_closed();
     throw;
   }
@@ -291,9 +342,15 @@ void IbisFile::unit_open(const char* Format, const char* Org) const
                        : (access_ == UPDATE ? IMODE_UPDATE : IMODE_WRITE));
   int status = IBISFileOpen(unit_, &ibis_fh_, const_cast<char*>(a), ncol, nrow,
                             const_cast<char*>(Format), const_cast<char*>(Org));
-  if(status != 1)
+  if(status != 1) {
+    // IBISFileOpen can fail after it made the IBIS handle (its file open
+    // step): free the handle, or IBIS runs out of them (P16 S31)
+    if(ibis_fh_ > 0)
+      IBISFileClose(ibis_fh_, nullptr);
+    ibis_fh_ = -1; // Not open
     throw VicarException(status, "Call to IBISFileOpen failed for file " +
                                      fname_.description());
+  }
 #else
   throw VicarNotAvailableException();
 #endif

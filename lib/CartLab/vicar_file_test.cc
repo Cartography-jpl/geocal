@@ -611,6 +611,48 @@ BOOST_AUTO_TEST_CASE(recsize_against_ns)
   }
 }
 
+// P16 S30, S31: a failed open leaked the VICAR unit (and IBIS's
+// handle), so after a few thousand failures zvunit refused every file
+BOOST_AUTO_TEST_CASE(failed_open_frees_unit)
+{
+  if(!VicarFile::vicar_available())
+    return;
+  {
+    std::ofstream out("test_out/not_vicar.img");
+    for(int i = 0; i < 5; ++i)
+      out << "LBLSIZE=100 not really a vicar label\n";
+  }
+  {
+    VicarFile f("test_out/not_ibis.img", 3, 4, "BYTE");
+  }
+  // The RTL allows 1000 active units and 1000 IBIS handles. (An IBIS open
+  // of a file that isn't VICAR at all leaks an IBIS handle inside the RTL,
+  // which geocal can't free, so the IBIS loop uses a VICAR image that
+  // isn't IBIS.)
+  int nfail = 0;
+  for(int i = 0; i < 1500; ++i) {
+    try {
+      VicarFile f("test_out/not_vicar.img");
+    } catch(const Exception&) {
+      ++nfail;
+    }
+    try {
+      IbisFile f("test_out/not_ibis.img");
+    } catch(const Exception&) {
+      ++nfail;
+    }
+  }
+  BOOST_CHECK_EQUAL(nfail, 3000);
+  // A new file can still be made and opened
+  {
+    VicarFile f("test_out/after_failures.img", 3, 4, "BYTE");
+  }
+  BOOST_CHECK_EQUAL(VicarFile("test_out/after_failures.img").number_line(), 3);
+  std::vector<std::string> fmt = {"FULL"};
+  IbisFile fi("test_out/after_failures_ibis.img", 2, fmt);
+  BOOST_CHECK_EQUAL(fi.number_row(), 2);
+}
+
 BOOST_AUTO_TEST_CASE(ibis_file_create)
 {
   if(!VicarFile::vicar_available())

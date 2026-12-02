@@ -313,6 +313,9 @@ private:
   void unit_open(const char* Format = nullptr,
                  const char* Org = "COLUMN") const;
   void read_metadata();
+  void open_after_unit(const char* Format = nullptr,
+                       const char* Org = "COLUMN");
+  void release_after_error() noexcept;
   void create_col();
   data_type read_column_data_type(int I) const;
   int read_column_size(int I) const;

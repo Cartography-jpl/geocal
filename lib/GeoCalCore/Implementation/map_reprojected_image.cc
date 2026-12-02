@@ -1,6 +1,8 @@
 #include "map_reprojected_image.h"
 #include <memory>
 #include "raster_averaged.h"
+#include <algorithm>
+#include <cmath>
 
 using namespace GeoCal;
 
@@ -15,15 +17,32 @@ MapReprojectedImage::MapReprojectedImage(
     int Sample_avg)
   : RasterImageVariable(Mi)
 {
-  std::shared_ptr<GroundCoordinate> gc1 = Img_in->ground_coordinate(
+  // The averaging is the scale of the map transform at the input's centre:
+  // one output pixel step in line and in sample, taken back into the input.
+  // The input lines (samples) one output pixel spans is the length of the
+  // input line (sample) row of that jacobian, which doesn't change when the
+  // output map is rotated against the input (one diagonal step did, finding
+  // 179).
+  std::shared_ptr<GroundCoordinate> gc0 = Img_in->ground_coordinate(
       ImageCoordinate(Img_in->number_line() / 2, Img_in->number_sample() / 2));
-  std::shared_ptr<GroundCoordinate> gc2 =
-      Img_in->ground_coordinate(ImageCoordinate(
-          Img_in->number_line() / 2 + 1, Img_in->number_sample() / 2 + 1));
-  ImageCoordinate ic1 = coordinate(*gc1);
-  ImageCoordinate ic2 = coordinate(*gc2);
-  int line_avg = static_cast<int>(round(1.0 / fabs(ic1.line - ic2.line)));
-  int samp_avg = static_cast<int>(round(1.0 / fabs(ic1.sample - ic2.sample)));
+  ImageCoordinate oc = coordinate(*gc0);
+  ImageCoordinate ic0 = Img_in->coordinate(*ground_coordinate(oc));
+  ImageCoordinate icl = Img_in->coordinate(
+      *ground_coordinate(ImageCoordinate(oc.line + 1, oc.sample)));
+  ImageCoordinate ics = Img_in->coordinate(
+      *ground_coordinate(ImageCoordinate(oc.line, oc.sample + 1)));
+  double lscale = std::hypot(icl.line - ic0.line, ics.line - ic0.line);
+  double sscale = std::hypot(icl.sample - ic0.sample, ics.sample - ic0.sample);
+  // Not more than the input (and so no cast of a huge or NaN value)
+  int line_avg = std::isfinite(lscale)
+                     ? static_cast<int>(round(std::min(
+                           lscale, static_cast<double>(Img_in->number_line()))))
+                     : 1;
+  int samp_avg =
+      std::isfinite(sscale)
+          ? static_cast<int>(round(
+                std::min(sscale, static_cast<double>(Img_in->number_sample()))))
+          : 1;
   if(line_avg < 1)
     line_avg = 1;
   if(samp_avg < 1)

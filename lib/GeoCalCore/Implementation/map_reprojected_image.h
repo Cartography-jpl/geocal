@@ -9,9 +9,13 @@ namespace GeoCal {
   To do this we do two steps:
 
   1. We calculate roughly what the difference in resolution is between
-     the original and final MapInfo. We do this by looking at the
-     center pixel of the original data and the pixel +1 in line and
-     sample. We then use RasterAveraged to average the original data
+     the original and final MapInfo. We do this at the center pixel of
+     the original data: a step of one final pixel in line and in
+     sample, taken back into the original data, gives how many
+     original lines and samples one final pixel spans (the length of
+     each row of that jacobian, so a final map rotated against the
+     original gets the same averaging as an unrotated one of the same
+     pixel size). We then use RasterAveraged to average the original data
      to roughly the resolution of the final MapInfo. If the final
      MapInfo is near the same resolution as the original, or if it has
      a higher resolution, then we don't do any averaging.

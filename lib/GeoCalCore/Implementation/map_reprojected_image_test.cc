@@ -1,6 +1,8 @@
 #include "unit_test_support.h"
 #include "map_reprojected_image.h"
 #include "memory_raster_image.h"
+#include "raster_averaged.h"
+#include "constant.h"
 
 using namespace GeoCal;
 
@@ -59,6 +61,42 @@ BOOST_AUTO_TEST_CASE(averaging_and_outside)
   // unchanged
   MapReprojectedImage mri2(data, mi2, 2, 3);
   BOOST_CHECK_CLOSE(mri2.read_double(0, 0, 1, 1)(0, 0), 100.0, 1e-6);
+}
+
+BOOST_AUTO_TEST_CASE(rotated_map_averaging)
+{
+  // Finding 179: the averaging came from one diagonal step, so a map
+  // rotated against the input averaged many pixels (1/0 at 45 degrees).
+  // It now comes from the scale of the map transform.
+  int n = 200;
+  MapInfo mi(std::make_shared<GeodeticConverter>(), 10.0, 11.0, 10.2, 10.8, n,
+             n);
+  std::shared_ptr<RasterImage> data = std::make_shared<MemoryRasterImage>(mi);
+  blitz::Array<double, 1> p = mi.transform();
+  double cx, cy;
+  mi.index_to_coordinate(n / 2.0, n / 2.0, cx, cy);
+  for(double deg : {0.0, 20.0, 45.0, 60.0, 90.0})
+    for(int scale : {1, 3}) {
+      double a = deg * Constant::deg_to_rad;
+      double m00 = scale * (cos(a) * p(1) - sin(a) * p(4));
+      double m01 = scale * (cos(a) * p(2) - sin(a) * p(5));
+      double m10 = scale * (sin(a) * p(1) + cos(a) * p(4));
+      double m11 = scale * (sin(a) * p(2) + cos(a) * p(5));
+      blitz::Array<double, 1> pr(6);
+      pr = cx - (m00 + m01) * (n / 2.0 + 0.5) / scale, m00, m01,
+      cy - (m10 + m11) * (n / 2.0 + 0.5) / scale, m10, m11;
+      MapInfo mir(std::make_shared<GeodeticConverter>(), pr, n / scale,
+                  n / scale);
+      MapReprojectedImage r(data, mir);
+      if(scale == 1)
+        BOOST_CHECK(r.raw_image_ptr() == data);
+      else {
+        auto ra = std::dynamic_pointer_cast<RasterAveraged>(r.raw_image_ptr());
+        BOOST_REQUIRE(ra);
+        BOOST_CHECK_EQUAL(ra->number_line_per_pixel(), 3);
+        BOOST_CHECK_EQUAL(ra->number_sample_per_pixel(), 3);
+      }
+    }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

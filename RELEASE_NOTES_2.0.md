@@ -3096,6 +3096,62 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     `units=Feet` as international feet whatever the coordinate system
     says, and its PDS driver ignores `UNIT`, so a `GdalDem` of such a file
     can have the wrong height scale: give `Height_scale`.
+- Phase 11, fix plan 2, step P16 (batch B): the python, ISIS, MSPI and
+  pickle rows of the "seen, not fixed" list.
+  - **`dynamic_range` and `glas_gfm_covariance` are properties of every
+    `ImageGroundConnection`**, saved with it (pickle, shelve, a C++
+    holder), as `platform_id`, `payload_id` and `sensor_id` became in
+    finding 54; they were python attributes that a pickle or shelve lost.
+    `dynamic_range` is `None` if not known (-1 in C++).
+    `glas_gfm_covariance` is kept as the data of its CSCSDB DES (new
+    `glas_gfm_covariance_des`, C++ `glas_gfm_covariance_des()`), so **each
+    read gives a new `GlasGfmCovariance`: change it and set it back**;
+    setting something that isn't a `GlasGfmCovariance` raises
+    `TypeError`. `ImageGroundConnection` class version 2; versions 0 and
+    1 load with no dynamic range and no covariance.
+  - **The pickles of `MapInfoImageGroundConnection`,
+    `GdalImageGroundConnection` and `VicarImageGroundConnection` keep the
+    GLAS/GFM values** (the ids, dynamic range and covariance): these
+    pickle their constructor arguments, which left them out. Older
+    pickles load as before.
+  - `tp_collect --add-tp` raises when the output exists but can't be read
+    (it caught the error and replaced the file with the new tie points
+    alone); a missing output is still created.
+  - **`isis_to_igc` handles HRSC nadir cubes** (`HrscIsisToIgc`, now
+    registered): the line times come from the cube's `LineScanTimes`
+    table, as ISIS's HRSC camera does (HRSC changes its line rate during
+    an image), the camera is `hrsc_camera` and the orbit Mars Express's.
+    It was an unregistered copy of the CTX handler (MRO's clock, the CTX
+    camera). Other HRSC channels (stereo, photometric, colour) and macro
+    pixel summing raise: geocal has no camera model for them yet. New
+    `read_isis_table` reads a table attached to an ISIS cube.
+  - **`isis_to_igc` of an LRO WAC cube applies the subset's samples**
+    (`subset[1]` and `subset[3]` were ignored: the image and camera were
+    all the samples), as findings 71 and 157 did for the other
+    instruments.
+  - **HiRISE: the camera follows the image's binning and TDI**
+    (`Summing` and `Tdi` of the label, in `isis_to_igc` and the deprecated
+    `igc_mro_hirise`): a binned image raised, and a TDI other than 128 put
+    the camera's line off by (128 - TDI) / 2 lines. `hirise_camera(ccd,
+    bin_mode)` has `PIXEL_SAMPLES / bin_mode` samples (it had the unbinned
+    number) and raises if they don't divide.
+  - **`AirMspiL1b1File` reads a row's own field**: the one its swath name
+    ends with ("Q" for "865-Q", "U" for "865-U"), or "I". It always read
+    "I", which the Q and U rows don't have, so they couldn't be read
+    (`AirMspiIgc.band` set to one of them failed). New `field_name(row)`
+    and `field_to_use`.
+  - **Setting `rpc` on a `GdalRasterImage` opened read only raises**
+    (GDAL kept it only in a PAM `.aux.xml` side file, when PAM is on, and
+    otherwise dropped it with no error). Open the file for update.
+  - **An `IbisFile` open for writing is flushed before it is pickled or
+    saved**, so the copy has the data written so far and opens the file
+    for update (it opened it for writing again, which made a new empty
+    file).
+  - `RpcImage.set_ref_img` (and so `RpcImage.fit`) raises when the
+    reference image doesn't overlap the image (it went on with a negative
+    size; from P14, recorded here).
+  - Documentation: `ifstream_cs.cc`'s comment no longer gives doxygen
+    warnings.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

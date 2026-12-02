@@ -1,4 +1,7 @@
 #include "unit_test_support.h"
+#include <boost/filesystem.hpp>
+#include <fstream>
+#include <iterator>
 #include "quickbird_time_table.h"
 #include "quickbird_orbit.h"
 #include "quickbird_camera.h"
@@ -283,6 +286,68 @@ BOOST_AUTO_TEST_CASE(serialization)
     serialize_read_string<QuickBirdOrbit>(d);
   BOOST_CHECK(fabs(orbr->min_time() - 
 		   Time::parse_time("2006-01-06T03:38:26.790529Z")) < 1e-3);
+}
+
+BOOST_AUTO_TEST_CASE(damaged_file_message)
+{
+  // Bug hunt finding 82 (geocal 2.0): a file that ends early gave only
+  // "basic_ios::clear: iostream error"; the message names the file.
+  const char* ext_list[] = {".EPH", ".ATT"};
+  for(int k = 0; k < 2; ++k) {
+    std::string ext = ext_list[k];
+    std::string fname =
+      test_data_dir() + "06JAN06033849-P1BS-005545519120_01_P001" + ext;
+    std::string txt;
+    {
+      std::ifstream in(fname.c_str());
+      txt.assign(std::istreambuf_iterator<char>(in),
+		 std::istreambuf_iterator<char>());
+    }
+    // Cut in the header, and in the data lines
+    std::size_t len_list[] = {200, txt.size() / 2};
+    for(int j = 0; j < 2; ++j) {
+      std::string out_name = "test_out/qb_cut" + ext;
+      {
+	std::ofstream out(out_name.c_str());
+	out << txt.substr(0, len_list[j]);
+      }
+      std::string m;
+      try {
+	if(ext == ".EPH")
+	  QuickBirdEphemeris e(out_name);
+	else
+	  QuickBirdAttitude a(out_name);
+      } catch(const Exception& E) {
+	m = E.what();
+      }
+      BOOST_CHECK_MESSAGE(m.find("qb_cut" + ext) != std::string::npos, m);
+    }
+  }
+}
+
+BOOST_AUTO_TEST_CASE(attitude_file_name)
+{
+  // Bug hunt finding 185 (geocal 2.0): the attitude name replaced too
+  // much after ".EPH", and took a ".EPH" in a directory name. P16 S45: a
+  // name with no ".EPH" raises (the ephemeris was read as the attitude).
+  std::string base =
+    test_data_dir() + "06JAN06033849-P1BS-005545519120_01_P001";
+  const char* dlist[] = {"test_out/qb_a", "test_out/qb.EPH"};
+  for(int i = 0; i < 2; ++i) {
+    std::string d = dlist[i];
+    boost::filesystem::create_directories(d);
+    const char* ext_list[] = {".EPH", ".ATT"};
+    for(int k = 0; k < 2; ++k) {
+      std::string to = d + "/qb" + ext_list[k] + ".txt";
+      boost::filesystem::remove(to);
+      boost::filesystem::copy_file(base + ext_list[k], to);
+    }
+    QuickBirdOrbit qorb(d + "/qb.EPH.txt");
+    BOOST_CHECK(qorb.min_time() < qorb.max_time());
+  }
+  boost::filesystem::remove("test_out/qb_a/qb.ephemeris");
+  boost::filesystem::copy_file(base + ".EPH", "test_out/qb_a/qb.ephemeris");
+  BOOST_CHECK_THROW(QuickBirdOrbit("test_out/qb_a/qb.ephemeris"), Exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

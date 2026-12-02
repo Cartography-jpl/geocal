@@ -60,6 +60,17 @@ class IkonosReflectance(InstrumentReflectance):
                 )
                 angleSet = True
                 continue
+        # Bug hunt finding 82: a missing field gave an AttributeError later
+        missing = []
+        if not dateSet:
+            missing.append('"Acquisition Date/Time:"')
+        if not angleSet:
+            missing.append('"Sun Angle Elevation:"')
+        if missing:
+            raise ValueError(
+                f"Ikonos metadata file {os.fspath(filename)} doesn't have "
+                + " or ".join(missing)
+            )
 
     def printMetadata(self) -> None:
         print("Metadata:")

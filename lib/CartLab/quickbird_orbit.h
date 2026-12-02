@@ -7,6 +7,8 @@
 #include <vector>
 #include <boost/array.hpp>
 #include <fstream>
+#include <sstream>
+#include <string>
 #include <boost/regex.hpp>
 #include <boost/foreach.hpp>
 #include <boost/math/quaternion.hpp>
@@ -43,46 +45,17 @@ public:
     }
     in.exceptions(std::ifstream::eofbit | std::ifstream::failbit | 
 		  std::ifstream::badbit);
-    std::string buf = "";
-    bool p1 = false, p2 = false, p3 = false;
-    while(buf.find("List") == std::string::npos) {
-      boost::smatch m;
-      if(boost::regex_match(buf, m, boost::regex("startTime\\s*=\\s*([^ ]+)\\s*;"))) {
-	p1 = true;
-	stime = Time::parse_time(m[1]);
-      }
-      if(boost::regex_match(buf, m, boost::regex("numPoints\\s*=\\s*(\\d+)\\s*;"))) {
-	p2 = true;
-	d.resize(atoi(m[1].str().c_str()));
-      }
-      if(boost::regex_match(buf, m, 
-		     boost::regex("timeInterval\\s*=\\s*([\\d\\.]+)\\s*;"))) {
-	p3 = true;
-	tspace = c_atof(m[1].str().c_str());
-      }
-      getline(in, buf);
-    }
-    if(!(p1 && p2 && p3))
-      throw Exception("File \"" + file_name() + "\" doesn't have all the expected values in it");
-    typedef boost::array<double, D> d_ref;
-    int lnum_expect = 1;
-    BOOST_FOREACH(d_ref& e, d) {
-      getline(in, buf);
-      
-      std::stringstream ins(buf);
-      char ctrash;
-      int lnum;
-      ins >> ctrash >> lnum >> ctrash;
-      if(lnum != lnum_expect) {
-	Exception e;
-	e << "File\"" << file_name() 
-	  << "\" seems to be corrupt. Trouble reading line" << lnum_expect;
-	throw e;
-      }
-      lnum_expect += 1;
-      BOOST_FOREACH(double& er, e) {
-	ins >> er >> ctrash;
-      }
+    // What we are reading, for the error message if the file ends early
+    // or can't be read (bug hunt finding 82: the stream exception said
+    // only "basic_ios::clear: iostream error").
+    std::string reading = "the header (startTime, numPoints, timeInterval)";
+    try {
+      read_data(in, reading);
+    } catch(const std::ios_base::failure&) {
+      Exception e;
+      e << "File \"" << file_name()
+	<< "\" ended early or couldn't be read, while reading " << reading;
+      throw e;
     }
   }
 
@@ -122,6 +95,66 @@ private:
   std::vector<boost::array<double, D> > d;
   double tspace;
   Time stime;
+
+//-----------------------------------------------------------------------
+/// Read the header and the data lines. Reading stores what it is
+/// reading, for init's message when the stream fails.
+//-----------------------------------------------------------------------
+
+  void read_data(std::ifstream& in, std::string& reading)
+  {
+    std::string buf = "";
+    bool p1 = false, p2 = false, p3 = false;
+    while(buf.find("List") == std::string::npos) {
+      boost::smatch m;
+      if(boost::regex_match(buf, m, boost::regex("startTime\\s*=\\s*([^ ]+)\\s*;"))) {
+	p1 = true;
+	stime = Time::parse_time(m[1]);
+      }
+      if(boost::regex_match(buf, m, boost::regex("numPoints\\s*=\\s*(\\d+)\\s*;"))) {
+	p2 = true;
+	d.resize(atoi(m[1].str().c_str()));
+      }
+      if(boost::regex_match(buf, m, 
+		     boost::regex("timeInterval\\s*=\\s*([\\d\\.]+)\\s*;"))) {
+	p3 = true;
+	tspace = c_atof(m[1].str().c_str());
+      }
+      getline(in, buf);
+    }
+    if(!(p1 && p2 && p3))
+      throw Exception("File \"" + file_name() + "\" doesn't have all the expected values in it");
+    typedef boost::array<double, D> d_ref;
+    int lnum_expect = 1;
+    BOOST_FOREACH(d_ref& e, d) {
+      std::ostringstream rd;
+      rd << "data line " << lnum_expect << " of " << d.size();
+      reading = rd.str();
+      getline(in, buf);
+      
+      std::stringstream ins(buf);
+      char ctrash = 0;
+      int lnum = 0;
+      ins >> ctrash >> lnum >> ctrash;
+      if(!ins || lnum != lnum_expect) {
+	Exception e;
+	e << "File \"" << file_name() 
+	  << "\" seems to be corrupt. Trouble reading line " << lnum_expect;
+	throw e;
+      }
+      lnum_expect += 1;
+      BOOST_FOREACH(double& er, e) {
+	ins >> er >> ctrash;
+      }
+      if(!ins) {
+	Exception err;
+	err << "File \"" << file_name() << "\" seems to be corrupt. Line "
+	    << lnum_expect - 1 << " doesn't have the " << D
+	    << " numbers expected";
+	throw err;
+      }
+    }
+  }
 };
 
 /****************************************************************//**

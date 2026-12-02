@@ -22,29 +22,58 @@ QuickBirdTimeTable::QuickBirdTimeTable(const std::string& Fname)
   }
   in.exceptions(std::ifstream::eofbit | std::ifstream::failbit | 
 		std::ifstream::badbit);
-  std::string buf = "";
-  while(buf.find("BEGIN_GROUP = IMAGE_1") == std::string::npos)
-    getline(in, buf);
-  while(buf.find("TLCTime") == std::string::npos)
-    getline(in, buf);
-  boost::smatch m;
-  if(!regex_match(buf, m, boost::regex("\\s*TLCTime\\s*=\\s*([^ ]+)\\s*;")))
-    throw Exception("File " + file_name() + " seems to be corrupt. Trouble reading TLCTime");
-  Time tlctime = Time::parse_time(m[1]);
-  while(buf.find("TLCList") == std::string::npos)
-    getline(in, buf);
+  // What we are looking for, for the message if the file ends early or
+  // can't be read (bug hunt finding 82: the stream exception said only
+  // "basic_ios::clear: iostream error").
+  std::string reading;
   std::vector<int> larr;
   std::vector<Time> tarr;
-  while(buf.find(");") == std::string::npos) {
-    getline(in, buf);
-    std::stringstream ins(buf);
-    char t1, t2;
-    int line;
-    double toffset;
-    ins >> t1 >> line >> t2 >> toffset;
-    larr.push_back(line);
-    tarr.push_back(toffset + tlctime);
+  try {
+    std::string buf = "";
+    reading = "\"BEGIN_GROUP = IMAGE_1\"";
+    while(buf.find("BEGIN_GROUP = IMAGE_1") == std::string::npos)
+      getline(in, buf);
+    reading = "TLCTime";
+    while(buf.find("TLCTime") == std::string::npos)
+      getline(in, buf);
+    boost::smatch m;
+    if(!regex_match(buf, m, boost::regex("\\s*TLCTime\\s*=\\s*([^ ]+)\\s*;")))
+      throw Exception("File " + file_name() + " seems to be corrupt. Trouble reading TLCTime");
+    Time tlctime = Time::parse_time(m[1]);
+    reading = "TLCList";
+    while(buf.find("TLCList") == std::string::npos)
+      getline(in, buf);
+    reading = "the end of TLCList, \");\"";
+    while(buf.find(");") == std::string::npos) {
+      getline(in, buf);
+      // A list closed on a line of its own ("  );") has no entry there
+      std::string::size_type fc = buf.find_first_not_of(" \t\r");
+      if(fc != std::string::npos && buf[fc] == ')')
+	break;
+      std::stringstream ins(buf);
+      char t1 = 0, t2 = 0;
+      int line = 0;
+      double toffset = 0;
+      ins >> t1 >> line >> t2 >> toffset;
+      if(!ins || t1 != '(' || t2 != ',') {
+	Exception e;
+	e << "File \"" << file_name()
+	  << "\" seems to be corrupt. Trouble reading the TLCList entry \"" 
+	  << buf << "\"";
+	throw e;
+      }
+      larr.push_back(line);
+      tarr.push_back(toffset + tlctime);
+    }
+  } catch(const std::ios_base::failure&) {
+    Exception e;
+    e << "File \"" << file_name()
+      << "\" ended early or couldn't be read, while looking for " << reading;
+    throw e;
   }
+  if(larr.empty())
+    throw Exception("File \"" + file_name() +
+		    "\" seems to be corrupt. TLCList has no entries");
   int lsize = (int) larr.size();
   minl = larr[0];
   maxl = larr[lsize - 1];

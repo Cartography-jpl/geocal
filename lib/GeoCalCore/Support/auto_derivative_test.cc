@@ -88,6 +88,24 @@ BOOST_AUTO_TEST_CASE(math_function)
 
 }
 
+BOOST_AUTO_TEST_CASE(pow_at_zero)
+{
+  // x^0 at x = 0 and 0^y: the value is constant, so the gradient is 0
+  // (it was NaN, bug hunt finding 46)
+  typedef AutoDerivative<double> AD;
+  AD p0 = std::pow(AD(0.0, 0, 2), 0.0);
+  BOOST_CHECK_EQUAL(p0.value(), 1.0);
+  BOOST_CHECK_EQUAL(p0.number_variable(), 2);
+  BOOST_CHECK_EQUAL(p0.gradient()(0), 0.0);
+  BOOST_CHECK_EQUAL(p0.gradient()(1), 0.0);
+  AD p1 = std::pow(0.0, AD(2.0, 1, 2));
+  BOOST_CHECK_EQUAL(p1.value(), 0.0);
+  BOOST_CHECK_EQUAL(p1.gradient()(0), 0.0);
+  BOOST_CHECK_EQUAL(p1.gradient()(1), 0.0);
+  // Away from 0 the exponent 0 gives the same gradient as before, 0
+  BOOST_CHECK_EQUAL(std::pow(AD(2.0, 0, 1), 0.0).gradient()(0), 0.0);
+}
+
 template<class T> T f(const T& X, const T& Y)
 {
   return X * X + X * Y + 2 * Y * Y;

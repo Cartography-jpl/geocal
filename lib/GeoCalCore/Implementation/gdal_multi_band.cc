@@ -1,7 +1,95 @@
 #include "gdal_multi_band.h"
 #include "gdal_raster_image.h"
+#include "geocal_serialize_support.h"
 
 using namespace GeoCal;
+
+#ifdef GEOCAL_HAVE_BOOST_SERIALIZATION
+
+// Bug hunt finding 55: shelve_image --multi-band of a GDAL file failed,
+// GdalMultiBand had no boost serialization. It saves the file, the
+// tiling and the update flag of the first band, and is made again from
+// the file, so its bands share one dataset.
+
+template<class Archive>
+void GdalMultiBand::serialize(Archive & ar, const unsigned int version)
+{
+  // The bands are made again from the file by the constructor
+  // (load_construct_data).
+  GEOCAL_GENERIC_BASE(RasterImageMultiBand);
+  GEOCAL_BASE(RasterImageMultiBandVariable, RasterImageMultiBand);
+  GEOCAL_BASE(GdalMultiBand, RasterImageMultiBandVariable);
+}
+
+GEOCAL_IMPLEMENT(GdalMultiBand);
+
+template<class Archive> 
+void boost::serialization::save_construct_data
+(Archive & ar, const GdalMultiBand* d, const unsigned int version)
+{
+  // Local primitive types, which aren't tracked (as GdalRasterImage).
+  boost::shared_ptr<GdalRasterImage> g = d->gdal_raster_image(0);
+  if(!g || g->file_names().empty())
+    throw GeoCal::Exception("Can't serialize a GdalMultiBand that wasn't opened from a file");
+  std::string file_name = g->file_names()[0];
+  bool update = g->update();
+  int number_tile = g->number_tile();
+  int number_tile_line = g->number_tile_line();
+  int number_tile_sample = g->number_tile_sample();
+  ar << GEOCAL_NVP(file_name)
+     << GEOCAL_NVP(number_tile)
+     << GEOCAL_NVP(update)
+     << GEOCAL_NVP(number_tile_line)
+     << GEOCAL_NVP(number_tile_sample);
+}
+
+template<class Archive>
+void boost::serialization::load_construct_data
+(Archive & ar, GdalMultiBand* d, const unsigned int version)
+{
+  std::string file_name;
+  int number_tile, number_tile_line, number_tile_sample;
+  bool update;
+  ar >> GEOCAL_NVP(file_name)
+     >> GEOCAL_NVP(number_tile)
+     >> GEOCAL_NVP(update)
+     >> GEOCAL_NVP(number_tile_line)
+     >> GEOCAL_NVP(number_tile_sample);
+  boost::shared_ptr<GdalRasterImage>
+    g(new GdalRasterImage(file_name, 1, number_tile, update,
+			  number_tile_line, number_tile_sample));
+  ::new(d)GdalMultiBand(g, number_tile, number_tile_line,
+			number_tile_sample);
+}
+
+template
+void boost::serialization::save_construct_data
+(polymorphic_oarchive & ar, const GdalMultiBand* d, 
+ const unsigned int version);
+
+template
+void boost::serialization::load_construct_data
+(polymorphic_iarchive & ar, GdalMultiBand* d, const unsigned int version);
+
+#endif
+
+//-----------------------------------------------------------------------
+/// Constructor from the first band, already opened. The other bands
+/// share its dataset. Used to read a GdalMultiBand from an archive.
+//-----------------------------------------------------------------------
+
+GdalMultiBand::GdalMultiBand(const boost::shared_ptr<GdalRasterImage>& First_band,
+			     int Number_tile, int Tile_number_line,
+			     int Tile_number_sample)
+{
+  raster_image_.push_back(First_band);
+  gd = First_band->data_set();
+  // b is 1 based.
+  for(int b = 2; b <= gd->GetRasterCount(); ++b)
+    raster_image_.push_back(boost::shared_ptr<GdalRasterImage>
+			    (new GdalRasterImage(gd, b, Number_tile, Tile_number_line,
+						 Tile_number_sample)));
+}
 
 //-----------------------------------------------------------------------
 /// Constructor.
@@ -175,8 +263,9 @@ void GdalMultiBand::close() const
       b->close();
   }
   // Release our reference too, otherwise the dataset (and the file)
-  // stays open.
-  gd.reset();
+  // stays open. Throws if that closes the file and writing it failed
+  // (bug hunt finding 84).
+  gdal_close_dataset(gd);
 }
 
 void GdalMultiBand::print(std::ostream& Os) const 

@@ -37,6 +37,8 @@ public:
 		int Dt, const std::string& Options="", 
 		int Number_tile = 4,
 		int Tile_number_line = -1, int Tile_number_sample = -1);
+  GdalMultiBand(const boost::shared_ptr<GdalRasterImage>& First_band,
+		int Number_tile, int Tile_number_line, int Tile_number_sample);
   virtual ~GdalMultiBand() {}
   void set_rpc(const Rpc& R) { gdal_rpc(*open_data_set(), R); }
   void set_map_info(const MapInfo& M) { gdal_map_info(*open_data_set(), M); }
@@ -72,7 +74,24 @@ private:
       throw Exception("GdalMultiBand file is already closed");
     return gd;
   }
+  friend class boost::serialization::access;
+  template<class Archive>
+  void serialize(Archive & ar, const unsigned int version);
 };
 }
+
+// As GdalRasterImage: there is no default constructor, so the archive
+// holds the constructor arguments (the file, from the first band).
+namespace boost { namespace serialization {
+template<class Archive> 
+void save_construct_data(Archive & ar, const GeoCal::GdalMultiBand* d, 
+			 const unsigned int version);
+template<class Archive>
+void load_construct_data(Archive & ar, GeoCal::GdalMultiBand* d,
+			 const unsigned int version);
+  }
+}
+
+GEOCAL_EXPORT_KEY(GdalMultiBand);
 #endif
 

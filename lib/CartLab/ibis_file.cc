@@ -21,6 +21,11 @@ void IbisFile::save(Archive& ar,
                     [[maybe_unused]] const unsigned int version) const
 {
   GEOCAL_GENERIC_BASE(IbisFile);
+  // A file open for writing is flushed first, so the file a load opens
+  // has the data written so far, and is opened for UPDATE (F5's question,
+  // P16: a load opened it for WRITE again, which made a new empty file).
+  if(access_ != READ)
+    const_cast<IbisFile*>(this)->flush();
   // The name to write for this archive (ArchivePath::save_name).
   std::string fname = fname_.save_name();
   ar& GEOCAL_NVP_(access) & GEOCAL_NVP2("fname", fname);

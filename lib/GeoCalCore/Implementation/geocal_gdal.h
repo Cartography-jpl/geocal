@@ -403,6 +403,14 @@ public:
     if(is_closed())
       throw Exception("File has already been closed");
     check_not_reduced("rpc");
+    // A file opened read only can't keep it (F5's question, P16: GDAL
+    // kept it only in a PAM .aux.xml side file, when PAM is on, and
+    // otherwise dropped it with no error).
+    if(data_set()->GetAccess() != GA_Update) {
+      Exception e;
+      e << "Can't set the RPC of a file opened read only: open it for update";
+      throw e;
+    }
     gdal_rpc(*data_set(), R);
   }
 

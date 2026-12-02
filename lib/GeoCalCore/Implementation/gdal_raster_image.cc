@@ -557,7 +557,8 @@ GdalRasterImage::map_info_from_nitf_corner(bool Approx_ok) const
 /// Set the RPC info. This overwrites whatever was previously set.
 ///
 /// As set_map_info: other band objects of the same file keep what they
-/// read, and this throws for an overview of the file.
+/// read, and this throws for an overview of the file. It also throws for
+/// a file opened read only.
 //-----------------------------------------------------------------------
 
 void GdalRasterImage::set_rpc(const Rpc& R)

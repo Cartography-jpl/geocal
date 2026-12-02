@@ -172,5 +172,40 @@ BOOST_AUTO_TEST_CASE(serialize)
   BOOST_CHECK_MATRIX_CLOSE(xr->gradient(), x->gradient());
 }
 
+BOOST_AUTO_TEST_CASE(atan2_one_constant)
+{
+  // Geocal 2.0 finding 151: atan2 with one constant operand read past
+  // the end of the constant's empty gradient
+  double x0 = 0.3, y0 = 0.4, r2 = x0 * x0 + y0 * y0;
+  AutoDerivative<double> v = atan2(AutoDerivative<double>(y0),
+				   AutoDerivative<double>(x0, 0, 2));
+  BOOST_CHECK_CLOSE(v.value(), ::atan2(y0, x0), 1e-12);
+  BOOST_CHECK_EQUAL(v.gradient().rows(), 2);
+  BOOST_CHECK_CLOSE(v.gradient()(0), -y0 / r2, 1e-10);
+  BOOST_CHECK_EQUAL(v.gradient()(1), 0.0);
+  v = atan2(AutoDerivative<double>(y0, 1, 2), AutoDerivative<double>(x0));
+  BOOST_CHECK_EQUAL(v.gradient()(0), 0.0);
+  BOOST_CHECK_CLOSE(v.gradient()(1), x0 / r2, 1e-10);
+  BOOST_CHECK_THROW(atan2(AutoDerivative<double>(y0, 0, 2),
+			  AutoDerivative<double>(x0, 0, 3)), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(mixed_number_variable)
+{
+  // Geocal 2.0 finding 156: gradients of different sizes raise; a
+  // constant still combines with anything
+  AutoDerivative<double> a(1.0, 0, 2), b(2.0, 2, 3), c(3.0);
+  BOOST_CHECK_THROW(a + b, Exception);
+  BOOST_CHECK_THROW(b - a, Exception);
+  BOOST_CHECK_THROW(a * b, Exception);
+  BOOST_CHECK_THROW(b / a, Exception);
+  AutoDerivative<double> d = a + c;
+  BOOST_CHECK_EQUAL(d.gradient().rows(), 2);
+  blitz::Array<AutoDerivative<double>, 1> arr(2);
+  arr(0) = a;
+  arr(1) = b;
+  BOOST_CHECK_THROW(jacobian(arr), Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 

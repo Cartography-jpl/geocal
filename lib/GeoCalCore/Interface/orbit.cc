@@ -371,6 +371,12 @@ boost::shared_ptr<OrbitData> KeplerOrbit::orbit_data(Time T) const
   double rdot = a_ * e_ * spsi * psidot;
   double thetadot = spsi * (1 - e_ * e_) / 
     (sin(theta) * (1 - e_ * cpsi) * (1 - e_ * cpsi)) * psidot;
+  // At perigee and apogee sin(theta) is 0 and the form above is 0 / 0.
+  // There use d theta / d psi = sqrt(1 - e^2) / (1 - e cos psi), the
+  // same everywhere else (bug hunt finding 145; only the NaN case is
+  // changed here, so no other value changes).
+  if(!std::isfinite(thetadot))
+    thetadot = sqrt(1 - e_ * e_) / (1 - e_ * cpsi) * psidot;
 
 //-----------------------------------------------------------------------
 // Get Cartesian coordinates of point & velocity
@@ -437,6 +443,9 @@ boost::shared_ptr<OrbitData> KeplerOrbit::orbit_data
   AutoDerivative<double> rdot = a_ * e_ * spsi * psidot;
   AutoDerivative<double> thetadot = spsi * (1 - e_ * e_) / 
     (std::sin(theta) * (1 - e_ * cpsi) * (1 - e_ * cpsi)) * psidot;
+  // See the double version: only the 0 / 0 case (bug hunt finding 145)
+  if(!std::isfinite(thetadot.value()))
+    thetadot = sqrt(1 - e_ * e_) / (1 - e_ * cpsi) * psidot;
 
 //-----------------------------------------------------------------------
 // Get Cartesian coordinates of point & velocity

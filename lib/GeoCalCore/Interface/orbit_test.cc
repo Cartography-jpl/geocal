@@ -44,6 +44,33 @@ BOOST_AUTO_TEST_CASE(kepler_orbit_data)
     BOOST_CHECK_CLOSE((p1[i] - p2[i]) / tspace, velci[i], 1.0);
 }
 
+// At perigee (eccentric anomaly 0: here the epoch, with mean anomaly 0)
+// the velocity is finite and matches a central difference of the position
+// (bug hunt finding 145: it was 0 / 0, NaN), for an eccentric and a
+// circular orbit
+BOOST_AUTO_TEST_CASE(kepler_orbit_at_perigee)
+{
+  Time t = Time::parse_time("2015-02-03T10:00:00Z");
+  double elist[] = {0.00128162, 0.0};
+  for(int ei = 0; ei < 2; ++ei) {
+    double e = elist[ei];
+    KeplerOrbit orb(t - 100, t + 6000, t, 7086930, e, 98.2, 255.3, 69.0, 0.0);
+    boost::array<double, 3> v = orb.velocity_ci(t);
+    double h = 1.0;
+    boost::array<double, 3> pp = orb.position_ci(t + h)->position;
+    boost::array<double, 3> pm = orb.position_ci(t - h)->position;
+    for(int i = 0; i < 3; ++i) {
+      BOOST_CHECK(std::isfinite(v[i]));
+      BOOST_CHECK(fabs((pp[i] - pm[i]) / (2 * h) - v[i]) < 1e-2);
+    }
+    boost::shared_ptr<OrbitData> od = orb.orbit_data(TimeWithDerivative(t));
+    boost::array<AutoDerivative<double>, 3> vd =
+      od->velocity_ci_with_derivative();
+    for(int i = 0; i < 3; ++i)
+      BOOST_CHECK(std::isfinite(vd[i].value()));
+  }
+}
+
 BOOST_AUTO_TEST_CASE(kepler_orbit_data_derivative_ci)
 {
   Time t = Time::parse_time("1998-06-30T10:51:28.32Z");

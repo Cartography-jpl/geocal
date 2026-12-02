@@ -146,6 +146,23 @@ BOOST_AUTO_TEST_CASE(accessors_and_print)
   BOOST_CHECK(os.str().contains("Tinv_m"));
 }
 
+BOOST_AUTO_TEST_CASE(arrays_are_copied)
+{
+  // P16 S38: ccd_off and ccd_cen shared the caller's array, so changing it
+  // changed the camera
+  std::shared_ptr<CameraRadialDistortionAndTransform> cam = camera(1);
+  FrameCoordinate fc = cam->frame_coordinate(
+      cam->sc_look_vector(FrameCoordinate(300, 700), 0), 0);
+  ccd_off = -5, -7;
+  ccd_cen = 1, 2;
+  BOOST_CHECK_CLOSE(cam->ccd_off()(0), 100.0, 1e-12);
+  BOOST_CHECK_CLOSE(cam->ccd_cen()(1), 20.0, 1e-12);
+  FrameCoordinate fc2 = cam->frame_coordinate(
+      cam->sc_look_vector(FrameCoordinate(300, 700), 0), 0);
+  BOOST_CHECK_CLOSE(fc2.line, fc.line, 1e-10);
+  BOOST_CHECK_CLOSE(fc2.sample, fc.sample, 1e-10);
+}
+
 BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())

@@ -24,7 +24,7 @@ public:
           Frame_to_sc_q, K_distort, Number_line, Number_sample, Line_pitch,
           Sample_pitch, Focal_length,
           FrameCoordinate(Number_line / 2, Number_sample / 2)),
-      bin_mode_(Bin_mode), ccd_off_(Ccd_off), ccd_cen_(Ccd_cen),
+      bin_mode_(Bin_mode), ccd_off_(Ccd_off.copy()), ccd_cen_(Ccd_cen.copy()),
       t_off_(T_off.copy()), tinv_off_(Tinv_off.copy()), t_m_(T_m.copy()),
       tinv_m_(Tinv_m.copy())
   {

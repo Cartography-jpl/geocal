@@ -6,6 +6,8 @@
 #include <vector>
 #include <algorithm>
 #include <cmath>
+#include <limits>
+#include <boost/cstdint.hpp>
 
 using namespace GeoCal;
 using namespace blitz;
@@ -154,8 +156,14 @@ blitz::Array<double, 2> GeoCal::ray_cast_ground_coordinate
 (const boost::shared_ptr<ImageGroundConnection>& Igc,
  const CoordinateConverter& Cconv)
 {
-  blitz::Array<double, 2> res(Igc->number_line() * Igc->number_sample(),
-			      5);
+  // A row per pixel: the int product wraps for more than 2^31 pixels
+  // (the sibling of finding 127), and a blitz extent is an int.
+  boost::int64_t npix = static_cast<boost::int64_t>(Igc->number_line()) *
+    static_cast<boost::int64_t>(Igc->number_sample());
+  if(npix > std::numeric_limits<int>::max())
+    throw Exception("ray_cast_ground_coordinate: the image has more than "
+		    "2^31 - 1 pixels, too many rows for the result");
+  blitz::Array<double, 2> res(static_cast<int>(npix), 5);
   // We use a really large resolution, to force the number of subpixels to
   // 1, but intersect with the DEM to a tenth of the pixel size. (This used
   // to use the large resolution for the intersection too, so the ground
@@ -206,6 +214,12 @@ blitz::Array<bool, 2> GeoCal::linear_gradient_bad_pixel_detection
 {
   range_check_inclusive(Percentile, 0.0, 100.0);
   range_check_inclusive(Nfail_thresh_percentage, 0.0, 100.0);
+  if(Img.rows() < 2 || Img.cols() < 2) {
+    Exception e;
+    e << "linear_gradient_bad_pixel_detection needs an image of at least 2 x "
+      << "2 pixels, not " << Img.rows() << " x " << Img.cols();
+    throw e;
+  }
   
   // Difference right, left, up, down. This trims the edges, we'll add
   // that back in shortly. Note that other than a sign up and down are the
@@ -236,8 +250,10 @@ blitz::Array<bool, 2> GeoCal::linear_gradient_bad_pixel_detection
   // a pretty small effect and not worth the extra handling for this.
   int ndwn = (int) round((int) down_diff_local_med.size() * Percentile / 100.0);
   int nrgt = (int) round((int) right_diff_local_med.size() * Percentile / 100.0);
-  range_check(ndwn, 0, (int) down_diff_local_med.size());
-  range_check(nrgt, 0, (int) right_diff_local_med.size());
+  // A percentile of 100 (or one that rounds to the size) is the largest
+  // difference, as numpy's percentile gives (finding 140; this raised).
+  ndwn = std::min(ndwn, (int) down_diff_local_med.size() - 1);
+  nrgt = std::min(nrgt, (int) right_diff_local_med.size() - 1);
   // nth_element rearranges the data, so we need to make a copy here
   // for working with
   blitz::Array<double, 2> dwn(down_diff_local_med.copy());

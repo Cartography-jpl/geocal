@@ -29,14 +29,23 @@ public:
 			     FrameCoordinate(Number_line / 2,
 					     Number_sample /2)),
       bin_mode_(Bin_mode),
-      ccd_off_(Ccd_off), ccd_cen_(Ccd_cen),
+      ccd_off_(Ccd_off.copy()), ccd_cen_(Ccd_cen.copy()),
       t_off_(T_off.copy()), tinv_off_(Tinv_off.copy()),
       t_m_(T_m.copy()), tinv_m_(Tinv_m.copy())
-  {}
+  {
+    // Finding 56: the shapes and bin mode weren't checked
+    check_shape(Ccd_off, "Ccd_off");
+    check_shape(Ccd_cen, "Ccd_cen");
+    check_shape(T_off, "T_off");
+    check_shape(Tinv_off, "Tinv_off");
+    check_shape(T_m, "T_m");
+    check_shape(Tinv_m, "Tinv_m");
+    check_bin_mode(Bin_mode);
+  }
   virtual ~CameraRadialDistortionAndTransform() {}
 
   int bin_mode() const { return bin_mode_;}
-  void bin_mode(int V) { bin_mode_ = V; }
+  void bin_mode(int V) { check_bin_mode(V); bin_mode_ = V; }
 
   const blitz::Array<double, 1>& ccd_off() const { return ccd_off_;}
   void ccd_off(const blitz::Array<double, 1>& V) { ccd_off_ = V;}
@@ -70,6 +79,36 @@ public:
 protected:
   CameraRadialDistortionAndTransform() {}
 private:
+  // The offsets are (sample, line) and the transforms 2 x 2: anything
+  // else is read past its end.
+  static void check_shape(const blitz::Array<double, 1>& V, const char* Name)
+  {
+    if(V.rows() != 2) {
+      Exception e;
+      e << "CameraRadialDistortionAndTransform: " << Name
+	<< " must have 2 elements, not " << V.rows();
+      throw e;
+    }
+  }
+  static void check_shape(const blitz::Array<double, 2>& V, const char* Name)
+  {
+    if(V.rows() != 2 || V.cols() != 2) {
+      Exception e;
+      e << "CameraRadialDistortionAndTransform: " << Name
+	<< " must be 2 x 2, not " << V.rows() << " x " << V.cols();
+      throw e;
+    }
+  }
+  // The sample is divided by the bin mode.
+  static void check_bin_mode(int V)
+  {
+    if(V < 1) {
+      Exception e;
+      e << "CameraRadialDistortionAndTransform: Bin_mode must be >= 1, not "
+	<< V;
+      throw e;
+    }
+  }
   int bin_mode_;
   blitz::Array<double, 1> ccd_off_, ccd_cen_, t_off_, tinv_off_;
   blitz::Array<double, 2> t_m_, tinv_m_;

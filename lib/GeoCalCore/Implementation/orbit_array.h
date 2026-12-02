@@ -124,6 +124,9 @@ void OrbitArray<PositionType, TimeCreatorType>::init
     throw Exception("Need to have the same size data for time, and attitude");
   if(Att_quat.cols() != 4)
     throw Exception("Quaternion needs to have 4 columns");
+  if(pos_map.empty() || Att_time.rows() == 0)
+    throw Exception("OrbitArray needs at least one position and one attitude "
+		    "point");
   // Do lazy evaluation of orbit data, since orbit file may be much
   // bigger than the times we are interested (e.g., a full day).
   boost::shared_ptr<QuaternionOrbitData> null;
@@ -142,6 +145,16 @@ void OrbitArray<PositionType, TimeCreatorType>::init
   }
   min_tm = std::max(att_map.begin()->first, pos_map.begin()->first);
   max_tm = std::min(att_map.rbegin()->first, pos_map.rbegin()->first);
+  // The orbit is where both have data (geocal 2.0 P16 S37: ranges that
+  // didn't overlap gave an orbit whose every time raised later)
+  if(max_tm < min_tm) {
+    Exception e;
+    e << "OrbitArray: the ephemeris (" << pos_map.begin()->first << " to "
+      << pos_map.rbegin()->first << ") and the attitude ("
+      << att_map.begin()->first << " to " << att_map.rbegin()->first
+      << ") don't overlap";
+    throw e;
+  }
   orbit_data_map[min_tm] = nullptr;
   orbit_data_map[max_tm] = nullptr;
   double tdelta = (max_tm - min_tm) / Att_time.rows();

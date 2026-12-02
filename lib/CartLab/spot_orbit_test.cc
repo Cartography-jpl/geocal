@@ -219,4 +219,15 @@ BOOST_AUTO_TEST_CASE(derivative_sc_look2)
   BOOST_CHECK_MATRIX_CLOSE_TOL(jac_fd, jac_calc, 0.1);
 }
 
+BOOST_AUTO_TEST_CASE(one_point)
+{
+  // Geocal 2.0 finding 56: SpotOrbit needs 2 points to interpolate
+  std::vector<Time> t1;
+  t1.push_back(tr[0]);
+  blitz::Array<double, 2> eph(1, 6), ypr(1, 3);
+  eph = 0;
+  ypr = 0;
+  BOOST_CHECK_THROW(SpotOrbit(t1, eph, t1, ypr), Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -31,6 +31,12 @@ SubRasterImage::SubRasterImage(const boost::shared_ptr<RasterImage>&
   start_line_(Start_line),
   start_sample_(Start_sample)
 {
+  if(Number_line < 0 || Number_sample < 0) {
+    Exception e;
+    e << "SubRasterImage: Number_line and Number_sample must be >= 0, not "
+      << Number_line << " and " << Number_sample;
+    throw e;
+  }
   range_check(Start_line, 0, data_->number_line() - Number_line + 1);
   range_check(Start_sample, 0, data_->number_sample() - Number_sample + 1);
   if(Raster_image->has_map_info())

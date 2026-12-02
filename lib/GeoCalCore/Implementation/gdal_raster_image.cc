@@ -343,6 +343,15 @@ GdalRasterImage::GdalRasterImage(const std::string& Fname,
 		  int Number_tile,
 		  int Tile_number_line, int Tile_number_sample)
 {
+  // Check before the copy is written (finding 56).
+  int nband = Source.data_set()->GetRasterCount();
+  if(Band_id < 1 || Band_id > nband) {
+    Exception e;
+    e << "GdalRasterImage copy of " << Source.data_set()->GetDescription()
+      << " to " << Fname << ": band " << Band_id << " isn't there (the "
+      << "source has " << nband << " bands, numbered from 1)";
+    throw e;
+  }
   boost::shared_ptr<GDALDataset> ds =
     gdal_create_copy(Fname, Driver_name, *Source.data_set(),
 		     Options, Log_progress);
@@ -629,8 +638,12 @@ template<class T> inline std::vector<boost::shared_ptr<RasterImage> >
 do_read_all(const GdalRasterImage& d)
 {
   int n = d.gdal_data_base().data_set()->GetRasterCount();
+  // The sizes in std::size_t: the int product wraps for an image of more
+  // than 2^31 values (finding 127).
+  std::size_t band_size = static_cast<std::size_t>(d.number_line()) *
+    static_cast<std::size_t>(d.number_sample());
   boost::shared_ptr<std::vector<T> > 
-    buf(new std::vector<T>(d.number_line() * d.number_sample() * n));
+    buf(new std::vector<T>(band_size * static_cast<std::size_t>(n)));
   int status = d.gdal_data_base().data_set()->RasterIO(GF_Read, 0,0,d.number_sample(), 
 				  d.number_line(),
 				  (void*) &(*buf->begin()), 
@@ -642,8 +655,8 @@ do_read_all(const GdalRasterImage& d)
   std::vector<boost::shared_ptr<RasterImage> > res;
   for(int i = 0; i < n; ++i)
     res.push_back(boost::shared_ptr<RasterImage>(
-      new MemoryRasterImageRef<T>(buf, i * d.number_line() * 
-          d.number_sample(), d.number_line(), d.number_sample())));
+      new MemoryRasterImageRef<T>(buf, static_cast<std::size_t>(i) * 
+          band_size, d.number_line(), d.number_sample())));
   return res;
 }
 

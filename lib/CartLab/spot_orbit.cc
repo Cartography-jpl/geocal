@@ -43,6 +43,14 @@ SpotOrbit::SpotOrbit(const std::vector<Time>& Ephemeris_time,
     throw Exception("Attitude_time and Ypr need to be the same size");
   if(Ypr.shape()[1] != 3)
     throw Exception("Ypr needs to have 3 columns");
+  // orbit_data interpolates between points, and the time range is the
+  // overlap of the ephemeris and the attitude (finding 56).
+  if(Ephemeris.shape()[0] < 2 || Ypr.shape()[0] < 2) {
+    Exception e;
+    e << "SpotOrbit needs at least 2 ephemeris and 2 attitude points, not "
+      << Ephemeris.shape()[0] << " and " << Ypr.shape()[0];
+    throw e;
+  }
   for(int i = 0; i < Ephemeris.shape()[0]; ++i) {
     if(i > 0 &&
        Ephemeris_time[i] < Ephemeris_time[i - 1])

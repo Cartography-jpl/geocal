@@ -20,6 +20,30 @@ BOOST_AUTO_TEST_CASE(basic_test)
   }
 }
 
+BOOST_AUTO_TEST_CASE(poles)
+{
+  // Bug hunt finding 133: the half line between the first or last line
+  // and the pole raised. It takes that line's value now.
+  // EGM96 is about +13.6 m at the north pole and -29.5 m at the south
+  // pole; this grid is coarse, so a loose check)
+  if(!VicarFile::vicar_available())
+    return;
+  boost::shared_ptr<DatumGeoid96> d;
+  try {
+    d.reset(new DatumGeoid96());
+  } catch(const Exception&) {
+    BOOST_WARN_MESSAGE(false, "Skipping DatumGeoid96 test, data wasn't found");
+    return;
+  }
+  for(int i = 0; i < 2; ++i) {
+    double lon = (i == 0 ? 0 : 123.4);
+    BOOST_CHECK(fabs(d->undulation(Geodetic(90, lon)) - 13.6) < 1.0);
+    BOOST_CHECK(fabs(d->undulation(Geodetic(-90, lon)) + 29.5) < 1.0);
+    BOOST_CHECK(fabs(d->undulation(Geodetic(89.99, lon)) - 13.6) < 1.0);
+    BOOST_CHECK(fabs(d->undulation(Geodetic(-89.99, lon)) + 29.5) < 1.0);
+  }
+}
+
 BOOST_AUTO_TEST_CASE(datum_dateline)
 {
   // Don't normally run, since we might not have the data available

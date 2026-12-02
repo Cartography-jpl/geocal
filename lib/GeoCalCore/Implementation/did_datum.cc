@@ -48,6 +48,36 @@ void DidDatum::initialize(const std::string& Fname)
   msl_.reset(new MemoryMapArray<char, 3>(Fname, boost::extents[msl_number_row][msl_number_col][2]));
 }
 
+// The grid point nearest map pixel coordinates y and x. The grid covers
+// the globe: a row past the first or last (the half pixel at a pole) is
+// that row, and a column past the date line wraps (longitude 180 is
+// longitude -180). These read outside the data before (bug hunt
+// finding 56, DidDatum part); points inside the grid are unchanged.
+static int did_datum_row(double Y)
+{
+  if(!std::isfinite(Y))
+    throw Exception("DidDatum: undulation at a coordinate that isn't finite");
+  int row = (int) floor(Y + 0.5);
+  if(row < 0)
+    row = 0;
+  if(row > msl_number_row - 1)
+    row = msl_number_row - 1;
+  return row;
+}
+
+static int did_datum_col(double X)
+{
+  if(!std::isfinite(X))
+    throw Exception("DidDatum: undulation at a coordinate that isn't finite");
+  int col = (int) floor(X + 0.5);
+  if(col < 0 || col >= msl_number_col) {
+    col = col % msl_number_col;
+    if(col < 0)
+      col += msl_number_col;
+  }
+  return col;
+}
+
 //-----------------------------------------------------------------------
 /// Undulation, which is the distance form mean sea level to the
 /// reference ellipsoid, for the given ground location. This is in
@@ -64,8 +94,8 @@ double DidDatum::undulation(const GroundCoordinate& Gc) const
 
   double x, y;
   mi_.coordinate(Gc, x, y);
-  int row = (int) floor(y + 0.5);
-  int col = (int) floor(x + 0.5);
+  int row = did_datum_row(y);
+  int col = did_datum_col(x);
 
 //-----------------------------------------------------------------------
 // We assemble the results from the byte level, so there isn't any
@@ -86,8 +116,8 @@ double DidDatum::undulation(const Geodetic& Gc) const
 
   double x, y;
   mi_.coordinate(Gc, x, y);
-  int row = (int) floor(y + 0.5);
-  int col = (int) floor(x + 0.5);
+  int row = did_datum_row(y);
+  int col = did_datum_col(x);
 
 //-----------------------------------------------------------------------
 // We assemble the results from the byte level, so there isn't any

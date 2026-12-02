@@ -1,6 +1,7 @@
 #include "unit_test_support.h"
 #include "did_datum.h"
 #include "geodetic.h"
+#include "memory_map_array.h"
 
 using namespace GeoCal;
 
@@ -18,6 +19,30 @@ BOOST_AUTO_TEST_CASE(basic_test)
   } catch(const Exception&) {
     // Don't worry if we can't find the data.
   }
+}
+
+BOOST_AUTO_TEST_CASE(poles_and_date_line)
+{
+  // Bug hunt finding 56 (the DidDatum part): latitude -90 and longitude
+  // 180 gave a row or column past the data. A synthetic file with every
+  // point 7.
+  std::string fname = "test_out/did_datum_synthetic.half";
+  {
+    MemoryMapArray<char, 3> m(fname, boost::extents[2160][4320][2],
+			      MemoryMapArray<char, 3>::CREATE);
+    for(int i = 0; i < 2160; ++i)
+      for(int j = 0; j < 4320; ++j) {
+	m.data()[i][j][0] = 0;
+	m.data()[i][j][1] = 7;
+      }
+    m.flush();
+  }
+  DidDatum datum(fname);
+  BOOST_CHECK_EQUAL(datum.undulation(Geodetic(-90, 180, 0)), 7.0);
+  BOOST_CHECK_EQUAL(datum.undulation(Geodetic(90, -180, 0)), 7.0);
+  BOOST_CHECK_EQUAL(datum.undulation(Geodetic(-90, -180, 0)), 7.0);
+  BOOST_CHECK_EQUAL(datum.undulation(Geodetic(0, 180, 0)), 7.0);
+  BOOST_CHECK_EQUAL(datum.undulation(Geodetic(0, 179.99, 0)), 7.0);
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

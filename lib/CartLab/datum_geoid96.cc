@@ -1,6 +1,7 @@
 #include "datum_geoid96.h"
 #include "geocal_serialize_support.h"
 #include <stdlib.h>
+#include <cmath>
 
 using namespace GeoCal;
 
@@ -44,6 +45,28 @@ DatumGeoid96::DatumGeoid96(const std::string& Fname)
   data.reset(new VicarRasterImage(fname));
 }
 
+// Interpolate the grid at Ic. Between the first or last line's centre
+// and the pole (half a line) the line is clamped to that line: this
+// raised before (bug hunt finding 133). Other lines are interpolated
+// as before.
+static double geoid96_interpolate(const RasterImage& D, ImageCoordinate Ic)
+{
+  if(!std::isfinite(Ic.line) || !std::isfinite(Ic.sample))
+    throw Exception("DatumGeoid96: undulation at a coordinate that isn't finite");
+  if(Ic.line < 0)
+    Ic.line = 0;
+  if(Ic.line >= D.number_line() - 1) {
+    // The last line: interpolate in sample only
+    int i = D.number_line() - 1;
+    int j = (int) floor(Ic.sample);
+    double f = Ic.sample - j;
+    double v1 = D.unchecked_read_double(i, j);
+    double v2 = D.unchecked_read_double(i, j + 1);
+    return v1 + (v2 - v1) * f;
+  }
+  return D.interpolate(Ic);
+}
+
 //-----------------------------------------------------------------------
 /// Return the undulation for a given location.
 //-----------------------------------------------------------------------
@@ -59,7 +82,7 @@ double DatumGeoid96::undulation(const GroundCoordinate& Gc) const
     ic.sample = data->number_sample() - 1 - 0.01;
   // Data is scaled by 100 to fit into a integer. So we multiple by
   // 0.01 to get back the orginal data.
-  return data->interpolate(ic) * 0.01;
+  return geoid96_interpolate(*data, ic) * 0.01;
 }
 
 double DatumGeoid96::undulation(const Geodetic& Gc) const
@@ -73,7 +96,7 @@ double DatumGeoid96::undulation(const Geodetic& Gc) const
     ic.sample = data->number_sample() - 1 - 0.01;
   // Data is scaled by 100 to fit into a integer. So we multiple by
   // 0.01 to get back the orginal data.
-  return data->interpolate(ic) * 0.01;
+  return geoid96_interpolate(*data, ic) * 0.01;
 }
 
 //-----------------------------------------------------------------------

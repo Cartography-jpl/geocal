@@ -399,7 +399,10 @@ def igc_mro_hirise(
     # we don't bother reading this from the SPICE kernels since this is
     # just a fixed mapping.
     ccd_number = [0, 1, 2, 3, 12, 4, 10, 11, 5, 13, 6, 7, 8, 9][int(lbl["CpmmNumber"])]
-    cam: Camera = hirise_camera(ccd_number)
+    # The image's binning and TDI (P16 S51)
+    cam: Camera = hirise_camera(
+        ccd_number, bin_mode=int(lbl["Summing"]), tdi_mode=int(lbl["Tdi"])
+    )
     if subset is not None and (ssamp != 0 or img.number_sample != cam.number_sample(0)):
         if ssamp < 0 or ssamp + img.number_sample > cam.number_sample(0):
             raise RuntimeError(

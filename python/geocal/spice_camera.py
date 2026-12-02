@@ -86,6 +86,9 @@ def hirise_camera(
 
     Note that there are multiple focal planes, indexed by CCD number. We
     pass in the CCD number that we want the camera for.
+
+    bin_mode is the summing of the image (Summing in the ISIS label), so the
+    camera has PIXEL_SAMPLES / bin_mode samples, and tdi_mode its TDI (Tdi).
     """
     # focal_length and pitch are in mm
     focal_length = SpiceHelper.kernel_data_double("INS-74699_FOCAL_LENGTH")
@@ -96,6 +99,11 @@ def hirise_camera(
     trans_x = SpiceHelper.kernel_data_array_double(f"INS{ik_code:d}_TRANSX")
     trans_y = SpiceHelper.kernel_data_array_double(f"INS{ik_code:d}_TRANSY")
     ccd_cen = SpiceHelper.kernel_data_array_double(f"INS{ik_code:d}_CCD_CENTER")
+    # The image of a binned camera has the binned number of samples
+    if int(nsamp) % bin_mode != 0:
+        raise ValueError(
+            f"The HiRISE CCD's {int(nsamp)} samples can't be binned by {bin_mode}"
+        )
     # Extra 0.5 pixel is because the convention in the SPICE kernels is to
     # have (0,0) be the upper left hand corner of first pixel, while we
     # use (0,0) for the center of the pixel.
@@ -112,7 +120,7 @@ def hirise_camera(
         Quaternion_double(1, 0, 0, 0),
         od_k,
         1,
-        nsamp,
+        int(nsamp) // bin_mode,
         pitch,
         pitch,
         focal_length,

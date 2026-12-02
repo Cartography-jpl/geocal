@@ -6,6 +6,7 @@ import re
 import subprocess
 from typing import Any
 
+import numpy as np
 from geocal_cxx import GdalRasterImage, SpiceKernelList, gdal_driver_name
 
 from .priority_handle_set import GeoCalPriorityHandleSet
@@ -85,6 +86,77 @@ def kernel_list_from_isis_label(d: dict[str, Any]) -> list[str]:
         tlist = t if isinstance(t, list) else [t]
         klist.extend(str(v) for v in tlist if str(v).lower() != "table")
     return klist
+
+
+def _isis_label_text(fname: str | os.PathLike[str]) -> str:
+    """The attached label of an ISIS cube: the text from the start of the
+    file to the line "End"."""
+    with open(fname, "rb") as fh:
+        data = b""
+        while True:
+            chunk = fh.read(65536)
+            data += chunk
+            m = re.search(rb"(?m)^End\s*$", data)
+            if m:
+                return data[: m.start()].decode("latin-1")
+            if not chunk:
+                raise RuntimeError(f"No end of the ISIS label found in {fname}")
+
+
+def read_isis_table(
+    fname: str | os.PathLike[str], table_name: str
+) -> dict[str, np.ndarray]:
+    """Read the ISIS table table_name (e.g., HRSC's "LineScanTimes")
+    attached to the cube fname. Returns a dictionary from each field name to
+    an array of its values (one row per record; a field of size n > 1 gives
+    a records x n array). Double, Real, Integer and Text fields are
+    supported. A missing table raises a KeyError."""
+    lbl = _isis_label_text(fname)
+    for m in re.finditer(
+        r"(?ms)^\s*Object\s*=\s*Table\s*$(.*?)^\s*End_Object\s*$", lbl
+    ):
+        body = m.group(1)
+        top = re.sub(r"(?ms)^\s*Group\s*=\s*Field\s*$.*?^\s*End_Group\s*$", "", body)
+        kv = {
+            k.lower(): v.strip().strip('"')
+            for k, v in re.findall(r"(?m)^\s*(\w+)\s*=\s*(.*?)\s*$", top)
+        }
+        if kv.get("name") != table_name:
+            continue
+        order = "<" if kv.get("byteorder", "Lsb").lower() == "lsb" else ">"
+        fields: list[tuple[Any, ...]] = []
+        for g in re.findall(
+            r"(?ms)^\s*Group\s*=\s*Field\s*$(.*?)^\s*End_Group\s*$", body
+        ):
+            gkv = {
+                k.lower(): v.strip().strip('"')
+                for k, v in re.findall(r"(?m)^\s*(\w+)\s*=\s*(.*?)\s*$", g)
+            }
+            typ = {"double": "f8", "real": "f4", "integer": "i4", "text": "S"}.get(
+                gkv["type"].lower()
+            )
+            if typ is None:
+                raise RuntimeError(
+                    f"ISIS table {table_name} field {gkv['name']} has type {gkv['type']}, which we don't read"
+                )
+            size = int(gkv.get("size", "1"))
+            if typ == "S":
+                fields.append((gkv["name"], f"S{size}"))
+            elif size == 1:
+                fields.append((gkv["name"], order + typ))
+            else:
+                fields.append((gkv["name"], order + typ, (size,)))
+        dt = np.dtype(fields)
+        nrec = int(kv["records"])
+        with open(fname, "rb") as fh:
+            # StartByte is 1 based
+            fh.seek(int(kv["startbyte"]) - 1)
+            raw = fh.read(dt.itemsize * nrec)
+        if len(raw) != dt.itemsize * nrec:
+            raise RuntimeError(f"ISIS table {table_name} in {fname} is cut off")
+        rec = np.frombuffer(raw, dtype=dt, count=nrec)
+        return {f[0]: np.array(rec[f[0]]) for f in fields}
+    raise KeyError(f"No ISIS table {table_name} in {fname}")
 
 
 def find_isis_kernel_file(f: str) -> str:
@@ -553,6 +625,7 @@ __all__ = [
     "find_isis_kernel_file",
     "kernel_list_from_isis_label",
     "pds_to_isis",
+    "read_isis_table",
     "read_kernel_from_isis",
     "setup_isis",
 ]

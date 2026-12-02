@@ -17,6 +17,7 @@ from geocal_cxx import (
     GlasGfmCamera,
     Ipi,
     IpiImageGroundConnection,
+    MeasuredTimeTable,
     NoVelocityAberration,
     OrbitDes,
     OrbitListCache,
@@ -34,10 +35,16 @@ from geocal_cxx import (
 )
 
 from .cxx_shelve import write_shelve
-from .isis_support import read_kernel_from_isis
-from .mars_rsm import rsm_context, rsm_hirise
+from .isis_support import read_isis_table, read_kernel_from_isis
+from .mars_rsm import rsm_context, rsm_hirise, rsm_hrsc
 from .priority_handle_set import GeoCalPriorityHandleSet
-from .spice_camera import ctx_camera, hirise_camera, lro_nac_camera, lro_wac_camera
+from .spice_camera import (
+    ctx_camera,
+    hirise_camera,
+    hrsc_camera,
+    lro_nac_camera,
+    lro_wac_camera,
+)
 from .spice_igc import SpiceIgc
 
 if typing.TYPE_CHECKING:
@@ -79,7 +86,8 @@ def _subset_camera(cam: Camera, start_sample: int, nsamp: int) -> Camera:
         raise ValueError(
             f"The subset's samples {start_sample} to {start_sample + nsamp - 1} are outside the camera's {full_nsamp} samples"
         )
-    return SubCamera(cam, 0, start_sample, 1, nsamp)
+    # All the camera's lines (the LRO WAC framelets have several)
+    return SubCamera(cam, 0, start_sample, cam.number_line(0), nsamp)
 
 
 class IsisToIgcHandleSet(GeoCalPriorityHandleSet):
@@ -269,11 +277,12 @@ class HrscIsisToIgc:
         self, igc_r: IpiImageGroundConnection, focal_length: float
     ) -> IpiImageGroundConnection:
         """Convert IGC to a GLAS model."""
-        # The time table and orbit isis_to_igc made (time_space and
-        # orbit_underlying are theirs, not the base classes')
-        tt_r = typing.cast(ConstantSpacingTimeTable, igc_r.ipi.time_table)
+        # The orbit isis_to_igc made (orbit_underlying is its, not the
+        # base class'). The line time varies (a MeasuredTimeTable): sample
+        # the orbit at the mean line time.
         orb_r = typing.cast(OrbitListCache, igc_r.ipi.orbit)
-        tspace = tt_r.time_space
+        tt_r = igc_r.ipi.time_table
+        tspace = (tt_r.max_time - tt_r.min_time) / (tt_r.max_line - tt_r.min_line + 2)
         porb = PosCsephb(
             orb_r.orbit_underlying,
             igc_r.ipi.time_table.min_time - 10 * tspace,
@@ -298,7 +307,6 @@ class HrscIsisToIgc:
         )
         orb_g = OrbitDes(porb, aorb, PlanetConstant.MARS_NAIF_CODE)
         band = 0
-        # TODO Update this
         delta_sample = _adjust_delta_sample(100, igc_r.ipi.camera.number_sample(0))
         cam_g = GlasGfmCamera(
             igc_r.ipi.camera, band, delta_sample, "R", 0.65, focal_length * 1e-3
@@ -332,14 +340,32 @@ class HrscIsisToIgc:
         spice_igc: bool = False,
         **keywords: Any,
     ) -> tuple[bool, IsisIgcResult | None]:
-        # TODO Update this
+        """HRSC (Mars Express). The line times come from the cube's
+        LineScanTimes table (HRSC changes its line rate during an image), as
+        in ISIS's HrscCamera, and the camera is hrsc_camera from the
+        instrument kernel. Only the nadir channel (DetectorId
+        MEX_HRSC_NADIR) without macro pixel summing is handled: geocal has
+        no camera model for the other channels or for summing yet, so those
+        raise. (Before P16 S49 this was a copy of the CTX handler, with
+        MRO's clock and the CTX camera, and wasn't registered.)"""
         idata = isis_metadata["IsisCube"]["Instrument"]
         if idata["InstrumentId"] != "HRSC":
             return (False, None)
+        if idata.get("DetectorId", "MEX_HRSC_NADIR") != "MEX_HRSC_NADIR":
+            raise RuntimeError(
+                f"HRSC {idata['DetectorId']} isn't supported, only MEX_HRSC_NADIR: geocal has no camera model for the other channels yet"
+            )
+        summing = int(idata.get("Summing", 1))
+        if summing != 1:
+            raise RuntimeError(
+                f"HRSC with Summing = {summing} isn't supported, only 1: geocal's HRSC camera has no macro pixel summing yet"
+            )
+        klist_in.load_kernel()
         sline = 0
+        ssamp = 0
         img: RasterImage
         if subset is not None:
-            sline = subset[0]
+            sline, ssamp = subset[0], subset[1]
             img = SubRasterImage(isis_img, subset[0], subset[1], subset[2], subset[3])
         else:
             img = isis_img
@@ -355,34 +381,19 @@ class HrscIsisToIgc:
             orb = SpicePlanetOrbit(
                 "MEX", "MEX_HRSC_HEAD", klist_in, PlanetConstant.MARS_NAIF_CODE
             )
-        tstart = Time.time_sclk(idata["SpacecraftClockCount"], "MRO")
-        # 1e-3 is because LINE_EXPOSURE_DURATION is in milliseconds.
-        if idata["LineExposureDuration"]["unit"] != "MSEC":
-            raise RuntimeError(
-                f"Not sure how to handle LineExposureDuration units of {idata['LineExposureDuration']['unit']}"
-            )
-        tspace = float(idata["LineExposureDuration"]["value"]) * 1e-3
-        tspace *= int(idata["SpatialSumming"])
-        if subset is not None:
-            tstart += sline * tspace
-        # The data can be averaged on board. I don't think this would be
-        # hard to support, the line exposure should get multiplied (since
-        # it is a single line time) and the camera modified. But we should
-        # really test this out with some test data first though. For now, just
-        # notice that the data has on board averaging and trigger an error
-        if int(idata["SpatialSumming"]) != 1:
-            raise RuntimeError("We currently only support a sampling factor of 1")
-        tt = ConstantSpacingTimeTable(
-            tstart, tstart + tspace * (img.number_line - 1), tspace
+        tab = read_isis_table(isis_img.file_names[0], "LineScanTimes")
+        tlist = hrsc_line_times(
+            tab["EphemerisTime"],
+            tab["ExposureTime"],
+            tab["LineStart"],
+            sline,
+            img.number_line,
         )
+        tt = MeasuredTimeTable(tlist)
         dem = PlanetSimpleDem(PlanetConstant.MARS_NAIF_CODE)
         orb_cache = OrbitListCache(orb, tt)
-        start_sample = int(idata["SampleFirstPixel"])
-        cam = ctx_camera(start_sample=start_sample, nsamp=img.number_sample)
-        if isinstance(cam, SubCamera):
-            focal_length = typing.cast(QuaternionCamera, cam.full_camera).focal_length
-        else:
-            focal_length = cam.focal_length
+        cam_full = hrsc_camera()
+        cam = _subset_camera(cam_full, ssamp, img.number_sample)
         if spice_igc:
             return (True, SpiceIgc(orb, cam, tt, img=img))
         ipi = Ipi(orb_cache, cam, 0, tt.min_time, tt.max_time, tt)
@@ -395,19 +406,46 @@ class HrscIsisToIgc:
         if igc_out_fname is not None:
             write_shelve(igc_out_fname, igc)
         if glas_gfm:
-            igc = self.igc_to_glas(igc, focal_length)
+            igc = self.igc_to_glas(igc, cam_full.focal_length)
         if not rsm:
             return (True, igc)
         else:
             return (
                 True,
-                (igc, rsm_context(igc, min_height=min_height, max_height=max_height)),
+                (igc, rsm_hrsc(igc, min_height=min_height, max_height=max_height)),
             )
 
 
-# Not actually in place yet, above routine is cut and pasted from
-# ctx. We need to update this
-# IsisToIgcHandleSet.add_default_handle(HrscIsisToIgc())
+def hrsc_line_times(
+    ephemeris_time: np.ndarray,
+    exposure_time: np.ndarray,
+    line_start: np.ndarray,
+    start_line: int,
+    number_line: int,
+) -> list[Time]:
+    """The times of the centres of lines start_line to start_line +
+    number_line - 1 (0 based) of an HRSC image, from its LineScanTimes table
+    (one row per line rate: the ephemeris time and line time from the 1 based
+    line LineStart on). As ISIS's VariableLineScanCameraDetectorMap, the
+    row's time is the start of its first line, so the centre of ISIS line L
+    is EphemerisTime + (L - LineStart + 0.5) * ExposureTime."""
+    order = np.argsort(line_start)
+    ls = np.asarray(line_start)[order]
+    et = np.asarray(ephemeris_time, dtype=float)[order]
+    ex = np.asarray(exposure_time, dtype=float)[order]
+    res = []
+    for ln in range(start_line, start_line + number_line):
+        isis_line = ln + 1
+        k = int(np.searchsorted(ls, isis_line, side="right")) - 1
+        if k < 0:
+            raise RuntimeError(
+                f"HRSC LineScanTimes table starts at line {ls[0]}, after line {isis_line}"
+            )
+        res.append(Time.time_et(et[k] + (isis_line - ls[k] + 0.5) * ex[k]))
+    return res
+
+
+IsisToIgcHandleSet.add_default_handle(HrscIsisToIgc())
 
 
 class LroCombineEvenOdd(CalcRaster):
@@ -573,6 +611,7 @@ class LroWacIsisToIgc:
 
         combined_img = LroCombineEvenOdd(f_even, f_odd, framelet_size)
         sline = 0
+        ssamp = 0
         nline = combined_img.number_line
         img: RasterImage
         if subset is not None:
@@ -581,9 +620,9 @@ class LroWacIsisToIgc:
             # Adjust so this a even multiple of the framelet_size
             sline = int(round(sline / framelet_size)) * framelet_size
             nline = int(round(nline / framelet_size)) * framelet_size
-            img = SubRasterImage(
-                combined_img, sline, 0, nline, combined_img.number_sample
-            )
+            # The subset's samples too (P16 S50; they were ignored)
+            ssamp = subset[1]
+            img = SubRasterImage(combined_img, sline, ssamp, nline, subset[3])
         else:
             img = combined_img
         if rad_scale is not None:
@@ -618,7 +657,10 @@ class LroWacIsisToIgc:
         tt = ConstantSpacingFrameletTimeTable(tstart, tend, framelet_size, tspace)
         dem = PlanetSimpleDem(PlanetConstant.MOON_NAIF_CODE)
         orb_cache = OrbitListCache(orb, tt)
-        cam = lro_wac_camera(band, idata["InstrumentModeId"])
+        cam_full = lro_wac_camera(band, idata["InstrumentModeId"])
+        # The camera starts at the subset's first sample, as for the other
+        # instruments (findings 71 and 157)
+        cam = _subset_camera(cam_full, ssamp, img.number_sample)
         if spice_igc:
             return (True, SpiceIgc(orb, cam, tt, img=img))
         ipi = Ipi(orb_cache, cam, 0, tt.min_time, tt.max_time, tt)
@@ -636,7 +678,7 @@ class LroWacIsisToIgc:
             write_shelve(igc_out_fname, igc)
             igc.image = img
         if glas_gfm:
-            igc = self.igc_to_glas(igc, cam.focal_length)
+            igc = self.igc_to_glas(igc, cam_full.focal_length)
         if not rsm:
             return (True, igc)
         else:
@@ -938,7 +980,12 @@ class HiriseIsisToIgc:
         )
         dem = PlanetSimpleDem(PlanetConstant.MARS_NAIF_CODE)
         orb_cache = OrbitListCache(orb, tt)
-        cam_full = hirise_camera(ccd_number)
+        # The binning and TDI of the image (P16 S51: the camera was always
+        # unbinned with TDI 128, so a binned image raised below and another
+        # TDI was off in line)
+        cam_full = hirise_camera(
+            ccd_number, bin_mode=int(idata["Summing"]), tdi_mode=int(idata["Tdi"])
+        )
         if subset is None and img.number_sample != cam_full.number_sample(0):
             raise RuntimeError(
                 f"The image has {img.number_sample} samples, but the HiRISE camera has {cam_full.number_sample(0)} samples. These need to match"

@@ -109,35 +109,40 @@ public:
   ArrayAd(int n1, int nvar)
     : val(n1), jac(n1, std::max(nvar, 1)), is_const(nvar == 0) 
   {
-    if(is_const)
-      jac = 0;
+    // Zero, not uninitialized
+    val = 0;
+    jac = 0;
   }
   ArrayAd(int n1, int n2, int nvar)
     : val(n1, n2), jac(n1, n2, std::max(nvar, 1)), is_const(nvar == 0) 
   {
-    if(is_const)
-      jac = 0;
+    // Zero, not uninitialized
+    val = 0;
+    jac = 0;
   }
   ArrayAd(int n1, int n2, int n3, int nvar)
     : val(n1, n2, n3), jac(n1, n2, n3, std::max(nvar, 1)), 
       is_const(nvar == 0) 
   {
-    if(is_const)
-      jac = 0;
+    // Zero, not uninitialized
+    val = 0;
+    jac = 0;
   }
   ArrayAd(int n1, int n2, int n3, int n4, int nvar)
     : val(n1, n2, n3, n4), jac(n1, n2, n3, n4, std::max(nvar, 1)), 
       is_const(nvar == 0) 
   {
-    if(is_const)
-      jac = 0;
+    // Zero, not uninitialized
+    val = 0;
+    jac = 0;
   }
   ArrayAd(int n1, int n2, int n3, int n4, int n5, int nvar)
     : val(n1, n2, n3, n4, n5), jac(n1, n2, n3, n4, n5, std::max(nvar, 1)), 
       is_const(nvar == 0) 
   {
-    if(is_const)
-      jac = 0;
+    // Zero, not uninitialized
+    val = 0;
+    jac = 0;
   }
   ArrayAd(const blitz::TinyVector<int, D>& Shape, int nvar)
     : val(Shape), is_const(nvar == 0)
@@ -147,8 +152,9 @@ public:
       s2(i) = Shape(i);
     s2(D) = std::max(nvar, 1);
     jac.resize(s2);
-    if(is_const)
-      jac = 0;
+    // Zero, not uninitialized
+    val = 0;
+    jac = 0;
   }
   void print(std::ostream& Os) const
   { Os << "ArrayAd\n"

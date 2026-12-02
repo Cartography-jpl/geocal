@@ -34,7 +34,11 @@ public:
     : npoint(0), all_stat(new Statistic), good_stat(new Statistic), 
       diagnostic_value(MAX_DIAGNOSTIC_VALUE + 2),
       match_(Match), ri(Ray_intersect), 
-      max_dist(Max_dist_good_point) {}
+      max_dist(Max_dist_good_point)
+  {
+    // Counts are 0 until a match is done (they were uninitialized)
+    diagnostic_value = 0;
+  }
   virtual ~DemMatch() {}
   blitz::Array<double, 2> surface_point(int Lstart, int Sstart,
 					int Lend, int Send,

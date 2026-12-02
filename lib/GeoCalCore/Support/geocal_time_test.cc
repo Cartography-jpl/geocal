@@ -268,5 +268,15 @@ BOOST_AUTO_TEST_CASE(unix_leapsecond_table)
   Time::toolkit_time_interface = original_toolkit;
 }
 
+BOOST_AUTO_TEST_CASE(unix_time_after_2061)
+{
+  // Geocal 2.0 P16 S5: unix_time went through an int, which overflowed
+  // after 2061
+  BOOST_CHECK_EQUAL((long long) Time::time_unix(3155760000.0).unix_time(),
+		    3155760000LL);
+  BOOST_CHECK_EQUAL((long long) Time::time_unix(1577836800.0).unix_time(),
+		    1577836800LL);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 

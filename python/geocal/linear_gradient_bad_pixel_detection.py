@@ -120,8 +120,6 @@ class LinearGradientBadPixelDetection(object):
         right_thresh = (
             np.percentile(right_diff_local_med, self.percentile) * self.thresh_fact
         )
-        print(down_thresh)
-        print(right_thresh)
         # Count failures
         nfail_down = (down_diff_local_med > down_thresh).astype(int)
         nfail_right = (right_diff_local_med > right_thresh).astype(int)

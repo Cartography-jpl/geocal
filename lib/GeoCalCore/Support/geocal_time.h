@@ -189,7 +189,11 @@ public:
 //-----------------------------------------------------------------------
 
   std::time_t unix_time() const 
-  { return ((std::time_t) (int) round(time_pgs_)) + 725846400; }
+  {
+    // Straight to time_t: a cast through int overflowed after 2061
+    // (geocal 2.0 P16 S5)
+    return ((std::time_t) round(time_pgs_)) + 725846400;
+  }
                                                     
 //-----------------------------------------------------------------------
 /// Give time in unix time, as a double.

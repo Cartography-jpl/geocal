@@ -19,6 +19,8 @@ public:
     : RasterImageVariable(Number_line, Number_sample),
       data_(Number_line, Number_sample)
     {
+      // 0, as MemoryRasterImage (this was uninitialized)
+      data_ = 0;
     }
 
   MemoryRasterImageFloat(int Number_line, int Number_sample, double Fill_value)

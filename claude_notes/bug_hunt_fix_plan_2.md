@@ -1464,3 +1464,23 @@ metres. P5's test `test_f177_*` (written to B) is rewritten to the decision.
   decisions in `bug_hunt_p16_decisions.md` (`990be5f04`; S49, S51, S52 confirmed "fix", not refuse). Two fix batches:
   A (C++ rows, documentation rows, E1 to E7), then B (python, ISIS, MSPI, pickles). **Rifle (maintainer): one session
   after both batches**, with the P15 checks above, rifle's own end-check run, and B's real data checks.
+* **P16 batch A done (2026-12-02, an Opus sub-agent; `b34f41c5a` to `345174127`, 21 commits).** E1: the rolling
+  shutter time table takes lines -1 to max+1 like the others (D2), and `footprint_geometry` falls back to the corner
+  pixel centre for a corner the connection refuses (the Ipi golden orbit starts at line 0's time). E2: `tre_string`'s
+  docstring back, and `test_docstring_from_cc_every_method` over four classes. E3 (179): `MapReprojectedImage`'s
+  averaging from the jacobian of the map transform (k69: 1 x 1 at every angle). E4: one value at each pole of
+  `DatumGeoid96`. E5: `MemoryRasterImageFloat(int, int)`, `ArrayAd`'s sized constructors, `DemMatch` counts start at 0.
+  E6: not a bug (the test configs' forward and inverse MSPI transforms aren't fitted to each other). E7: D7a/D7d rows
+  accepted. S rows fixed: S1 (`MemoryMultiBand` int or double, `is_real`, `data_double`; class version 1), S5, S7
+  (`restore_parameter`), S8 (class version 1), S15, S16, S19, S23 (only a start at or past 180 is shifted: the tile
+  code subsets at -0.5), S27, S30/S31 (leak shown: 1000 failed opens exhaust the units), S33, S37, S38, S39, S43, S45,
+  S44's test. Documented: S9/S47/S48, S12, S21, S3, S4, S6, S11, S17, S18, S20, S28/S29, S32, S54. Checks:
+  `check_all.sh` all ok, installcheck 2549 passed, 283 skipped, 4 xfailed, mypy clean. Plan's session: the P16 tests
+  pass; **S15 as written makes a region partly outside the mask `True` even when its inside part is unmasked**, which
+  contradicts "true means all masked" in `GroundMask`'s comment; asked the maintainer.
+  1.28: E1, E3, E4, E5, S1, S5, S7, S8, S15, S16, S19, S23, S30/S31, S33, S37, S38, S39, S43, S45; number changes
+  for D13 (maintainer to decide): E3 (rotated maps), S1, S15, E4. Downstream: ECOSTRESS `l1b_proj.py:186`, `:199`
+  reprojects to a rotated `res.map_info`, so E3 changes its averaging (land/water threshold): rifle on a real
+  granule. Seen, not fixed: the VICAR RTL's `IBISFileUnit` leaks an IBIS id for a non VICAR file (upstream, D11);
+  S44's two argument ambiguity; conformance 34/17 and the SpiceKeplerOrbit tolerance; `swig_smoke_table.py`'s
+  `Vector_*` could now test pickling.

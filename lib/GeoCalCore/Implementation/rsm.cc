@@ -8,6 +8,7 @@
 #include "simple_dem.h"
 #include "planet_coordinate.h"
 #include "image_ground_connection.h"
+#include "rsm_grid.h"
 #include <boost/make_shared.hpp>
 #include <algorithm>
 
@@ -190,7 +191,9 @@ boost::shared_ptr<GroundCoordinate> Rsm::ground_coordinate
   const PlanetSimpleDem* pdem = dynamic_cast<const PlanetSimpleDem*>(&D);
   const PlanetocentricConverter* pconv = dynamic_cast<const PlanetocentricConverter*>(coordinate_converter().get());
   if(pdem && pconv)
-    return ground_coordinate_z(Ic, sdem->h());
+    // pdem, not sdem (which is null here: bug hunt finding 103, a
+    // segmentation fault)
+    return ground_coordinate_z(Ic, pdem->h());
 
   // We now have more general case.
   const double delta_z = 10.0;
@@ -408,6 +411,41 @@ void Rsm::image_coordinate(const GroundCoordinate& Gc, ImageCoordinate& Res, boo
   image_coordinate(x, y, z, Res, In_valid_range);
 }
 
+// The ground range of an RsmBase is closed at both ends: a point a
+// round off outside (1e-9 of the range, e.g. a point at the top or
+// bottom height given as an Ecr) is in it (bug hunt finding 109).
+static bool rsm_in_ground_range(const RsmBase& R, double X, double Y,
+				double Z)
+{
+  double tx = 1e-9 * (R.max_x() - R.min_x());
+  double ty = 1e-9 * (R.max_y() - R.min_y());
+  double tz = 1e-9 * (R.max_z() - R.min_z());
+  return (X >= R.min_x() - tx && X <= R.max_x() + tx &&
+	  Y >= R.min_y() - ty && Y <= R.max_y() + ty &&
+	  Z >= R.min_z() - tz && Z <= R.max_z() + tz);
+}
+
+//-----------------------------------------------------------------------
+/// Set the RsmBase.
+///
+/// A single section RsmGrid read from its TRE (RSMGGA) doesn't know
+/// the image range it covers: that is in the RSMIDA (the RsmId). So
+/// if V is a RsmGrid without an image range, we give it the range of
+/// our RsmId (bug hunt finding 104: otherwise nothing in the image was
+/// in its valid range).
+//-----------------------------------------------------------------------
+
+void Rsm::rsm_base(const boost::shared_ptr<RsmBase>& V)
+{
+  rp = V;
+  boost::shared_ptr<RsmGrid> g = boost::dynamic_pointer_cast<RsmGrid>(rp);
+  if(g && !g->have_image_range() && rid && rid->min_line() >= 0 &&
+     rid->max_line() > rid->min_line() && rid->min_sample() >= 0 &&
+     rid->max_sample() > rid->min_sample())
+    g->image_range(rid->min_line(), rid->max_line(), rid->min_sample(),
+		   rid->max_sample());
+}
+
 //-----------------------------------------------------------------------
 /// Variation where the Gc is already in our native coordinate system.
 //-----------------------------------------------------------------------
@@ -424,16 +462,12 @@ void Rsm::image_coordinate(double X, double Y, double Z, ImageCoordinate& Res,
     double xadj, yadj, zadj;
     coordinate_converter()->convert_to_coordinate(*gcadj, xadj, yadj, zadj);
     Res = rp->image_coordinate(xadj, yadj, zadj);
-    In_valid_range = (xadj >= rp->min_x() && xadj <= rp->max_x() &&
-		      yadj >= rp->min_y() && yadj <= rp->max_y() &&
-		      zadj >= rp->min_z() && zadj <= rp->max_z());
+    In_valid_range = rsm_in_ground_range(*rp, xadj, yadj, zadj);
     Res.line += lndelta;
     Res.sample += smpdelta;
   } else {
     Res = rp->image_coordinate(X, Y, Z);
-    In_valid_range = (X >= rp->min_x() && X <= rp->max_x() &&
-		      Y >= rp->min_y() && Y <= rp->max_y() &&
-		      Z >= rp->min_z() && Z <= rp->max_z());
+    In_valid_range = rsm_in_ground_range(*rp, X, Y, Z);
   }
   // Already checked that we were in the ground domain, now check that
   // we are in the image domain. Allow a little slop, because round

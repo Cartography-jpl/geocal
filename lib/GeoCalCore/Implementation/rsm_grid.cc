@@ -182,6 +182,14 @@ inline AutoDerivative<double> lagrange_cubic_interp_nan
     x3 * (0.5 * delta + 0.5 * delta * delta);
 }
 
+// Index I of grid position V: a V a round off below the first node
+// (within 1e-6 of a grid step) is taken at the node, index 0.
+static void rsm_grid_snap_first_node(double V, int& I)
+{
+  if(I < 0 && V >= -1e-6)
+    I = 0;
+}
+
 //-----------------------------------------------------------------------
 /// Apply the grid to the given X, Y, and Z value.
 //-----------------------------------------------------------------------
@@ -195,6 +203,15 @@ ImageCoordinate RsmGrid::image_coordinate
   int i = (int) floor(iv);
   int j = (int) floor(jv);
   int k = (int) floor(kv);
+  // A point a round off below the first node is at the node (the
+  // grid's range is closed, bug hunt finding 109). Only those indices
+  // change, so no other value does. (With Extrapolate_ok the point is
+  // already taken at the first node.)
+  if(!Extrapolate_ok) {
+    rsm_grid_snap_first_node(iv, i);
+    rsm_grid_snap_first_node(jv, j);
+    rsm_grid_snap_first_node(kv, k);
+  }
   double i_delta = iv - i;
   double j_delta = jv - j;
   double k_delta = kv - k;
@@ -569,6 +586,12 @@ blitz::Array<double, 2> RsmGrid::image_coordinate_jacobian
   int i = (int) floor(iv.value());
   int j = (int) floor(jv.value());
   int k = (int) floor(kv.value());
+  // See image_coordinate (bug hunt finding 109)
+  if(!Extrapolate_ok) {
+    rsm_grid_snap_first_node(iv.value(), i);
+    rsm_grid_snap_first_node(jv.value(), j);
+    rsm_grid_snap_first_node(kv.value(), k);
+  }
   AutoDerivative<double> i_delta = iv - i;
   AutoDerivative<double> j_delta = jv - j;
   AutoDerivative<double> k_delta = kv - k;
@@ -734,6 +757,24 @@ static thread_local boost::format gplaneformat("%|1$03d|%|2$+21.14E|%|3$+21.14E|
 static thread_local boost::format igoffformat("%|1$+04d|%|2$+04d|");
 static thread_local boost::format szformat("%|1$03d|%|2$03d|");
 
+// A grid value as the integer the TRE holds. A value that doesn't fit
+// in an int overflowed with no error and wrote garbage (bug hunt
+// finding 105); refuse it instead.
+static int rsm_grid_tre_int(double V, int Ref, double Scale, const char* Name)
+{
+  double f = floor((V - Ref) * Scale + 0.5);
+  if(!(f >= std::numeric_limits<int>::min() &&
+       f <= std::numeric_limits<int>::max())) {
+    Exception e;
+    e << "RsmGrid::tre_string: the " << Name << " value " << V
+      << " (relative to the reference " << Name << " " << Ref
+      << ") is too large to write. Use fewer fractional digits "
+      << "(Number_fractional_" << Name << "_digit)";
+    throw e;
+  }
+  return (int) f;
+}
+
 //-----------------------------------------------------------------------
 /// Write to TRE string.
 ///
@@ -816,13 +857,13 @@ std::string RsmGrid::tre_string() const
 	  res += str_check_size(lnnanform % "", total_number_row_digit_);
 	else
 	  res += str_check_size(lnform %
-		(int) floor((line_(i1,i2, i) - refrow) * lnscale + 0.5),
+		rsm_grid_tre_int(line_(i1,i2, i), refrow, lnscale, "row"),
 		total_number_row_digit_);
 	if(std::isnan(sample_(i1,i2, i)))
 	  res += str_check_size(smpnanform % "", total_number_col_digit_);
 	else
 	  res += str_check_size(smpform % 
-		(int) floor((sample_(i1,i2, i) - refcol) * smpscale + 0.5),
+		rsm_grid_tre_int(sample_(i1,i2, i), refcol, smpscale, "col"),
 		total_number_col_digit_);
       }
   }

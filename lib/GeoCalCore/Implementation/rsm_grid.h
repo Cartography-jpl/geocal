@@ -222,6 +222,31 @@ public:
   virtual int max_line() const {return max_line_;}
   virtual int min_sample() const {return min_sample_;}
   virtual int max_sample() const {return max_sample_;}
+
+//-----------------------------------------------------------------------
+/// False for a grid read from its TRE (the RSMGGA doesn't hold the
+/// image range, the RSMIDA does; read_tre_string sets the range to 0
+/// to 0) until the range is set, by image_range or by Rsm::rsm_base
+/// from its RsmId (bug hunt finding 104).
+//-----------------------------------------------------------------------
+
+  bool have_image_range() const
+  { return !(min_line_ == 0 && max_line_ == 0 && min_sample_ == 0 &&
+	     max_sample_ == 0); }
+
+//-----------------------------------------------------------------------
+/// Set the image range the grid covers (min_line to max_line and
+/// min_sample to max_sample).
+//-----------------------------------------------------------------------
+
+  void image_range(int Min_line, int Max_line, int Min_sample,
+		   int Max_sample)
+  {
+    min_line_ = Min_line;
+    max_line_ = Max_line;
+    min_sample_ = Min_sample;
+    max_sample_ = Max_sample;
+  }
   virtual double min_x() const {return x_start();}
   // The last grid node is at number - 1 (this used to be number, one node
   // past the end of the grid).

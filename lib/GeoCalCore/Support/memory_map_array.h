@@ -62,6 +62,10 @@ public:
     fd_ = open(Fname.c_str(), flags, 0666);
     if(fd_ ==-1)
       throw Exception("Open failed for file " + Fname);
+    // Don't leave the file open when we throw below (the destructor
+    // isn't called for an object whose constructor throws: bug hunt
+    // finding 99)
+    try {
 
 //-----------------------------------------------------------------------
 // If we are creating file, then fill file.
@@ -109,6 +113,10 @@ public:
    	        reinterpret_cast<T*>(reinterpret_cast<char*>(data_void_) + 
 				     offset_),
 		Extents, So));
+    } catch(...) {
+      close(fd_);
+      throw;
+    }
   }
 
 //-----------------------------------------------------------------------

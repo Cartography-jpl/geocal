@@ -1,5 +1,6 @@
 #include "unit_test_support.h"
 #include "memory_map_array.h"
+#include <boost/filesystem.hpp>
 
 using namespace GeoCal;
 
@@ -24,6 +25,24 @@ BOOST_AUTO_TEST_CASE(basic_test)
     for(boost::multi_array_types::index j = 0; j < 4; 
 	++j, ++val)
       BOOST_CHECK(m2.data()[i][j] ==val);
+}
+
+BOOST_AUTO_TEST_CASE(closes_file_on_throw)
+{
+  // Bug hunt finding 99: a constructor that throws must not leave its
+  // file open.
+  std::string fname = "test_out/memory_map_array_small.bin";
+  typedef MemoryMapArray<int, 1> mm;
+  {
+    mm m(fname, boost::extents[2], mm::CREATE);
+  }
+  int n0 = (int) std::distance(boost::filesystem::directory_iterator("/proc/self/fd"),
+			       boost::filesystem::directory_iterator());
+  for(int i = 0; i < 20; ++i)
+    BOOST_CHECK_THROW(mm m2(fname, boost::extents[10], mm::READ), Exception);
+  int n1 = (int) std::distance(boost::filesystem::directory_iterator("/proc/self/fd"),
+			       boost::filesystem::directory_iterator());
+  BOOST_CHECK_EQUAL(n1, n0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

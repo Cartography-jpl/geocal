@@ -3007,6 +3007,95 @@ without it (for a timing comparison, say), configure with `CPPFLAGS=-U_GLIBCXX_A
     pynitf (1.17) keeps the order (test
     `test_rsm_grid_plane_tre_order`, an expected failure until the env has
     it).
+- Phase 11, fix plan 2, step P16 (batch A): the end checks' regressions
+  and the "seen, not fixed" list.
+  - **`footprint_geometry` of a connection with a time table works
+    again**: it asks for the outer corners (-0.5 and number - 0.5, since
+    P4), which a rolling shutter time table refused (it took lines from
+    0) and an `IpiImageGroundConnection` whose orbit starts at the first
+    line's time refused too. `RollingShutterConstantTimeTable` now takes
+    one line beyond each end, as the other time tables do, and
+    `footprint_geometry` uses a corner pixel's centre for a corner the
+    connection refuses (that side is then up to half a pixel smaller).
+  - `RsmGrid.tre_string` has its docstring again.
+  - **`MapReprojectedImage` picks its averaging from the scale of the map
+    transform**, the length of each row of the jacobian of the input
+    image coordinates against the output's: a map rotated against the
+    input averaged 1 x 2 to 1 x 41 pixels for the same pixel size (1/0 at
+    45 degrees). Unrotated maps get the same averaging as before; the
+    averaging is at most the input's size.
+  - `DatumGeoid96` gives one value at each pole: between the first (last)
+    grid line's centre and the pole it goes to the mean of that line. The
+    south pole varied with longitude by 0.11 m; the north pole's line is
+    constant, so nothing changes there.
+  - `MemoryRasterImageFloat(nline, nsamp)`, `ArrayAd`'s sized
+    constructors and `DemMatch.diagnostic` before a match are 0 (they were
+    uninitialized).
+  - **`MemoryMultiBand` keeps real values**: its storage follows the
+    source, as `MemoryRasterImageFloat` does for one band: an integer
+    source is kept as `int`, a source that holds real values
+    (`copy_needs_double` of it or of a band) as `double` (twice the
+    memory). **`data` is then a `float64` array** (it was `int32`,
+    truncated); new `is_real` and `data_double`; in C++ `data()` raises for
+    a real source. `RasterAveraged`'s and `IgcMapProjected`'s in memory
+    multiband copies of real images keep their fractions. Class version
+    1; version 0 archives load.
+  - `Time.unix_time` is right after 2061 (it went through a 32 bit int).
+  - `image_coordinate_jac_parm_fd` (of a connection and of an
+    `IgcCollection`) puts the parameters back with their gradients (a set
+    of plain values dropped them).
+  - **`OffsetImageGroundConnection(igc, l, s, nl, ns)` of a connection
+    with no image has the size it was given** (it had the original's).
+    Class version 1; version 0 archives load with the original's size.
+  - **`GroundMask.region_masked` of a region partly outside the mask's
+    data is `True`** (masked), whatever `outside_is_masked` says;
+    `GroundMaskImage` took the outside's answer for the whole region. A
+    region all outside still takes it. `FeatureDetector` (and so
+    `interest_point_grid` and the tie point collection) then skips grid
+    cells at the edge of a ground mask.
+  - `GdalRasterImage.set_map_info` and `set_rpc` raise on an overview
+    (they would have written the overview's values as the full image's).
+  - **`RsmGrid.clone` copies** (the image identifier, edition, section
+    numbers, the grid and its plane extents), as
+    `RsmRationalPolynomial.clone` does; it made a new unfitted grid with
+    section 1, 1 and edition "fake-1".
+  - **A `MapInfo.subset` of a geodetic map that starts at or past 180 is
+    labelled from -180** (shifted by 360), so `SubRasterImage` of such a
+    map finds points east of the date line. A subset crossing 180 is left
+    as it is.
+  - **The `Vector_*` classes pickle** (as lists), as `Vector_Time` did.
+  - **A VICAR or IBIS file that fails to open no longer leaks its VICAR
+    unit** (after a few thousand failures every open failed with "Call to
+    zvunit failed"); an IBIS column write that fails in `close` releases
+    the IBIS handle. (Still in the VICAR RTL, not fixable in geocal: an
+    IBIS open of a file that isn't VICAR at all leaks one of the RTL's 1000
+    IBIS ids.)
+  - A VICAR GEOTIFF tag label with too few values (`MODELPIXELSCALETAG`
+    and the like) raises naming the tag and the file (it was an
+    `IndexError` from `substr`).
+  - `OrbitArray` raises when made from ephemeris and attitude ranges that
+    don't overlap (every `orbit_data` raised later).
+  - `CameraRadialDistortionAndTransform` copies `Ccd_off` and `Ccd_cen`
+    (it shared the caller's arrays).
+  - `MspiConfigFile`'s "keyword is not found" names the keyword;
+    `QuickBirdOrbit` with an ephemeris name that has no `.EPH` and no
+    attitude file raises (it read the ephemeris file as the attitude
+    file); the python bad pixel detection prints nothing.
+  - Documented: the connection wrappers take the DEM when they are made
+    (set the DEM on the wrapper), and `IgcRayCaster` and
+    `GeometricModelImage` don't follow later changes (a new object, or
+    `clear_cache`); `ImageGroundConnection.cover` uses the corner pixel
+    centres; `RsmGrid.tre_string` trims planes to their valued nodes (the
+    plane's size may not round trip) and the plane accessors describe the
+    padded box; `GdalRasterImage.set_map_info` doesn't reach other band
+    objects of the file; `VicarRasterImage` keeps the map it read; `Time`'s
+    precision (about 1e-7 s); `RsmMultiSection`'s section edges; the RSM
+    ground domain's bounding box fallback; `Rsm` image to ground to the mm
+    level; IBIS after a failed close; RSMECB's unused fields.
+  - Known issue (GDAL, not geocal): GDAL's ENVI driver reads
+    `units=Feet` as international feet whatever the coordinate system
+    says, and its PDS driver ignores `UNIT`, so a `GdalDem` of such a file
+    can have the wrong height scale: give `Height_scale`.
 - GDAL objects are released by their owners (Phase 7a.1): datasets are
   closed with `GDALClose` (they were deleted with `delete`), and an error
   part way through `CartLabMultifile.create_subset_file` no longer leaks the

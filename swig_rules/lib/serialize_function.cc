@@ -20,6 +20,8 @@
 #include <atomic>
 #include <cstdio>
 #include <new>
+#include <iterator>
+#include <boost/type_traits/is_same.hpp>
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
 #include <boost/archive/polymorphic_xml_iarchive.hpp>
 #include <boost/archive/polymorphic_xml_oarchive.hpp>
@@ -354,6 +356,45 @@ private:
 //-----------------------------------------------------------------------
 
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
+//-----------------------------------------------------------------------
+/// boost's xml_iarchive doesn't check the end tag of the top object (it
+/// doesn't check the tag names "at highest level"). An archive that has
+/// lost that tag is read, the object taking the archive's own end tag,
+/// and the archive's destructor then finds the stream at its end and
+/// throws: an exception leaving a destructor ends the process (bug hunt
+/// finding 76). So the end of an XML archive is checked before the
+/// archive is made: the top object's end tag, then boost's, with only
+/// white space between and after them.
+//-----------------------------------------------------------------------
+
+static bool xml_archive_end_ok(const std::string& Data)
+{
+  const std::string space = " \t\r\n";
+  const std::string archive_end = "</boost_serialization>";
+  const std::string top_end = "</geocal_object>";
+  std::string::size_type n = Data.find_last_not_of(space);
+  if(n == std::string::npos)
+    return false;
+  n += 1;			// Length of the data without trailing space
+  if(n < archive_end.size() ||
+     Data.compare(n - archive_end.size(), archive_end.size(), archive_end) != 0)
+    return false;
+  n -= archive_end.size();
+  std::string::size_type m = (n == 0 ? std::string::npos :
+			      Data.find_last_not_of(space, n - 1));
+  if(m == std::string::npos)
+    return false;
+  m += 1;
+  return m >= top_end.size() &&
+    Data.compare(m - top_end.size(), top_end.size(), top_end) == 0;
+}
+
+static std::string xml_archive_end_message()
+{
+  return "the XML archive doesn't end with </geocal_object> and "
+    "</boost_serialization>";
+}
+
 template<class IArchive>
 static boost::shared_ptr<GenericObject> read_file(const std::string& Fname)
 {
@@ -368,7 +409,20 @@ static boost::shared_ptr<GenericObject> read_file(const std::string& Fname)
     }
   };
   try {
-    IArchive ia(is);
+    // For an XML archive, the whole archive, so its end can be checked
+    // first (see xml_archive_end_ok)
+    std::istringstream xml_is;
+    std::istream* isp = &is;
+    if(boost::is_same<IArchive, 
+       boost::archive::polymorphic_xml_iarchive>::value) {
+      std::string data((std::istreambuf_iterator<char>(is)),
+		       std::istreambuf_iterator<char>());
+      if(!xml_archive_end_ok(data))
+	throw Fail::make(Fname, xml_archive_end_message());
+      xml_is.str(data);
+      isp = &xml_is;
+    }
+    IArchive ia(*isp);
     boost::filesystem::path p(Fname);
     std::string dir = p.parent_path().string();
     if(dir == "")
@@ -628,6 +682,10 @@ boost::shared_ptr<GenericObject>
 SWIG_MAPPER_NAMESPACE::serialize_read_generic_string(const std::string& Data)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
+  if(!xml_archive_end_ok(Data))
+    throw std::runtime_error("Trouble reading an archive string: " +
+			     xml_archive_end_message() +
+			     " (it is damaged or incomplete)");
   std::istringstream is(Data);
   boost::archive::polymorphic_xml_iarchive ia(is);
   boost::shared_ptr<GenericObject> obj;

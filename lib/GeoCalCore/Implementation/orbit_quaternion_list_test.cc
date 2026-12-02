@@ -4,6 +4,7 @@
 #include "aircraft_orbit_data.h"
 #include "time_table.h"
 #include "geodetic.h"
+#include "ecr.h"
 #include "orbit_quaternion_list_offset.h"
 #include <atomic>
 #include <latch>
@@ -98,6 +99,24 @@ BOOST_AUTO_TEST_CASE(basic)
   BOOST_CHECK_CLOSE(
       orb_lazy->orbit_data(Time::time_pgs(101))->position_cf()->longitude(),
       21.0, 1.0);
+}
+
+BOOST_AUTO_TEST_CASE(sc_look_vector_overloads)
+{
+  // P16 S44: Orbit's sc_look_vector(Time, CartesianFixed, Refraction,
+  // VelocityAberration) is reachable on an OrbitQuaternionList (the using
+  // declaration), called with its refraction argument, and agrees with
+  // OrbitQuaternionList's own sc_look_vector(Time, CartesianFixed). (A call
+  // with just the two arguments is ambiguous between the two; name the
+  // override with a member pointer, as below.)
+  Geodetic g(11, 21, 0);
+  Ecr pt(g);
+  ScLookVector (OrbitQuaternionList::*slv)(Time, const CartesianFixed&) const =
+      &OrbitQuaternionList::sc_look_vector;
+  ScLookVector s1 = (orb.get()->*slv)(t, pt);
+  ScLookVector s2 = orb->sc_look_vector(t, pt, std::shared_ptr<Refraction>());
+  for(std::size_t i = 0; i < 3; ++i)
+    BOOST_CHECK_CLOSE(s1.direction()[i], s2.direction()[i], 1e-6);
 }
 
 BOOST_AUTO_TEST_CASE(one_point)

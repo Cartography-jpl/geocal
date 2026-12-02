@@ -140,12 +140,22 @@ void RsmBParameterDesc::rsm_b_parm_read_tre_string(std::istream& In)
   if(apbase == "Y")
     throw Exception("RsmAdjustableParameterB doesn't support the basis "
 		    "option (APBASE Y) yet");
+  check_power(row_power_, "row_power");
+  check_power(col_power_, "col_power");
+  if(nparm != row_power_.rows() + col_power_.rows()) {
+    Exception e;
+    e << "RSMAPB TRE: the number of parameters " << nparm
+      << " isn't the number of row and column parameters "
+      << row_power_.rows() + col_power_.rows();
+    throw e;
+  }
   parameter_.resize(nparm, 0);
   parameter_ = 0;
 }
 
 std::string RsmAdjustableParameterB::tre_string() const
 {
+  check_parameter_size();
   std::string res = base_tre_string();
   res += rsm_b_parm_tre_string();
   for(int i = 0; i < parameter_.rows(); ++i)
@@ -344,6 +354,52 @@ void RsmBParameterDesc::delta_x
 		  "adjustable parameters yet");
 }
 
+// The largest power of an image space parameter (a one digit field in
+// the TRE)
+static const int rsm_b_max_power = 9;
+
+//-----------------------------------------------------------------------
+/// Check a row_power or col_power array: 3 columns (the powers of x, y
+/// and z), each power 0 to 9 (bug hunt finding 163).
+//-----------------------------------------------------------------------
+
+void RsmBParameterDesc::check_power(const blitz::Array<int, 2>& V,
+				    const char* Name)
+{
+  if(V.rows() > 0 && V.cols() != 3) {
+    Exception e;
+    e << Name << " needs 3 columns (the powers of x, y and z), it has "
+      << V.cols();
+    throw e;
+  }
+  for(int i = 0; i < V.rows(); ++i)
+    for(int j = 0; j < V.cols(); ++j)
+      if(V(i, j) < 0 || V(i, j) > rsm_b_max_power) {
+	Exception e;
+	e << Name << " values need to be 0 to " << rsm_b_max_power
+	  << ", got " << V(i, j) << " at (" << i << ", " << j << ")";
+	throw e;
+      }
+}
+
+//-----------------------------------------------------------------------
+/// Check that we have one parameter for each row and column power
+/// (bug hunt finding 140: with powers set and no parameters this read
+/// past the parameters, a segmentation fault).
+//-----------------------------------------------------------------------
+
+void RsmBParameterDesc::check_parameter_size() const
+{
+  if(parameter_.rows() != number_parameter()) {
+    Exception e;
+    e << "RsmAdjustableParameterB has " << parameter_.rows()
+      << " parameters, but its row and column powers need "
+      << number_parameter()
+      << ". Set parameter after setting row_power and col_power";
+    throw e;
+  }
+}
+
 void RsmBParameterDesc::delta_ls
 (double x, double y, double z, double& lndelta,
  double& smpdelta) const
@@ -353,10 +409,14 @@ void RsmBParameterDesc::delta_ls
   smpdelta = 0;
   if(has_ground_coordinate_parameter())
     return;
-  blitz::Array<double, 2> xpow(6,3);
+  check_parameter_size();
+  // Powers 0 to 9, all a TRE's one digit field can hold (bug hunt
+  // finding 163: the table had 6 rows, and a power of 6 to 9 read past
+  // it)
+  blitz::Array<double, 2> xpow(rsm_b_max_power + 1,3);
   xpow(0,ra) = 1;
   xpow(1,ra) = x, y, z;
-  for(int i = 2; i < 6; ++i)
+  for(int i = 2; i <= rsm_b_max_power; ++i)
     xpow(i, ra) = xpow(i-1,ra) * xpow(1,ra);
   if(row_power_.rows() > 0) {
     blitz::Array<double, 1>
@@ -386,10 +446,14 @@ void RsmBParameterDesc::delta_ls
   smpdelta = 0;
   if(has_ground_coordinate_parameter())
     return;
-  blitz::Array<double, 2> xpow(6,3);
+  check_parameter_size();
+  // Powers 0 to 9, all a TRE's one digit field can hold (bug hunt
+  // finding 163: the table had 6 rows, and a power of 6 to 9 read past
+  // it)
+  blitz::Array<double, 2> xpow(rsm_b_max_power + 1,3);
   xpow(0,ra) = 1;
   xpow(1,ra) = x, y, z;
-  for(int i = 2; i < 6; ++i)
+  for(int i = 2; i <= rsm_b_max_power; ++i)
     xpow(i, ra) = xpow(i-1,ra) * xpow(1,ra);
   if(row_power_.rows() > 0) {
     ArrayAd<double, 1>

@@ -54,9 +54,15 @@ public:
   const blitz::Array<int, 2>& row_power() const { return row_power_;}
   const blitz::Array<int, 2>& col_power() const { return col_power_;}
   void row_power(const blitz::Array<int, 2>& V)
-  {row_power_.reference(V.copy());}
+  {
+    check_power(V, "row_power");
+    row_power_.reference(V.copy());
+  }
   void col_power(const blitz::Array<int, 2>& V)
-  {col_power_.reference(V.copy());}
+  {
+    check_power(V, "col_power");
+    col_power_.reference(V.copy());
+  }
   std::string rsm_b_parm_tre_string() const;
   void rsm_b_parm_read_tre_string(std::istream& In);
   virtual ArrayAd<double, 1> parameter_with_derivative() const
@@ -68,6 +74,8 @@ public:
   // virtual std::vector<std::string> parameter_name() const;
 
 protected:  
+  static void check_power(const blitz::Array<int, 2>& V, const char* Name);
+  void check_parameter_size() const;
   void delta_x(double x, double y, double z, double& xdelta,
 	       double& ydelta, double& zdelta) const;
   void delta_x(double x, double y, double z, AutoDerivative<double>& xdelta,
